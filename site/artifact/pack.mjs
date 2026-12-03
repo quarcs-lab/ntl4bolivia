@@ -10,6 +10,8 @@ for (const ds of ['viirs', 'dmsp']) { mkdirSync(resolve(OUT, ds), { recursive: t
 const units = Object.fromEntries(readdirSync(resolve(APP, 'unit')).map((f) => [f.replace('.json', ''), JSON.parse(readFileSync(resolve(APP, 'unit', f), 'utf8'))]));
 writeFileSync(resolve(OUT, 'units.json'), JSON.stringify(units));
 cpSync(resolve(SITE, 'public/data/catalog.json'), resolve(OUT, 'catalog.json'));
+// the satellite frames (hero time-lapse and the Explorer's image layer), at ./imagery/ next to the page
+cpSync(resolve(SITE, 'public/imagery'), resolve(SITE, 'artifact/dist/imagery'), { recursive: true });
 // the glossary, parsed from both PRIMERs the same way the site does it
 const { mergeGlossary, primerRows } = await import('../src/lib/glossary.ts');
 const primer = (ds) => readFileSync(resolve(SITE, '..', `ntl-popweighted-bolivia-adm3-${ds}`, 'PRIMER.md'), 'utf8');
