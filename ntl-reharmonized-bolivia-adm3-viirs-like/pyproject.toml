@@ -1,0 +1,17 @@
+[project]
+name = "ntl-reharmonized-bolivia-adm3-viirs-like"
+version = "1.0.0"
+description = "Reharmonized VIIRS-like night lights for Bolivia's 343 municipalities, 1992-2024 (seam and January 2017 step)"
+requires-python = ">=3.12"
+dependencies = [
+  "numpy>=2.0",
+  "pandas>=2.2",
+  "rasterio>=1.4",
+  "geopandas>=1.0",
+  "shapely>=2.1",
+  "pyogrio>=0.10",
+  "matplotlib>=3.9",
+]
+
+[tool.uv]
+package = false
