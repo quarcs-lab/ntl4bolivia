@@ -1,10 +1,13 @@
 // Rankings and distributions: every municipality ranked for a series, measure and year; the "343 lives"
 // chart (every trajectory, with the middle 80% and 50% bands); dots by department; department and
-// national figures. Levels are only ranked within a year; change is only computed within one era.
-import { useMemo, useState } from 'preact/hooks';
+// national figures. Levels are ranked within a year. In the reharmonized panels (default) change may
+// span 1992-2024; in the original ones (a tab) it is computed within one era only.
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import * as Plot from '@observablehq/plot';
 import { PlotBox, deptStrip } from './charts';
-import { useFiles, useMeta, tr, SeriesSwitch, MeasureSelect, YearSelect, DeptSelect, Card, PageHead, Loading, growth, Th } from './analysis';
+import { useFiles, useMeta, tr, SeriesSwitch, MeasureSelect, YearSelect, DeptSelect, Card, PageHead, Loading, growth, Th, EditionTabs, EditionNote, urlEdition, syncEdition } from './analysis';
+import { bridged, isRH, seriesOf, editionOf, dsOf, type Edition } from '../lib/eras';
+import { t as ui } from '../i18n/ui';
 import { defaultWindow, eraOf, SEAM, STEP_2017, YEARS, type DS } from '../lib/eras';
 import { INK, SERIES, ACCENT } from '../lib/palette';
 import { fmt, signedPct, type Lang } from '../lib/format';
@@ -19,15 +22,16 @@ function lives(o: { ds: DS; lang: Lang; cube: (number | null)[][]; ids: string[]
   const rows: any[] = [];
   o.cube.forEach((vals, i) => vals.forEach((v, j) => {
     if (v === null || !Number.isFinite(v) || (o.log && v <= 0)) return;  // the log floor below drops the darkest tail
-    rows.push({ i, id: o.ids[i], name: o.names[i], year: YEARS[j], v, era: eraOf(o.ds, YEARS[j]), hi: o.hi.has(i) });
+    rows.push({ i, id: o.ids[i], name: o.names[i], year: YEARS[j], v, era: bridged(o.ds) ? 1 : eraOf(o.ds, YEARS[j]), hi: o.hi.has(i) });
   }));
   if (!rows.length) return null;
   const vs = rows.map((r) => r.v).sort((a, b) => a - b);
   const hiV = vs[Math.floor(vs.length * 0.999)];
   const lo = o.log ? Math.max(vs[0], hiV / 3000) : Math.min(0, vs[0]);
   const [s0, s1] = SEAM[o.ds];
-  const band = (o.bands || []).map((b) => ({ ...b, era: eraOf(o.ds, b.year) }));
-  const nat = o.nat.map((v, j) => ({ year: YEARS[j], v, era: eraOf(o.ds, YEARS[j]) })).filter((r) => r.v !== null && (!o.log || (r.v as number) > 0));
+  const zEra = (y: number) => (bridged(o.ds) ? 1 : eraOf(o.ds, y));
+  const band = (o.bands || []).map((b) => ({ ...b, era: zEra(b.year) }));
+  const nat = o.nat.map((v, j) => ({ year: YEARS[j], v, era: zEra(YEARS[j]) })).filter((r) => r.v !== null && (!o.log || (r.v as number) > 0));
   const clamp = (v: number | null) => (v === null ? null : o.log ? Math.max(v, lo) : v);
   const vis = rows.filter((r) => !o.log || r.v >= lo);
   const faint = vis.filter((r) => !r.hi), strong = vis.filter((r) => r.hi);
@@ -40,8 +44,8 @@ function lives(o: { ds: DS; lang: Lang; cube: (number | null)[][]; ids: string[]
     marks: [
       Plot.rect([{ x1: 1991.5, x2: s0 + 0.5 }], { x1: 'x1', x2: 'x2', fill: 'rgba(255,255,255,0.035)' }),
       Plot.text([{ x: (1991.5 + s0 + 0.5) / 2, t: o.eraLabels[0] }, { x: (s1 - 0.5 + 2024.5) / 2, t: o.eraLabels[1] }], { x: 'x', text: 't', frameAnchor: 'top', dy: -16, fill: INK[3], fontSize: 10.5 }),
-      Plot.ruleX([s0 + 0.5], { stroke: 'rgba(242,247,246,.32)' }),
-      Plot.ruleX([STEP_2017 - 0.5], { stroke: 'rgba(242,247,246,.32)', strokeDasharray: '1.5,3' }),
+      Plot.ruleX([s0 + 0.5], { stroke: 'rgba(242,247,246,.32)', ...(bridged(o.ds) ? { strokeDasharray: '5,3' } : {}) }),
+      ...(bridged(o.ds) ? [] : [Plot.ruleX([STEP_2017 - 0.5], { stroke: 'rgba(242,247,246,.32)', strokeDasharray: '1.5,3' })]),
       Plot.areaY(band, { x: 'year', y1: (d: any) => clamp(d.p10), y2: (d: any) => clamp(d.p90), z: 'era', fill: o.color, fillOpacity: 0.12 }),
       Plot.areaY(band, { x: 'year', y1: (d: any) => clamp(d.p25), y2: (d: any) => clamp(d.p75), z: 'era', fill: o.color, fillOpacity: 0.16 }),
       Plot.lineY(faint, { x: 'year', y: 'v', z: (d: any) => `${d.i}|${d.era}`, stroke: o.color, strokeOpacity: strong.length ? 0.05 : 0.09, strokeWidth: 0.7 }),
@@ -57,7 +61,8 @@ function lives(o: { ds: DS; lang: Lang; cube: (number | null)[][]; ids: string[]
 export default function RankingsView({ lang }: { lang: Lang }) {
   const t = tr(lang);
   const meta = useMeta();
-  const [ds, setDs] = useState<DS>('viirs');
+  const [ds, setDs] = useState<DS>(() => dsOf('viirs', urlEdition()));
+  useEffect(() => syncEdition(editionOf(ds)), [ds]);
   const [v, setV] = useState('ntl_pw_mean');
   const [year, setYear] = useState(2024);
   const [dept, setDept] = useState(0);
@@ -91,23 +96,26 @@ export default function RankingsView({ lang }: { lang: Lang }) {
   const shown = table.filter((r) => (!dept || r.u.d === dept) && (!q || r.u.n.toLowerCase().includes(q.toLowerCase())))
     .sort((a, b) => sort === 'name' ? a.u.n.localeCompare(b.u.n, lang) : sort === 'growth' ? ((b.g ?? -Infinity) - (a.g ?? -Infinity)) : ((a.rank ?? 1e9) - (b.rank ?? 1e9)));
   const hi = new Set(dept ? table.filter((r) => r.u.d === dept).map((r) => r.i) : []);
-  const eraLabels: [string, string] = lang === 'es'
-    ? (ds === 'viirs' ? ['Reconstruido desde DMSP', 'VIIRS'] : ['DMSP-OLS (corregido)', 'VIIRS convertido'])
-    : (ds === 'viirs' ? ['Reconstructed from DMSP', 'VIIRS'] : ['DMSP-OLS (corrected)', 'VIIRS converted']);
+  const eraLabels = ui(lang).era[ds] as unknown as [string, string];
   const A = data?.agg;
   const deptRows = A ? [...meta.depts.map((d) => ({ name: d.name, n: d.n, s: A.dept[String(d.code)] })), { name: 'Bolivia', n: 343, s: A.nat }] : [];
   const extra = ds === 'viirs' ? ['ntl_sum', 'ntl_sum_res'] : ['ntl_sum'];
+  const setEd = (e: Edition) => changeDs(dsOf(seriesOf(ds), e));
 
   return (
     <div>
       <PageHead eyebrow={t('Analyze', 'Analizar')} title={t('Rankings and distributions', 'Clasificaciones y distribuciones')}
-        lead={t('Every municipality ranked for one series, measure and year, and how the whole distribution moved. Ranks compare places within a year; growth is computed only within one era.',
-          'Todos los municipios clasificados para una serie, medida y año, y cómo se movió toda la distribución. Los puestos comparan lugares dentro de un año; el crecimiento se calcula solo dentro de una era.')}>
+        lead={isRH(ds)
+          ? t('Every municipality ranked for one series, measure and year, and how the whole distribution moved. Each reharmonized series is on one scale, so growth may run from 1993 (or 1992) to any year.',
+            'Todos los municipios clasificados para una serie, medida y año, y cómo se movió toda la distribución. Cada serie rearmonizada está en una sola escala, así que el crecimiento puede ir de 1993 (o 1992) a cualquier año.')
+          : t('Every municipality ranked for one series, measure and year, and how the whole distribution moved. Ranks compare places within a year; growth is computed only within one era.',
+            'Todos los municipios clasificados para una serie, medida y año, y cómo se movió toda la distribución. Los puestos comparan lugares dentro de un año; el crecimiento se calcula solo dentro de una era.')}>
         <SeriesSwitch ds={ds} set={changeDs} lang={lang} />
         <MeasureSelect measures={meta.measures} ds={ds} v={v} set={setV} lang={lang} />
         <YearSelect years={YEARS} y={year} set={setYear} lang={lang} />
         <DeptSelect meta={meta} d={dept} set={setDept} lang={lang} />
       </PageHead>
+      <div class="mb-4 flex flex-wrap items-end gap-x-4 gap-y-1.5"><EditionTabs ed={editionOf(ds)} set={setEd} lang={lang} /><EditionNote ed={editionOf(ds)} lang={lang} /></div>
       {!data ? <Loading lang={lang} /> : (
         <div class="grid gap-4">
           <Card title={t('343 lives', '343 vidas')} sub={`${m?.[lang].name} · ${t('every municipality, 1992–2024', 'todos los municipios, 1992–2024')}`}>
@@ -142,7 +150,7 @@ export default function RankingsView({ lang }: { lang: Lang }) {
                     </tr>))}</tbody>
                 </table>
               </div>
-              <p class="mt-2 text-[12px] text-ink-3">{t('Click a row to trace it in the charts. Growth is the change within the era of the selected year, from its first full year.', 'Haga clic en una fila para verla en los gráficos. El crecimiento es el cambio dentro de la era del año elegido, desde su primer año completo.')}</p>
+              <p class="mt-2 text-[12px] text-ink-3">{t(isRH(ds) ? 'Click a row to trace it in the charts. Growth runs from the first full year of the series to the selected year.' : 'Click a row to trace it in the charts. Growth is the change within the era of the selected year, from its first full year.', isRH(ds) ? 'Haga clic en una fila para verla en los gráficos. El crecimiento va del primer año completo de la serie al año elegido.' : 'Haga clic en una fila para verla en los gráficos. El crecimiento es el cambio dentro de la era del año elegido, desde su primer año completo.')}</p>
             </Card>
             <Card title={t('By department', 'Por departamento')} sub={`${year} · ${t('one dot per municipality, tick = median', 'un punto por municipio, marca = mediana')}`}>
               <PlotBox label={t('Municipalities by department', 'Municipios por departamento')} height={330} deps={[ds, v, year, sel, lang, data]}

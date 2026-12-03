@@ -1,7 +1,9 @@
 // Year timeline with the era rail. The same marks as the charts: the seam is a gap between the two
-// era segments, partial years are hollow, the January 2017 input step is a dotted tick.
+// era segments, partial years are hollow, the January 2017 input step is a dotted tick. In the
+// reharmonized panels the rail runs through the seam (a dashed joint marks the link) and the 2017
+// tick goes: the step is removed there.
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { SEAM, YEARS, isPartial, STEP_2017, eraOf, type DS } from '../lib/eras';
+import { SEAM, YEARS, isPartial, STEP_2017, eraOf, bridged, seriesOf, type DS } from '../lib/eras';
 import { t } from '../i18n/ui';
 import type { Lang } from '../lib/format';
 
@@ -21,6 +23,8 @@ export default function Timeline({ ds, lang, year, onYear, from, onFrom, mode, k
   const [banner, setBanner] = useState(false);
   const yr = useRef(year); yr.current = year;
   const [s0, s1] = SEAM[ds];
+  const br = bridged(ds);
+  const viirs = seriesOf(ds) === 'viirs';
 
   useEffect(() => {
     if (!playing) return;
@@ -56,6 +60,7 @@ export default function Timeline({ ds, lang, year, onYear, from, onFrom, mode, k
   const toggle = () => { if (!playing && year >= 2024) onYear(1992); setPlaying(!playing); };
   const eraNames = s.era[ds];
   const pos = (y: number) => ((y - 1992) + (y > s0 ? 0.6 : 0)) / (32.6) * 100; // a small gap at the seam
+  const banner_ = br ? s.rh.linkBanner : s.seamBanner;
   return (
     <div class="card px-4 pt-3 pb-3 select-none">
       <div class="flex items-center gap-3">
@@ -68,7 +73,7 @@ export default function Timeline({ ds, lang, year, onYear, from, onFrom, mode, k
         {mode !== 'level' && from !== null && from !== undefined && (
           <div class="text-[12px] text-ink-2 hidden sm:block">{s.from} <span class="text-ink font-semibold num">{from}</span> → {s.to} <span class="text-ink font-semibold num">{year}</span></div>
         )}
-        {banner && <div class="ml-auto chip !border-rose/60 !text-ink bg-rose/15 animate-pulse">{s.seamBanner}</div>}
+        {banner && <div class="ml-auto chip !border-rose/60 !text-ink bg-rose/15 animate-pulse">{banner_}</div>}
       </div>
       <div class="relative mt-2 h-[46px]" role="group" aria-label={s.year}>
         {/* ticks */}
@@ -79,22 +84,23 @@ export default function Timeline({ ds, lang, year, onYear, from, onFrom, mode, k
             <button key={y} class="absolute top-0 -translate-x-1/2 h-[26px] w-[14px] flex items-end justify-center group"
               style={{ left: `${pos(y)}%` }} aria-label={`${y}`} aria-pressed={sel}
               onClick={(e) => { if (mode !== 'level' && (e.shiftKey || e.altKey) && onFrom) onFrom(y); else onYear(y); }}
-              title={`${y}${partial ? ` · ${s.badge.partial}` : ''}${y === STEP_2017 ? ` · ${s.step2017}` : ''}`}>
+              title={`${y}${partial ? ` · ${s.badge.partial}` : ''}${y === STEP_2017 && !br ? ` · ${s.step2017}` : ''}`}>
               <span class={`block rounded-full transition-all ${sel ? 'w-[10px] h-[10px] bg-rose' : isFrom ? 'w-[9px] h-[9px] bg-ink' : partial ? 'w-[7px] h-[7px] border border-ink-2' : 'w-[5px] h-[5px] bg-ink-3 group-hover:bg-ink'}`} />
             </button>
           );
         })}
         {/* 2017 step */}
-        <span class="absolute top-[6px] h-[22px] border-l border-dotted border-ink-3/70" style={{ left: `${(pos(2016) + pos(2017)) / 2}%` }} title={s.step2017} />
-        {/* era rail */}
+        {!br && <span class="absolute top-[6px] h-[22px] border-l border-dotted border-ink-3/70" style={{ left: `${(pos(2016) + pos(2017)) / 2}%` }} title={s.step2017} />}
+        {/* era rail: two segments with a gap; joined by a dashed link where the eras are linked */}
         <div class="absolute left-0 right-0 top-[30px] h-[4px]">
-          <div class="absolute h-full rounded-full" style={{ left: `${pos(1992) - 0.8}%`, width: `${pos(s0) - pos(1992) + 1.6}%`, background: ds === 'viirs' ? 'rgba(217,138,38,.35)' : 'rgba(39,170,156,.55)' }} />
-          <div class="absolute h-full rounded-full" style={{ left: `${pos(s1) - 0.8}%`, width: `${pos(2024) - pos(s1) + 1.6}%`, background: ds === 'viirs' ? 'rgba(217,138,38,.9)' : 'rgba(39,170,156,.25)' }} />
+          <div class="absolute h-full rounded-full" style={{ left: `${pos(1992) - 0.8}%`, width: `${pos(s0) - pos(1992) + 1.6}%`, background: viirs ? 'rgba(217,138,38,.35)' : 'rgba(39,170,156,.55)' }} />
+          <div class="absolute h-full rounded-full" style={{ left: `${pos(s1) - 0.8}%`, width: `${pos(2024) - pos(s1) + 1.6}%`, background: viirs ? 'rgba(217,138,38,.9)' : 'rgba(39,170,156,.25)' }} />
+          {br && <span class="absolute top-[-3px] h-[10px] border-l-2 border-dashed border-ink-2" style={{ left: `${(pos(s0) + pos(s1)) / 2}%` }} title={s.rh.linkBanner} />}
         </div>
         <div class="absolute top-[36px] text-[10.5px] text-ink-3" style={{ left: `${pos(1992) - 0.8}%` }}>1992 · {eraNames[0]}</div>
         <div class="absolute top-[36px] text-[10.5px] text-ink-3 text-right" style={{ right: `${100 - pos(2024) - 0.8}%` }}>{eraNames[1]} · 2024</div>
       </div>
-      {mode !== 'level' && <p class="text-[11px] text-ink-3 mt-1">{lang === 'es' ? 'Clic = año final · Mayús+clic = año inicial (dentro de la misma era)' : 'Click = end year · Shift+click = start year (within one era)'}</p>}
+      {mode !== 'level' && <p class="text-[11px] text-ink-3 mt-1">{lang === 'es' ? `Clic = año final · Mayús+clic = año inicial${br ? '' : ' (dentro de la misma era)'}` : `Click = end year · Shift+click = start year${br ? '' : ' (within one era)'}`}</p>}
       <span class="sr-only">{eraOf(ds, year) === 1 ? eraNames[0] : eraNames[1]}</span>
     </div>
   );

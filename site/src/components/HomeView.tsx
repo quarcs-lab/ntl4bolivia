@@ -1,14 +1,17 @@
 // Home: a two-panel hero that plays 33 years of Bolivia at night (left, the satellite pixels;
-// right, the municipal values built from them), then four doors for four audiences.
+// right, the reharmonized municipal values built from them), how the seams were closed, then four
+// doors for four audiences.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { geoMercator, geoPath } from 'd3-geo';
 import { CanvasMap, geoms } from './MapView';
 import Search from './Search';
 import Timeline from './Timeline';
-import { dataUrl, loadCore, loadGeo, loadMeta, type Core, type Meta } from '../lib/data';
+import { dataUrl, loadCore, loadGeo, loadMeta, loadRH, type Core, type Meta, type RHSummary } from '../lib/data';
+import { PlotBox } from './charts';
+import { seamByFifth } from './rhCharts';
 import { seqScale } from '../lib/scales';
-import { NIGHT, SERIES, DARK0 } from '../lib/palette';
-import { eraOf, isPartial, type DS } from '../lib/eras';
+import { NIGHT, SERIES, DARK0, ORIGINAL } from '../lib/palette';
+import { eraOf, isPartial, seriesOf, editionDS, type DS } from '../lib/eras';
 import { stretchAt, stretchPos, type Stretch } from '../lib/imagery';
 import { link, linkQ } from '../lib/links';
 import type { Lang } from '../lib/format';
@@ -21,8 +24,7 @@ const CITIES: [string, number, number, 'start' | 'end'][] = [
   ['Sucre', -65.26, -19.03, 'start'], ['Oruro', -67.11, -17.97, 'end'], ['Potosí', -65.75, -19.58, 'end'],
   ['Tarija', -64.73, -21.53, 'start'], ['Trinidad', -64.90, -14.83, 'start'], ['Cobija', -68.77, -11.03, 'start'],
 ];
-const FOLDER: Record<DS, string> = { viirs: 'viirslike', dmsp: 'dmsplike' };
-const imgUrl = (ds: DS, f: string) => dataUrl('').replace(/app-data\/v1\/$/, `imagery/${FOLDER[ds]}/${f}`);
+const imgUrl = (ds: DS, f: string) => dataUrl('').replace(/app-data\/v1\/$/, `imagery/${seriesOf(ds) === 'viirs' ? 'viirslike' : 'dmsplike'}/${f}`);
 const PAD = 12; // the same inset as CanvasMap, so both panels frame Bolivia identically
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -113,7 +115,7 @@ function RasterPanel({ g, man, ds, year, label }: { g: ReturnType<typeof geoms>;
 
 function HeroStage({ lang }: { lang: Lang }) {
   const es = lang === 'es', s = t(lang);
-  const [ds, setDs] = useState<DS>('viirs');
+  const [ds, setDs] = useState<DS>('viirs_rh');
   const [meta, setMeta] = useState<Meta | null>(null);
   const [topo, setTopo] = useState<any>(null);
   const [core, setCore] = useState<Partial<Record<DS, Core>>>({});
@@ -144,17 +146,18 @@ function HeroStage({ lang }: { lang: Lang }) {
   }, [meta, C, ds, year]);
 
   const era = eraOf(ds, year);
-  const name = ds === 'viirs' ? 'VIIRS-like' : 'DMSP-like';
+  const viirs = seriesOf(ds) === 'viirs';
+  const name = viirs ? 'VIIRS-like' : 'DMSP-like';
   const st = man?.stretch ? stretchAt(man.stretch, year) : undefined;
   const tickPos = (v: number) => st ? stretchPos(st, v) : 0;
-  const pixel = ds === 'viirs' ? '~464 m' : '~928 m';
+  const pixel = viirs ? '~464 m' : '~928 m';
   const panel = 'relative h-[380px] sm:h-[460px] lg:h-[500px] rounded-3xl overflow-hidden border border-white/[.08] bg-night';
   const legendRow = 'mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 items-center text-[12px]';
   return (
     <div ref={stage} class="mt-10 grid gap-3">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="seg" role="group" aria-label={es ? 'Serie' : 'Series'}>
-          {(['viirs', 'dmsp'] as DS[]).map((d) => (
+          {editionDS('rh').map((d) => (
             <button aria-pressed={ds === d} onClick={() => setDs(d)}>
               <span class="inline-block w-2 h-2 rounded-full mr-1.5 align-middle" style={{ background: SERIES[d] }} />{s.ds[d]}
             </button>
@@ -166,7 +169,7 @@ function HeroStage({ lang }: { lang: Lang }) {
         <figure class="m-0 min-w-0">
           <figcaption class="mb-2 flex items-baseline gap-2"><span class="num text-[12px] text-ink-3">1</span>
             <span><span class="text-[15px] font-semibold">{es ? 'Lo que ve el satélite' : 'What the satellite sees'}</span>
-            <span class="block text-[12.5px] text-ink-3">{es ? `Compuesto anual ${name} · píxeles de ${pixel} · ${ds === 'viirs' ? 'radiancia' : 'números digitales'}` : `${name} annual composite · ${pixel} pixels · ${ds === 'viirs' ? 'radiance' : 'digital numbers'}`}</span></span>
+            <span class="block text-[12.5px] text-ink-3">{es ? `Compuesto anual ${name} · píxeles de ${pixel} · ${viirs ? 'radiancia' : 'números digitales'}` : `${name} annual composite · ${pixel} pixels · ${viirs ? 'radiance' : 'digital numbers'}`}</span></span>
           </figcaption>
           <div class={panel}>
             {g && <RasterPanel g={g} man={man} ds={ds} year={year}
@@ -175,7 +178,7 @@ function HeroStage({ lang }: { lang: Lang }) {
             {state === 'none' && <div class="absolute inset-0 grid place-items-center text-[13px] text-ink-3 px-6 text-center">{es ? 'Las imágenes satelitales no están disponibles en esta vista.' : 'The satellite images are not available in this view.'}</div>}
             <div class="absolute right-4 top-4 flex flex-col items-end gap-2 pointer-events-none">
               <div class="text-[44px] sm:text-[56px] font-semibold num leading-none tracking-tight">{year}</div>
-              <span class="chip bg-night/70 w-fit">{s.era[ds][era - 1]}{isPartial(ds, year) ? ` · ${s.badge.partial}` : ''}</span>
+              <span class="chip bg-night/70 w-fit">{s.era[seriesOf(ds)][era - 1]}{isPartial(ds, year) ? ` · ${s.badge.partial}` : ''}</span>
             </div>
           </div>
           {st && (
@@ -197,11 +200,12 @@ function HeroStage({ lang }: { lang: Lang }) {
         <figure class="m-0 min-w-0">
           <figcaption class="mb-2 flex items-baseline gap-2"><span class="num text-[12px] text-ink-3">2</span>
             <span><span class="text-[15px] font-semibold">{es ? 'Lo que registra el panel' : 'What the panel records'}</span>
-            <span class="block text-[12.5px] text-ink-3">{es ? '343 municipios · brillo donde vive la gente' : '343 municipalities · brightness where people live'}</span></span>
+            <span class="block text-[12.5px] text-ink-3">{es ? '343 municipios · brillo donde vive la gente · rearmonizado, una sola escala' : '343 municipalities · brightness where people live · reharmonized, one scale'}</span></span>
           </figcaption>
           <div class={panel}>
             {g && topo ? <CanvasMap topo={topo} g={g} level="mun" colors={colors} interactive={false} /> : <div class="w-full h-full animate-pulse bg-surface-1/40" />}
-            <div class="absolute right-4 top-4 pointer-events-none"><span class="chip bg-night/70 num">{year}</span></div>
+            <div class="absolute right-4 top-4 flex flex-col items-end gap-2 pointer-events-none"><span class="chip bg-night/70 num">{year}</span>
+              <span class="chip bg-night/70 w-fit">{s.era[ds][era - 1]}</span></div>
           </div>
           <div class={legendRow}>
             <div class="text-ink-2">{es ? 'Brillo donde vive la gente' : 'Brightness where people live'}<span class="block text-[10.5px] text-ink-3">{es ? 'escala log' : 'log scale'}</span></div>
@@ -209,6 +213,7 @@ function HeroStage({ lang }: { lang: Lang }) {
               <div class="flex h-[8px] rounded-sm overflow-hidden">{NIGHT.map((c) => <span class="flex-1" style={{ background: c }} />)}</div>
               <div class="flex justify-between items-center text-[10px] text-ink-3 mt-0.5"><span>{es ? 'tenue' : 'dim'}</span>
                 <span class="flex items-center gap-1 text-ink-2"><span class="w-2.5 h-2.5 rounded-[2px]" style={{ background: DARK0 }} />{s.legend.dark}</span>
+                <span class="flex items-center gap-1 text-ink-2"><span class="w-2.5 h-2.5 rounded-[2px] border border-white/10" style={{ background: 'repeating-linear-gradient(135deg, rgba(169,190,187,.55) 0 1px, #0e2125 1px 4px)' }} />{es ? 'sin valor' : 'no value'}</span>
                 <span>{es ? 'brillante' : 'bright'}</span></div>
             </div>
           </div>
@@ -216,8 +221,8 @@ function HeroStage({ lang }: { lang: Lang }) {
       </div>
       <Timeline ds={ds} lang={lang} year={year} onYear={setYear} mode="level" keyboard={false} loop playing={playing} onPlaying={setWant} />
       <p class="text-[13px] text-ink-3 max-w-[90ch]">{es
-        ? <>El panel 2 se calcula a partir del panel 1: la luz de cada píxel se promedia donde vive la gente de cada municipio.{st ? ` Se dibuja todo píxel con luz. La escala de color va de la luz más tenue al 5 % más brillante de cada era (en blanco), así que compare el brillo dentro de una era, no a través del cambio de fuente${st.lit != null ? `; el panel cuenta un píxel como iluminado sobre ${st.lit} nW` : ''}.` : ''} <a class="text-sand hover:underline" href={link('story', lang)}>Del píxel al panel →</a></>
-        : <>Panel 2 is computed from panel 1: each pixel's light is averaged over where people live in each municipality.{st ? ` Every pixel with light is drawn. The colour scale runs from the faintest light to the brightest 5 % of each era (white), so compare brightness within an era, not across the change of source${st.lit != null ? `; the panel counts a pixel as lit above ${st.lit} nW` : ''}.` : ''} <a class="text-sand hover:underline" href={link('story', lang)}>From pixel to panel →</a></>}</p>
+        ? <>El panel 2 se calcula a partir del panel 1: la luz de cada píxel se promedia donde vive la gente de cada municipio, y antes de la costura cada municipio pasa a la escala de la era posterior con su propio factor de enlace. Por eso sus colores se comparan de 1992 a 2024.{st ? ` El panel 1 muestra los píxeles tal como los registra la serie: su escala de color va de la luz más tenue al 5 % más brillante de cada era, así que ahí compare el brillo dentro de una era.` : ''} <a class="text-sand hover:underline" href={link('methods', lang)}>Cómo se rearmoniza →</a></>
+        : <>Panel 2 is computed from panel 1: each pixel's light is averaged over where people live in each municipality, and before the seam each municipality is put on the later era's scale by its own link factor. Its colours therefore compare from 1992 to 2024.{st ? ` Panel 1 shows the pixels as the series records them: its colour scale runs from the faintest light to the brightest 5 % of each era, so there compare brightness within an era.` : ''} <a class="text-sand hover:underline" href={link('methods', lang)}>How the reharmonization works →</a></>}</p>
     </div>
   );
 }
@@ -226,8 +231,8 @@ export default function HomeView({ lang }: { lang: Lang }) {
   const es = lang === 'es';
   const doors = [
     { k: es ? 'Investigación' : 'Research', h: es ? 'Paneles listos para analizar' : 'Analysis-ready panels',
-      p: es ? 'CSV y Stata, diccionario, libro de códigos, código de Earth Engine y de replicación.' : 'CSV and Stata, dictionary, codebook, Earth Engine and replication code.',
-      href: link('data', lang, 'viirs-like'), cta: es ? 'Descargar los datos' : 'Download the data' },
+      p: es ? 'CSV y Stata con intervalos del 95 %, diccionario, pruebas prerregistradas y un kit que replica todo con un comando.' : 'CSV and Stata with 95 % intervals, dictionary, pre-registered tests, and a kit that replicates everything with one command.',
+      href: link('data', lang, 'viirs-like-reharmonized'), cta: es ? 'Descargar los datos' : 'Download the data' },
     { k: es ? 'Políticas públicas' : 'Policy', h: es ? 'Una ficha por municipio' : 'A profile for every municipality',
       p: es ? 'Trayectorias, posición en su departamento, censos y el Atlas ODS, en una página.' : 'Trajectories, rank in the department, census and the SDG Atlas, on one page.',
       href: link('municipality', lang, '020101'), cta: es ? 'Ver La Paz' : 'See La Paz' },
@@ -239,11 +244,15 @@ export default function HomeView({ lang }: { lang: Lang }) {
       href: link('explore', lang), cta: es ? 'Abrir el mapa' : 'Open the map' },
   ];
   const series = [
-    { ds: 'viirs' as const, name: 'VIIRS-like', v: 'v3.1.1', src: 'Cheng et al. (2026)', unit: es ? 'radiancia, nW/cm²/sr' : 'radiance, nW/cm²/sr', grid: '~464 m', vars: 60,
-      seam: '2011 → 2012', best: es ? 'Niveles y crecimiento recientes con la resolución de VIIRS; 1992–2011 reconstruido desde DMSP.' : 'Recent levels and growth at VIIRS resolution; 1992–2011 reconstructed from DMSP.' },
-    { ds: 'dmsp' as const, name: 'DMSP-like', v: 'v1.0', src: 'Chiovelli et al. (2026)', unit: es ? 'números digitales (DN)' : 'digital numbers (DN)', grid: '~928 m', vars: 65,
-      seam: '2013 → 2014', best: es ? 'Crecimiento de largo plazo en la escala DMSP; 2014–2024 convertido desde VIIRS.' : 'Long-run growth on the DMSP scale; 2014–2024 converted from VIIRS.' },
+    { ds: 'viirs_rh' as const, name: 'VIIRS-like', v: 'v1.1', orig: 'v3.1.1', src: 'Cheng et al. (2026)', unit: es ? 'radiancia, nW/cm²/sr (escala VIIRS)' : 'radiance, nW/cm²/sr (VIIRS scale)', grid: '~464 m', vars: 40,
+      seam: es ? '2011 → 2012, enlazada' : '2011 → 2012, linked', slug: 'viirs-like-reharmonized',
+      best: es ? 'Niveles y crecimiento en la escala VIIRS, de 1992 a 2024. Antes de 2012 cada municipio lleva un intervalo del 95 %.' : 'Levels and growth on the VIIRS scale, 1992 to 2024. Before 2012 each municipality carries a 95 % interval.' },
+    { ds: 'dmsp_rh' as const, name: 'DMSP-like', v: 'v1.0', orig: 'v1.0', src: 'Chiovelli et al. (2026)', unit: es ? 'números digitales (escala derivada de VIIRS)' : 'digital numbers (VIIRS-derived scale)', grid: '~928 m', vars: 39,
+      seam: es ? '2013 → 2014, enlazada' : '2013 → 2014, linked', slug: 'dmsp-like-reharmonized',
+      best: es ? 'Crecimiento de largo plazo en la escala derivada de VIIRS, con 2009 reparado. Sin valor donde DMSP no vio luz.' : 'Long-run growth on the VIIRS-derived scale, with 2009 repaired. No value where DMSP saw no light.' },
   ];
+  const [rh, setRh] = useState<Record<string, RHSummary> | null>(null);
+  useEffect(() => { loadRH().then(setRh).catch(() => {}); }, []);
   return (
     <div>
       <section class="pt-10 lg:pt-14">
@@ -254,23 +263,59 @@ export default function HomeView({ lang }: { lang: Lang }) {
               {es ? <>Dónde se enciende Bolivia, <span class="text-sand">municipio por municipio</span></> : <>Where Bolivia lights up, <span class="text-sand">municipality by municipality</span></>}
             </h1>
             <dl class="mt-7 grid grid-cols-3 gap-4 max-w-[460px]">
-              {[[343, es ? 'municipios y TIOC' : 'municipalities & TIOCs'], [33, es ? 'años, 1992–2024' : 'years, 1992–2024'], [2, es ? 'series auditadas' : 'audited series']].map(([n, l]) => (
+              {[[343, es ? 'municipios y TIOC' : 'municipalities & TIOCs'], [33, es ? 'años en una escala' : 'years on one scale'], [2, es ? 'series rearmonizadas' : 'reharmonized series']].map(([n, l]) => (
                 <div><dt class="text-[30px] font-semibold num leading-none">{n}</dt><dd class="text-[12.5px] text-ink-3 mt-1.5">{l}</dd></div>
               ))}
             </dl>
           </div>
           <div>
             <p class="text-[17px] text-ink-2 max-w-[54ch] leading-relaxed">{es
-              ? 'Dos paneles auditados de luces nocturnas satelitales para 343 municipios y territorios indígenas, 33 años, ponderados por dónde vive la gente.'
-              : 'Two audited panels of satellite nighttime lights for 343 municipalities and indigenous territories, 33 years, weighted by where people live.'}</p>
+              ? 'Dos paneles rearmonizados de luces nocturnas satelitales para 343 municipios y territorios indígenas: cada uno pone sus dos eras de sensor en una sola escala, de 1992 a 2024, ponderado por dónde vive la gente.'
+              : 'Two reharmonized panels of satellite nighttime lights for 343 municipalities and indigenous territories: each puts its two sensor eras on one scale, 1992 to 2024, weighted by where people live.'}</p>
             <div class="mt-5 max-w-[440px]"><Search lang={lang} placeholder={es ? 'Busque su municipio: “Sucre”, “Riberalta”, “020101”…' : 'Find your municipality: “Sucre”, “Riberalta”, “020101”…'} /></div>
             <div class="mt-5 flex flex-wrap gap-3">
               <a class="btn btn-primary" href={link('explore', lang)}>{es ? 'Explorar el mapa' : 'Explore the map'} →</a>
-              <a class="btn" href={link('story', lang)}>{es ? 'Cómo se construye' : 'How it is built'}</a>
+              <a class="btn" href={link('methods', lang)}>{es ? 'Cómo se rearmoniza' : 'How it is reharmonized'}</a>
             </div>
           </div>
         </div>
         <HeroStage lang={lang} />
+      </section>
+
+      <section class="mt-20">
+        <div class="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-start">
+          <div>
+            <div class="eyebrow">{es ? 'Lo nuevo' : 'What is new'}</div>
+            <h2 class="mt-2 text-[24px] font-semibold tracking-tight">{es ? 'Una sola escala de 1992 a 2024' : 'One scale from 1992 to 2024'}</h2>
+            <p class="mt-3 text-[15px] text-ink-2 leading-relaxed">{es
+              ? 'Las dos series son productos globales que unen dos eras satelitales, calibradas y verificadas con datos de todo el mundo. En los municipios de Bolivia la unión no se sostiene: en el cambio de sensor los municipios más tenues saltan mucho más que en cualquier año ordinario, mientras el total nacional parece ordinario, y enero de 2017 trae un segundo salto. Los paneles rearmonizados lo corrigen para Bolivia: cada municipio se enlaza a través de la costura con su propio factor, con un intervalo del 95 %, y se quita el salto de 2017.'
+              : 'Both series are global products that join two satellite eras, calibrated and checked with data from around the world. In Bolivia\'s municipalities the join does not hold: at the change of sensor the dimmest municipalities jump far more than in any ordinary year, while the national total looks ordinary, and January 2017 brings a second step. The reharmonized panels correct this for Bolivia: each municipality is linked across the seam by its own factor, with a 95 % interval, and the 2017 step is removed.'}</p>
+            <p class="mt-3 text-[14px] text-ink-3">{es
+              ? 'Las pruebas y sus umbrales se fijaron antes de calcular cualquier valor rearmonizado. Lo que no pasa se informa igual.'
+              : 'The tests and their bars were fixed before any reharmonized value was computed. What fails is reported too.'}</p>
+            <div class="mt-5 flex flex-wrap gap-2">
+              <a class="btn btn-primary !py-1.5 text-[13px]" href={link('methods', lang)}>{es ? 'Métodos y pruebas' : 'Methods and tests'} →</a>
+              <a class="btn !py-1.5 text-[13px]" href={link('data', lang, 'replication')}>{es ? 'Kit de replicación' : 'Replication kit'}</a>
+              <a class="btn !py-1.5 text-[13px]" href={link('original', lang)}>{es ? 'Los paneles originales' : 'The original panels'}</a>
+            </div>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            {(['viirs_rh', 'dmsp_rh'] as const).map((d) => (
+              <div class="card p-4 min-w-0">
+                <h3 class="text-[14px] font-semibold flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style={{ background: SERIES[d] }} />{d === 'viirs_rh' ? 'VIIRS-like' : 'DMSP-like'}
+                  <span class="text-ink-3 font-normal">· {d === 'viirs_rh' ? '2011→2013' : '2013→2014'}</span></h3>
+                <p class="text-[12px] text-ink-3 mt-0.5">{es ? 'Cambio de la luz total en la costura, log' : 'Change in total light across the seam, log'}</p>
+                {rh ? <PlotBox label={es ? 'La costura por quinto de brillo' : 'The seam by brightness fifth'} height={230} deps={[rh, lang]}
+                  build={(w) => seamByFifth({ s: rh[d], m: 'sum', ds: d, lang, width: w, height: 230 })} /> : <div class="h-[230px] animate-pulse" />}
+              </div>
+            ))}
+            <div class="sm:col-span-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-ink-2 -mt-1">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border-2" style={{ borderColor: ORIGINAL }} />{es ? 'Publicado' : 'Published'}</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style={{ background: 'linear-gradient(90deg,#d98a26 50%,#27aa9c 50%)' }} />{es ? 'Rearmonizado' : 'Reharmonized'}</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-2.5 rounded-sm bg-white/10" />{es ? 'Rango de cambios ordinarios dentro de una era' : 'Range of ordinary changes within an era'}</span>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section class="mt-20">
@@ -290,24 +335,25 @@ export default function HomeView({ lang }: { lang: Lang }) {
       <section class="mt-20">
         <h2 class="text-[24px] font-semibold tracking-tight">{es ? 'Dos series, una pregunta' : 'Two series, one question'}</h2>
         <p class="mt-2 text-ink-2 max-w-[75ch]">{es
-          ? 'Ambas cubren 1992–2024 con las mismas 343 unidades y la misma ponderación por población. Difieren en el sensor de base y en la escala: compare su crecimiento y su orden, nunca sus niveles.'
-          : 'Both cover 1992–2024 with the same 343 units and the same population weighting. They differ in their base sensor and scale: compare their growth and ranks, never their levels.'}</p>
+          ? 'Ambas cubren 1992–2024 con las mismas 343 unidades y la misma ponderación por población, y cada una está en una sola escala. Difieren en el sensor de base y en la unidad de medida: compare su crecimiento y su orden, nunca sus niveles.'
+          : 'Both cover 1992–2024 with the same 343 units and the same population weighting, each on one scale. They differ in their base sensor and unit of measurement: compare their growth and ranks, never their levels.'}</p>
         <div class="mt-5 grid gap-4 md:grid-cols-2">
           {series.map((x) => (
             <div class="card p-6">
-              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full" style={{ background: SERIES[x.ds] }} /><h3 class="text-[20px] font-semibold">{x.name}</h3><span class="chip">{x.v}</span></div>
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full" style={{ background: SERIES[x.ds] }} /><h3 class="text-[20px] font-semibold">{x.name}</h3><span class="chip">{es ? 'rearmonizada' : 'reharmonized'} {x.v}</span></div>
               <p class="mt-1 text-[13px] text-ink-3">{es ? 'Fuente' : 'Source'}: {x.src}</p>
               <dl class="mt-4 grid grid-cols-2 gap-y-2 text-[13.5px]">
                 <dt class="text-ink-3">{es ? 'Unidad' : 'Unit'}</dt><dd>{x.unit}</dd>
                 <dt class="text-ink-3">{es ? 'Píxel' : 'Pixel'}</dt><dd>{x.grid}</dd>
                 <dt class="text-ink-3">{es ? 'Variables' : 'Variables'}</dt><dd class="num">{x.vars}</dd>
                 <dt class="text-ink-3">{es ? 'Cambio de fuente' : 'Source change'}</dt><dd class="num">{x.seam}</dd>
+                <dt class="text-ink-3">{es ? 'Parte de' : 'Built from'}</dt><dd><a class="underline decoration-white/20 hover:decoration-white" href={link('original', lang)}>{es ? 'panel original' : 'original panel'} {x.orig}</a></dd>
               </dl>
               <p class="mt-4 text-[14px] text-ink-2">{x.best}</p>
               <div class="mt-5 flex flex-wrap gap-2">
-                <a class="btn !py-1.5 text-[13px]" href={linkQ('explore', lang, x.ds === 'dmsp' ? 'ds=dmsp-like' : '')}>{es ? 'Explorar' : 'Explore'}</a>
-                <a class="btn !py-1.5 text-[13px]" href={link('data', lang, x.ds === 'viirs' ? 'viirs-like' : 'dmsp-like')}>{es ? 'Descargar' : 'Download'}</a>
-                <a class="btn !py-1.5 text-[13px]" href={link('docs', lang, `${x.ds === 'viirs' ? 'viirs-like' : 'dmsp-like'}/methods`)}>{es ? 'Métodos' : 'Methods'}</a>
+                <a class="btn !py-1.5 text-[13px]" href={linkQ('explore', lang, x.ds === 'dmsp_rh' ? 'ds=dmsp-like' : '')}>{es ? 'Explorar' : 'Explore'}</a>
+                <a class="btn !py-1.5 text-[13px]" href={link('data', lang, x.slug)}>{es ? 'Descargar' : 'Download'}</a>
+                <a class="btn !py-1.5 text-[13px]" href={link('docs', lang, `${x.slug}/methods`)}>{es ? 'Métodos' : 'Methods'}</a>
               </div>
             </div>
           ))}
@@ -320,7 +366,7 @@ export default function HomeView({ lang }: { lang: Lang }) {
           <div class="eyebrow !text-[#7fe3d6]">{es ? 'Pueden' : 'They can'}</div>
           <ul class="mt-3 grid gap-2 text-[14px] text-ink-2 list-disc pl-4">
             <li>{es ? 'Mostrar dónde hay luz eléctrica de noche y cómo se extiende.' : 'Show where there is electric light at night, and how it spreads.'}</li>
-            <li>{es ? 'Comparar el crecimiento entre municipios dentro de una misma era.' : 'Compare growth across municipalities within one era.'}</li>
+            <li>{es ? 'Comparar niveles y crecimiento de 1992 a 2024 dentro de cada serie rearmonizada, con su incertidumbre.' : 'Compare levels and growth from 1992 to 2024 within each reharmonized series, with their uncertainty.'}</li>
             <li>{es ? 'Medir el brillo donde vive la gente, no solo donde hay luz.' : 'Measure brightness where people live, not only where light is.'}</li>
           </ul>
         </div>
@@ -328,16 +374,16 @@ export default function HomeView({ lang }: { lang: Lang }) {
           <div class="eyebrow !text-[#f1dcae]">{es ? 'No pueden' : 'They cannot'}</div>
           <ul class="mt-3 grid gap-2 text-[14px] text-ink-2 list-disc pl-4">
             <li>{es ? 'Sustituir al PIB, al ingreso o a la pobreza: son un indicador indirecto.' : 'Stand in for GDP, income or poverty: they are a proxy.'}</li>
-            <li>{es ? 'Comparar niveles entre eras: el sensor cambia.' : 'Compare levels across eras: the sensor changes.'}</li>
+            <li>{es ? 'Comparar niveles entre las dos series: miden en unidades distintas. Ni dar nivel a un municipio que la fuente ve oscuro.' : 'Compare levels between the two series: they use different units. Nor give a level to a municipality the source sees as dark.'}</li>
             <li>{es ? 'Separar la luz de casas, minas, quemas de gas o carreteras.' : 'Tell apart light from homes, mines, gas flares or roads.'}</li>
           </ul>
         </div>
         <div class="card p-5">
           <div class="eyebrow">{es ? 'Cómo lo sabemos' : 'How we know'}</div>
           <p class="mt-3 text-[14px] text-ink-2">{es
-            ? 'Cada serie se contrasta con la electricidad y los bienes de los hogares en los censos, con el Atlas ODS de SDSN Bolivia y con el PIB departamental. Cada cifra publicada está registrada y verificada.'
-            : 'Each series is checked against census household electricity and assets, the SDSN Bolivia SDG Atlas and department GDP. Every published number is registered and verified.'}</p>
-          <a class="mt-4 inline-block text-[14px] text-sand hover:underline" href={link('docs', lang, 'viirs-like/quality')}>{es ? 'Calidad y limitaciones' : 'Quality and limitations'} →</a>
+            ? 'La rearmonización se prueba contra rangos fijados de antemano: la costura por quinto de brillo, el salto de 2017, la calibración de sus intervalos y el cambio de los censos. Los paneles originales se contrastan además con la electricidad y los bienes de los hogares, el Atlas ODS y el PIB departamental.'
+            : 'The reharmonization is tested against ranges fixed in advance: the seam by brightness fifth, the 2017 step, the calibration of its intervals and census change. The original panels are also checked against household electricity and assets, the SDG Atlas and department GDP.'}</p>
+          <a class="mt-4 inline-block text-[14px] text-sand hover:underline" href={link('methods', lang)}>{es ? 'Métodos y pruebas' : 'Methods and tests'} →</a>
         </div>
       </section>
     </div>

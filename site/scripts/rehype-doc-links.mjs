@@ -32,8 +32,12 @@ export default function rehypeDocLinks() {
   return (tree, file) => {
     const fm = file.data?.astro?.frontmatter;
     const reg = registry();
-    if (!reg || !fm?.dataset || !fm?.doc || !reg[fm.dataset]) return;
-    const ds = fm.dataset, other = ds === 'viirs-like' ? 'dmsp-like' : 'viirs-like';
+    // a reharmonized package's docs cite the published package they start from (its QUALITY L-codes,
+    // DECISIONS D-codes, variables): those mentions link to that package's docs
+    const ds = fm?.dataset?.replace(/-reharmonized$/, '');
+    if (!reg || !ds || !fm?.doc || !reg[ds]) return;
+    const rh = ds !== fm.dataset;
+    const other = ds === 'viirs-like' ? 'dmsp-like' : 'viirs-like';
     const href = (d, doc, hash) => `/docs/${d}/${doc}/#${hash}`;
 
     // which series does an ID at position i of this string belong to?
@@ -75,7 +79,7 @@ export default function rehypeDocLinks() {
         const own = reg[ds].ids[t];
         const names = first ? [...t.matchAll(/[a-z][a-z0-9_]*/g)].map((m) => m[0]) : [];
         const v = inDict && names.length && reg[ds].vars[names[0]];
-        const anchor = own && own.doc === fm.doc ? t : v && v.anchor === `var-${names[0]}` && first.children?.some((c) => c.tagName === 'code') ? v.anchor : null;
+        const anchor = rh ? null : own && own.doc === fm.doc ? t : v && v.anchor === `var-${names[0]}` && first.children?.some((c) => c.tagName === 'code') ? v.anchor : null;
         if (anchor && !used.has(anchor)) { used.add(anchor); node.properties.id = anchor; skipCell = first; }
       }
       const kids = [];

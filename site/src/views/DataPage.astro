@@ -3,11 +3,14 @@ import Base from '../layouts/Base.astro';
 import DataView from '../components/DataView';
 import { catalog } from '../server/load';
 import type { Lang } from '../lib/format';
-const { lang, ds } = Astro.props as { lang: Lang; ds: 'viirs-like' | 'dmsp-like' | 'shared' };
+const { lang, ds } = Astro.props as { lang: Lang; ds: 'viirs-like' | 'dmsp-like' | 'shared' | 'viirs-like-reharmonized' | 'dmsp-like-reharmonized' | 'replication' };
+const es = lang === 'es';
+const NAME: Record<string, string> = { 'viirs-like': es ? 'VIIRS-like original' : 'VIIRS-like, original', 'dmsp-like': es ? 'DMSP-like original' : 'DMSP-like, original', shared: es ? 'archivos comunes' : 'shared files',
+  'viirs-like-reharmonized': es ? 'VIIRS-like rearmonizado' : 'VIIRS-like, reharmonized', 'dmsp-like-reharmonized': es ? 'DMSP-like rearmonizado' : 'DMSP-like, reharmonized', replication: es ? 'kit de replicación' : 'replication kit' };
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const siteUrl = new URL(base, Astro.site ?? 'https://quarcs-lab.github.io').href;
 const files = catalog().files;
 ---
-<Base lang={lang} title={`${lang === 'es' ? 'Datos' : 'Data'}: ${ds === 'viirs-like' ? 'VIIRS-like' : ds === 'dmsp-like' ? 'DMSP-like' : lang === 'es' ? 'archivos comunes' : 'shared files'}`} active="data" wide>
+<Base lang={lang} title={`${es ? 'Datos' : 'Data'}: ${NAME[ds]}`} active="data" wide>
   <DataView client:load lang={lang} ds={ds} files={files} siteUrl={siteUrl} dataBase={`${base}data/`} />
 </Base>

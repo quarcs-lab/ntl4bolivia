@@ -6,7 +6,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import * as Plot from '@observablehq/plot';
 import { PlotBox } from './charts';
-import { useFiles, useMeta, tr, SeriesSwitch, MeasureSelect, Card, PageHead, Loading, spearman, rhoCI } from './analysis';
+import { useFiles, useMeta, tr, SeriesSwitch, MeasureSelect, Card, PageHead, Loading, spearman, rhoCI, OriginalBanner } from './analysis';
 import { YEARS, eraRange, isPartial, type DS } from '../lib/eras';
 import { INK, SERIES, ACCENT } from '../lib/palette';
 import { fmt, type Lang } from '../lib/format';
@@ -107,6 +107,7 @@ export default function ValidationView({ lang }: { lang: Lang }) {
 
   return (
     <div>
+      <OriginalBanner lang={lang} what={['This validation was computed on the original panels, as published. The reharmonized panels are checked against the census in their own tests.', 'Esta validación se calculó con los paneles originales, tal como se publicaron. Los paneles rearmonizados se comparan con el censo en sus propias pruebas.']} />
       <PageHead eyebrow={t('Analyze', 'Analizar')} title={t('Validation: lights are not GDP', 'Validación: las luces no son el PIB')}
         lead={t('Night lights measure light, not income. How far they track what is measured on the ground (population, electricity, household assets, the SDSN municipal Atlas, department GDP) decides what each series can be used for.',
           'Las luces nocturnas miden luz, no ingreso. Cuánto siguen a lo que se mide en terreno (población, electricidad, bienes de los hogares, el Atlas municipal de SDSN, el PIB departamental) decide para qué sirve cada serie.')}>

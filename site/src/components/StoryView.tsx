@@ -229,6 +229,8 @@ export default function StoryView({ lang, n }: { lang: Lang; n: StoryNumbers }) 
         <div class="eyebrow">{es ? 'Aprender · 6 minutos' : 'Learn · 6 minutes'}</div>
         <h1 class="mt-3 text-[38px] sm:text-[48px] font-semibold tracking-tight leading-[1.08]">{es ? 'Del píxel satelital al panel municipal' : 'From satellite pixel to municipal panel'}</h1>
         <p class="mt-4 text-[17px] text-ink-2">{es ? `Cómo se construye una cifra: ${n.name}, ${n.year}. Desplácese hacia abajo.` : `How one number is built: ${n.name}, ${n.year}. Scroll down.`}</p>
+        <p class="mt-3 text-[14px] text-ink-3">{es ? 'Así se construye el panel VIIRS-like original. El panel rearmonizado parte de él: corrige la era VIIRS y enlaza los años anteriores a 2012 con un factor por municipio.' : 'This is how the original VIIRS-like panel is built. The reharmonized panel starts from it: it corrects the VIIRS era and links the years before 2012 by one factor per municipality.'}{' '}
+          <a class="text-sand hover:underline" href={link('methods', lang)}>{es ? 'Métodos' : 'Methods'}</a></p>
       </header>
       <div class="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <div class="order-2 lg:order-1">

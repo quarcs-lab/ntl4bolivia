@@ -5,7 +5,7 @@ import { useMemo, useState } from 'preact/hooks';
 import * as Plot from '@observablehq/plot';
 import MapView from './MapView';
 import { PlotBox } from './charts';
-import { useFiles, useMeta, tr, SeriesSwitch, Card, PageHead, Loading, Th } from './analysis';
+import { useFiles, useMeta, tr, SeriesSwitch, Card, PageHead, Loading, Th, OriginalBanner } from './analysis';
 import { eraOf, SEAM, STEP_2017, YEARS, type DS } from '../lib/eras';
 import { INK, NIGHT, DARK0, SERIES, ACCENT } from '../lib/palette';
 import { fmt, type Lang } from '../lib/format';
@@ -68,6 +68,7 @@ export default function AnomaliesView({ lang }: { lang: Lang }) {
 
   return (
     <div>
+      <OriginalBanner lang={lang} what={['The anomaly screen was run on the original panels, within each era.', 'La búsqueda de anomalías se hizo con los paneles originales, dentro de cada era.']} />
       <PageHead eyebrow={t('Analyze', 'Analizar')} title={t('Anomalies: statistical leads, not events', 'Anomalías: pistas estadísticas, no eventos')}
         lead={t('Each series was screened unit by unit for spikes, dips, level shifts, trend changes and spatial outliers. A flag is a place and year worth a closer look, not a finding: check it against local knowledge and the imagery before reading anything into it.',
           'Cada serie se revisó unidad por unidad buscando picos, caídas, cambios de nivel, cambios de tendencia y atípicos espaciales. Una señal es un lugar y año que vale la pena mirar, no un hallazgo: contrástela con el conocimiento local y las imágenes antes de interpretarla.')}>

@@ -1,9 +1,11 @@
 // Observable Plot charts, drawn the NTL4Bolivia way: era bands on every time axis, lines broken
 // at the seam (z includes the era), hollow markers for partial years, a dotted rule at the
 // January 2017 input step, hairline grid, text in text inks, a pointer tooltip on every chart.
+// In the reharmonized panels the eras are linked: lines run through the seam (marked as the place
+// where the link applies), the 2017 rule goes, and a series can carry its 95 % interval.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import * as Plot from '@observablehq/plot';
-import { eraOf, isPartial, SEAM, STEP_2017, type DS } from '../lib/eras';
+import { bridged, eraOf, isPartial, SEAM, STEP_2017, type DS } from '../lib/eras';
 import { ACCENT, INK } from '../lib/palette';
 import { fmt, type Lang } from '../lib/format';
 
@@ -30,18 +32,28 @@ export function PlotBox({ build, deps, height = 280, label }: { build: (w: numbe
 const base = (w: number, h: number) => ({ width: w, height: h, style: { background: 'transparent', color: INK[2], fontSize: '11px', overflow: 'visible' } });
 const tipStyle = { fill: '#122b30', stroke: 'rgba(255,255,255,.18)', textPadding: 8 } as const;
 
-export type Series = { id: string; label: string; color: string; values: (number | null)[]; width?: number; dash?: string; dots?: boolean; label2?: string };
+export type Series = { id: string; label: string; color: string; values: (number | null)[]; width?: number; dash?: string; dots?: boolean; label2?: string;
+  /** 95 % bounds (reharmonized panels); drawn as a band where they differ from the value. */
+  lo?: (number | null)[]; hi?: (number | null)[];
+  /** Draw this series broken at the seam even in a bridged chart (an original panel next to a reharmonized one). */
+  breakAtSeam?: boolean };
 export type Band = { year: number; p10: number | null; p25: number | null; p50: number | null; p75: number | null; p90: number | null };
 
 /** Trajectories over 1992–2024 with the era system. */
 export function trajectory(o: { ds: DS; lang: Lang; years: number[]; series: Series[]; bands?: Band[] | null; bandColor?: string; log: boolean;
   width: number; height?: number; unit?: string; eraLabels: [string, string]; stepLabel: string; yLabel?: string; showMedian?: boolean }) {
   const { ds, years, log } = o;
-  const rows = o.series.flatMap((s) => s.values.map((v, j) => ({ id: s.id, label: s.label, color: s.color, year: years[j], v, era: eraOf(ds, years[j]), partial: isPartial(ds, years[j]) })))
-    .filter((r) => r.v !== null && r.v !== undefined && Number.isFinite(r.v) && (!log || r.v > 0));
+  const br = bridged(ds);
+  const zOf = (y: number, s?: Series) => (br && !s?.breakAtSeam ? 1 : eraOf(ds, y));
+  const ok = (v: number | null | undefined): v is number => v !== null && v !== undefined && Number.isFinite(v) && (!log || v > 0);
+  const rows = o.series.flatMap((s) => s.values.map((v, j) => ({ id: s.id, label: s.label, color: s.color, year: years[j], v, era: zOf(years[j], s), partial: isPartial(ds, years[j]),
+    lo: s.lo?.[j] ?? null, hi: s.hi?.[j] ?? null })))
+    .filter((r) => ok(r.v));
   if (!rows.length) return null;
   let lo = Math.min(...rows.map((r) => r.v as number)), hi = Math.max(...rows.map((r) => r.v as number));
-  const bandRows = (o.bands || []).map((b) => ({ ...b, era: eraOf(ds, b.year) }));
+  const ivl = rows.filter((r) => ok(r.lo) && ok(r.hi) && (r.lo !== r.v || r.hi !== r.v));
+  for (const r of ivl) { hi = Math.max(hi, r.hi as number); lo = Math.min(lo, r.lo as number); }
+  const bandRows = (o.bands || []).map((b) => ({ ...b, era: zOf(b.year) }));
   if (bandRows.length) { for (const b of bandRows) { if (b.p90 !== null) hi = Math.max(hi, b.p90); if (b.p10 !== null && (!log || b.p10 > 0)) lo = Math.min(lo, b.p10); } }
   if (log) lo = Math.max(lo, hi / 2000); // keep three to four decades: the bands' dark tail is clipped, not the series
   const narrow = o.width < 560;
@@ -49,19 +61,28 @@ export function trajectory(o: { ds: DS; lang: Lang; years: number[]; series: Ser
   const [s0, s1] = SEAM[ds];
   const fmtV = (v: number) => fmt(v, o.lang, o.unit);
   const last = o.series.map((s) => { const r = rows.filter((q) => q.id === s.id); return r[r.length - 1]; }).filter(Boolean);
+  // On a narrow chart each era label wraps to its era's width (about 5.8 px a character at 10.5 px), and the top margin grows to fit.
+  const plotW = o.width - 46 - (narrow ? 14 : 110);
+  const eraPx = [(s0 + 0.5 - 1991.5) / 33 * plotW, (2024.5 - (s1 - 0.5)) / 33 * plotW];
+  const eraLines = narrow ? Math.max(...o.eraLabels.map((t, k) => Math.ceil((t.length * 5.8) / Math.max(eraPx[k] - 6, 40)))) : 1;
   return Plot.plot({
     ...base(o.width, o.height ?? 280),
-    marginLeft: 46, marginRight: narrow ? 14 : 110, marginTop: 22, marginBottom: 28,
+    marginLeft: 46, marginRight: narrow ? 14 : 110, marginTop: 22 + (eraLines - 1) * 12, marginBottom: 28,
     x: { domain: [1991.5, 2024.5], ticks: narrow ? [1992, 2000, 2008, 2016, 2024] : [1992, 1996, 2000, 2004, 2008, 2012, 2016, 2020, 2024], tickFormat: 'd', label: null, tickSize: 0 },
     y: { type: log ? 'log' : 'linear', domain: log ? [lo * 0.9, hi * 1.1] : [Math.min(0, lo), hi * 1.05], grid: true, nice: !log, label: o.yLabel ?? null,
       tickFormat: (v: number) => fmt(v, o.lang), ticks: log ? 5 : 5, tickSize: 0 },
     marks: [
       Plot.rect([{ x1: 1991.5, x2: s0 + 0.5 }], { x1: 'x1', x2: 'x2', fill: 'rgba(255,255,255,0.035)' }),
-      Plot.text([{ x: (1991.5 + s0 + 0.5) / 2, t: o.eraLabels[0] }, { x: (s1 - 0.5 + 2024.5) / 2, t: o.eraLabels[1] }],
-        { x: 'x', text: 't', frameAnchor: 'top', dy: -14, fill: INK[3], fontSize: 10.5 }),
-      Plot.ruleX([s0 + 0.5], { stroke: 'rgba(242,247,246,.32)' }),
-      Plot.ruleX([STEP_2017 - 0.5], { stroke: 'rgba(242,247,246,.32)', strokeDasharray: '1.5,3' }),
-      Plot.text([{ x: STEP_2017 - 0.5 }], { x: 'x', text: () => '2017', frameAnchor: 'bottom', dy: -4, dx: 3, textAnchor: 'start', fill: INK[3], fontSize: 9.5 }),
+      ...[0, 1].map((k) => Plot.text([{ x: k === 0 ? (1991.5 + s0 + 0.5) / 2 : (s1 - 0.5 + 2024.5) / 2, t: o.eraLabels[k] }],
+        { x: 'x', text: 't', frameAnchor: 'top', lineAnchor: 'bottom', dy: -4, fill: INK[3], fontSize: 10.5,
+          ...(narrow ? { lineWidth: Math.max(eraPx[k] - 6, 40) / 10.5 } : {}) })),
+      Plot.ruleX([s0 + 0.5], { stroke: 'rgba(242,247,246,.32)', ...(br ? { strokeDasharray: '5,3' } : {}) }),
+      ...(br ? [] : [
+        Plot.ruleX([STEP_2017 - 0.5], { stroke: 'rgba(242,247,246,.32)', strokeDasharray: '1.5,3' }),
+        Plot.text([{ x: STEP_2017 - 0.5 }], { x: 'x', text: () => '2017', frameAnchor: 'bottom', dy: -4, dx: 3, textAnchor: 'start', fill: INK[3], fontSize: 9.5 })]),
+      // the 95 % interval of each series that has one (reharmonized: before the seam)
+      ...o.series.filter((s) => s.lo && s.hi).map((s) => Plot.areaY(ivl.filter((r) => r.id === s.id), { x: 'year', y1: (d) => clampLo(d.lo), y2: 'hi', z: 'era',
+        fill: s.color, fillOpacity: 0.2, curve: 'linear' })),
       ...(bandRows.length ? [
         Plot.areaY(bandRows, { x: 'year', y1: (d) => clampLo(d.p10), y2: (d) => clampLo(d.p90), z: 'era', fill: o.bandColor ?? INK[3], fillOpacity: 0.11, curve: 'linear' }),
         Plot.areaY(bandRows, { x: 'year', y1: (d) => clampLo(d.p25), y2: (d) => clampLo(d.p75), z: 'era', fill: o.bandColor ?? INK[3], fillOpacity: 0.17, curve: 'linear' }),
@@ -75,7 +96,7 @@ export function trajectory(o: { ds: DS; lang: Lang; years: number[]; series: Ser
       ...(narrow ? [] : labelMarks(last, log, log ? [lo * 0.9, hi * 1.1] : [Math.min(0, lo), hi * 1.05], (o.height ?? 280) - 50)),
       Plot.ruleX(rows, Plot.pointerX({ x: 'year', stroke: 'rgba(242,247,246,.28)' })),
       Plot.tip(rows, Plot.pointerX({ x: 'year', y: 'v', ...tipStyle,
-        title: (d) => `${d.label}\n${d.year}${d.partial ? ' (partial)' : ''} · ${fmtV(d.v)}` })),
+        title: (d) => `${d.label}\n${d.year}${d.partial ? ' (partial)' : ''} · ${fmtV(d.v)}${d.lo !== null && d.hi !== null && (d.lo !== d.v || d.hi !== d.v) ? `\n95 %: ${fmt(d.lo, o.lang)} – ${fmt(d.hi, o.lang)}` : ''}` })),
     ],
   });
 }

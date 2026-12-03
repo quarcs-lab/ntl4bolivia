@@ -9,13 +9,15 @@ import rehypeDocLinks from './scripts/rehype-doc-links.mjs';
 
 const BASE = process.env.SITE_BASE || '/';
 
-/** Root-relative links in the rendered pipeline docs (/docs/…, /data/…) get the site's base path. */
+/** Root-relative links and images in the rendered pipeline docs (/docs/…, /data/…) get the site's base path. */
 function rehypeBaseLinks() {
   const prefix = BASE.replace(/\/$/, '');
+  const rooted = (v) => typeof v === 'string' && v.startsWith('/') && !v.startsWith('//');
   const walk = (node) => {
-    if (node.type === 'element' && node.tagName === 'a' && typeof node.properties?.href === 'string'
-        && node.properties.href.startsWith('/') && !node.properties.href.startsWith('//')) {
-      node.properties.href = prefix + node.properties.href;
+    if (node.type === 'element' && node.tagName === 'a' && rooted(node.properties?.href)) node.properties.href = prefix + node.properties.href;
+    if (node.type === 'element' && node.tagName === 'img' && rooted(node.properties?.src)) {
+      node.properties.src = prefix + node.properties.src;
+      node.properties.loading = 'lazy';
     }
     (node.children || []).forEach(walk);
   };

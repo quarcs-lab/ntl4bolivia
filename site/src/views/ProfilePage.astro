@@ -4,14 +4,15 @@ import ProfileView from '../components/ProfileView';
 import { buildProfile } from '../lib/profile';
 import * as L from '../server/load';
 import type { Lang } from '../lib/format';
+import { ALL_DS } from '../lib/eras';
 const { lang, id } = Astro.props as { lang: Lang; id: string };
 const meta = L.meta();
-const p = buildProfile(id, meta, { viirs: L.core('viirs'), dmsp: L.core('dmsp') }, { viirs: L.agg('viirs'), dmsp: L.agg('dmsp') }, L.unitFile(id), L.topo());
+const p = buildProfile(id, meta, Object.fromEntries(ALL_DS.map((d) => [d, L.core(d)])), Object.fromEntries(ALL_DS.map((d) => [d, L.agg(d)])), L.unitFile(id), L.topo());
 const es = lang === 'es';
-const v = p.per.viirs.series.ntl_pw_mean[32];
+const v = p.per.viirs_rh.series.ntl_pw_mean[32];
 const desc = es
-  ? `${p.unit.n} (${p.deptName}): luces nocturnas 1992–2024, brillo donde vive la gente ${v?.toFixed(1)} nW en 2024, puesto ${p.per.viirs.rank[32]} de 343.`
-  : `${p.unit.n} (${p.deptName}): nighttime lights 1992–2024, brightness where people live ${v?.toFixed(1)} nW in 2024, rank ${p.per.viirs.rank[32]} of 343.`;
+  ? `${p.unit.n} (${p.deptName}): luces nocturnas rearmonizadas 1992–2024, brillo donde vive la gente ${v?.toFixed(1)} nW en 2024, puesto ${p.per.viirs_rh.rank[32]} de 343.`
+  : `${p.unit.n} (${p.deptName}): reharmonized nighttime lights 1992–2024, brightness where people live ${v?.toFixed(1)} nW in 2024, rank ${p.per.viirs_rh.rank[32]} of 343.`;
 ---
 <Base lang={lang} title={`${p.unit.n} (${p.deptName})`} description={desc} active="municipality">
   <ProfileView client:load lang={lang} pjson={JSON.stringify(p)} measures={meta.measures} unitsText={meta.units_text} />

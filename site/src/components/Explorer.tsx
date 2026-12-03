@@ -1,14 +1,16 @@
 // The explorer: one map, one year, one measure, one dataset at a time; everything else follows.
+// The reharmonized panels are the default; the original panels sit behind a tab (?ed=orig).
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import MapView, { type Level } from './MapView';
 import Timeline from './Timeline';
 import Search from './Search';
 import { PlotBox, trajectory, rankBars, deptStrip, type Series } from './charts';
 import { loadAgg, loadCore, loadGeo, loadMeta, loadVar, dataUrl, unitUnits, type Agg, type Core, type Meta, type Measure } from '../lib/data';
-import { badges, changeWindow, crossesStep, eraOf, isPartial, sameEra, defaultWindow, SEAM, type DS } from '../lib/eras';
+import { badges, changeWindow, crossesStep, eraOf, isPartial, sameEra, defaultWindow, SEAM, seriesOf, editionOf, dsOf, isRH, type DS, type Edition } from '../lib/eras';
+import { EditionTabs, EditionNote } from './analysis';
 import { stretchAt, stretchPos, type FrameStretch } from '../lib/imagery';
 import { seqScale, changeColor, logChange, CHANGE_BREAKS, type ClassScale } from '../lib/scales';
-import { NIGHT, DIVERGING, DARK0, SERIES, COMPARE, INK, ACCENT } from '../lib/palette';
+import { NIGHT, DIVERGING, DARK0, SERIES, COMPARE, INK, ACCENT, ORIGINAL } from '../lib/palette';
 import { bands, ranks, finite } from '../lib/stats';
 import { fmt, signedPct, int, type Lang } from '../lib/format';
 import { link } from '../lib/links';
@@ -16,11 +18,13 @@ import { t } from '../i18n/ui';
 
 type Mode = 'level' | 'change' | 'swipe';
 type State = { ds: DS; v: string; year: number; level: Level; mode: Mode; y0: number; unit: string | null; cmp: string[]; adv: boolean };
-const DEFAULT: State = { ds: 'viirs', v: 'ntl_pw_mean', year: 2024, level: 'mun', mode: 'level', y0: 2013, unit: '020101', cmp: [], adv: false };
+const DEFAULT: State = { ds: 'viirs_rh', v: 'ntl_pw_mean', year: 2024, level: 'mun', mode: 'level', y0: 1993, unit: '020101', cmp: [], adv: false };
+const imageryFolder = (ds: DS) => (seriesOf(ds) === 'viirs' ? 'viirslike' : 'dmsplike');
 
 function readUrl(): Partial<State> {
   const q = new URLSearchParams(location.search), o: Partial<State> = {};
-  const ds = q.get('ds'); if (ds === 'dmsp-like' || ds === 'dmsp') o.ds = 'dmsp';
+  const ds = q.get('ds'), ed: Edition = q.get('ed') === 'orig' ? 'orig' : 'rh';
+  o.ds = dsOf(ds === 'dmsp-like' || ds === 'dmsp' ? 'dmsp' : 'viirs', ed);
   if (q.get('var')) o.v = q.get('var')!;
   const y = +q.get('year')!; if (y >= 1992 && y <= 2024) o.year = y;
   const lv = q.get('level'); if (lv === 'dept' || lv === 'nat') o.level = lv;
@@ -33,7 +37,8 @@ function readUrl(): Partial<State> {
 }
 function writeUrl(s: State) {
   const q = new URLSearchParams();
-  if (s.ds !== DEFAULT.ds) q.set('ds', 'dmsp-like');
+  if (seriesOf(s.ds) === 'dmsp') q.set('ds', 'dmsp-like');
+  if (!isRH(s.ds)) q.set('ed', 'orig');
   if (s.v !== DEFAULT.v) q.set('var', s.v);
   if (s.year !== DEFAULT.year) q.set('year', String(s.year));
   if (s.level !== 'mun') q.set('level', s.level);
@@ -64,15 +69,23 @@ export default function Explorer({ lang, urlState = true }: { lang: Lang; urlSta
   const [tableView, setTableView] = useState(false);
   const [imgManifest, setImgManifest] = useState<any>(null);
   const [imgOn, setImgOn] = useState(false);
+  const [showOrig, setShowOrig] = useState(false);
 
   useEffect(() => { Promise.all([loadMeta(), loadGeo()]).then(([m, g]) => { setMeta(m); setTopo(g); }).catch((e) => setErr(String(e))); }, []);
   useEffect(() => {
     if (!core[st.ds]) loadCore(st.ds).then((c) => setCore((o) => ({ ...o, [st.ds]: c }))).catch((e) => setErr(String(e)));
     if (!agg[st.ds]) loadAgg(st.ds).then((a) => setAgg((o) => ({ ...o, [st.ds]: a }))).catch(() => {});
     setImgManifest(null);
-    fetch(dataUrl('').replace(/app-data\/v1\/$/, `imagery/${st.ds === 'viirs' ? 'viirslike' : 'dmsplike'}/manifest.json`))
+    fetch(dataUrl('').replace(/app-data\/v1\/$/, `imagery/${imageryFolder(st.ds)}/manifest.json`))
       .then((r) => (r.ok ? r.json() : null)).then(setImgManifest).catch(() => setImgManifest(null));
   }, [st.ds]);
+  // the original panel of the same series, drawn next to the reharmonized trajectory on request
+  const origDs = dsOf(seriesOf(st.ds), 'orig');
+  useEffect(() => {
+    if (!showOrig || !isRH(st.ds)) return;
+    if (!core[origDs]) loadCore(origDs).then((c) => setCore((o) => ({ ...o, [origDs]: c }))).catch(() => {});
+    if (!agg[origDs]) loadAgg(origDs).then((a) => setAgg((o) => ({ ...o, [origDs]: a }))).catch(() => {});
+  }, [showOrig, st.ds]);
   useEffect(() => { if (urlState) writeUrl(st); }, [st]);
 
   const C = core[st.ds], A = agg[st.ds];
@@ -142,7 +155,7 @@ export default function Explorer({ lang, urlState = true }: { lang: Lang; urlSta
   };
 
   // municipal distribution bands for this dataset × measure
-  const bandRows = useMemo(() => (cube && meta ? bands(cube, meta.years) : null), [cube, meta]);
+  const bandRows = useMemo(() => (cube && meta ? bands(cube, meta.years, isRH(st.ds)) : null), [cube, meta, st.ds]);
 
   // ---- readout
   const sel = level === 'mun' && st.unit && idx[st.unit] !== undefined ? meta!.units[idx[st.unit]] : null;
@@ -158,12 +171,24 @@ export default function Explorer({ lang, urlState = true }: { lang: Lang; urlSta
   }, [sel, yearCol, meta]);
   const [w0, w1] = st.mode === 'level' ? defaultWindow(st.ds, st.year) : [st.y0, st.year];
   const chg = selId ? logChange(valueOf(selId, w0), valueOf(selId, w1), epsCh) : null;
+  // reharmonized: the 95 % interval of the value (before the seam) and the unit's link
+  const rh = isRH(st.ds);
+  const boundOf = (b: 'lo' | 'hi', id: string, y: number) => {
+    const j = y - 1992;
+    if (level === 'mun') { const i = idx[id]; return i === undefined ? null : C?.[b]?.[st.v]?.[i]?.[j] ?? null; }
+    if (level === 'dept') return A?.[b]?.dept[String(deptCodeByName[id] ?? id)]?.[st.v]?.[j] ?? null;
+    return A?.[b]?.nat[st.v]?.[j] ?? null;
+  };
+  const ivl = rh && selId && curated && st.mode !== 'change' ? [boundOf('lo', selId, st.year), boundOf('hi', selId, st.year)] as const : null;
+  const showIvl = !!ivl && ivl[0] !== null && ivl[1] !== null && (ivl[0] !== curV || ivl[1] !== curV);
+  const linkRow = rh && sel && curated && C?.link ? C.link[st.v === 'ntl_pw_mean' ? 'pw' : 'sum'][idx[sel.i]] : null;
 
   // ---- caveats: one line, the rest behind "+n"
   const caveats: { text: string; q?: string }[] = [];
   if (st.mode !== 'level' && !sameEra(st.ds, st.y0, st.year)) caveats.push({ text: s.crossEra });
   if (isPartial(st.ds, st.year) || (st.mode !== 'level' && isPartial(st.ds, st.y0))) caveats.push({ text: s.partialNote });
-  if (st.mode !== 'level' && crossesStep(st.y0, st.year)) caveats.push({ text: s.crossStep, q: st.ds === 'viirs' ? 'L25' : 'L02' });
+  if (st.mode !== 'level' && crossesStep(st.y0, st.year, st.ds)) caveats.push({ text: s.crossStep, q: seriesOf(st.ds) === 'viirs' ? 'L25' : 'L02' });
+  if (rh && selId && curated && (curV === null || curV === undefined)) caveats.unshift({ text: s.rh.missing });
   if (sel && sel.area < 50) caveats.push({ text: lang === 'es' ? `Unidad pequeña (${fmt(sel.area, lang)} km²): pocos píxeles; lea los cambios con cuidado.` : `Small unit (${fmt(sel.area, lang)} km²): few pixels; read changes with care.` });
   if (m) caveats.push({ text: m[lang].caveat, q: m.quality[st.ds] });
 
@@ -173,18 +198,27 @@ export default function Explorer({ lang, urlState = true }: { lang: Lang; urlSta
     const out: Series[] = [];
     if (level === 'mun') {
       if (sel) {
-        out.push({ id: sel.i, label: sel.n, color: ACCENT, values: cube[idx[sel.i]], width: 2.4, dots: true });
+        out.push({ id: sel.i, label: sel.n, color: ACCENT, values: cube[idx[sel.i]], width: 2.4, dots: true,
+          ...(rh && C?.lo?.[st.v] ? { lo: C.lo[st.v][idx[sel.i]], hi: C.hi![st.v][idx[sel.i]] } : {}) });
+        if (rh && showOrig && core[origDs]?.data[st.v])
+          out.push({ id: 'orig', label: `${sel.n} · ${s.rh.orig}`, color: ORIGINAL, values: core[origDs]!.data[st.v][idx[sel.i]], width: 1.5, dash: '4,3', breakAtSeam: true });
         if (A?.dept[String(sel.d)]?.[st.v] && m?.unit === 'bright')
           out.push({ id: 'dept', label: `${deptNames[sel.d]} (${lang === 'es' ? 'departamento' : 'department'})`, color: INK[2], values: A.dept[String(sel.d)][st.v], width: 1.4, dash: '1.5,2.5' });
       }
       st.cmp.forEach((c, k) => { const i = idx[c]; if (i !== undefined) out.push({ id: c, label: meta.units[i].n, color: COMPARE[(k + 1) % COMPARE.length], values: cube[i], width: 1.8 }); });
     } else if (level === 'dept' && A) {
       const code = deptCodeByName[selId!];
-      if (code !== undefined) out.push({ id: 'd', label: selId!, color: ACCENT, values: A.dept[String(code)][st.v], width: 2.4, dots: true });
+      if (code !== undefined) out.push({ id: 'd', label: selId!, color: ACCENT, values: A.dept[String(code)][st.v], width: 2.4, dots: true,
+        ...(rh && A.lo ? { lo: A.lo.dept[String(code)][st.v], hi: A.hi!.dept[String(code)][st.v] } : {}) });
+      if (code !== undefined && rh && showOrig && agg[origDs]?.dept[String(code)]?.[st.v])
+        out.push({ id: 'orig', label: `${selId} · ${s.rh.orig}`, color: ORIGINAL, values: agg[origDs]!.dept[String(code)][st.v], width: 1.5, dash: '4,3', breakAtSeam: true });
       out.push({ id: 'nat', label: 'Bolivia', color: INK[2], values: A.nat[st.v], width: 1.6 });
-    } else if (A) out.push({ id: 'nat', label: 'Bolivia', color: ACCENT, values: A.nat[st.v], width: 2.4, dots: true });
+    } else if (A) {
+      out.push({ id: 'nat', label: 'Bolivia', color: ACCENT, values: A.nat[st.v], width: 2.4, dots: true, ...(rh && A.lo ? { lo: A.lo.nat[st.v], hi: A.hi!.nat[st.v] } : {}) });
+      if (rh && showOrig && agg[origDs]?.nat[st.v]) out.push({ id: 'orig', label: `Bolivia · ${s.rh.orig}`, color: ORIGINAL, values: agg[origDs]!.nat[st.v], width: 1.5, dash: '4,3', breakAtSeam: true });
+    }
     return out;
-  }, [meta, cube, level, sel?.i, selId, st.cmp, A, st.v]);
+  }, [meta, cube, level, sel?.i, selId, st.cmp, A, st.v, showOrig, core[origDs], agg[origDs], rh]);
 
   // ---- ranked lists
   const listRows = useMemo(() => {
@@ -204,6 +238,8 @@ export default function Explorer({ lang, urlState = true }: { lang: Lang; urlSta
   const hu = hover && (level === 'mun' ? meta.units[idx[hover.id]] : null);
   const hv = hover ? (st.mode === 'change' ? logChange(valueOf(hover.id, st.y0), valueOf(hover.id, st.year), epsCh) : valueOf(hover.id, st.mode === 'swipe' && hover.x < 0 ? st.y0 : st.year)) : null;
   const allVars = st.adv ? Object.keys(dsMeta!.vars).filter((k) => !measures.some((x) => x.id === k)) : [];
+  const setDs = (d: DS) => { if (st.mode === 'change') { const [y0, year] = changeWindow(d, st.y0, st.year); set({ ds: d, y0, year }); } else set({ ds: d }); };
+  const setEd = (ed: Edition) => setDs(dsOf(seriesOf(st.ds), ed));
   const setMode = (mode: Mode) => {
     if (mode === 'level') return set({ mode });
     if (mode === 'change') { const [y0, year] = changeWindow(st.ds, st.y0, st.year); set({ mode, y0, year }); return; }
@@ -217,19 +253,27 @@ export default function Explorer({ lang, urlState = true }: { lang: Lang; urlSta
   const onFrom = (y: number) => { if (st.mode === 'change' && (!sameEra(st.ds, y, st.year) || y >= st.year)) return; set({ y0: y }); };
   const imagery = imgOn && imgManifest ? (() => {
     const yy = imgManifest.years.includes(st.year) ? st.year : null;
-    return yy ? { url: dataUrl('').replace(/app-data\/v1\/$/, `imagery/${st.ds === 'viirs' ? 'viirslike' : 'dmsplike'}/${yy}.webp`), coordinates: imgManifest.coordinates } : null;
+    return yy ? { url: dataUrl('').replace(/app-data\/v1\/$/, `imagery/${imageryFolder(st.ds)}/${yy}.webp`), coordinates: imgManifest.coordinates } : null;
   })() : null;
 
   return (
     <div class="grid gap-4">
+      {/* edition: the reharmonized panels, or the original ones behind a tab */}
+      <div class="flex flex-wrap items-end gap-x-4 gap-y-1.5">
+        <EditionTabs ed={editionOf(st.ds)} set={setEd} lang={lang} />
+        <EditionNote ed={editionOf(st.ds)} lang={lang} />
+      </div>
       {/* controls */}
       <div class="flex flex-wrap items-center gap-2.5">
         <div class="seg" role="group" aria-label="Dataset">
-          {(['viirs', 'dmsp'] as DS[]).map((d) => (
-            <button aria-pressed={st.ds === d} onClick={() => { if (st.mode === 'change') { const [y0, year] = changeWindow(d, st.y0, st.year); set({ ds: d, y0, year }); } else set({ ds: d }); }}>
-              <span class="inline-block w-2 h-2 rounded-full mr-1.5 align-middle" style={{ background: SERIES[d] }} />{s.ds[d]}
-            </button>
-          ))}
+          {(['viirs', 'dmsp'] as const).map((sr) => {
+            const d = dsOf(sr, editionOf(st.ds));
+            return (
+              <button aria-pressed={st.ds === d} onClick={() => setDs(d)}>
+                <span class="inline-block w-2 h-2 rounded-full mr-1.5 align-middle" style={{ background: SERIES[d] }} />{s.ds[d]}
+              </button>
+            );
+          })}
         </div>
         <select class="ctl max-w-[260px]" aria-label={s.measure} value={st.v} onChange={(e) => set({ v: (e.target as HTMLSelectElement).value })}>
           <optgroup label={lang === 'es' ? 'Medidas principales' : 'Headline measures'}>
@@ -271,7 +315,8 @@ export default function Explorer({ lang, urlState = true }: { lang: Lang; urlSta
             )}
             {imagery
               ? <ImageLegend lang={lang} stretch={stretchAt(imgManifest.stretch, st.year)} />
-              : <Legend lang={lang} scale={scale} mode={st.mode} isShare={isShare} unit={unitLbl} title={m ? m[lang].short : st.v} kind={scaleKind} y0={st.y0} y1={st.year} />}
+              : <Legend lang={lang} scale={scale} mode={st.mode} isShare={isShare} unit={unitLbl} title={m ? m[lang].short : st.v} kind={scaleKind} y0={st.y0} y1={st.year}
+                  undefLabel={rh ? (lang === 'es' ? 'Sin valor (fuente oscura)' : 'No value (source dark)') : undefined} />}
           </div>
           <Timeline ds={st.ds} lang={lang} year={st.year} onYear={onYear} from={st.y0} onFrom={onFrom} mode={st.mode} />
           {caveats.length > 0 && (
@@ -279,7 +324,7 @@ export default function Explorer({ lang, urlState = true }: { lang: Lang; urlSta
               <span class="mt-[3px] inline-flex items-center justify-center w-4 h-4 rounded-full border border-ink-3 text-[10px] text-ink-3 shrink-0" aria-hidden="true">i</span>
               <div class="grid gap-1">
                 {(showAllCaveats ? caveats : caveats.slice(0, 1)).map((c) => (
-                  <span>{c.text}{c.q && <> <a class="text-sand underline decoration-sand/40 hover:decoration-sand" href={link('docs', lang, `${st.ds === 'viirs' ? 'viirs-like' : 'dmsp-like'}/quality`)}>{c.q}</a></>}</span>
+                  <span>{c.text}{c.q && <> <a class="text-sand underline decoration-sand/40 hover:decoration-sand" href={link('docs', lang, `${seriesOf(st.ds) === 'viirs' ? 'viirs-like' : 'dmsp-like'}/quality`)}>{c.q}</a></>}</span>
                 ))}
               </div>
               {caveats.length > 1 && <button class="chip ml-1 shrink-0" onClick={() => setShowAllCaveats(!showAllCaveats)}>{showAllCaveats ? '−' : `+${caveats.length - 1}`}</button>}
@@ -306,6 +351,7 @@ export default function Explorer({ lang, urlState = true }: { lang: Lang; urlSta
                   <div class="text-[12.5px] text-ink-2">{m ? m[lang].name : st.v} · {st.year}</div>
                   <div class="text-[34px] font-semibold num leading-tight mt-0.5">{st.mode === 'change' ? changeFmt(logChange(valueOf(selId!, st.y0), curV, epsCh) as number) : fv(curV)}</div>
                   {st.mode === 'change' && <div class="text-[12.5px] text-ink-3">{st.y0} → {st.year}</div>}
+                  {showIvl && <div class="text-[12.5px] text-ink-2 num">{s.rh.interval}: {fv(ivl![0])} – {fv(ivl![1])}</div>}
                 </div>
                 <dl class="mt-4 grid grid-cols-2 gap-3 text-[13px]">
                   {level === 'mun' && rk && sel && st.mode !== 'change' && (
@@ -319,6 +365,13 @@ export default function Explorer({ lang, urlState = true }: { lang: Lang; urlSta
                   )}
                   {sel && <div><dt class="text-ink-3">{lang === 'es' ? 'Población, 1 jul 2024' : 'Population, 1 Jul 2024'}</dt><dd class="num text-ink">{int(sel.popc24, lang)}</dd></div>}
                 </dl>
+                {linkRow && linkRow[0] !== null && (
+                  <div class="mt-3 rounded-lg bg-surface-2/60 px-3 py-2 text-[12.5px] text-ink-2">
+                    <span class="text-ink">{lang === 'es' ? 'Enlace' : 'Link'} {SEAM[st.ds][0]}→{SEAM[st.ds][1]}: ×{fmt(Math.exp(linkRow[0]), lang)}</span>
+                    {' '}<span class="num">({s.rh.interval} ×{fmt(Math.exp(linkRow[0] - 1.96 * linkRow[1]), lang)} – ×{fmt(Math.exp(linkRow[0] + 1.96 * linkRow[1]), lang)})</span>
+                    <div class="text-ink-3 mt-0.5">{linkRow[3] ? s.rh.prior : s.rh.own} · <a class="underline hover:text-ink" href={link('methods', lang)}>{s.readMethods}</a></div>
+                  </div>
+                )}
                 {sel && (
                   <div class="mt-4 flex flex-wrap gap-2">
                     <a class="btn btn-primary !py-1.5 text-[13px]" href={link('municipality', lang, sel.i)}>{s.openProfile} →</a>
@@ -345,6 +398,8 @@ export default function Explorer({ lang, urlState = true }: { lang: Lang; urlSta
           <div class="card p-4">
             <div class="flex items-center justify-between mb-1">
               <h3 class="text-[14px] font-semibold">{lang === 'es' ? 'Trayectoria 1992–2024' : 'Trajectory 1992–2024'}</h3>
+              {rh && curated && <label class="ml-auto mr-2 flex items-center gap-1.5 text-[12px] text-ink-2 cursor-pointer">
+                <input type="checkbox" checked={showOrig} onChange={() => setShowOrig(!showOrig)} class="accent-[#dc4a63]" />{lang === 'es' ? 'Ver el original' : 'Show the original'}</label>}
               <div class="seg !p-[2px]"><button aria-pressed={!tableView} onClick={() => setTableView(false)}>{s.chart}</button><button aria-pressed={tableView} onClick={() => setTableView(true)}>{s.table}</button></div>
             </div>
             {!tableView ? (
@@ -354,7 +409,8 @@ export default function Explorer({ lang, urlState = true }: { lang: Lang; urlSta
                   build={(w) => trajectory({ ds: st.ds, lang, years: meta.years, series, bands: level === 'mun' ? bandRows : null, bandColor: SERIES[st.ds],
                     log: scaleKind === 'log', width: w, height: 270, unit: isShare ? undefined : unitLbl, eraLabels: s.era[st.ds] as any, stepLabel: s.step2017 })} />
                 <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11.5px] text-ink-2">
-                  {series.map((x) => <span class="inline-flex items-center gap-1.5"><span class="w-3 h-[2px]" style={{ background: x.color }} />{x.label}</span>)}
+                  {series.map((x) => <span class="inline-flex items-center gap-1.5"><span class="w-3 h-[2px]" style={x.dash ? { borderTop: `2px dashed ${x.color}` } : { background: x.color }} />{x.label}</span>)}
+                  {series.some((x) => x.lo) && <span class="inline-flex items-center gap-1.5"><span class="w-3 h-2 rounded-sm" style={{ background: ACCENT, opacity: 0.3 }} />{s.rh.band}</span>}
                   {level === 'mun' && <><span class="inline-flex items-center gap-1.5"><span class="w-3 h-2 rounded-sm" style={{ background: SERIES[st.ds], opacity: 0.35 }} />{s.p1090} / {s.p2575}</span>
                     <span class="inline-flex items-center gap-1.5"><span class="w-3 border-t border-dashed border-ink-3" />{lang === 'es' ? 'Municipio mediano' : 'Median municipality'}</span></>}
                 </div>
@@ -395,9 +451,13 @@ export default function Explorer({ lang, urlState = true }: { lang: Lang; urlSta
         {level === 'mun' && st.mode === 'change' && (
           <div class="card p-4 text-[13.5px] text-ink-2 leading-relaxed">
             <h3 class="text-[14px] font-semibold mb-2 text-ink">{lang === 'es' ? 'Cómo leer el cambio' : 'How to read change'}</h3>
-            <p>{lang === 'es'
-              ? 'El cambio se mide en puntos logarítmicos, ln((x₁+ε)/(x₀+ε)), y se muestra como porcentaje. Solo se compara dentro de una misma era: cruzar el cambio de instrumento mezclaría dos sensores.'
-              : 'Change is measured in log points, ln((x₁+ε)/(x₀+ε)), and shown as a percentage. It is only computed within one era: crossing the change of instrument would mix two sensors.'}</p>
+            <p>{rh
+              ? (lang === 'es'
+                ? 'El cambio se mide en puntos logarítmicos, ln((x₁+ε)/(x₀+ε)), y se muestra como porcentaje. En los paneles rearmonizados puede cruzar la costura: antes de ella cada valor se lleva a la escala posterior con el factor de enlace de su municipio, que tiene su propia incertidumbre.'
+                : 'Change is measured in log points, ln((x₁+ε)/(x₀+ε)), and shown as a percentage. In the reharmonized panels it may cross the seam: before it, each value is put on the later scale by its municipality’s link factor, which carries its own uncertainty.')
+              : (lang === 'es'
+                ? 'El cambio se mide en puntos logarítmicos, ln((x₁+ε)/(x₀+ε)), y se muestra como porcentaje. Solo se compara dentro de una misma era: cruzar el cambio de instrumento mezclaría dos sensores.'
+                : 'Change is measured in log points, ln((x₁+ε)/(x₀+ε)), and shown as a percentage. It is only computed within one era: crossing the change of instrument would mix two sensors.')}</p>
             <p class="mt-2">ε = {fmt(epsCh, lang)} {unitLbl} ({lang === 'es' ? 'del diccionario' : 'from the dictionary'})</p>
           </div>
         )}
@@ -424,7 +484,7 @@ function ImageLegend({ lang, stretch: st }: { lang: Lang; stretch: FrameStretch 
   );
 }
 
-function Legend({ lang, scale, mode, isShare, unit, title, kind, y0, y1 }: { lang: Lang; scale: ClassScale | null; mode: Mode; isShare: boolean; unit: string; title: string; kind: string; y0: number; y1: number }) {
+function Legend({ lang, scale, mode, isShare, unit, title, kind, y0, y1, undefLabel }: { lang: Lang; scale: ClassScale | null; mode: Mode; isShare: boolean; unit: string; title: string; kind: string; y0: number; y1: number; undefLabel?: string }) {
   const s = t(lang);
   if (!scale) return null;
   const lab = (v: number) => (isShare ? `${fmt(v * 100, lang)}%` : fmt(v, lang));
@@ -440,7 +500,7 @@ function Legend({ lang, scale, mode, isShare, unit, title, kind, y0, y1 }: { lan
       </div>
       <div class="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[10.5px] text-ink-2">
         {mode !== 'change' && <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-[3px]" style={{ background: DARK0 }} />{s.legend.dark}</span>}
-        <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-[3px] border border-white/10" style={{ background: 'repeating-linear-gradient(135deg, rgba(169,190,187,.55) 0 1px, #0e2125 1px 4px)' }} />{s.legend.undef}</span>
+        <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-[3px] border border-white/10" style={{ background: 'repeating-linear-gradient(135deg, rgba(169,190,187,.55) 0 1px, #0e2125 1px 4px)' }} />{undefLabel ?? s.legend.undef}</span>
         <span class="text-ink-3">{mode === 'change' ? s.legend.change : kind === 'log' ? s.legend.log : s.legend.classes}</span>
       </div>
     </div>

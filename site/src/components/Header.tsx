@@ -14,7 +14,8 @@ export default function Header({ lang, active, langHref, onLang }: Props) {
     <a href={link(r, lang)} aria-current={active === r ? 'page' : undefined}
       class={`px-3 py-2 rounded-lg text-[14px] ${active === r ? 'text-ink bg-surface-2' : 'text-ink-2 hover:text-ink hover:bg-surface-1'}`}>{label}</a>
   );
-  const analyze: [Route, string][] = [['rankings', s.nav.rankings], ['compare', s.nav.compare], ['validation', s.nav.validation], ['anomalies', s.nav.anomalies]];
+  const analyze: [Route, string][] = [['rankings', s.nav.rankings], ['compare', s.nav.compare]];
+  const onOriginal: [Route, string][] = [['validation', s.nav.validation], ['anomalies', s.nav.anomalies]];
   return (
     <header class="sticky top-0 z-40 border-b border-white/[.07] bg-night/85 backdrop-blur-md">
       <div class="mx-auto max-w-[1400px] px-4 h-[60px] flex items-center gap-3">
@@ -29,19 +30,23 @@ export default function Header({ lang, active, langHref, onLang }: Props) {
         <nav class="hidden lg:flex items-center gap-0.5 ml-4" aria-label="Main">
           {item('explore', s.nav.explore)}
           <div class="relative" onMouseLeave={() => setMenu(false)}>
-            <button class={`px-3 py-2 rounded-lg text-[14px] ${['rankings', 'compare', 'validation', 'anomalies'].includes(active) ? 'text-ink bg-surface-2' : 'text-ink-2 hover:text-ink hover:bg-surface-1'}`}
+            <button class={`px-3 py-2 rounded-lg text-[14px] ${['rankings', 'compare', 'validation', 'anomalies'].includes(active as string) ? 'text-ink bg-surface-2' : 'text-ink-2 hover:text-ink hover:bg-surface-1'}`}
               aria-expanded={menu} onClick={() => setMenu(!menu)} onMouseEnter={() => setMenu(true)}>{s.nav.analyze} ▾</button>
             {menu && (
               <div class="absolute left-0 top-full pt-1">
                 <div class="card p-1.5 min-w-[240px] shadow-2xl">
                   {analyze.map(([r, l]) => <a href={link(r, lang)} class="block px-3 py-2 rounded-lg text-[14px] text-ink-2 hover:text-ink hover:bg-surface-2">{l}</a>)}
+                  <p class="px-3 pt-2.5 pb-1 text-[11.5px] uppercase tracking-wide text-ink-3 border-t border-white/[.07] mt-1">{lang === 'es' ? 'Sobre los paneles originales' : 'On the original panels'}</p>
+                  {onOriginal.map(([r, l]) => <a href={link(r, lang)} class="block px-3 py-2 rounded-lg text-[14px] text-ink-2 hover:text-ink hover:bg-surface-2">{l}</a>)}
                 </div>
               </div>
             )}
           </div>
+          {item('methods', s.nav.methods)}
           {item('learn', s.nav.learn)}
           {item('docs', s.nav.docs)}
           {item('data', s.nav.data)}
+          {item('original', s.nav.original)}
         </nav>
         <div class="ml-auto flex items-center gap-2">
           <div class="hidden md:block w-[260px]"><Search lang={lang} compact /></div>
@@ -56,7 +61,8 @@ export default function Header({ lang, active, langHref, onLang }: Props) {
           <div class="mb-2"><Search lang={lang} /></div>
           {item('explore', s.nav.explore)}
           {analyze.map(([r, l]) => item(r, l))}
-          {item('learn', s.nav.learn)}{item('docs', s.nav.docs)}{item('data', s.nav.data)}
+          {item('methods', s.nav.methods)}{item('learn', s.nav.learn)}{item('docs', s.nav.docs)}{item('data', s.nav.data)}
+          {item('original', s.nav.original)}{onOriginal.map(([r, l]) => item(r, l))}
         </nav>
       )}
     </header>

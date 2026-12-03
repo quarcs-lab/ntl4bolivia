@@ -5,6 +5,8 @@
 // (title, group, source path, sha256) and rewrites the few relative links so they point at site
 // routes. A relative link it does not know FAILS the build, so a new link can never break silently.
 // Links to the source papers' full texts go to the site's summary pages: the site does not republish them.
+// The two reharmonized packages are copied the same way (RH_DATASETS below): their README, METHODS,
+// PREREGISTRATION, REPLICATION, DECISIONS, CHANGELOG and inputs README.
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -34,6 +36,31 @@ export const DOCS = [
   ['changelog', 'CHANGELOG.md', 'data', 'audit', 4, 'Changelog', 'Historial de cambios'],
 ];
 const SLUG_OF = Object.fromEntries(DOCS.map(([slug, file]) => [file, slug]));
+
+// The reharmonized packages: slug, file (in the package), group, order, EN title, ES title
+const RH_DATASETS = {
+  'viirs-like-reharmonized': { pkg: 'ntl-reharmonized-bolivia-adm3-viirs-like' },
+  'dmsp-like-reharmonized': { pkg: 'ntl-reharmonized-bolivia-adm3-dmsp-like' },
+};
+export const RH_DOCS = [
+  ['overview', 'README.md', 'core', 1, 'Overview: what passes and what does not', 'Resumen: qué pasa y qué no'],
+  ['methods', 'METHODS.md', 'core', 2, 'Methods', 'Métodos'],
+  ['preregistration', 'PREREGISTRATION.md', 'core', 3, 'Pre-registration', 'Prerregistro'],
+  ['replication', 'REPLICATION.md', 'core', 4, 'Replication', 'Replicación'],
+  ['inputs', 'inputs/README.md', 'core', 5, 'Downloaded inputs', 'Insumos descargados'],
+  ['decisions', 'DECISIONS.md', 'audit', 1, 'Decision log', 'Registro de decisiones'],
+  ['changelog', 'CHANGELOG.md', 'audit', 2, 'Changelog', 'Historial de cambios'],
+];
+function rewriteRH(href, ds, from) {
+  const [path, hash = ''] = href.split('#');
+  if (/^(https?:|mailto:|#)/.test(href) || path === '') return href;
+  // the package's figures are published with its downloads
+  const fig = path.match(/^outputs\/figures\/([\w.-]+\.png)$/);
+  if (fig) return `/data/${ds}/figures/${fig[1]}`;
+  const doc = RH_DOCS.find(([, file]) => file === path);
+  if (doc) return `/docs/${ds}/${doc[0]}/${hash ? `#${hash}` : ''}`;
+  throw new Error(`${from}: unknown relative link "${href}" — map it in docs_sync.mjs`);
+}
 
 function rewrite(href, ds, from) {
   const [path, hash = ''] = href.split('#');
@@ -116,6 +143,22 @@ for (const [ds, cfg] of Object.entries(DATASETS)) {
       '---',
       '',
     ].join('\n');
+    writeFileSync(resolve(OUT, ds, `${slug}.md`), fm + body);
+    n++;
+  }
+}
+for (const [ds, cfg] of Object.entries(RH_DATASETS)) {
+  mkdirSync(resolve(OUT, ds), { recursive: true });
+  for (const [slug, file, group, order, en, es] of RH_DOCS) {
+    const rel = `${cfg.pkg}/${file}`;
+    let raw;
+    try { raw = readFileSync(resolve(ROOT, rel), 'utf8'); } catch { continue; } // inputs/README.md: VIIRS-like only
+    const sha = createHash('sha256').update(raw).digest('hex');
+    // formulas written in plain text: "PW[i](x)" is notation, not a link
+    let body = raw.replace(/\]\(x\)/g, ']\\(x)');
+    body = body.replace(/\]\(([^)\s]+)\)/g, (m, href) => `](${rewriteRH(href, ds, rel)})`);
+    const fm = ['---', `title: ${JSON.stringify(en)}`, `title_es: ${JSON.stringify(es)}`, `dataset: ${ds}`, `doc: ${slug}`, `group: ${group}`,
+      `order: ${order}`, `source: ${JSON.stringify(rel)}`, `source_url: ${JSON.stringify(`${REPO}/${rel}`)}`, `sha256: ${sha}`, '---', ''].join('\n');
     writeFileSync(resolve(OUT, ds, `${slug}.md`), fm + body);
     n++;
   }

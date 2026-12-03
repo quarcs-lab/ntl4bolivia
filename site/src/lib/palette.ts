@@ -9,7 +9,9 @@ export const UNDEF = '#0e2125';
 /** Diverging, for change maps: decline (teal) ← neutral grey → growth (amber); each half passes the ordinal checks. */
 export const DIVERGING = ['#7fe3d6', '#3fa9a0', '#2a7a74', '#454d4f', '#93692c', '#c9953f', '#f1dcae'];
 /** Dataset identity (categorical, validated together with the accent: CVD ΔE ≥ 8.3, normal ≥ 21.9). */
-export const SERIES = { viirs: '#d98a26', dmsp: '#27aa9c' } as const;
+export const SERIES = { viirs: '#d98a26', dmsp: '#27aa9c', viirs_rh: '#d98a26', dmsp_rh: '#27aa9c' } as const;
+/** The original panels when drawn next to the reharmonized ones: recessive, dashed. */
+export const ORIGINAL = '#8fa6a3';
 export const ACCENT = '#dc4a63';
 /** Compare slots (selected unit = slot 0). */
 export const COMPARE = ['#dc4a63', '#338ced', '#d28e05', '#9887ef', '#0aac23']; // validated: CVD ΔE ≥ 10, normal ≥ 15

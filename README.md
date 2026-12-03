@@ -1,7 +1,43 @@
 # NTL4Bolivia: nighttime lights for Bolivia's 343 municipalities, 1992–2024
 
-This repository holds two audited municipal panels of nighttime light for Bolivia, their full
-documentation, and the website that presents them.
+This repository holds nighttime light for Bolivia's 343 municipalities, 1992–2024:
+
+- two audited municipal panels built from two global night-light series, as their authors harmonized
+  them (the **original panels**);
+- two **reharmonized panels**, which correct how each series joins its two satellite eras for
+  Bolivia's municipalities;
+- their full documentation, a replication kit, and the website that presents them.
+
+## Why a reharmonization
+
+Both light sources are global products that join two satellite eras. Their authors train the join
+on data from around the world and check it with global, continental and selected-country data:
+
+- per pixel and per city in one year;
+- in totals over large areas.
+
+A harmonization that holds for the world need not hold for the municipalities of one country. In
+Bolivia it does not. Across the change of sensor, the dimmest municipalities jump far more than in
+any ordinary window, while the national total changes as in any ordinary window:
+
+| series (source) | join | national change | dimmest fifth with light |
+| --- | --- | --- | --- |
+| VIIRS-like (Cheng et al. 2026) | 2011→2013 | +0.18, ordinary | Q1 +1.35, against an ordinary maximum of +0.67 |
+| DMSP-like (Chiovelli et al. 2026) | 2013→2014 | +0.003, ordinary | Q2 +0.87, against an ordinary maximum of +0.70 |
+
+(Log points of total light.)
+
+**The contribution** of this project, and of the paper it supports, is to correct this for Bolivia.
+The reharmonized panels:
+
+- put each series on one scale from 1992 to 2024, with one link per municipality and a 95 %
+  interval;
+- use Bolivia's own data and tests fixed in advance;
+- report every result, failures included;
+- can be rebuilt from the original data with one command.
+
+Each package's METHODS.md (§1.5) states what each source calibrates and checks, and at what scale.
+The website's Methods page presents the whole argument.
 
 | | VIIRS-like | DMSP-like |
 | --- | --- | --- |
@@ -21,8 +57,8 @@ where people live (WorldPop R2025A).
   dictionaries, benchmarks, executed notebooks and the documentation (DATA_GUIDE, METHODS, QUALITY,
   REPLICATION, PRIMER, EXERCISES, AUDIT, CLAIMS, DECISIONS, CHANGELOG). Each folder's `AGENTS.md` sets
   the rules for revising it.
-- **The two reharmonized packages** rebuild each panel so that its two eras can be compared on one
-  scale. Each has a pre-registration, every test result (passed or failed) and a one-command
+- **The two reharmonized packages** correct each panel's join for Bolivia, so that its two eras can
+  be compared on one scale. Each has a pre-registration, every test result (passed or failed) and a one-command
   rebuild:
   - [`ntl-reharmonized-bolivia-adm3-viirs-like/`](ntl-reharmonized-bolivia-adm3-viirs-like/) (v1.1)
     links the reconstructed years to VIIRS across the 2011→2012 seam and removes the January 2017
@@ -31,7 +67,9 @@ where people live (WorldPop R2025A).
     links the DMSP years to the VIIRS-derived ones across the 2013→2014 switch, and repairs 2009 and
     the January 2017 step.
 
-  Start with each package's README; its METHODS.md is written to be used in a paper.
+  Start with each package's README; its METHODS.md is written to be used in a paper. The website's
+  replication kit (`site/scripts/replication_kit/`) zips both packages with the original data they
+  start from, and rebuilds and checks both with one command.
 - **`site/`** is the NTL4Bolivia website (Astro, MapLibre GL, Observable Plot). It reads the pipelines,
   checks every file against their `SHA256SUMS`, and renders their documentation unchanged. Start with
   [`site/DESIGN.md`](site/DESIGN.md).

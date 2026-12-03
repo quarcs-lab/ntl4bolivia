@@ -1,13 +1,14 @@
 // One place that turns a route into a link: paths on the web build, #hash routes in the preview.
 import type { Lang } from './format';
-export type Route = 'home' | 'explore' | 'municipality' | 'learn' | 'story' | 'docs' | 'data' | 'cite' | 'about' | 'rankings' | 'compare' | 'validation' | 'anomalies' | 'which' | 'glossary';
+export type Route = 'home' | 'explore' | 'municipality' | 'learn' | 'story' | 'docs' | 'data' | 'cite' | 'about' | 'rankings' | 'compare' | 'validation' | 'anomalies' | 'which' | 'glossary' | 'methods' | 'original';
 type Linker = (route: Route, lang: Lang, arg?: string) => string;
 const base = () => (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
 const PATHS: Record<Route, (a?: string) => string> = {
   home: () => '', explore: () => 'explore/', municipality: (id) => `municipality/${id}/`, learn: () => 'learn/',
   story: () => 'learn/pixel-to-panel/', which: () => 'learn/which-measure/', glossary: () => 'learn/glossary/', docs: (a) => (a ? `docs/${a}/` : 'docs/'),
-  data: (ds) => `data/${ds || 'viirs-like'}/`, cite: () => 'cite/', about: () => 'about/', rankings: () => 'rankings/',
+  data: (ds) => `data/${ds || 'viirs-like-reharmonized'}/`, cite: () => 'cite/', about: () => 'about/', rankings: () => 'rankings/',
   compare: () => 'compare-series/', validation: () => 'validation/', anomalies: () => 'anomalies/',
+  methods: () => 'methods/', original: () => 'original/',
 };
 let linker: Linker = (r, lang, a) => base() + (lang === 'es' ? 'es/' : '') + PATHS[r](a);
 export const setLinker = (l: Linker) => { linker = l; };

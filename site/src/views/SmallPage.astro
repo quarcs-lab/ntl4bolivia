@@ -6,16 +6,24 @@ import CompareView from '../components/CompareView';
 import ValidationView from '../components/ValidationView';
 import AnomaliesView from '../components/AnomaliesView';
 import GlossaryView from '../components/GlossaryView';
+import MethodsView from '../components/MethodsView';
+import OriginalView from '../components/OriginalView';
 import { getEntry } from 'astro:content';
 import { mergeGlossary, primerRows, ES_MEANING } from '../lib/glossary';
-import { meta, catalog } from '../server/load';
+import { meta, catalog, rhSummary } from '../server/load';
 import type { Lang } from '../lib/format';
 const { lang, page } = Astro.props as { lang: Lang; page: string };
 const es = lang === 'es';
 const titles: Record<string, [string, string]> = {
   which: ['Which measure should I use?', '¿Qué medida debo usar?'], glossary: ['Glossary', 'Glosario'], cite: ['How to cite', 'Cómo citar'], learn: ['Learn', 'Aprender'], docs: ['Documentation', 'Documentación'],
   rankings: ['Rankings', 'Clasificaciones'], compare: ['Compare the two series', 'Comparar las dos series'], validation: ['Validation', 'Validación'], anomalies: ['Anomalies', 'Anomalías'], about: ['About', 'Acerca de'],
+  methods: ['Methods: how the panels were reharmonized', 'Métodos: cómo se rearmonizaron los paneles'], original: ['The original panels', 'Los paneles originales'],
 };
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const rh = page === 'methods' || page === 'original' ? rhSummary() : null;
+const kitFile = page === 'methods' ? catalog().files.find((f: any) => f.ds === 'replication' && f.format === 'zip') : null;
+if (page === 'methods' && !kitFile) throw new Error('methods: the replication kit is missing from catalog.json');
+const kit = kitFile ? { path: kitFile.path, bytes: kitFile.bytes, sha256: kitFile.sha256 } : null;
 const active = (page === 'which' || page === 'glossary' ? 'learn' : page) as any;
 let glossary = null;
 if (page === 'glossary') {
@@ -25,7 +33,7 @@ if (page === 'glossary') {
   const stale = glossary.flatMap((e) => e.meanings).filter((m) => !ES_MEANING[m.md]);
   if (es && stale.length) console.warn(`glossary: ${stale.length} PRIMER §8 meanings have no Spanish translation (shown in English):\n  ${stale.map((m) => m.md).join('\n  ')}`);
 }
-const wide = ['rankings', 'compare', 'validation', 'anomalies'].includes(page);
+const wide = ['rankings', 'compare', 'validation', 'anomalies', 'methods', 'original'].includes(page);
 ---
 <Base lang={lang} title={titles[page][es ? 1 : 0]} active={active} wide={wide}>
   {page === 'which' && <WhichMeasure lang={lang} measures={meta().measures} />}
@@ -37,4 +45,6 @@ const wide = ['rankings', 'compare', 'validation', 'anomalies'].includes(page);
   {page === 'anomalies' && <AnomaliesView client:only="preact" lang={lang} />}
   {page === 'glossary' && <GlossaryView client:idle lang={lang} entries={glossary} />}
   {page === 'about' && <AboutView lang={lang} built={catalog().built} />}
+  {page === 'methods' && <MethodsView client:load lang={lang} rh={rh!} kit={kit} dataBase={`${base}data/`} />}
+  {page === 'original' && <OriginalView client:load lang={lang} rh={rh!} />}
 </Base>

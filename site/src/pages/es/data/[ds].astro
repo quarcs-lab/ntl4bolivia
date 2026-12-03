@@ -1,5 +1,5 @@
 ---
 import Page from '../../../views/DataPage.astro';
-export function getStaticPaths() { return [{ params: { ds: 'viirs-like' } }, { params: { ds: 'dmsp-like' } }, { params: { ds: 'shared' } }]; }
+export function getStaticPaths() { return ['viirs-like-reharmonized', 'dmsp-like-reharmonized', 'replication', 'viirs-like', 'dmsp-like', 'shared'].map((ds) => ({ params: { ds } })); }
 ---
 <Page lang="es" ds={Astro.params.ds as any} />

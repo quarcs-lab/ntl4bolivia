@@ -1,12 +1,39 @@
 # NTL4Bolivia — design document
 
-2026-12-03. This document describes the site as designed and as built, and what remains open. The site
+2026-12-04. This document describes the site as designed and as built, and what remains open. The site
 is live at https://quarcs-lab.github.io/ntl4bolivia/ (repository: https://github.com/quarcs-lab/ntl4bolivia).
 It lives with the code: change it when the design changes.
 
-**What NTL4Bolivia is:** a bilingual (EN/ES) website to explore, understand, cite and download two audited
-municipal nighttime-light panels for Bolivia: 343 municipalities and indigenous territories (TIOCs) ×
-33 years (1992–2024).
+**What NTL4Bolivia is:** a bilingual (EN/ES) website to explore, understand, cite and download nighttime
+light for Bolivia's 343 municipalities and indigenous territories (TIOCs) × 33 years (1992–2024). It is
+meant as the extended version of a paper.
+
+**The paper's argument, and the site's.**
+
+1. Both light sources are global products. Each joins two satellite eras with a model trained and
+   checked on data from around the world.
+2. A harmonization that holds for the world need not hold for the municipalities of one country.
+3. In Bolivia it does not. Across the change of sensor:
+   - the dimmest municipalities jump far more than in any ordinary window;
+   - the national total looks ordinary.
+4. The reharmonized panels correct this for Bolivia. They are the contribution.
+
+**What the site shows.**
+
+- **It features the reharmonized panels.**
+- **It keeps the original panels** behind an edition tab, as the original harmonization, so that
+  both can be read and compared.
+- **Where the argument is stated:** the Methods page (`/methods`, §1 "Why") and each reharmonized
+  package's METHODS §1.5. Both say what each source calibrates and checks, and at what scale.
+
+| | reharmonized VIIRS-like | reharmonized DMSP-like |
+|---|---|---|
+| Package | `ntl-reharmonized-bolivia-adm3-viirs-like/` v1.1 | `ntl-reharmonized-bolivia-adm3-dmsp-like/` v1.0 |
+| Join corrected | 2011→2012 seam (link through an emulated 2013 reconstruction) | 2013→2014 switch (link through an emulated derived 2013) |
+| Also corrected | January 2017 offset, one detection floor | January 2017 offset (transferred), 2009 top coding |
+| Measures | total light, per person, population-weighted mean, each with 95 % bounds before the seam | the same |
+
+The original panels they start from:
 
 | | VIIRS-like | DMSP-like |
 |---|---|---|
@@ -49,8 +76,16 @@ census and WorldPop population, and the benchmark tables.
 
 ## 3. Information architecture
 
-Top nav: **Explore · Analyze ▾** (Rankings, Compare the series, Validation, Anomalies) **· Learn · Docs ·
-Data** · search (⌘K) · EN|ES. Spanish lives under `/es/`. The UI and story pages are bilingual; the long
+Top nav:
+
+- **Explore**;
+- **Analyze ▾**: Rankings and Compare the series; then, under "On the original panels", Validation and
+  Anomalies;
+- **Methods · Learn · Docs · Data · Original**;
+- search (⌘K) and EN|ES.
+
+**Editions.** Explorer, profiles, Rankings and Compare open on the reharmonized panels. An edition tab
+switches them to the original panels. `?ed=orig` in the URL opens and keeps that tab. Spanish lives under `/es/`. The UI and story pages are bilingual; the long
 technical docs are English only and show a "solo en inglés" banner.
 
 | Page | Path | Mockup status |
@@ -61,8 +96,10 @@ technical docs are English only and show a "solo en inglés" banner.
 | Story | `/learn/pixel-to-panel` | **built**: 14 steps, La Paz 2013, numbers from `story.json` |
 | Which measure | `/learn/which-measure` | **built** |
 | Learn hub, Docs hub | `/learn/`, `/docs/` | **built** |
-| Docs | `/docs/{viirs-like,dmsp-like}/{doc}` ×22 | **built**: rendered from the pipelines, KaTeX, left tree, right TOC |
-| Data | `/data/{viirs-like,dmsp-like,shared}` | **built**: catalogue-driven, code tabs, Colab and GeoLibre links, cite |
+| Methods | `/methods` | **built**: the reharmonization on one page. Its sections: (1) why: what each source calibrates and checks and at what scale, what Bolivia shows (national change ordinary, dimmest fifth abnormal), the contribution; (2) the evidence, the seam by fifth before and after; (3) the steps of each package; (4) the link in four formulas, with link and missing-value counts; (5) the README status tables and every pre-registered test, grouped by the series it tests; Bolivia's total in both editions; (6) use and cautions; (7) the replication kit; (8) the documents |
+| Original | `/original` | **built**: the original harmonization. Both panels, why their eras do not match, how to read them, links to every original-panel view, document and download |
+| Docs | `/docs/{viirs-like,dmsp-like}/{doc}` ×22, `/docs/{viirs-like,dmsp-like}-reharmonized/{doc}` ×13 | **built**: rendered from the pipelines and packages, KaTeX, left tree with edition and series switches, right TOC |
+| Data | `/data/{viirs-like-reharmonized,dmsp-like-reharmonized,replication}`, `/data/{viirs-like,dmsp-like,shared}` | **built**: catalogue-driven; reharmonized panels (panel, Stata, maps, tests, figures, corrected images, docs, code), the replication kit page, and the original panels' pages with code tabs, Colab and GeoLibre links, cite |
 | Cite | `/cite` | **built** |
 | Rankings | `/rankings` | **built** (§4) |
 | Compare the series | `/compare-series` | **built** (§4) |
@@ -72,7 +109,7 @@ technical docs are English only and show a "solo en inglés" banner.
 | Source papers | `/docs/sources/{cheng2026,chiovelli2026}` | **built**: summaries written for the site, DOIs, how each panel uses the source |
 | About | `/about` | **built** |
 
-`/data/` redirects to `/data/viirs-like/`. All pages exist in EN and ES (768 pages in all).
+`/data/` redirects to `/data/viirs-like-reharmonized/`. All pages exist in EN and ES (794 pages in all).
 
 ## 4. Page designs
 
@@ -269,6 +306,13 @@ Whole-pixel counts are never summed. The national figures quoted in the dictiona
 - **Badges:** [Reconstructed] [VIIRS] [DMSP] [VIIRS-derived] [Partial year].
 - **Conditional caveat line:** partial year, window crossing the seam (swipe), window crossing the 2017
   step (QUALITY L25 / L02).
+- **Reharmonized panels (`viirs_rh`, `dmsp_rh`) are "bridged":**
+  - `sameEra` is always true, and `crossesStep` is false;
+  - windows may run across the seam, over 1992–2024;
+  - lines run through the seam, which is drawn as a dashed "linked here" rule;
+  - the 2017 rule goes;
+  - values before the seam carry a 95 % band;
+  - the badge before the seam is [Linked].
 
 ## 6. Visual system
 
@@ -373,7 +417,23 @@ rasters/     {viirs-like,dmsp-like}/*.tif · SHA256SUMS · fetch_log.json · fet
    - pipeline docs → `/docs/…`.
 
    An unknown relative link fails the build.
-4. **`geolibre.mjs`:** 16 GeoLibre projects (2 series × 4 measures × EN/ES), each a two-year swipe inside
+4. **`build_rh.py`** (called by `build_data.py`, step 2), for the reharmonized packages:
+   - **Checks:** each package's `outputs/SHA256SUMS`. Each panel's published columns must equal the
+     original panel, `ntl_pc_rh` must equal sum / population, every 95 % bound must bracket its value,
+     and the national totals must match the package's step 5.
+   - **Web data:** it writes `viirs_rh/` and `dmsp_rh/` (core, agg, bands, var), with missing values
+     kept as missing.
+   - **`rh.json`:** the seam tests by fifth and national, the README status tables, the test results
+     grouped by the series they test, national totals in both editions, link and missing counts.
+   - **Downloads:** each package's panel (CSV, Stata with labels), dictionary, wide maps (CSV, GPKG,
+     GeoJSON, Shapefiles), validation JSON, links, figures, corrected images, docs and code.
+   - **The replication kit:** `replication/ntl4bolivia_reharmonization_kit.zip`, under 95 MB. It holds
+     both packages' tracked files, the 66 rasters, the original panels' input files with their
+     `SHA256SUMS`, and `replication_kit/{README.md, replicate.sh, compare_outputs.py}`. The zip is
+     deterministic.
+   - **Tested on 2026-12-03:** the kit was unzipped and run from an empty folder. It took 12.8 min and
+     ended with REPRODUCED; every file that is not JSON was byte-identical.
+5. **`geolibre.mjs`:** 16 GeoLibre projects (2 series × 4 measures × EN/ES), each a two-year swipe inside
    one era, with the Explorer's classes and colours, reading the wide GeoJSON from the site.
 
 Built site: 768 pages and about 190 MB (downloads 105 MB, profiles 2 × 29 MB, app data 13 MB, Pagefind

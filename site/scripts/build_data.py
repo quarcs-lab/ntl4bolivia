@@ -31,6 +31,8 @@ import numpy as np
 import pandas as pd
 import pyogrio
 
+import build_rh
+
 SITE = Path(__file__).resolve().parents[1]
 ROOT = SITE.parent
 PUB = SITE / "public"
@@ -356,6 +358,7 @@ def main() -> None:
         jdump(rec, APP / "unit" / f"{i}.json")
     meta["atlas"] = {a: {"title": atlas_meta.at[a, "title"], "sdg": int(atlas_meta.at[a, "sdg"]),
                          "sign": int(atlas_meta.at[a, "expected_sign"])} for a in atlas_sel}
+    rh = build_rh.web(sys.modules[__name__], panels, dicts, meta, sizes)  # the reharmonized panels
     sizes["meta.json"] = jdump(meta, APP / "meta.json")
     sizes["story.json"] = jdump(story_numbers(panels), APP / "story.json")
     sizes["bench.json"] = jdump(bench_data(order, census, assets, atlas, V), APP / "bench.json")
@@ -367,6 +370,8 @@ def main() -> None:
 
     print("5. Downloads")
     catalog = build_downloads(panels, aggs, units, full, medium)
+    build_rh.files(sys.modules[__name__], rh, units, full, medium, catalog)
+    finish_catalog(catalog)
     print(f"  {len(catalog)} files, {sum(e['bytes'] for e in catalog) / 1e6:,.1f} MB")
     print(f"done in {(dt.datetime.now() - t0).seconds} s")
 
@@ -656,7 +661,11 @@ def build_downloads(panels, aggs, units, full: gpd.GeoDataFrame, medium_path: Pa
                 "Encoding UTF-8 (.cpg). Licence CC BY 4.0; cite the data set and its sources (CITATION.cff).\n"))
         add(catalog, f, cfg["slug"], "maps", *TITLES["mun_wide_shp.zip"][1:], 343, None)
 
-    # Catalogue + checksums
+    return catalog
+
+
+def finish_catalog(catalog: list[dict]) -> None:
+    """The catalogue and its checksums, then the checks on every published file."""
     jdump({"built": dt.date.today().isoformat(), "files": catalog}, DATA_OUT / "catalog.json")
     (DATA_OUT / "SHA256SUMS").write_text("".join(f"{e['sha256']}  {e['path']}\n" for e in catalog))
     for e in catalog:  # re-read: every published file matches its catalogue entry
@@ -671,7 +680,6 @@ def build_downloads(panels, aggs, units, full: gpd.GeoDataFrame, medium_path: Pa
         t = pd.read_csv(f, dtype=str)
         if not t.ine_mun_id.str.fullmatch(r"\d{6}").all() or len(t) != 343:
             fail(f"{f.name}: ine_mun_id or row count wrong")
-    return catalog
 
 
 if __name__ == "__main__":
