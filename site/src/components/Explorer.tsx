@@ -268,7 +268,9 @@ export default function Explorer({ lang, urlState = true }: { lang: Lang; urlSta
                 <div class="num mt-0.5">{st.mode === 'change' ? changeFmt(hv as number) : fv(hv)}</div>
               </div>
             )}
-            <Legend lang={lang} scale={scale} mode={st.mode} isShare={isShare} unit={unitLbl} title={m ? m[lang].short : st.v} kind={scaleKind} y0={st.y0} y1={st.year} />
+            {imagery
+              ? <ImageLegend lang={lang} stretch={imgManifest.stretch} />
+              : <Legend lang={lang} scale={scale} mode={st.mode} isShare={isShare} unit={unitLbl} title={m ? m[lang].short : st.v} kind={scaleKind} y0={st.y0} y1={st.year} />}
           </div>
           <Timeline ds={st.ds} lang={lang} year={st.year} onYear={onYear} from={st.y0} onFrom={onFrom} mode={st.mode} />
           {caveats.length > 0 && (
@@ -399,6 +401,24 @@ export default function Explorer({ lang, urlState = true }: { lang: Lang; urlSta
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Legend of the satellite image layer: the fixed log stretch of scripts/imagery.py, from its manifest. */
+function ImageLegend({ lang, stretch: st }: { lang: Lang; stretch: { floor: number; top: number; units: string; ticks: number[]; stops: [number, string][] } }) {
+  const es = lang === 'es';
+  const pos = (v: number) => (Math.log(v / st.floor) / Math.log(st.top / st.floor)) * 100;
+  return (
+    <div class="absolute left-3 bottom-3 z-10 card !bg-night/85 backdrop-blur px-3 py-2.5 max-w-[calc(100%-24px)] w-[330px]">
+      <div class="text-[12px] text-ink font-semibold">{es ? 'Luz en cada píxel' : 'Light in each pixel'}<span class="text-ink-3 font-normal"> · {st.units}</span></div>
+      <div class="mt-1.5 h-[10px] rounded-sm" style={{ background: `linear-gradient(90deg, ${st.stops.map(([p, c]) => `${c} ${p * 100}%`).join(', ')})` }} />
+      <div class="relative h-[14px] mt-0.5 text-[9.5px] text-ink-3 num">
+        {st.ticks.map((v, i) => (
+          <span class="absolute whitespace-nowrap" style={{ left: `${pos(v)}%`, transform: i === 0 ? 'none' : i === st.ticks.length - 1 ? 'translateX(-100%)' : 'translateX(-50%)' }}>{i === st.ticks.length - 1 ? '≥' : ''}{v}</span>
+        ))}
+      </div>
+      <div class="mt-1.5 text-[10.5px] text-ink-3">{es ? `Escala logarítmica · bajo ${st.floor}: sin dibujar · píxeles tal como los registra la serie` : `Log scale · below ${st.floor}: not drawn · pixels as the series records them`}</div>
     </div>
   );
 }

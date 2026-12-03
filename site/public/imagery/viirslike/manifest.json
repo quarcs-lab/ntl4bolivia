@@ -1,0 +1,334 @@
+{
+ "series": "viirslike",
+ "years": [
+  1992,
+  1993,
+  1994,
+  1995,
+  1996,
+  1997,
+  1998,
+  1999,
+  2000,
+  2001,
+  2002,
+  2003,
+  2004,
+  2005,
+  2006,
+  2007,
+  2008,
+  2009,
+  2010,
+  2011,
+  2012,
+  2013,
+  2014,
+  2015,
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024
+ ],
+ "width": 2857,
+ "height": 3241,
+ "crs": "EPSG:3857",
+ "coordinates": [
+  [
+   -69.64791578384998,
+   -9.668750677349998
+  ],
+  [
+   -57.4539593934068,
+   -9.668750677349998
+  ],
+  [
+   -57.4539593934068,
+   -22.911648793870356
+  ],
+  [
+   -69.64791578384998,
+   -22.911648793870356
+  ]
+ ],
+ "stretch": {
+  "kind": "log",
+  "floor": 0.1,
+  "top": 50.0,
+  "units": "nW/cm\u00b2/sr",
+  "ticks": [
+   0.1,
+   0.4,
+   2,
+   10,
+   50
+  ],
+  "lit": 0.4,
+  "stops": [
+   [
+    0.0,
+    "#7d2e0c"
+   ],
+   [
+    0.22,
+    "#c45210"
+   ],
+   [
+    0.5,
+    "#f3981c"
+   ],
+   [
+    0.78,
+    "#ffde84"
+   ],
+   [
+    1.0,
+    "#fffff5"
+   ]
+  ]
+ },
+ "lo": {
+  "pool": "max",
+  "k": 2
+ },
+ "files": {
+  "1992": {
+   "full": "1992.webp",
+   "lo": "1992_lo.webp",
+   "bytes": 104214,
+   "bytes_lo": 46306
+  },
+  "1993": {
+   "full": "1993.webp",
+   "lo": "1993_lo.webp",
+   "bytes": 112524,
+   "bytes_lo": 50112
+  },
+  "1994": {
+   "full": "1994.webp",
+   "lo": "1994_lo.webp",
+   "bytes": 112730,
+   "bytes_lo": 50484
+  },
+  "1995": {
+   "full": "1995.webp",
+   "lo": "1995_lo.webp",
+   "bytes": 114898,
+   "bytes_lo": 50814
+  },
+  "1996": {
+   "full": "1996.webp",
+   "lo": "1996_lo.webp",
+   "bytes": 113994,
+   "bytes_lo": 50596
+  },
+  "1997": {
+   "full": "1997.webp",
+   "lo": "1997_lo.webp",
+   "bytes": 120674,
+   "bytes_lo": 53422
+  },
+  "1998": {
+   "full": "1998.webp",
+   "lo": "1998_lo.webp",
+   "bytes": 124474,
+   "bytes_lo": 55968
+  },
+  "1999": {
+   "full": "1999.webp",
+   "lo": "1999_lo.webp",
+   "bytes": 123502,
+   "bytes_lo": 54890
+  },
+  "2000": {
+   "full": "2000.webp",
+   "lo": "2000_lo.webp",
+   "bytes": 125740,
+   "bytes_lo": 55370
+  },
+  "2001": {
+   "full": "2001.webp",
+   "lo": "2001_lo.webp",
+   "bytes": 121366,
+   "bytes_lo": 53492
+  },
+  "2002": {
+   "full": "2002.webp",
+   "lo": "2002_lo.webp",
+   "bytes": 126906,
+   "bytes_lo": 55598
+  },
+  "2003": {
+   "full": "2003.webp",
+   "lo": "2003_lo.webp",
+   "bytes": 126682,
+   "bytes_lo": 55822
+  },
+  "2004": {
+   "full": "2004.webp",
+   "lo": "2004_lo.webp",
+   "bytes": 134988,
+   "bytes_lo": 59178
+  },
+  "2005": {
+   "full": "2005.webp",
+   "lo": "2005_lo.webp",
+   "bytes": 128260,
+   "bytes_lo": 56692
+  },
+  "2006": {
+   "full": "2006.webp",
+   "lo": "2006_lo.webp",
+   "bytes": 124316,
+   "bytes_lo": 56236
+  },
+  "2007": {
+   "full": "2007.webp",
+   "lo": "2007_lo.webp",
+   "bytes": 133364,
+   "bytes_lo": 58328
+  },
+  "2008": {
+   "full": "2008.webp",
+   "lo": "2008_lo.webp",
+   "bytes": 131578,
+   "bytes_lo": 57772
+  },
+  "2009": {
+   "full": "2009.webp",
+   "lo": "2009_lo.webp",
+   "bytes": 135316,
+   "bytes_lo": 60012
+  },
+  "2010": {
+   "full": "2010.webp",
+   "lo": "2010_lo.webp",
+   "bytes": 148030,
+   "bytes_lo": 65040
+  },
+  "2011": {
+   "full": "2011.webp",
+   "lo": "2011_lo.webp",
+   "bytes": 166780,
+   "bytes_lo": 71938
+  },
+  "2012": {
+   "full": "2012.webp",
+   "lo": "2012_lo.webp",
+   "bytes": 162986,
+   "bytes_lo": 72598
+  },
+  "2013": {
+   "full": "2013.webp",
+   "lo": "2013_lo.webp",
+   "bytes": 181518,
+   "bytes_lo": 79802
+  },
+  "2014": {
+   "full": "2014.webp",
+   "lo": "2014_lo.webp",
+   "bytes": 189930,
+   "bytes_lo": 83594
+  },
+  "2015": {
+   "full": "2015.webp",
+   "lo": "2015_lo.webp",
+   "bytes": 206938,
+   "bytes_lo": 90764
+  },
+  "2016": {
+   "full": "2016.webp",
+   "lo": "2016_lo.webp",
+   "bytes": 204478,
+   "bytes_lo": 90236
+  },
+  "2017": {
+   "full": "2017.webp",
+   "lo": "2017_lo.webp",
+   "bytes": 207162,
+   "bytes_lo": 91138
+  },
+  "2018": {
+   "full": "2018.webp",
+   "lo": "2018_lo.webp",
+   "bytes": 217406,
+   "bytes_lo": 95288
+  },
+  "2019": {
+   "full": "2019.webp",
+   "lo": "2019_lo.webp",
+   "bytes": 226656,
+   "bytes_lo": 98764
+  },
+  "2020": {
+   "full": "2020.webp",
+   "lo": "2020_lo.webp",
+   "bytes": 196656,
+   "bytes_lo": 86820
+  },
+  "2021": {
+   "full": "2021.webp",
+   "lo": "2021_lo.webp",
+   "bytes": 218090,
+   "bytes_lo": 96092
+  },
+  "2022": {
+   "full": "2022.webp",
+   "lo": "2022_lo.webp",
+   "bytes": 229564,
+   "bytes_lo": 102224
+  },
+  "2023": {
+   "full": "2023.webp",
+   "lo": "2023_lo.webp",
+   "bytes": 251362,
+   "bytes_lo": 109498
+  },
+  "2024": {
+   "full": "2024.webp",
+   "lo": "2024_lo.webp",
+   "bytes": 243594,
+   "bytes_lo": 106212
+  }
+ },
+ "inputs": {
+  "rasters/viirs-like/ntl_viirslike_bolivia_1992.tif": "d9c804463aac09bf95a7c814d7b88e54f0d9a6070b8fef9142829cd2bf1c074c",
+  "rasters/viirs-like/ntl_viirslike_bolivia_1993.tif": "0bf3dfa2cbf2383af43cdb960317921453fe69dd1e6f63591579336ca7c867d3",
+  "rasters/viirs-like/ntl_viirslike_bolivia_1994.tif": "d244f135f8543eff36af39b5621402d6fb2a68be01fd9e261da6c4e6e6699ab8",
+  "rasters/viirs-like/ntl_viirslike_bolivia_1995.tif": "b3e6f931bb7c16211d54c8b7a2097f2ced1d8a6ff848b3cd74cabc492f0cbcac",
+  "rasters/viirs-like/ntl_viirslike_bolivia_1996.tif": "f106a39b4e3f7261b7efa9be85eec0ed5d2c9fa657654b82e343b969f2ffd9e1",
+  "rasters/viirs-like/ntl_viirslike_bolivia_1997.tif": "aded01668a5ac8e8249ddc6742836d77b33f97c18d9a29f69ce6a50d0ff9d9ec",
+  "rasters/viirs-like/ntl_viirslike_bolivia_1998.tif": "23bec7152515bfd3dff1f68c41e506563bd8e2079712c0b06c32aae52349c26c",
+  "rasters/viirs-like/ntl_viirslike_bolivia_1999.tif": "ca05f01d073c3ef32a6abe3b1b467c99a9484b21f2629604d8ba656abbacc9ea",
+  "rasters/viirs-like/ntl_viirslike_bolivia_2000.tif": "6a1c1039f94af03d12a9d513581c94203d3c8e16093879793900e9458f6f8817",
+  "rasters/viirs-like/ntl_viirslike_bolivia_2001.tif": "495e8cc75eba63ca4b710f9901ee077c06391cad1881f13317887152e7362f66",
+  "rasters/viirs-like/ntl_viirslike_bolivia_2002.tif": "fde122d3f47424ce17b7d5b47a9a20a330beee743e84f3443288ce930cd32ff1",
+  "rasters/viirs-like/ntl_viirslike_bolivia_2003.tif": "12f364d7e3c580265e1fe5fd0b21c22ba2460a6173ab0d7e171ed24fddfd3b9c",
+  "rasters/viirs-like/ntl_viirslike_bolivia_2004.tif": "a6d8d51dded3d1c69e3f79af20a548d6ab6898c73d97917a4972a93bba70ef1a",
+  "rasters/viirs-like/ntl_viirslike_bolivia_2005.tif": "89b22e0a2486a53f4281dc97258a53eaa463ca860dbf18276ba2c8e6141abf5f",
+  "rasters/viirs-like/ntl_viirslike_bolivia_2006.tif": "5bf3ee30fd73ca27170b0da3af08a17fbdb1110d83fcd667c4bc905c91ea8f6c",
+  "rasters/viirs-like/ntl_viirslike_bolivia_2007.tif": "29a13236b80d41753ec3fc49ae9ea5fa8734e708cff004379f9645765b55796a",
+  "rasters/viirs-like/ntl_viirslike_bolivia_2008.tif": "45ce8367422f2b1f6d9ee83617eb74fa5b9c0ae81a6d9f30c7680d7af757b87a",
+  "rasters/viirs-like/ntl_viirslike_bolivia_2009.tif": "fa58d4c30ddccad4cc3ece96bfaf6025b9801084b3375d79642a432bfd15ca72",
+  "rasters/viirs-like/ntl_viirslike_bolivia_2010.tif": "35fe414605aa7908c508e3e6933bf48ad33d36a634cd073fd7fbd9aa72578025",
+  "rasters/viirs-like/ntl_viirslike_bolivia_2011.tif": "bb96aa3eb294d30c063f4367d5cff2fbe38108ec88fa1cddd6a2ae05199e5a11",
+  "rasters/viirs-like/ntl_viirslike_bolivia_2012.tif": "1a25b4ff1147f509531c81e1853f702e5250f3e0159047868157ce5b6802e39f",
+  "rasters/viirs-like/ntl_viirslike_bolivia_2013.tif": "11d9eaf07e2deb42e80280337473f5aa708ffcec9c19857a17a3cf31e4b23c33",
+  "rasters/viirs-like/ntl_viirslike_bolivia_2014.tif": "2618bc09e45ad724826c38d2bd8800a57672bf310f80416b1bda2e5b5a75cb81",
+  "rasters/viirs-like/ntl_viirslike_bolivia_2015.tif": "303a807bd280a97be50dec61b214d9d4ef74093299a5044a383afd4675a5e2fd",
+  "rasters/viirs-like/ntl_viirslike_bolivia_2016.tif": "62c746cd86c63109b15e3ea7b1cad5b965b71146cae62ecb27bde3c0fa566a03",
+  "rasters/viirs-like/ntl_viirslike_bolivia_2017.tif": "81b149447a6f5fdad24a9dde34a47b34e54e9981af092d9eeca323ded991e950",
+  "rasters/viirs-like/ntl_viirslike_bolivia_2018.tif": "8c84c5aa7e31bb9b4ad519b12200d564da990515603b509129bbc8b36cdb5bb9",
+  "rasters/viirs-like/ntl_viirslike_bolivia_2019.tif": "2a600770f2f2f31a9b3dfca8025d2d125887860ecf65801ade97dfaaad5a6b37",
+  "rasters/viirs-like/ntl_viirslike_bolivia_2020.tif": "8d3f6cc79f2fd8c349c5b840505989e04e777ee03e679491adc1a3f589a5f3c4",
+  "rasters/viirs-like/ntl_viirslike_bolivia_2021.tif": "95ff1a315af9570a527cc1031980e2d92f9441c8e5a75c6ceeeba98e95bc0287",
+  "rasters/viirs-like/ntl_viirslike_bolivia_2022.tif": "25e61b5561b59311e235fc06e24bb9798b80a258971d5f6e41266d21773bcdea",
+  "rasters/viirs-like/ntl_viirslike_bolivia_2023.tif": "c0760191009e0f7ba9bd2c2c746934b7d9342f2d22973c6b803d9b1f8463ee8c",
+  "rasters/viirs-like/ntl_viirslike_bolivia_2024.tif": "ba4e58af6c53c1e358944ac2e98b9eb0c120b361b132e72bdaa3202a3b1542f5"
+ }
+}

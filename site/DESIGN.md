@@ -55,7 +55,7 @@ technical docs are English only and show a "solo en inglés" banner.
 
 | Page | Path | Mockup status |
 |---|---|---|
-| Home | `/` | **built**: hero timelapse (canvas choropleth), search, figures, four audience doors, the two series, can / cannot / how we know |
+| Home | `/` | **built**: two-panel hero timelapse (satellite pixels beside the municipal choropleth, one shared timeline), search, figures, four audience doors, the two series, can / cannot / how we know |
 | Explorer | `/explore` | **built**: series switch, 10 curated measures + All variables, levels mun/dept/nat, Level / Change / Swipe, timeline with era rail and play, read-out card, trajectory with bands, top/bottom 10, department strip, compare up to 4, URL state, imagery toggle (appears when frames exist) |
 | Profile | `/municipality/{ine_mun_id}` ×343 | **built**; La Paz (`020101`) is the design-reviewed example |
 | Story | `/learn/pixel-to-panel` | **built**: 14 steps, La Paz 2013, numbers from `story.json` |
@@ -79,18 +79,41 @@ technical docs are English only and show a "solo en inglés" banner.
 ### Home
 ```
 ┌ NTL4Bolivia   Explore  Analyze▾  Learn  Docs  Data          [search ⌘K]  ES ┐
-│ BOLIVIA AT NIGHT · 1992–2024            ┌──────────────────────────────┐ │
-│ Where Bolivia lights up,                │ 1998  [Reconstructed from DMSP]│ │
-│ municipality by municipality            │   animated choropleth,        │ │
-│ lede · [search box]                     │   pauses 1.2 s at the seam    │ │
-│ [Explore the map →] [How it is built]   │           legend ▭▭▭▭▭        │ │
-│ 343 units · 33 years · 2 series         └──────────────────────────────┘ │
+│ BOLIVIA AT NIGHT · 1992–2024                lede                            │
+│ Where Bolivia lights up,                    [search box]                    │
+│ municipality by municipality                [Explore the map →] [How…]      │
+│ 343 units · 33 years · 2 series                                             │
+│ [VIIRS-like | DMSP-like]                 Same series, same year: …          │
+│ 1 What the satellite sees            2 What the panel records               │
+│ ┌──────────────────────────────┐     ┌──────────────────────────────┐       │
+│ │ 2013 [VIIRS]                 │     │ 2013                         │       │
+│ │   annual composite, pixels,  │     │   343 municipalities,        │       │
+│ │   soft glow, crossfade       │     │   brightness where people    │       │
+│ │                              │     │   live (log classes)         │       │
+│ └──────────────────────────────┘     └──────────────────────────────┘       │
+│ Light in each pixel ▭▭▭▭▭ 0.25…≥100      Brightness where people live ▭▭▭▭▭ │
+│ [▶] 2013  ●●●●●●●●●●●●●●●●●●●●  ●●●●●●●●●●●●●  (era rail, seam gap)         │
+│ Panel 2 is computed from panel 1 … From pixel to panel →                    │
 ├ four doors: Research · Policy · Teaching · Press ───────────────────────────┤
 ├ the two series (cards with era rails) ──────────────────────────────────────┤
 └ what lights can tell you / cannot / how we know ────────────────────────────┘
 ```
-The hero respects `prefers-reduced-motion`: it shows a still 2024 frame. Once the imagery exists it will
-cross-fade from the choropleth to the satellite frames.
+- **Two panels, one framing.** The left panel draws the year's frame from `public/imagery/`; the right
+  is the canvas choropleth of `ntl_pw_mean`. Both fit Bolivia with the same `geoMercator().fitExtent`
+  (12 px inset), and the frames are EPSG:3857, so a pixel and its municipality sit at the same spot in
+  both panels. The series switch changes both.
+- **Playback:** the shared `Timeline` (era rail, seam gap, hollow partial years, the 2017 tick), here
+  with `loop`, a controlled play state and no page-wide keys (Space must keep scrolling Home). 480 ms a
+  year, 1.5 s with the "data source changes" banner at the seam, 2.6 s on 2024, then 1992 again.
+- **Frames:** the 33 `_lo` frames of the series are decoded before playback starts; each year fades
+  in over the previous one (which leaves once the fade ends: fading both would dim the lights
+  mid-way). The hero always shows the `_lo` frames, also when paused: they keep the brightest pixel of
+  each block, while a full frame shrunk by the browser would average faint lights away. A soft CSS
+  glow is applied in the hero only; the Explorer's image layer shows the plain pixels.
+- **Orientation:** the national border (bright line), the departments (faint lines), a faint land
+  tint, and the nine department capitals labelled; the legend marks the lit threshold (0.4 nW).
+- **Quiet when unseen:** playback stops while the hero is off screen (IntersectionObserver). With
+  `prefers-reduced-motion`, no autoplay and no fades: a still 2024.
 
 ### Explorer
 ```
@@ -155,9 +178,12 @@ stay under `/es/`.
 
 ### Data (`/data/{ds}`)
 Groups come from `catalog.json`:
-- **Groups:** panel, ready-to-map, benchmarks, diagnostics, notebooks, code, licence.
+- **Groups:** panel, ready-to-map, annual rasters, benchmarks, diagnostics, notebooks, code, licence.
 - **Each file row:** format, title, file name, size, rows × columns, sha256 and a Download button.
-- **The aside:** code tabs (Python, geopandas, R, Stata) reading from the site URLs; four Colab notebooks
+- **Annual rasters:** one line of grid facts (dtype, units, resolution, size, EPSG:4326, total size),
+  then the 33 GeoTIFFs as a grid of year chips (download links; file, size and sha256 in the tooltip),
+  then the README as an ordinary row.
+- **The aside:** code tabs (Python, geopandas, R, Stata) reading from the site URLs; five Colab notebooks
   and GeoLibre projects for four measures (both work once the repo and site are public); cite (APA /
   BibTeX copy) and "before you use".
 - **Shared files** (`/data/shared`): the boundaries and benchmark tables, byte-identical in both
@@ -277,7 +303,7 @@ Pagefind + KaTeX; Python 3.11+ (uv) for the data build; mapshaper for geometry.
 site/
   DESIGN.md  package.json  astro.config.mjs (SITE_URL, SITE_BASE)
   scripts/   geo.mjs · build_data.py · docs_sync.mjs · rehype-doc-links.mjs · geolibre.mjs · make_notebooks.py
-             imagery.py · measures.json · pyproject.toml · ee/export_mockup_imagery.js · tests/eras.test.mjs
+             imagery.py · measures.json · pyproject.toml · tests/eras.test.mjs
   src/lib/        data · links · eras · scales · palette · format · stats · cite · profile · glossary · sources
   src/components/ Header Search Footer MapView Timeline Explorer HomeView ProfileView StoryView DataView SmallViews charts
                   analysis RankingsView CompareView ValidationView AnomaliesView GlossaryView
@@ -285,7 +311,8 @@ site/
   src/content.config.ts  (techdocs collection ← src/content/techdocs, generated)
   public/  favicon.svg · app-data/ data/ (generated) · imagery/ (generated, committed)
   artifact/ index.html · main.tsx · vite.config.mjs · pack.mjs  (hash-routed preview)
-notebooks/   01_quickstart_python · 02_maps_geopandas · 03_compare_series · 04_quickstart_r (generated by make_notebooks.py)
+notebooks/   01_quickstart_python · 02_maps_geopandas · 03_compare_series · 04_quickstart_r · 05_zonal_statistics (generated by make_notebooks.py)
+rasters/     {viirs-like,dmsp-like}/*.tif · SHA256SUMS · fetch_log.json · fetch_rasters.py · README.md (§9)
 .github/workflows/pages.yml
 ```
 
@@ -330,9 +357,11 @@ notebooks/   01_quickstart_python · 02_maps_geopandas · 03_compare_series · 0
    - the wide ready-to-map files: CSV, a GPKG with `mun_wide` and `dept_wide`, GeoJSON, and one
      Shapefile per variable (fields ≤ 10 characters, UTF-8 `.cpg`);
    - the boundaries as GPKG and Shapefile;
+   - the annual rasters, after checking `rasters/SHA256SUMS` (one GeoTIFF per year 1992–2024 or the
+     build fails), to `{ds}/rasters/` with the raster README;
    - `catalog.json` and `SHA256SUMS`.
 
-   Today: 59 files, 99.2 MB.
+   Today: 127 files, 131.1 MB (the rasters are 66 of them, 36 MB).
 3. **`docs_sync.mjs`:** copies 11 docs per series into the content collection with frontmatter (title
    EN/ES, group, order, source, sha256), and writes `_links.json`, the registry of IDs and variables for
    the cross-links (265 IDs + 60 variables VIIRS-like, 342 + 65 DMSP-like; fails if a table stops
@@ -350,32 +379,58 @@ Built site: 768 pages and about 190 MB (downloads 105 MB, profiles 2 × 29 MB, a
 about 6 MB), within the 1 GB Pages limit.
 
 **Notebooks** (`notebooks/`, from `scripts/make_notebooks.py`, saved without outputs): Python
-quick-start, maps with geopandas, comparing the two series (growth and ranks only), R quick-start. They
-read the analysis panel from the site (`NTL4B_BASE` overrides the URL) and ran cleanly against the local
-build. `make_notebooks.py --check` fails CI if a notebook is stale.
+quick-start, maps with geopandas, comparing the two series (growth and ranks only), R quick-start, and
+zonal statistics from the annual rasters (05: rasterio + exactextract; a map with the national border,
+whole-pixel and coverage-weighted statistics, La Paz by hand with `rasterio.mask`, the check against the
+panel, a 1992–2024 series from the 33 rasters broken at the seam, the DMSP-like case, exercises). They
+read from the site (`NTL4B_BASE` overrides the URL) and ran cleanly against the local build.
+`make_notebooks.py --check` fails CI if a notebook is stale.
 
-## 9. Imagery
+## 9. Imagery and the annual rasters
 
-- **Export:** `scripts/ee/export_mockup_imagery.js`, run by Carlos in the Earth Engine Code Editor,
-  writes one multi-band GeoTIFF per series on the asset's native grid (`crs` + `crsTransform`, never a
-  metre `scale`), with raw values.
-  - VIIRS-like: 1993, 2001, 2011, 2013, 2024.
-  - DMSP-like: 1993, 2001, 2013, 2014, 2024.
-- **Processing:** `scripts/imagery.py` reads `site/.imagery-work/`.
-  1. It merges the Drive tiles and reprojects to EPSG:3857 (nearest), because MapLibre image sources
-     are linear in Mercator.
-  2. It masks everything outside Bolivia's outline.
-  3. It colours locally with a fixed log stretch: VIIRS-like 0.25 → 100 nW, DMSP-like 1 → 300 DN,
-     umber → amber → cream → white, transparent below the floor.
-  4. It writes `{year}.webp`, `{year}_lo.webp` (≤ 1,024 px) and `manifest.json` (years, corner
-     coordinates, stretch, ticks, input sha256) to `public/imagery/{viirslike,dmsplike}/`.
-- **Tested** on a synthetic two-tile EPSG:4326 export: a bright spot placed at La Paz (−68.13, −16.50)
-  comes out at (−68.163, −16.466), within one test pixel. If an export lacks band names, the script
-  falls back to the export script's year list.
-- **In the Explorer**, the "Satellite image" toggle appears when the manifest exists and shows frames
-  for the years that have one.
-- **Full build:** 33 low-res frames preloaded for the timelapse (~2.5 MB), 4 fps, 1.2 s pause with a
-  banner at each seam.
+- **The rasters** (`rasters/` at the repository root, committed): one Cloud-Optimized GeoTIFF per series
+  and year, 1992–2024, cropped to the bounding box of the 343 units (W −69.6451, S −22.9066,
+  E −57.4544, N −9.6696) on the source's own grid, values unchanged. They are a data product: published
+  under `/data/{series}/rasters/`, listed on the Data pages, read by notebook 05, and the input of the
+  web frames.
+  - VIIRS-like: float32 radiance (nW/cm²/sr), 15″, 2,927 × 3,178 px, 0.4–1.8 MB a year (34 MB).
+  - DMSP-like: uint16 DN, 30″, 1,464 × 1,589 px, ~40 KB a year (1.3 MB).
+  - DEFLATE, 512 px tiles, **no overviews**: at ~3,000 px a side they nearly doubled the files
+    (2.31 → 1.30 MB for 2024). LERC would be smaller still (0.86 MB) but not every tool reads it.
+  - No masked pixel inside the box in any year (checked on every fetch), so no nodata value: 0 is dark.
+  - Tags: series, year, units, source with DOI and licence (both sources CC BY 4.0), the Earth Engine
+    image. `SHA256SUMS` is checked by `build_data.py` before publishing; `fetch_log.json` keeps the
+    image behind each file.
+- **Fetch:** `rasters/fetch_rasters.py` (run 2026-12-03 with Carlos's approval) reads each year with
+  `ee.data.computePixels`: no export task, nothing written to Drive. Each request asks for the asset's
+  **own grid** (CRS and affine transform, cut to the box in whole native pixels; never a metre `scale`),
+  and the script checks the returned grid. Dependencies are declared inline (PEP 723):
+  `uv run rasters/fetch_rasters.py`; CI never calls Earth Engine.
+- **Check against the panel**, 2013 (notebook 05 runs the same check):
+
+  | | Bolivia total light vs panel | median gap per unit | lit share, correlation |
+  | --- | --- | --- | --- |
+  | VIIRS-like, whole pixels (rasterio) | 257,044 vs 256,920 (+0.05 %) | 0.26 % | 0.9999 |
+  | VIIRS-like, coverage-weighted (exactextract) | 256,958 vs 256,920 (+0.015 %) | 0.16 % | 1.0000 |
+  | DMSP-like, coverage-weighted | 215,045 vs 215,040 | | 1.0000 |
+
+  Total light from the rasters stays within ~0.03 % of the panel in every year, 1992–2024.
+- **Web frames:** `scripts/imagery.py` turns the rasters into `public/imagery/{viirslike,dmsplike}/`
+  (committed):
+  1. reprojects to EPSG:3857 (nearest), because MapLibre image sources are linear in Mercator;
+  2. masks everything outside Bolivia's outline;
+  3. colours with a fixed log stretch set from the pooled distribution of positive pixels inside
+     Bolivia, 1992–2024: VIIRS-like 0.1 → 50 nW (keeps three quarters of them; median 0.30, p99 43.6),
+     DMSP-like 1 → 150 DN (all; median 2, p99 141); ember → orange → amber → cream → white, with a bright
+     low end and alpha ≥ 150 so faint light reads as dim orange; the manifest records the lit threshold
+     (0.4 nW) for the legends;
+  4. writes `{year}.webp` (full resolution, for the Explorer) and `{year}_lo.webp` (~960 px), in which
+     each pixel keeps the **brightest** value of its k × k block (k = 2 for VIIRS-like, 1 for
+     DMSP-like), so a single lit village survives the reduction; plus `manifest.json`. About 6 minutes; 9 MB for both series, of which the hero
+     preloads the `_lo` frames (VIIRS-like 2.3 MB, DMSP-like 0.8 MB).
+- **In the Explorer**, the "Satellite image" toggle shows the year's full frame in place of the fills,
+  with its own legend (the stretch, from the manifest).
+- **On Home**, the two-panel hero (§4).
 
 ## 10. Preview on claude.ai
 
@@ -457,11 +512,9 @@ Decisions for Carlos:
    - README §6.7 says "nine" shared names where DATA_GUIDE §5.3 says 8 names shared by 17 units.
 2. **Version labels:** the VIIRS-like `.dta` labels and codebook say v3.1 and use the old script name.
    The site takes versions from CITATION.cff.
-3. **Imagery:** run `scripts/ee/export_mockup_imagery.js` for the 10 sample frames; decide on the full
-   export (66 frames) after seeing them.
-4. **GeoLibre:** open one GeoLibre button from a Data page in an ordinary browser (§12).
+3. **GeoLibre:** open one GeoLibre button from a Data page in an ordinary browser (§12).
 
-Remaining build work: the satellite-image timelapse, which waits for the imagery export (item 3). The
+No build work remains from the plan. The
 notebooks read the analysis panel (`_panel_full.csv`, readable column names), not the Earth Engine CSV.
 
 ## 14. Commands
@@ -475,5 +528,6 @@ npm run build       # astro build && pagefind
 npm test            # year rules
 npm run notebooks   # rewrite notebooks/ (add -- --check to test only)
 npm run artifact    # claude.ai preview in artifact/dist
-uv run --project scripts scripts/imagery.py   # after the Earth Engine GeoTIFFs are in .imagery-work/
+uv run ../rasters/fetch_rasters.py            # Earth Engine → rasters/ (needs an EE login; ask first)
+uv run --project scripts scripts/imagery.py   # rasters/ → public/imagery/ (≈6 min)
 ```

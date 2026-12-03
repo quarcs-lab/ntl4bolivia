@@ -35,6 +35,7 @@ SITE = Path(__file__).resolve().parents[1]
 ROOT = SITE.parent
 PUB = SITE / "public"
 DATA_OUT = PUB / "data"
+RASTERS = ROOT / "rasters"
 APP = PUB / "app-data" / "v1"
 CACHE = SITE / ".cache"
 MEASURES = json.loads((SITE / "scripts" / "measures.json").read_text(encoding="utf-8"))
@@ -202,6 +203,7 @@ def main() -> None:
     print("1. Integrity")
     for cfg in DS.values():
         check_sums(cfg["pipe"] / cfg["data"])
+    check_sums(RASTERS)  # the annual rasters, byte for byte
     for f in SHARED:
         a, b = (sha256(cfg["pipe"] / cfg["data"] / f) for cfg in DS.values())
         if a != b:
@@ -589,6 +591,21 @@ def build_downloads(panels, aggs, units, full: gpd.GeoDataFrame, medium_path: Pa
             add(catalog, out / f, cfg["slug"], "license", f, f)
         shutil.copyfile(d / "references.bib", out / "references.bib")
         add(catalog, out / "references.bib", cfg["slug"], "license", "References (BibTeX)", "Referencias (BibTeX)")
+        # Annual rasters (rasters/ at the repository root, fetched from Earth Engine and committed)
+        rsrc = RASTERS / cfg["slug"]
+        tifs = sorted(rsrc.glob("*.tif"))
+        if [int(f.stem[-4:]) for f in tifs] != list(range(1992, 2025)):
+            fail(f"rasters/{cfg['slug']}: expected one GeoTIFF per year 1992-2024, found {len(tifs)}")
+        rout = out / "rasters"
+        rout.mkdir(exist_ok=True)
+        shutil.copyfile(RASTERS / "README.md", rout / "README.md")
+        add(catalog, rout / "README.md", cfg["slug"], "rasters", "About these rasters: grid, units, sources, how to read them",
+            "Acerca de estos rásteres: grilla, unidades, fuentes, cómo leerlos")
+        for f in tifs:
+            shutil.copyfile(f, rout / f.name)
+            y = f.stem[-4:]
+            add(catalog, rout / f.name, cfg["slug"], "rasters", f"Night-light raster of Bolivia, {y} (GeoTIFF)",
+                f"Ráster de luces nocturnas de Bolivia, {y} (GeoTIFF)")
 
         # Wide, ready to map: headline measures x 33 years
         df = panels[k]

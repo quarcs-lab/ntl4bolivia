@@ -85,3 +85,11 @@ figure.plot, svg.plot-d6a7b5 { color: var(--color-ink-2); }
 .prose-doc tr:target > * { background: rgb(209 64 90 / .14); }
 /* wide display formulas scroll inside the column instead of widening the page on phones */
 .prose-doc .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+
+/* Home hero: satellite frames. A soft glow (hero only: the Explorer's image layer shows the plain
+   pixels) and a fade-in of each new year over the previous one. */
+.hero-frame { user-select: none; filter: drop-shadow(0 0 1.5px rgb(255 196 110 / .55)) drop-shadow(0 0 6px rgb(236 140 30 / .35)); }
+@keyframes frame-in { from { opacity: 0; } to { opacity: 1; } }
+.frame-in { animation: frame-in .34s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .frame-in { animation: none; } }
+.hero-city { font-size: 10.5px; font-weight: 500; fill: rgb(242 247 246 / .82); paint-order: stroke; stroke: #071417; stroke-width: 3px; stroke-linejoin: round; letter-spacing: .01em; }

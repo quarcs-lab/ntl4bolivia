@@ -1,0 +1,600 @@
+{
+ "dmsp-like": {
+  "1992": {
+   "bytes": 17277,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP1992_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_1992.tif",
+   "max": 243.0,
+   "pct_box_lit": 0.248,
+   "sha256": "5ffab4e5bae3a0f7750d4cd7e21fda0c4f24e799eedf3d3e161f275953973a2d",
+   "year": 1992
+  },
+  "1993": {
+   "bytes": 21454,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP1993_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_1993.tif",
+   "max": 103.0,
+   "pct_box_lit": 0.444,
+   "sha256": "889c22bdf54b7a442bf86dd83ddb773bdd7391d67aaa877166a4eadef6638cc2",
+   "year": 1993
+  },
+  "1994": {
+   "bytes": 21853,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP1994_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_1994.tif",
+   "max": 69.0,
+   "pct_box_lit": 0.485,
+   "sha256": "10fea74830c79c43dd6bce9307d97357290e61d0ad4222e80dfe6c2ea352f53d",
+   "year": 1994
+  },
+  "1995": {
+   "bytes": 25599,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP1995_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_1995.tif",
+   "max": 191.0,
+   "pct_box_lit": 0.599,
+   "sha256": "3877a1b7a541ea3ffb9061d982b6f1e30943fcab536f8f0c65f2c84f9b2c421b",
+   "year": 1995
+  },
+  "1996": {
+   "bytes": 25973,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP1996_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_1996.tif",
+   "max": 163.0,
+   "pct_box_lit": 0.604,
+   "sha256": "54d32b3f977f026ee594ac5c44b8db7f543a20a00bd73afed7b4ca912bb4c7bd",
+   "year": 1996
+  },
+  "1997": {
+   "bytes": 27164,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP1997_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_1997.tif",
+   "max": 322.0,
+   "pct_box_lit": 0.645,
+   "sha256": "8d73fe031639659ddc62438bbe1024a683facf8a988bee8e8c352f44b7f0b86a",
+   "year": 1997
+  },
+  "1998": {
+   "bytes": 28805,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP1998_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_1998.tif",
+   "max": 268.0,
+   "pct_box_lit": 0.694,
+   "sha256": "68ee2fe7c6538fc94940a1dcf1db7aa46ec5853674f334eb1e34c2a59d76437a",
+   "year": 1998
+  },
+  "1999": {
+   "bytes": 30181,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP1999_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_1999.tif",
+   "max": 425.0,
+   "pct_box_lit": 0.753,
+   "sha256": "00e718202ef4e799bdf029ef7ad207aabb15ded931e72a6e3254ed6f38ead538",
+   "year": 1999
+  },
+  "2000": {
+   "bytes": 30017,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP2000_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_2000.tif",
+   "max": 466.0,
+   "pct_box_lit": 0.726,
+   "sha256": "e7a0ad9d8b0988805b7b1f40e29d094263ec10facd28738bdfe3172bd69156ca",
+   "year": 2000
+  },
+  "2001": {
+   "bytes": 30123,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP2001_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_2001.tif",
+   "max": 535.0,
+   "pct_box_lit": 0.728,
+   "sha256": "794c8da4f69f525118c002dd1e06ff49a4dc05c253c59c501b6e586e331fd42f",
+   "year": 2001
+  },
+  "2002": {
+   "bytes": 32233,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP2002_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_2002.tif",
+   "max": 420.0,
+   "pct_box_lit": 0.848,
+   "sha256": "ebab216daa7b48207d226cb176abea1ca72722125f501d4a5b88797c28794bf4",
+   "year": 2002
+  },
+  "2003": {
+   "bytes": 31028,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP2003_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_2003.tif",
+   "max": 310.0,
+   "pct_box_lit": 0.697,
+   "sha256": "5c78e789a89f3005237fede509660fa470ed21f8ed31e4de329bee371d4a50a9",
+   "year": 2003
+  },
+  "2004": {
+   "bytes": 34735,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP2004_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_2004.tif",
+   "max": 157.0,
+   "pct_box_lit": 1.024,
+   "sha256": "06bababe2cbdbed72a76555fed1d1258d058c6ec44c6183264aa7b933915e260",
+   "year": 2004
+  },
+  "2005": {
+   "bytes": 33900,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP2005_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_2005.tif",
+   "max": 191.0,
+   "pct_box_lit": 0.909,
+   "sha256": "83d5f4a0b4f763880b0fb59b87ff697cb90fae9c8e2767a1720053d37ec7ad2b",
+   "year": 2005
+  },
+  "2006": {
+   "bytes": 34552,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP2006_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_2006.tif",
+   "max": 115.0,
+   "pct_box_lit": 0.868,
+   "sha256": "bd01f89ae2e0277b4ffcb607d4015d3f63584898318fc3fcf87e82ef5b4073f6",
+   "year": 2006
+  },
+  "2007": {
+   "bytes": 35784,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP2007_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_2007.tif",
+   "max": 201.0,
+   "pct_box_lit": 0.977,
+   "sha256": "83ff21a338c331a360a47f2b58a171b1d9e0216c498402153d1cc35c0a994ef4",
+   "year": 2007
+  },
+  "2008": {
+   "bytes": 34742,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP2008_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_2008.tif",
+   "max": 146.0,
+   "pct_box_lit": 0.906,
+   "sha256": "0ca389e0563565173256d264489148cdc23d6f21d5111b5001943a254d665e07",
+   "year": 2008
+  },
+  "2009": {
+   "bytes": 34383,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP2009_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_2009.tif",
+   "max": 54.0,
+   "pct_box_lit": 0.895,
+   "sha256": "97cc342934fcc3f93abf66f942403af32ee8d7bc9d6e0e885dca36fa104d7b02",
+   "year": 2009
+  },
+  "2010": {
+   "bytes": 38431,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP2010_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_2010.tif",
+   "max": 264.0,
+   "pct_box_lit": 1.081,
+   "sha256": "b4aa1b5e7738b229718bb6087604aa01d32301187dbda7c97fc6f9648cbad3d9",
+   "year": 2010
+  },
+  "2011": {
+   "bytes": 40476,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP2011_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_2011.tif",
+   "max": 438.0,
+   "pct_box_lit": 1.181,
+   "sha256": "30dde41ef008bbf1abaec44362d3c56a3daa1d7e9b09fa583c855a7a87d6ccca",
+   "year": 2011
+  },
+  "2012": {
+   "bytes": 41318,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP2012_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_2012.tif",
+   "max": 640.0,
+   "pct_box_lit": 1.121,
+   "sha256": "f02a7d68dd10a0eea50ba56e5d4d7e06da161d3daad4a9fae5352ad5fc269149",
+   "year": 2012
+  },
+  "2013": {
+   "bytes": 41122,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP2013_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_2013.tif",
+   "max": 517.0,
+   "pct_box_lit": 1.123,
+   "sha256": "10eeb04dd60603126b18a2e512aef47d5d36ea4050b0eff9ed408032915d1214",
+   "year": 2013
+  },
+  "2014": {
+   "bytes": 40160,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP2014_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_2014.tif",
+   "max": 321.0,
+   "pct_box_lit": 1.417,
+   "sha256": "a1ce98e449389375dad65d17d49aec40e4257cc58608156cd4adce3b9ec25243",
+   "year": 2014
+  },
+  "2015": {
+   "bytes": 42274,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP2015_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_2015.tif",
+   "max": 313.0,
+   "pct_box_lit": 1.537,
+   "sha256": "7a921e527f2a6d314dec8efdb3709e4b400cd1ad6473e83162239e62051d5432",
+   "year": 2015
+  },
+  "2016": {
+   "bytes": 44321,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP2016_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_2016.tif",
+   "max": 345.0,
+   "pct_box_lit": 1.62,
+   "sha256": "8adb4dea5e8430f18ccff57a03546f2a1c38caef42a5352b6aa854708b66164f",
+   "year": 2016
+  },
+  "2017": {
+   "bytes": 48217,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP2017_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_2017.tif",
+   "max": 344.0,
+   "pct_box_lit": 1.88,
+   "sha256": "183a96355b52d148ff814fc2ea351fc3263bfea60b2dd534540163134f47a15b",
+   "year": 2017
+  },
+  "2018": {
+   "bytes": 48491,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP2018_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_2018.tif",
+   "max": 345.0,
+   "pct_box_lit": 1.902,
+   "sha256": "f66240710cc5b7d6aa9e902f607396bc56c34c378befe6be5ea31fcf0dfdec6f",
+   "year": 2018
+  },
+  "2019": {
+   "bytes": 48913,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP2019_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_2019.tif",
+   "max": 341.0,
+   "pct_box_lit": 1.911,
+   "sha256": "83ab8a50ea750ddb7c41a904f4fb9e337a3db36656a03230d4b3530f511c83bc",
+   "year": 2019
+  },
+  "2020": {
+   "bytes": 50810,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP2020_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_2020.tif",
+   "max": 327.0,
+   "pct_box_lit": 2.039,
+   "sha256": "e0fe9014061084e851d163da86a053e7ab2039a8e520118bc0382a106df2d73f",
+   "year": 2020
+  },
+  "2021": {
+   "bytes": 49553,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP2021_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_2021.tif",
+   "max": 282.0,
+   "pct_box_lit": 2.033,
+   "sha256": "978e40a324f8b305d6e03491aba5446242b4d6571ef182158f0ded08e6079952",
+   "year": 2021
+  },
+  "2022": {
+   "bytes": 56960,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP2022_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_2022.tif",
+   "max": 316.0,
+   "pct_box_lit": 2.425,
+   "sha256": "a4613c8de29473c9de79bfe8ddfbcf3d9a6804c86ead3b74ba0ec63ad1e17be8",
+   "year": 2022
+  },
+  "2023": {
+   "bytes": 61569,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP2023_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_2023.tif",
+   "max": 347.0,
+   "pct_box_lit": 2.699,
+   "sha256": "e56839bc1619a86b026a61193f2b28bdebb1b4541d2e183457a68b6cdb3b11cf",
+   "year": 2023
+  },
+  "2024": {
+   "bytes": 62374,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/dmsp_like_econ/DMSP2024_bltcfix",
+   "file": "dmsp-like/ntl_dmsplike_bolivia_2024.tif",
+   "max": 363.0,
+   "pct_box_lit": 2.789,
+   "sha256": "e11bbe563cadbd430a02253467128ee09a9ff46adaef00c8ac50200b7178b4ef",
+   "year": 2024
+  }
+ },
+ "viirs-like": {
+  "1992": {
+   "bytes": 760533,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_1992",
+   "file": "viirs-like/ntl_viirslike_bolivia_1992.tif",
+   "max": 291.5714416503906,
+   "pct_box_lit": 0.312,
+   "sha256": "d9c804463aac09bf95a7c814d7b88e54f0d9a6070b8fef9142829cd2bf1c074c",
+   "year": 1992
+  },
+  "1993": {
+   "bytes": 791157,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_1993",
+   "file": "viirs-like/ntl_viirslike_bolivia_1993.tif",
+   "max": 420.8958435058594,
+   "pct_box_lit": 0.375,
+   "sha256": "0bf3dfa2cbf2383af43cdb960317921453fe69dd1e6f63591579336ca7c867d3",
+   "year": 1993
+  },
+  "1994": {
+   "bytes": 770538,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_1994",
+   "file": "viirs-like/ntl_viirslike_bolivia_1994.tif",
+   "max": 420.6041564941406,
+   "pct_box_lit": 0.374,
+   "sha256": "d244f135f8543eff36af39b5621402d6fb2a68be01fd9e261da6c4e6e6699ab8",
+   "year": 1994
+  },
+  "1995": {
+   "bytes": 800044,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_1995",
+   "file": "viirs-like/ntl_viirslike_bolivia_1995.tif",
+   "max": 397.4583435058594,
+   "pct_box_lit": 0.431,
+   "sha256": "b3e6f931bb7c16211d54c8b7a2097f2ced1d8a6ff848b3cd74cabc492f0cbcac",
+   "year": 1995
+  },
+  "1996": {
+   "bytes": 811787,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_1996",
+   "file": "viirs-like/ntl_viirslike_bolivia_1996.tif",
+   "max": 397.4583435058594,
+   "pct_box_lit": 0.437,
+   "sha256": "f106a39b4e3f7261b7efa9be85eec0ed5d2c9fa657654b82e343b969f2ffd9e1",
+   "year": 1996
+  },
+  "1997": {
+   "bytes": 870363,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_1997",
+   "file": "viirs-like/ntl_viirslike_bolivia_1997.tif",
+   "max": 387.7291564941406,
+   "pct_box_lit": 0.513,
+   "sha256": "aded01668a5ac8e8249ddc6742836d77b33f97c18d9a29f69ce6a50d0ff9d9ec",
+   "year": 1997
+  },
+  "1998": {
+   "bytes": 893222,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_1998",
+   "file": "viirs-like/ntl_viirslike_bolivia_1998.tif",
+   "max": 418.8541564941406,
+   "pct_box_lit": 0.485,
+   "sha256": "23bec7152515bfd3dff1f68c41e506563bd8e2079712c0b06c32aae52349c26c",
+   "year": 1998
+  },
+  "1999": {
+   "bytes": 848876,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_1999",
+   "file": "viirs-like/ntl_viirslike_bolivia_1999.tif",
+   "max": 390.2708435058594,
+   "pct_box_lit": 0.49,
+   "sha256": "ca05f01d073c3ef32a6abe3b1b467c99a9484b21f2629604d8ba656abbacc9ea",
+   "year": 1999
+  },
+  "2000": {
+   "bytes": 860460,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_2000",
+   "file": "viirs-like/ntl_viirslike_bolivia_2000.tif",
+   "max": 333.7395935058594,
+   "pct_box_lit": 0.506,
+   "sha256": "6a1c1039f94af03d12a9d513581c94203d3c8e16093879793900e9458f6f8817",
+   "year": 2000
+  },
+  "2001": {
+   "bytes": 834953,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_2001",
+   "file": "viirs-like/ntl_viirslike_bolivia_2001.tif",
+   "max": 303.0572814941406,
+   "pct_box_lit": 0.487,
+   "sha256": "495e8cc75eba63ca4b710f9901ee077c06391cad1881f13317887152e7362f66",
+   "year": 2001
+  },
+  "2002": {
+   "bytes": 887937,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_2002",
+   "file": "viirs-like/ntl_viirslike_bolivia_2002.tif",
+   "max": 378.09375,
+   "pct_box_lit": 0.545,
+   "sha256": "fde122d3f47424ce17b7d5b47a9a20a330beee743e84f3443288ce930cd32ff1",
+   "year": 2002
+  },
+  "2003": {
+   "bytes": 891476,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_2003",
+   "file": "viirs-like/ntl_viirslike_bolivia_2003.tif",
+   "max": 311.6927185058594,
+   "pct_box_lit": 0.517,
+   "sha256": "12f364d7e3c580265e1fe5fd0b21c22ba2460a6173ab0d7e171ed24fddfd3b9c",
+   "year": 2003
+  },
+  "2004": {
+   "bytes": 935510,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_2004",
+   "file": "viirs-like/ntl_viirslike_bolivia_2004.tif",
+   "max": 344.6458435058594,
+   "pct_box_lit": 0.623,
+   "sha256": "a6d8d51dded3d1c69e3f79af20a548d6ab6898c73d97917a4972a93bba70ef1a",
+   "year": 2004
+  },
+  "2005": {
+   "bytes": 907366,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_2005",
+   "file": "viirs-like/ntl_viirslike_bolivia_2005.tif",
+   "max": 295.3125,
+   "pct_box_lit": 0.552,
+   "sha256": "89b22e0a2486a53f4281dc97258a53eaa463ca860dbf18276ba2c8e6141abf5f",
+   "year": 2005
+  },
+  "2006": {
+   "bytes": 900111,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_2006",
+   "file": "viirs-like/ntl_viirslike_bolivia_2006.tif",
+   "max": 263.71875,
+   "pct_box_lit": 0.573,
+   "sha256": "5bf3ee30fd73ca27170b0da3af08a17fbdb1110d83fcd667c4bc905c91ea8f6c",
+   "year": 2006
+  },
+  "2007": {
+   "bytes": 962543,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_2007",
+   "file": "viirs-like/ntl_viirslike_bolivia_2007.tif",
+   "max": 234.0032501220703,
+   "pct_box_lit": 0.617,
+   "sha256": "29a13236b80d41753ec3fc49ae9ea5fa8734e708cff004379f9645765b55796a",
+   "year": 2007
+  },
+  "2008": {
+   "bytes": 1004341,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_2008",
+   "file": "viirs-like/ntl_viirslike_bolivia_2008.tif",
+   "max": 231.21307373046875,
+   "pct_box_lit": 0.607,
+   "sha256": "45ce8367422f2b1f6d9ee83617eb74fa5b9c0ae81a6d9f30c7680d7af757b87a",
+   "year": 2008
+  },
+  "2009": {
+   "bytes": 1050952,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_2009",
+   "file": "viirs-like/ntl_viirslike_bolivia_2009.tif",
+   "max": 177.1704559326172,
+   "pct_box_lit": 0.704,
+   "sha256": "fa58d4c30ddccad4cc3ece96bfaf6025b9801084b3375d79642a432bfd15ca72",
+   "year": 2009
+  },
+  "2010": {
+   "bytes": 1044510,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_2010",
+   "file": "viirs-like/ntl_viirslike_bolivia_2010.tif",
+   "max": 112.14322662353516,
+   "pct_box_lit": 0.662,
+   "sha256": "35fe414605aa7908c508e3e6933bf48ad33d36a634cd073fd7fbd9aa72578025",
+   "year": 2010
+  },
+  "2011": {
+   "bytes": 1132459,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_2011",
+   "file": "viirs-like/ntl_viirslike_bolivia_2011.tif",
+   "max": 214.5100860595703,
+   "pct_box_lit": 0.769,
+   "sha256": "bb96aa3eb294d30c063f4367d5cff2fbe38108ec88fa1cddd6a2ae05199e5a11",
+   "year": 2011
+  },
+  "2012": {
+   "bytes": 720176,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_2012",
+   "file": "viirs-like/ntl_viirslike_bolivia_2012.tif",
+   "max": 212.53443908691406,
+   "pct_box_lit": 0.627,
+   "sha256": "1a25b4ff1147f509531c81e1853f702e5250f3e0159047868157ce5b6802e39f",
+   "year": 2012
+  },
+  "2013": {
+   "bytes": 774969,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_2013",
+   "file": "viirs-like/ntl_viirslike_bolivia_2013.tif",
+   "max": 243.09249877929688,
+   "pct_box_lit": 0.72,
+   "sha256": "11d9eaf07e2deb42e80280337473f5aa708ffcec9c19857a17a3cf31e4b23c33",
+   "year": 2013
+  },
+  "2014": {
+   "bytes": 813401,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_2014",
+   "file": "viirs-like/ntl_viirslike_bolivia_2014.tif",
+   "max": 236.274169921875,
+   "pct_box_lit": 0.77,
+   "sha256": "2618bc09e45ad724826c38d2bd8800a57672bf310f80416b1bda2e5b5a75cb81",
+   "year": 2014
+  },
+  "2015": {
+   "bytes": 873655,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_2015",
+   "file": "viirs-like/ntl_viirslike_bolivia_2015.tif",
+   "max": 194.51333618164062,
+   "pct_box_lit": 0.84,
+   "sha256": "303a807bd280a97be50dec61b214d9d4ef74093299a5044a383afd4675a5e2fd",
+   "year": 2015
+  },
+  "2016": {
+   "bytes": 899759,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_2016",
+   "file": "viirs-like/ntl_viirslike_bolivia_2016.tif",
+   "max": 384.9125061035156,
+   "pct_box_lit": 0.854,
+   "sha256": "62c746cd86c63109b15e3ea7b1cad5b965b71146cae62ecb27bde3c0fa566a03",
+   "year": 2016
+  },
+  "2017": {
+   "bytes": 925559,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_2017",
+   "file": "viirs-like/ntl_viirslike_bolivia_2017.tif",
+   "max": 199.7100067138672,
+   "pct_box_lit": 1.188,
+   "sha256": "81b149447a6f5fdad24a9dde34a47b34e54e9981af092d9eeca323ded991e950",
+   "year": 2017
+  },
+  "2018": {
+   "bytes": 958588,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_2018",
+   "file": "viirs-like/ntl_viirslike_bolivia_2018.tif",
+   "max": 204.73583984375,
+   "pct_box_lit": 1.211,
+   "sha256": "8c84c5aa7e31bb9b4ad519b12200d564da990515603b509129bbc8b36cdb5bb9",
+   "year": 2018
+  },
+  "2019": {
+   "bytes": 969332,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_2019",
+   "file": "viirs-like/ntl_viirslike_bolivia_2019.tif",
+   "max": 272.0733337402344,
+   "pct_box_lit": 1.148,
+   "sha256": "2a600770f2f2f31a9b3dfca8025d2d125887860ecf65801ade97dfaaad5a6b37",
+   "year": 2019
+  },
+  "2020": {
+   "bytes": 919242,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_2020",
+   "file": "viirs-like/ntl_viirslike_bolivia_2020.tif",
+   "max": 220.6875,
+   "pct_box_lit": 1.354,
+   "sha256": "8d3f6cc79f2fd8c349c5b840505989e04e777ee03e679491adc1a3f589a5f3c4",
+   "year": 2020
+  },
+  "2021": {
+   "bytes": 1086559,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_2021",
+   "file": "viirs-like/ntl_viirslike_bolivia_2021.tif",
+   "max": 213.1508331298828,
+   "pct_box_lit": 1.533,
+   "sha256": "95ff1a315af9570a527cc1031980e2d92f9441c8e5a75c6ceeeba98e95bc0287",
+   "year": 2021
+  },
+  "2022": {
+   "bytes": 1158427,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_2022",
+   "file": "viirs-like/ntl_viirslike_bolivia_2022.tif",
+   "max": 213.95166015625,
+   "pct_box_lit": 1.732,
+   "sha256": "25e61b5561b59311e235fc06e24bb9798b80a258971d5f6e41266d21773bcdea",
+   "year": 2022
+  },
+  "2023": {
+   "bytes": 1299024,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_2023",
+   "file": "viirs-like/ntl_viirslike_bolivia_2023.tif",
+   "max": 201.5558319091797,
+   "pct_box_lit": 2.021,
+   "sha256": "c0760191009e0f7ba9bd2c2c746934b7d9342f2d22973c6b803d9b1f8463ee8c",
+   "year": 2023
+  },
+  "2024": {
+   "bytes": 1303408,
+   "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_annual/viirs_like_annual_2024",
+   "file": "viirs-like/ntl_viirslike_bolivia_2024.tif",
+   "max": 219.59750366210938,
+   "pct_box_lit": 2.125,
+   "sha256": "ba4e58af6c53c1e358944ac2e98b9eb0c120b361b132e72bdaa3202a3b1542f5",
+   "year": 2024
+  }
+ }
+}

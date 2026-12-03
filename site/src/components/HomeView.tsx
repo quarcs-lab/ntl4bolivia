@@ -1,64 +1,223 @@
-// Home: a hero that plays 33 years of Bolivia at night, then four doors for four audiences.
+// Home: a two-panel hero that plays 33 years of Bolivia at night (left, the satellite pixels;
+// right, the municipal values built from them), then four doors for four audiences.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { geoMercator, geoPath } from 'd3-geo';
 import { CanvasMap, geoms } from './MapView';
 import Search from './Search';
-import { loadCore, loadGeo, loadMeta, type Core, type Meta } from '../lib/data';
+import Timeline from './Timeline';
+import { dataUrl, loadCore, loadGeo, loadMeta, type Core, type Meta } from '../lib/data';
 import { seqScale } from '../lib/scales';
 import { NIGHT, SERIES, DARK0 } from '../lib/palette';
-import { SEAM, eraOf, isPartial } from '../lib/eras';
+import { eraOf, isPartial, type DS } from '../lib/eras';
 import { link, linkQ } from '../lib/links';
 import type { Lang } from '../lib/format';
 import { t } from '../i18n/ui';
 
-function HeroMap({ lang }: { lang: Lang }) {
+type Manifest = { years: number[]; coordinates: [number, number][];
+  stretch: { floor: number; top: number; units: string; ticks: number[]; lit: number | null; stops: [number, string][] } };
+// The nine department capitals, to make the lights readable (lon, lat; label side)
+const CITIES: [string, number, number, 'start' | 'end'][] = [
+  ['La Paz', -68.13, -16.50, 'end'], ['Santa Cruz', -63.18, -17.78, 'start'], ['Cochabamba', -66.16, -17.39, 'start'],
+  ['Sucre', -65.26, -19.03, 'start'], ['Oruro', -67.11, -17.97, 'end'], ['Potosí', -65.75, -19.58, 'end'],
+  ['Tarija', -64.73, -21.53, 'start'], ['Trinidad', -64.90, -14.83, 'start'], ['Cobija', -68.77, -11.03, 'start'],
+];
+const FOLDER: Record<DS, string> = { viirs: 'viirslike', dmsp: 'dmsplike' };
+const imgUrl = (ds: DS, f: string) => dataUrl('').replace(/app-data\/v1\/$/, `imagery/${FOLDER[ds]}/${f}`);
+const PAD = 12; // the same inset as CanvasMap, so both panels frame Bolivia identically
+const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** The series' manifest and its 33 playback frames, decoded ahead of time. */
+function useFrames(ds: DS) {
+  const [man, setMan] = useState<Manifest | null>(null);
+  const [state, setState] = useState<'loading' | 'ready' | 'none'>('loading');
+  const [n, setN] = useState(0);
+  const keep = useRef<HTMLImageElement[]>([]);
+  useEffect(() => {
+    let dead = false; setMan(null); setState('loading'); setN(0);
+    fetch(imgUrl(ds, 'manifest.json')).then((r) => (r.ok ? r.json() : null)).then((m: Manifest | null) => {
+      if (dead) return;
+      if (!m) { setState('none'); return; }
+      setMan(m);
+      let done = 0;
+      keep.current = m.years.map((y) => {
+        const im = new Image(); im.src = imgUrl(ds, `${y}_lo.webp`);
+        (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => {
+          if (dead) return; done += 1; setN(done); if (done === m.years.length) setState('ready');
+        });
+        return im;
+      });
+    }).catch(() => !dead && setState('none'));
+    return () => { dead = true; };
+  }, [ds]);
+  return { man, state, n };
+}
+
+function useSize(ref: { current: HTMLElement | null }) {
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  useEffect(() => {
+    const el = ref.current!; const ro = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight }));
+    ro.observe(el); return () => ro.disconnect();
+  }, []);
+  return size;
+}
+
+/** Left panel: the annual composite, placed by the same Mercator fit as the municipal map. */
+function RasterPanel({ g, man, ds, year, label }: { g: ReturnType<typeof geoms>; man: Manifest | null; ds: DS; year: number; label: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const size = useSize(box);
+  const proj = useMemo(() => (size.w ? geoMercator().fitExtent([[PAD, PAD], [size.w - PAD, size.h - PAD]], g.nation) : null), [size, g]);
+  const place = useMemo(() => {
+    if (!proj || !man) return null;
+    const a = proj(man.coordinates[0])!, b = proj(man.coordinates[2])!;
+    return { left: `${a[0]}px`, top: `${a[1]}px`, width: `${b[0] - a[0]}px`, height: `${b[1] - a[1]}px` };
+  }, [proj, man]);
+  const lines = useMemo(() => { if (!proj) return null; const p = geoPath(proj); return { dept: p(g.dept) || '', nation: p(g.nation) || '' }; }, [proj, g]);
+  const cities = useMemo(() => (proj ? CITIES.map(([n, lon, lat, side]) => { const [x, y] = proj([lon, lat])!; return { n, x, y, side }; }) : []), [proj]);
+  // Crossfade: the new frame fades in over the previous one, which leaves once the fade ends
+  // (the frames are transparent where it is dark, so fading both would dim the lights mid-way).
+  // Always the small frames: they keep the brightest pixel of each block, so faint, isolated lights
+  // survive; a full frame shrunk by the browser would average them away.
+  const [layers, setLayers] = useState<{ k: string; src: string }[]>([]);
+  useEffect(() => {
+    if (!man) { setLayers([]); return; }
+    const k = `${ds}-${year}`, src = imgUrl(ds, `${year}_lo.webp`);
+    setLayers((L) => (L.length && L[L.length - 1].k === k ? L : reducedMotion() ? [{ k, src }] : [...L.slice(-1), { k, src }]));
+  }, [man, ds, year]);
+  return (
+    <div ref={box} class="absolute inset-0" role="img" aria-label={label}>
+      {lines && (
+        <svg class="absolute inset-0 pointer-events-none" width={size.w} height={size.h} aria-hidden="true">
+          <path d={lines.nation} fill="rgba(242,247,246,.035)" stroke="none" />
+        </svg>
+      )}
+      {place && layers.map((l, i) => (
+        <img key={l.k} src={l.src} alt="" decoding="async" draggable={false} class={`hero-frame ${i === layers.length - 1 && layers.length > 1 ? 'frame-in' : ''}`}
+          style={{ position: 'absolute', ...place }}
+          onAnimationEnd={() => setLayers((L) => L.slice(-1))} />
+      ))}
+      {lines && (
+        <svg class="absolute inset-0 pointer-events-none" width={size.w} height={size.h} aria-hidden="true">
+          <path d={lines.dept} fill="none" stroke="rgba(242,247,246,.14)" stroke-width="0.7" />
+          <path d={lines.nation} fill="none" stroke="rgba(242,247,246,.62)" stroke-width="1.3" stroke-linejoin="round" />
+          {cities.map((c) => (
+            <g>
+              <circle cx={c.x} cy={c.y} r="1.6" fill="rgba(242,247,246,.85)" />
+              <text x={c.x + (c.side === 'start' ? 6 : -6)} y={c.y + 3.5} text-anchor={c.side} class="hero-city">{c.n}</text>
+            </g>
+          ))}
+        </svg>
+      )}
+    </div>
+  );
+}
+
+function HeroStage({ lang }: { lang: Lang }) {
+  const es = lang === 'es', s = t(lang);
+  const [ds, setDs] = useState<DS>('viirs');
   const [meta, setMeta] = useState<Meta | null>(null);
   const [topo, setTopo] = useState<any>(null);
-  const [core, setCore] = useState<Core | null>(null);
-  const [year, setYear] = useState(1993);
-  const [playing, setPlaying] = useState(true);
-  const yr = useRef(year); yr.current = year;
-  useEffect(() => { Promise.all([loadMeta(), loadGeo(), loadCore('viirs')]).then(([m, g, c]) => { setMeta(m); setTopo(g); setCore(c); }); }, []);
-  useEffect(() => {
-    if (!core || !playing) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) { setYear(2024); setPlaying(false); return; }
-    let to: any;
-    const tick = () => {
-      const n = yr.current >= 2024 ? 1993 : yr.current + 1;
-      setYear(n);
-      to = setTimeout(tick, n === SEAM.viirs[1] ? 1600 : n === 2024 ? 2600 : 520);
-    };
-    to = setTimeout(tick, 900);
-    return () => clearTimeout(to);
-  }, [core, playing]);
+  const [core, setCore] = useState<Partial<Record<DS, Core>>>({});
+  const [year, setYear] = useState(() => (reducedMotion() ? 2024 : 1992));
+  const [want, setWant] = useState(() => !reducedMotion()); // the reader's choice: play or pause
+  const [vis, setVis] = useState(true);
+  const stage = useRef<HTMLDivElement>(null);
+  const { man, state, n } = useFrames(ds);
+
+  useEffect(() => { Promise.all([loadMeta(), loadGeo()]).then(([m, g]) => { setMeta(m); setTopo(g); }); }, []);
+  useEffect(() => { if (!core[ds]) loadCore(ds).then((c) => setCore((o) => ({ ...o, [ds]: c }))); }, [ds]);
+  useEffect(() => { // pause while the hero is off screen
+    const io = new IntersectionObserver(([e]) => setVis(e.isIntersecting), { threshold: 0.15 });
+    io.observe(stage.current!); return () => io.disconnect();
+  }, []);
+  const C = core[ds];
+  const ready = !!C && state !== 'loading';
+  const playing = want && vis && ready;
+
   const g = useMemo(() => (topo ? geoms(topo) : null), [topo]);
   const colors = useMemo(() => {
-    if (!meta || !core) return {};
-    const v = meta.datasets.viirs.vars.ntl_pw_mean;
+    if (!meta || !C) return {};
+    const v = meta.datasets[ds].vars.ntl_pw_mean;
     const sc = seqScale('log', v.eps!, v.p995, v.p005);
     const o: Record<string, string> = {};
-    meta.units.forEach((u, i) => (o[u.i] = sc.colorOf(core.data.ntl_pw_mean[i][year - 1992])));
+    meta.units.forEach((u, i) => (o[u.i] = sc.colorOf(C.data.ntl_pw_mean[i][year - 1992])));
     return o;
-  }, [meta, core, year]);
-  const s = t(lang);
-  const era = eraOf('viirs', year);
+  }, [meta, C, ds, year]);
+
+  const era = eraOf(ds, year);
+  const name = ds === 'viirs' ? 'VIIRS-like' : 'DMSP-like';
+  const st = man?.stretch;
+  const tickPos = (v: number) => st ? (Math.log(v / st.floor) / Math.log(st.top / st.floor)) * 100 : 0;
+  const pixel = ds === 'viirs' ? '~464 m' : '~928 m';
+  const panel = 'relative h-[380px] sm:h-[460px] lg:h-[500px] rounded-3xl overflow-hidden border border-white/[.08] bg-night';
+  const legendRow = 'mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 items-center text-[12px]';
   return (
-    <div class="relative h-[420px] sm:h-[520px] lg:h-[580px]">
-      <div class="absolute inset-0 rounded-3xl overflow-hidden" aria-hidden={!g}>
-        {g && topo ? <CanvasMap topo={topo} g={g} level="mun" colors={colors} interactive={false} /> : <div class="w-full h-full animate-pulse bg-surface-1/40" />}
+    <div ref={stage} class="mt-10 grid gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="seg" role="group" aria-label={es ? 'Serie' : 'Series'}>
+          {(['viirs', 'dmsp'] as DS[]).map((d) => (
+            <button aria-pressed={ds === d} onClick={() => setDs(d)}>
+              <span class="inline-block w-2 h-2 rounded-full mr-1.5 align-middle" style={{ background: SERIES[d] }} />{s.ds[d]}
+            </button>
+          ))}
+        </div>
+        <p class="text-[13px] text-ink-3">{es ? 'Misma serie, mismo año: el panel 1 muestra los píxeles; el panel 2, los valores municipales calculados a partir de ellos.' : 'Same series, same year: panel 1 shows the pixels; panel 2, the municipal values computed from them.'}</p>
       </div>
-      <div class="absolute left-4 top-4 flex flex-col gap-2">
-        <div class="text-[44px] sm:text-[56px] font-semibold num leading-none tracking-tight">{year}</div>
-        <span class="chip bg-night/70 w-fit">{era === 1 ? s.era.viirs[0] : s.era.viirs[1]}{isPartial('viirs', year) ? ` · ${s.badge.partial}` : ''}</span>
-        {year === SEAM.viirs[1] && <span class="chip w-fit !border-rose/60 !text-ink bg-rose/20">{s.seamBanner}</span>}
+      <div class="grid gap-4 md:grid-cols-2">
+        <figure class="m-0 min-w-0">
+          <figcaption class="mb-2 flex items-baseline gap-2"><span class="num text-[12px] text-ink-3">1</span>
+            <span><span class="text-[15px] font-semibold">{es ? 'Lo que ve el satélite' : 'What the satellite sees'}</span>
+            <span class="block text-[12.5px] text-ink-3">{es ? `Compuesto anual ${name} · píxeles de ${pixel} · ${ds === 'viirs' ? 'radiancia' : 'números digitales'}` : `${name} annual composite · ${pixel} pixels · ${ds === 'viirs' ? 'radiance' : 'digital numbers'}`}</span></span>
+          </figcaption>
+          <div class={panel}>
+            {g && <RasterPanel g={g} man={man} ds={ds} year={year}
+              label={es ? `Imagen satelital de luces nocturnas de Bolivia, ${year}, ${name}` : `Satellite night-light image of Bolivia, ${year}, ${name}`} />}
+            {state === 'loading' && <div class="absolute inset-0 grid place-items-center text-[13px] text-ink-3">{es ? 'Cargando imágenes' : 'Loading images'} {man ? `${n}/${man.years.length}` : '…'}</div>}
+            {state === 'none' && <div class="absolute inset-0 grid place-items-center text-[13px] text-ink-3 px-6 text-center">{es ? 'Las imágenes satelitales no están disponibles en esta vista.' : 'The satellite images are not available in this view.'}</div>}
+            <div class="absolute right-4 top-4 flex flex-col items-end gap-2 pointer-events-none">
+              <div class="text-[44px] sm:text-[56px] font-semibold num leading-none tracking-tight">{year}</div>
+              <span class="chip bg-night/70 w-fit">{s.era[ds][era - 1]}{isPartial(ds, year) ? ` · ${s.badge.partial}` : ''}</span>
+            </div>
+          </div>
+          {st && (
+            <div class={legendRow}>
+              <div class="text-ink-2">{es ? 'Luz en cada píxel' : 'Light in each pixel'}<span class="block text-[10.5px] text-ink-3">{st.units} · {es ? 'escala log' : 'log scale'}</span></div>
+              <div>
+                <div class="h-[8px] rounded-sm" style={{ background: `linear-gradient(90deg, ${st.stops.map(([p, c]) => `${c} ${p * 100}%`).join(', ')})` }} />
+                <div class="relative h-[14px] text-[10px] text-ink-3 mt-0.5 num">
+                  {st.ticks.map((v, i) => (
+                    <span class={`absolute whitespace-nowrap ${v === st.lit ? 'text-ink' : ''}`} style={{ left: `${tickPos(v)}%`, transform: i === 0 ? 'none' : i === st.ticks.length - 1 ? 'translateX(-100%)' : 'translateX(-50%)' }}>
+                      {i === st.ticks.length - 1 ? '≥' : ''}{v}{v === st.lit ? (es ? ' iluminado' : ' lit') : ''}</span>
+                  ))}
+                  {st.lit != null && <span class="absolute -top-[11px] h-[10px] border-l border-ink" style={{ left: `${tickPos(st.lit)}%` }} />}
+                </div>
+              </div>
+            </div>
+          )}
+        </figure>
+        <figure class="m-0 min-w-0">
+          <figcaption class="mb-2 flex items-baseline gap-2"><span class="num text-[12px] text-ink-3">2</span>
+            <span><span class="text-[15px] font-semibold">{es ? 'Lo que registra el panel' : 'What the panel records'}</span>
+            <span class="block text-[12.5px] text-ink-3">{es ? '343 municipios · brillo donde vive la gente' : '343 municipalities · brightness where people live'}</span></span>
+          </figcaption>
+          <div class={panel}>
+            {g && topo ? <CanvasMap topo={topo} g={g} level="mun" colors={colors} interactive={false} /> : <div class="w-full h-full animate-pulse bg-surface-1/40" />}
+            <div class="absolute right-4 top-4 pointer-events-none"><span class="chip bg-night/70 num">{year}</span></div>
+          </div>
+          <div class={legendRow}>
+            <div class="text-ink-2">{es ? 'Brillo donde vive la gente' : 'Brightness where people live'}<span class="block text-[10.5px] text-ink-3">{es ? 'escala log' : 'log scale'}</span></div>
+            <div>
+              <div class="flex h-[8px] rounded-sm overflow-hidden">{NIGHT.map((c) => <span class="flex-1" style={{ background: c }} />)}</div>
+              <div class="flex justify-between items-center text-[10px] text-ink-3 mt-0.5"><span>{es ? 'tenue' : 'dim'}</span>
+                <span class="flex items-center gap-1 text-ink-2"><span class="w-2.5 h-2.5 rounded-[2px]" style={{ background: DARK0 }} />{s.legend.dark}</span>
+                <span>{es ? 'brillante' : 'bright'}</span></div>
+            </div>
+          </div>
+        </figure>
       </div>
-      <button class="btn absolute right-4 top-4 !py-1.5 text-[13px] bg-night/70" onClick={() => setPlaying(!playing)}>{playing ? s.pause : s.play}</button>
-      <div class="absolute right-4 bottom-4 left-4 sm:left-auto sm:w-[300px] card !bg-night/80 backdrop-blur px-3 py-2.5">
-        <div class="text-[12px] text-ink font-semibold">{lang === 'es' ? 'Brillo donde vive la gente' : 'Brightness where people live'} <span class="text-ink-3 font-normal">· VIIRS-like</span></div>
-        <div class="mt-1.5 flex h-[8px] rounded-sm overflow-hidden">{NIGHT.map((c) => <span class="flex-1" style={{ background: c }} />)}</div>
-        <div class="flex justify-between text-[10px] text-ink-3 mt-0.5"><span>{lang === 'es' ? 'tenue' : 'dim'}</span><span>{lang === 'es' ? 'brillante' : 'bright'}</span></div>
-        <div class="flex items-center gap-1 text-[10.5px] text-ink-2 mt-1"><span class="w-2.5 h-2.5 rounded-[2px]" style={{ background: DARK0 }} />{s.legend.dark}</div>
-      </div>
+      <Timeline ds={ds} lang={lang} year={year} onYear={setYear} mode="level" keyboard={false} loop playing={playing} onPlaying={setWant} />
+      <p class="text-[13px] text-ink-3 max-w-[90ch]">{es
+        ? <>El panel 2 se calcula a partir del panel 1: la luz de cada píxel se promedia donde vive la gente de cada municipio.{st ? ` Los píxeles bajo ${st.floor} ${ds === 'viirs' ? 'nW' : 'DN'} no se dibujan${st.lit != null ? `; el panel cuenta un píxel como iluminado sobre ${st.lit} nW` : ''}.` : ''} <a class="text-sand hover:underline" href={link('story', lang)}>Del píxel al panel →</a></>
+        : <>Panel 2 is computed from panel 1: each pixel's light is averaged over where people live in each municipality.{st ? ` Pixels below ${st.floor} ${ds === 'viirs' ? 'nW' : 'DN'} are not drawn${st.lit != null ? `; the panel counts a pixel as lit above ${st.lit} nW` : ''}.` : ''} <a class="text-sand hover:underline" href={link('story', lang)}>From pixel to panel →</a></>}</p>
     </div>
   );
 }
@@ -87,27 +246,31 @@ export default function HomeView({ lang }: { lang: Lang }) {
   ];
   return (
     <div>
-      <section class="pt-10 lg:pt-14 grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] items-center">
-        <div>
-          <div class="eyebrow">{es ? 'Bolivia de noche · 1992–2024' : 'Bolivia at night · 1992–2024'}</div>
-          <h1 class="mt-3 text-[38px] sm:text-[50px] font-semibold tracking-tight leading-[1.05]">
-            {es ? <>Dónde se enciende Bolivia, <span class="text-sand">municipio por municipio</span></> : <>Where Bolivia lights up, <span class="text-sand">municipality by municipality</span></>}
-          </h1>
-          <p class="mt-5 text-[17px] text-ink-2 max-w-[54ch] leading-relaxed">{es
-            ? 'Dos paneles auditados de luces nocturnas satelitales para 343 municipios y territorios indígenas, 33 años, ponderados por dónde vive la gente.'
-            : 'Two audited panels of satellite nighttime lights for 343 municipalities and indigenous territories, 33 years, weighted by where people live.'}</p>
-          <div class="mt-6 max-w-[440px]"><Search lang={lang} placeholder={es ? 'Busque su municipio: “Sucre”, “Riberalta”, “020101”…' : 'Find your municipality: “Sucre”, “Riberalta”, “020101”…'} /></div>
-          <div class="mt-5 flex flex-wrap gap-3">
-            <a class="btn btn-primary" href={link('explore', lang)}>{es ? 'Explorar el mapa' : 'Explore the map'} →</a>
-            <a class="btn" href={link('story', lang)}>{es ? 'Cómo se construye' : 'How it is built'}</a>
+      <section class="pt-10 lg:pt-14">
+        <div class="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
+          <div>
+            <div class="eyebrow">{es ? 'Bolivia de noche · 1992–2024' : 'Bolivia at night · 1992–2024'}</div>
+            <h1 class="mt-3 text-[38px] sm:text-[50px] font-semibold tracking-tight leading-[1.05]">
+              {es ? <>Dónde se enciende Bolivia, <span class="text-sand">municipio por municipio</span></> : <>Where Bolivia lights up, <span class="text-sand">municipality by municipality</span></>}
+            </h1>
+            <dl class="mt-7 grid grid-cols-3 gap-4 max-w-[460px]">
+              {[[343, es ? 'municipios y TIOC' : 'municipalities & TIOCs'], [33, es ? 'años, 1992–2024' : 'years, 1992–2024'], [2, es ? 'series auditadas' : 'audited series']].map(([n, l]) => (
+                <div><dt class="text-[30px] font-semibold num leading-none">{n}</dt><dd class="text-[12.5px] text-ink-3 mt-1.5">{l}</dd></div>
+              ))}
+            </dl>
           </div>
-          <dl class="mt-9 grid grid-cols-3 gap-4 max-w-[460px]">
-            {[[343, es ? 'municipios y TIOC' : 'municipalities & TIOCs'], [33, es ? 'años, 1992–2024' : 'years, 1992–2024'], [2, es ? 'series auditadas' : 'audited series']].map(([n, l]) => (
-              <div><dt class="text-[30px] font-semibold num leading-none">{n}</dt><dd class="text-[12.5px] text-ink-3 mt-1.5">{l}</dd></div>
-            ))}
-          </dl>
+          <div>
+            <p class="text-[17px] text-ink-2 max-w-[54ch] leading-relaxed">{es
+              ? 'Dos paneles auditados de luces nocturnas satelitales para 343 municipios y territorios indígenas, 33 años, ponderados por dónde vive la gente.'
+              : 'Two audited panels of satellite nighttime lights for 343 municipalities and indigenous territories, 33 years, weighted by where people live.'}</p>
+            <div class="mt-5 max-w-[440px]"><Search lang={lang} placeholder={es ? 'Busque su municipio: “Sucre”, “Riberalta”, “020101”…' : 'Find your municipality: “Sucre”, “Riberalta”, “020101”…'} /></div>
+            <div class="mt-5 flex flex-wrap gap-3">
+              <a class="btn btn-primary" href={link('explore', lang)}>{es ? 'Explorar el mapa' : 'Explore the map'} →</a>
+              <a class="btn" href={link('story', lang)}>{es ? 'Cómo se construye' : 'How it is built'}</a>
+            </div>
+          </div>
         </div>
-        <HeroMap lang={lang} />
+        <HeroStage lang={lang} />
       </section>
 
       <section class="mt-20">

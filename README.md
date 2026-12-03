@@ -24,8 +24,13 @@ where people live (WorldPop R2025A).
 - **`site/`** is the NTL4Bolivia website (Astro, MapLibre GL, Observable Plot). It reads the pipelines,
   checks every file against their `SHA256SUMS`, and renders their documentation unchanged. Start with
   [`site/DESIGN.md`](site/DESIGN.md).
-- **`notebooks/`** holds four quick-start notebooks (Python, geopandas, comparing the series, R) that
-  read the data from the website and open in Google Colab.
+- **`rasters/`** holds the annual night-light images the panels are built from: one Cloud-Optimized
+  GeoTIFF per year, 1992–2024, for each series (66 files, 36 MB), cropped to Bolivia's bounding box on
+  the source's own grid, values unchanged. `fetch_rasters.py` reads them from Earth Engine; see
+  [`rasters/README.md`](rasters/README.md).
+- **`notebooks/`** holds five notebooks that read the data from the website and open in Google Colab:
+  quick starts in Python and R, maps with geopandas, comparing the series, and zonal statistics from
+  the rasters with rasterio and exactextract, checked against the panel.
 - **`.github/workflows/pages.yml`** builds the site on every push and deploys it to GitHub Pages once
   deployment is switched on.
 

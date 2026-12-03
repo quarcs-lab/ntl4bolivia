@@ -389,6 +389,338 @@ read [Quality and limitations](""" + SITE + """docs/viirs-like/quality/).
 """),
 ]
 
+# --------------------------------------------------------------------------------------------- 05
+BOUNDARIES_GPKG = "shared/ntl_popw_bolivia343_annual_boundaries.gpkg"
+
+NB05 = [
+    header("05_zonal_statistics.ipynb", "Zonal statistics with rasterio: from night-light pixels to municipal values",
+           "Open the yearly VIIRS-like raster of Bolivia, map it with the national border, and compute zonal "
+           "statistics for the 343 municipalities in two ways: whole pixels with rasterio, and coverage-weighted "
+           "pixels with exactextract. Then check both against the published panel."),
+    md("""
+## Setup
+
+rasterio reads and writes rasters; exactextract measures how much of each pixel lies inside a polygon.
+Neither is part of every Python install, so the next cell installs whichever is missing (in Colab,
+both: it takes about 20 seconds).
+"""),
+    code("""
+import importlib.util
+import subprocess
+import sys
+
+missing = [p for p in ("rasterio", "exactextract") if importlib.util.find_spec(p) is None]
+if missing:
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", *missing])
+"""),
+    code(SETUP_PY + """
+import geopandas as gpd
+import rasterio
+from rasterio import features
+from rasterio.mask import mask
+from rasterio.plot import plotting_extent
+from matplotlib.colors import LinearSegmentedColormap, LogNorm
+
+YEAR = 2013  # a full VIIRS year, and the La Paz example of the documentation
+
+
+def raster(year, series="viirs-like"):
+    \"\"\"Local path of one annual raster (downloaded once, ~1-2 MB).\"\"\"
+    tag = series.replace("-", "")
+    return fetch(f"{series}/rasters/ntl_{tag}_bolivia_{year}.tif")
+
+
+# The website's colours for light at night: ember -> amber -> cream -> white
+NIGHT = LinearSegmentedColormap.from_list("night", ["#7d2e0c", "#c45210", "#f3981c", "#ffde84", "#fffff5"])
+CITIES = [("La Paz", -68.13, -16.50), ("Cochabamba", -66.16, -17.39), ("Santa Cruz", -63.18, -17.78),
+          ("Sucre", -65.26, -19.03), ("Oruro", -67.11, -17.97), ("Tarija", -64.73, -21.53),
+          ("Trinidad", -64.90, -14.83), ("Cobija", -68.77, -11.03)]
+"""),
+    md("""
+## The raster
+
+One GeoTIFF per year, 1992–2024, cropped to the bounding box of Bolivia's 343 units on the source's
+own grid; the values are those of the source, unchanged. A pixel is 15″ of longitude and latitude
+(about 464 m) and holds the year's radiance in nW/cm²/sr. 0 means dark: there is no masked pixel
+and no nodata value. Each file is a Cloud-Optimized GeoTIFF whose tags record its source, licence
+(CC BY 4.0) and the Earth Engine image it came from.
+
+The municipal boundaries are the panel's own 343 units (municipalities and indigenous territories,
+TIOC), in the same coordinate system.
+"""),
+    code("""
+units = gpd.read_file(fetch(\"""" + BOUNDARIES_GPKG + """\"))
+assert len(units) == 343 and units["ine_mun_id"].str.len().eq(6).all()
+
+src = rasterio.open(raster(YEAR))
+rad = src.read(1)
+assert units.crs.to_epsg() == src.crs.to_epsg() == 4326
+
+print("grid:", src.width, "x", src.height, "pixels of", round(src.res[0], 7), "degrees (~464 m)")
+print("values:", rad.dtype, "| nodata:", src.nodata, "|", src.tags()["units"])
+print("source:", src.tags()["source"])
+print(f"of the box: {(rad > 0).mean():.2%} of pixels have light, {(rad > 0.4).mean():.2%} are above "
+      f"0.4 nW (the panel's lit threshold); brightest pixel {rad.max():.1f} nW")
+"""),
+    md("""
+## A map of the light
+
+Most pixels are dark or faint and a few city cores are hundreds of times brighter, so the colour
+follows a log scale. Pixels below 0.1 nW are left out, as on the website. The white line is the
+national border; the thin lines are the nine departments.
+
+The box also holds slivers of Peru, Brazil, Chile, Argentina and Paraguay. The file keeps them (it is
+a rectangle); the map draws Bolivia only, using a mask burned from the national outline.
+"""),
+    code("""
+nation = units.dissolve()
+depts = units.dissolve(by="dept")
+in_bolivia = features.rasterize(nation.geometry, out_shape=rad.shape, transform=src.transform,
+                                fill=0, dtype="uint8").astype(bool)
+
+fig, ax = plt.subplots(figsize=(8, 8.8), facecolor="#071417")
+ax.set_facecolor("#071417")
+shown = np.where(in_bolivia & (rad >= 0.1), rad, np.nan)
+im = ax.imshow(shown, cmap=NIGHT, norm=LogNorm(vmin=0.1, vmax=50), extent=plotting_extent(src),
+               interpolation="nearest")
+depts.boundary.plot(ax=ax, color="white", linewidth=0.3, alpha=0.35)
+nation.boundary.plot(ax=ax, color="white", linewidth=1)
+for name, lon, lat in CITIES:
+    ax.annotate(name, (lon, lat), xytext=(5, 3), textcoords="offset points", color="white", fontsize=8)
+ax.set_aspect(1 / np.cos(np.radians(16.3)))  # degrees of longitude are shorter at Bolivia's latitude
+cb = fig.colorbar(im, ax=ax, shrink=0.55, pad=0.02)
+cb.ax.minorticks_off()
+cb.set_ticks([0.1, 0.4, 2, 10, 50], labels=["0.1", "0.4 lit", "2", "10", "≥ 50"])
+cb.set_label("radiance, nW/cm²/sr (log scale)", color="white")
+cb.ax.tick_params(colors="white")
+ax.set_title(f"Bolivia at night, {YEAR}: the VIIRS-like annual composite", loc="left", color="white")
+ax.set_axis_off()
+plt.show()
+"""),
+    md("""
+## Method A: whole pixels, with rasterio
+
+Each pixel goes to the municipality that holds its centre. `rasterio.features.rasterize` burns the
+343 polygons onto the raster's own grid, a label image (0 outside Bolivia, 1–343 inside), and
+`np.bincount` adds up the pixels of each label in one pass.
+
+The statistics, as the panel defines them (VIIRS-like data guide, §7):
+
+| statistic | definition |
+| --- | --- |
+| total light, `ntl_sum` | Σ radiance over pixels with radiance > 0 |
+| lit pixels, `n_px_lit` | pixels with radiance > 0.4 nW/cm²/sr |
+| lit share, `lit_share` | lit pixels ÷ all pixels of the unit |
+| mean radiance of lit land, `ntl_mean_lit` | Σ radiance over lit pixels ÷ lit pixels |
+"""),
+    code("""
+LIT = 0.4  # nW/cm²/sr: the VIIRS-like panel's lit threshold
+
+
+def whole_pixel_stats(values, transform, units, lit=LIT):
+    \"\"\"Zonal statistics, each pixel to the unit that holds its centre.\"\"\"
+    labels = features.rasterize(((geom, i + 1) for i, geom in enumerate(units.geometry)),
+                                out_shape=values.shape, transform=transform, fill=0, dtype="int32")
+    lab, v, n = labels.ravel(), values.ravel().astype("float64"), len(units) + 1
+    is_lit = v > lit
+    out = pd.DataFrame({
+        "ine_mun_id": units["ine_mun_id"].to_numpy(),
+        "ntl_sum": np.bincount(lab, weights=np.where(v > 0, v, 0), minlength=n)[1:],
+        "n_px": np.bincount(lab, minlength=n)[1:],
+        "n_px_lit": np.bincount(lab, weights=is_lit, minlength=n)[1:],
+        "ntl_sum_lit": np.bincount(lab, weights=np.where(is_lit, v, 0), minlength=n)[1:],
+    })
+    out["lit_share"] = out["n_px_lit"] / out["n_px"]
+    out["ntl_mean_lit"] = out["ntl_sum_lit"] / out["n_px_lit"].where(out["n_px_lit"] > 0)
+    return out
+
+
+A = whole_pixel_stats(rad, src.transform, units)
+A = A.merge(units[["ine_mun_id", "name", "dept"]], on="ine_mun_id")
+print("pixels per unit: min", A["n_px"].min(), "| median", int(A["n_px"].median()))
+A.nlargest(10, "ntl_sum")[["ine_mun_id", "name", "dept", "ntl_sum", "lit_share", "ntl_mean_lit"]].round(3)
+"""),
+    md("""
+## One municipality by hand: Nuestra Señora de La Paz
+
+`rasterio.mask.mask` cuts the raster to one polygon. With `filled=False` it returns a masked array in
+which the pixels whose centre lies outside are masked: the same rule as Method A, for one unit.
+"""),
+    code("""
+lp = units[units["ine_mun_id"] == "020101"]
+img, tr = mask(src, lp.geometry, crop=True, filled=False)
+v = img[0].compressed().astype("float64")
+print(f"{lp['name'].iloc[0]}: {v.size:,} pixels, lit share {np.mean(v > LIT):.4f}, mean radiance of "
+      f"lit land {v[v > LIT].mean():.2f} nW, total light {v[v > 0].sum():,.1f}")
+assert v.size == A.loc[A["ine_mun_id"] == "020101", "n_px"].item()  # the same pixels as Method A
+
+fig, ax = plt.subplots(figsize=(5, 6.5), facecolor="#071417")
+ax.set_facecolor("#071417")
+ax.imshow(np.ma.masked_less(img[0], 0.1), cmap=NIGHT, norm=LogNorm(vmin=0.1, vmax=50),
+          extent=plotting_extent(img[0], tr), interpolation="nearest")
+lp.boundary.plot(ax=ax, color="white", linewidth=1)
+ax.set_aspect(1 / np.cos(np.radians(16.3)))
+ax.set_title("La Paz, " + str(YEAR) + ": the city in the south, dark valleys to the north", loc="left",
+             color="white", fontsize=10)
+ax.set_axis_off()
+plt.show()
+"""),
+    md("""
+## Method B: coverage-weighted pixels, with exactextract (as the panel does)
+
+The panel does not give a border pixel to one side. It splits each light pixel into WorldPop's 93 m
+cells and sends each cell's share of the light to the unit that holds it, so a border pixel's light
+is shared by the units it straddles. exactextract computes the exact fraction of each pixel inside
+each polygon (`coverage`), so the same sums weighted by that fraction come close to the panel.
+The pixel counts become pixel-equivalents: `n_px_lit_w`, `n_px_valid_w`.
+"""),
+    code("""
+from exactextract import exact_extract
+
+
+def coverage_stats(src, units, lit=LIT):
+    \"\"\"Zonal statistics with each pixel weighted by the share of it inside the unit.\"\"\"
+    res = exact_extract(src, units, ["coverage", "values"], include_cols=["ine_mun_id"], output="pandas")
+    rows = []
+    for _, r in res.iterrows():
+        c, v = np.asarray(r["coverage"], float), np.asarray(r["values"], float)
+        is_lit = v > lit
+        rows.append({"ine_mun_id": r["ine_mun_id"], "ntl_sum": (c * np.where(v > 0, v, 0)).sum(),
+                     "n_px_valid_w": c.sum(), "n_px_lit_w": c[is_lit].sum(), "ntl_sum_lit": (c * v)[is_lit].sum()})
+    out = pd.DataFrame(rows)
+    out["lit_share"] = out["n_px_lit_w"] / out["n_px_valid_w"]
+    out["ntl_mean_lit"] = out["ntl_sum_lit"] / out["n_px_lit_w"].where(out["n_px_lit_w"] > 0)
+    return out
+
+
+B = coverage_stats(src, units)
+B.merge(units[["ine_mun_id", "name"]], on="ine_mun_id").nlargest(5, "ntl_sum").round(3)
+"""),
+    md("""
+## Check against the published panel
+
+The panel was computed in Earth Engine from the same images. Both methods should land close to it,
+Method B closer.
+"""),
+    code("""
+panel = pd.read_csv(fetch(\"""" + V_FULL + """\"), dtype={"ine_mun_id": str, "geo_id": str}, low_memory=False)
+p = panel.loc[panel["year"] == YEAR, ["ine_mun_id", "ntl_sum", "lit_share", "ntl_mean_lit"]]
+
+
+def agreement(mine, label):
+    d = mine.merge(p, on="ine_mun_id", suffixes=("", "_panel"))
+    pos = d[d["ntl_sum_panel"] > 0]
+    gap = (pos["ntl_sum"] / pos["ntl_sum_panel"] - 1).abs()
+    return pd.Series({
+        "total light, Bolivia": d["ntl_sum"].sum(),
+        "total light, panel": d["ntl_sum_panel"].sum(),
+        "gap in the total, %": 100 * (d["ntl_sum"].sum() / d["ntl_sum_panel"].sum() - 1),
+        "median gap per unit, %": 100 * gap.median(),
+        "90th percentile gap per unit, %": 100 * gap.quantile(0.9),
+        "correlation of lit share": d["lit_share"].corr(d["lit_share_panel"]),
+    }, name=label)
+
+
+pd.concat([agreement(A, "A: whole pixels"), agreement(B, "B: coverage-weighted")], axis=1).round(4)
+"""),
+    code("""
+d = B.merge(p, on="ine_mun_id", suffixes=("", "_panel"))
+fig, axs = plt.subplots(1, 2, figsize=(10, 4.4))
+pos = d[(d["ntl_sum"] > 0) & (d["ntl_sum_panel"] > 0)]
+axs[0].scatter(pos["ntl_sum_panel"], pos["ntl_sum"], s=9, color="#d98a26", alpha=0.75)
+axs[0].set_xscale("log"); axs[0].set_yscale("log")
+axs[1].scatter(d["lit_share_panel"], d["lit_share"], s=9, color="#d98a26", alpha=0.75)
+for ax, col, title in [(axs[0], "ntl_sum", "Total light (log scale)"), (axs[1], "lit_share", "Lit share")]:
+    lo, hi = pos[[col, col + "_panel"]].min().min(), d[[col, col + "_panel"]].max().max()
+    ax.plot([lo, hi], [lo, hi], color="0.45", lw=1, ls="--")
+    ax.set_xlabel("published panel"); ax.set_ylabel("this notebook, Method B")
+    ax.set_title(title, loc="left"); ax.spines[["top", "right"]].set_visible(False)
+plt.tight_layout()
+plt.show()
+"""),
+    md("""
+The points sit on the line. What is left comes from small units and border pixels: the panel's
+93 m cells approximate the coverage that exactextract computes exactly, and Earth Engine measures the
+polygons on the sphere rather than in degrees.
+
+The population-weighted measures (`ntl_pw_mean`, brightness where people live) also need WorldPop's
+population grid, which these files do not include: take them from the panel.
+"""),
+    md("""
+## Thirty-three years from the rasters
+
+Total light inside Bolivia, year by year, straight from the 33 rasters (about 35 MB in all), against
+the sum of the panel's municipal totals. The line breaks at the 2011 → 2012 seam: the reconstructed
+years and the VIIRS years are different instruments, and their levels are not comparable. 1992 and 2012
+are partial years (April–December), hollow markers. The dotted line marks the January 2017 change of
+VIIRS input.
+"""),
+    code("""
+inside = None
+rows = []
+for year in range(1992, 2025):
+    with rasterio.open(raster(year)) as s:
+        r = s.read(1)
+        if inside is None:
+            inside = features.rasterize(((g, 1) for g in units.geometry), out_shape=r.shape,
+                                        transform=s.transform, fill=0, dtype="uint8").astype(bool)
+    rows.append({"year": year, "rasters": float(r[inside & (r > 0)].sum())})
+ts = pd.DataFrame(rows).merge(panel.groupby("year", as_index=False)["ntl_sum"].sum()
+                              .rename(columns={"ntl_sum": "panel"}), on="year")
+ts["era"] = np.where(ts["year"] <= 2011, 1, 2)
+
+fig, ax = plt.subplots(figsize=(9, 4))
+ax.axvspan(1991.5, 2011.5, color="0.93", zorder=0)
+for era, g in ts.groupby("era"):
+    ax.plot(g["year"], g["rasters"] / 1e3, color="#d98a26", lw=2, label="from the rasters" if era == 1 else None)
+    ax.plot(g["year"], g["panel"] / 1e3, color="0.25", lw=1, ls="--", label="the panel" if era == 1 else None)
+    full, part = g[~g["year"].isin([1992, 2012])], g[g["year"].isin([1992, 2012])]
+    ax.plot(full["year"], full["rasters"] / 1e3, "o", color="#d98a26", ms=4)
+    ax.plot(part["year"], part["rasters"] / 1e3, "o", mfc="white", mec="#d98a26", ms=6)
+ax.axvline(2011.5, color="0.35", lw=1)
+ax.axvline(2016.5, color="0.5", lw=1, ls=":")
+top = ax.get_xaxis_transform()
+ax.text(2001.5, 0.97, "Reconstructed from DMSP", transform=top, ha="center", va="top", fontsize=9)
+ax.text(2018, 0.97, "VIIRS", transform=top, ha="center", va="top", fontsize=9)
+ax.set_ylabel("thousand nW/cm²/sr × pixels")
+ax.set_title("Total light in Bolivia", loc="left", pad=10)
+ax.legend(frameon=False, loc="center left")
+ax.spines[["top", "right"]].set_visible(False)
+plt.show()
+ts.assign(gap_pct=100 * (ts["rasters"] / ts["panel"] - 1)).round(2).tail()
+"""),
+    md("""
+## The DMSP-like series works the same way
+
+Its rasters hold digital numbers (DN) on a 30″ grid (~928 m), and its panel counts a pixel as lit
+above DN 0. Values above DN 63 are modelled (top-code correction), and its seam is 2013 → 2014.
+"""),
+    code("""
+dsrc = rasterio.open(raster(YEAR, "dmsp-like"))
+dpanel = pd.read_csv(fetch(\"""" + D_FULL + """\"), dtype={"ine_mun_id": str, "geo_id": str}, low_memory=False)
+D = coverage_stats(dsrc, units, lit=0)
+dp = dpanel.loc[dpanel["year"] == YEAR, ["ine_mun_id", "ntl_sum", "lit_share"]]
+dd = D.merge(dp, on="ine_mun_id", suffixes=("", "_panel"))
+print(f"DMSP-like {YEAR}: total light {dd['ntl_sum'].sum():,.0f} DN × pixels from the rasters, "
+      f"{dd['ntl_sum_panel'].sum():,.0f} in the panel; correlation of lit share "
+      f"{dd['lit_share'].corr(dd['lit_share_panel']):.4f}")
+"""),
+    md("""
+## Try it
+
+1. Map the lit share of 2024 from Method B: merge `coverage_stats(...)` into `units` and call
+   `units.plot(column="lit_share")`.
+2. Raise the lit threshold to 1 nW (`lit=1`). Which municipalities lose most of their lit land?
+3. Compute the statistics for the nine departments: `coverage_stats(src, depts.reset_index())`.
+4. Growth of total light 2014 → 2024, per municipality. Both years are VIIRS years; never compute
+   growth across 2011 → 2012.
+
+Before you use any of this, read [Quality and limitations](""" + SITE + """docs/viirs-like/quality/) and
+the [raster README](""" + BASE_DEFAULT + """viirs-like/rasters/README.md). Cite the source data sets
+(Cheng et al. 2026; Chiovelli et al. 2026) and NTL4Bolivia.
+"""),
+]
+
 PY_META = {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
            "language_info": {"name": "python"}, "colab": {"provenance": []}}
 R_META = {"kernelspec": {"display_name": "R", "language": "R", "name": "ir"},
@@ -399,6 +731,7 @@ NOTEBOOKS = {
     "02_maps_geopandas.ipynb": (NB02, PY_META),
     "03_compare_series.ipynb": (NB03, PY_META),
     "04_quickstart_r.ipynb": (NB04_R, R_META),
+    "05_zonal_statistics.ipynb": (NB05, PY_META),
 }
 
 

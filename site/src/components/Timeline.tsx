@@ -5,11 +5,19 @@ import { SEAM, YEARS, isPartial, STEP_2017, eraOf, type DS } from '../lib/eras';
 import { t } from '../i18n/ui';
 import type { Lang } from '../lib/format';
 
-type Props = { ds: DS; lang: Lang; year: number; onYear: (y: number) => void; from?: number | null; onFrom?: (y: number) => void; mode: 'level' | 'change' | 'swipe' };
+type Props = { ds: DS; lang: Lang; year: number; onYear: (y: number) => void; from?: number | null; onFrom?: (y: number) => void; mode: 'level' | 'change' | 'swipe';
+  /** Controlled play state (the Home hero): when given, the parent owns it. */
+  playing?: boolean; onPlaying?: (p: boolean) => void;
+  /** Space and the arrow keys anywhere on the page (default true; off on Home, where Space scrolls). */
+  keyboard?: boolean;
+  /** Start again at 1992 after a hold on 2024, instead of stopping. */
+  loop?: boolean };
 
-export default function Timeline({ ds, lang, year, onYear, from, onFrom, mode }: Props) {
+export default function Timeline({ ds, lang, year, onYear, from, onFrom, mode, keyboard = true, loop = false, ...p }: Props) {
   const s = t(lang);
-  const [playing, setPlaying] = useState(false);
+  const [own, setOwn] = useState(false);
+  const playing = p.playing ?? own;
+  const setPlaying = (v: boolean) => (p.onPlaying ? p.onPlaying(v) : setOwn(v));
   const [banner, setBanner] = useState(false);
   const yr = useRef(year); yr.current = year;
   const [s0, s1] = SEAM[ds];
@@ -19,27 +27,31 @@ export default function Timeline({ ds, lang, year, onYear, from, onFrom, mode }:
     let to: any;
     const step = () => {
       const y = yr.current;
-      if (y >= 2024) { setPlaying(false); return; }
+      if (y >= 2024) {
+        if (!loop) { setPlaying(false); return; }
+        onYear(1992); to = setTimeout(step, 480); return;
+      }
       const next = y + 1;
       onYear(next);
       if (next === s1) { setBanner(true); to = setTimeout(() => { setBanner(false); step(); }, 1500); }
-      else to = setTimeout(step, 480);
+      else to = setTimeout(step, next === 2024 && loop ? 2600 : 480);
     };
     to = setTimeout(step, 300);
-    return () => clearTimeout(to);
+    return () => { clearTimeout(to); setBanner(false); };
   }, [playing, ds]);
 
   useEffect(() => {
+    if (!keyboard) return;
     const k = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
       if (['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(tag) && e.key === ' ') return;
       if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) return;
       if (e.key === 'ArrowRight') { onYear(Math.min(2024, yr.current + 1)); e.preventDefault(); }
       if (e.key === 'ArrowLeft') { onYear(Math.max(1992, yr.current - 1)); e.preventDefault(); }
-      if (e.key === ' ') { e.preventDefault(); if (yr.current >= 2024 && !playing) onYear(1992); setPlaying((p) => !p); }
+      if (e.key === ' ') { e.preventDefault(); if (yr.current >= 2024 && !playing) onYear(1992); setPlaying(!playing); }
     };
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
-  }, [playing]);
+  }, [playing, keyboard]);
 
   const toggle = () => { if (!playing && year >= 2024) onYear(1992); setPlaying(!playing); };
   const eraNames = s.era[ds];
@@ -47,12 +59,12 @@ export default function Timeline({ ds, lang, year, onYear, from, onFrom, mode }:
   return (
     <div class="card px-4 pt-3 pb-3 select-none">
       <div class="flex items-center gap-3">
-        <button class="btn !p-0 w-9 h-9 justify-center shrink-0" onClick={toggle} aria-label={playing ? s.pause : s.play} title={`${playing ? s.pause : s.play} (Space)`}>
+        <button class="btn !p-0 w-9 h-9 justify-center shrink-0" onClick={toggle} aria-label={playing ? s.pause : s.play} title={keyboard ? `${playing ? s.pause : s.play} (Space)` : playing ? s.pause : s.play}>
           {playing
             ? <svg width="14" height="14" viewBox="0 0 14 14"><rect x="2" y="1" width="3.5" height="12" rx="1" fill="currentColor" /><rect x="8.5" y="1" width="3.5" height="12" rx="1" fill="currentColor" /></svg>
             : <svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 1.5v11l9-5.5z" fill="currentColor" /></svg>}
         </button>
-        <div class="text-[26px] font-semibold num w-[64px] tabular-nums" aria-live="polite">{year}</div>
+        <div class="text-[26px] font-semibold num w-[64px] tabular-nums" aria-live={playing ? 'off' : 'polite'}>{year}</div>
         {mode !== 'level' && from !== null && from !== undefined && (
           <div class="text-[12px] text-ink-2 hidden sm:block">{s.from} <span class="text-ink font-semibold num">{from}</span> → {s.to} <span class="text-ink font-semibold num">{year}</span></div>
         )}
