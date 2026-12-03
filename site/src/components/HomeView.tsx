@@ -9,12 +9,12 @@ import { dataUrl, loadCore, loadGeo, loadMeta, type Core, type Meta } from '../l
 import { seqScale } from '../lib/scales';
 import { NIGHT, SERIES, DARK0 } from '../lib/palette';
 import { eraOf, isPartial, type DS } from '../lib/eras';
+import { stretchAt, stretchPos, type Stretch } from '../lib/imagery';
 import { link, linkQ } from '../lib/links';
 import type { Lang } from '../lib/format';
 import { t } from '../i18n/ui';
 
-type Manifest = { years: number[]; coordinates: [number, number][];
-  stretch: { floor: number; top: number; units: string; ticks: number[]; lit: number | null; stops: [number, string][] } };
+type Manifest = { years: number[]; coordinates: [number, number][]; stretch: Stretch };
 // The nine department capitals, to make the lights readable (lon, lat; label side)
 const CITIES: [string, number, number, 'start' | 'end'][] = [
   ['La Paz', -68.13, -16.50, 'end'], ['Santa Cruz', -63.18, -17.78, 'start'], ['Cochabamba', -66.16, -17.39, 'start'],
@@ -145,8 +145,8 @@ function HeroStage({ lang }: { lang: Lang }) {
 
   const era = eraOf(ds, year);
   const name = ds === 'viirs' ? 'VIIRS-like' : 'DMSP-like';
-  const st = man?.stretch;
-  const tickPos = (v: number) => st ? (Math.log(v / st.floor) / Math.log(st.top / st.floor)) * 100 : 0;
+  const st = man?.stretch ? stretchAt(man.stretch, year) : undefined;
+  const tickPos = (v: number) => st ? stretchPos(st, v) : 0;
   const pixel = ds === 'viirs' ? '~464 m' : '~928 m';
   const panel = 'relative h-[380px] sm:h-[460px] lg:h-[500px] rounded-3xl overflow-hidden border border-white/[.08] bg-night';
   const legendRow = 'mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 items-center text-[12px]';
@@ -216,8 +216,8 @@ function HeroStage({ lang }: { lang: Lang }) {
       </div>
       <Timeline ds={ds} lang={lang} year={year} onYear={setYear} mode="level" keyboard={false} loop playing={playing} onPlaying={setWant} />
       <p class="text-[13px] text-ink-3 max-w-[90ch]">{es
-        ? <>El panel 2 se calcula a partir del panel 1: la luz de cada píxel se promedia donde vive la gente de cada municipio.{st ? ` Los píxeles bajo ${st.floor} ${ds === 'viirs' ? 'nW' : 'DN'} no se dibujan${st.lit != null ? `; el panel cuenta un píxel como iluminado sobre ${st.lit} nW` : ''}.` : ''} <a class="text-sand hover:underline" href={link('story', lang)}>Del píxel al panel →</a></>
-        : <>Panel 2 is computed from panel 1: each pixel's light is averaged over where people live in each municipality.{st ? ` Pixels below ${st.floor} ${ds === 'viirs' ? 'nW' : 'DN'} are not drawn${st.lit != null ? `; the panel counts a pixel as lit above ${st.lit} nW` : ''}.` : ''} <a class="text-sand hover:underline" href={link('story', lang)}>From pixel to panel →</a></>}</p>
+        ? <>El panel 2 se calcula a partir del panel 1: la luz de cada píxel se promedia donde vive la gente de cada municipio.{st ? ` Se dibuja todo píxel con luz. La escala de color va de la luz más tenue al 5 % más brillante de cada era (en blanco), así que compare el brillo dentro de una era, no a través del cambio de fuente${st.lit != null ? `; el panel cuenta un píxel como iluminado sobre ${st.lit} nW` : ''}.` : ''} <a class="text-sand hover:underline" href={link('story', lang)}>Del píxel al panel →</a></>
+        : <>Panel 2 is computed from panel 1: each pixel's light is averaged over where people live in each municipality.{st ? ` Every pixel with light is drawn. The colour scale runs from the faintest light to the brightest 5 % of each era (white), so compare brightness within an era, not across the change of source${st.lit != null ? `; the panel counts a pixel as lit above ${st.lit} nW` : ''}.` : ''} <a class="text-sand hover:underline" href={link('story', lang)}>From pixel to panel →</a></>}</p>
     </div>
   );
 }

@@ -6,6 +6,7 @@ import Search from './Search';
 import { PlotBox, trajectory, rankBars, deptStrip, type Series } from './charts';
 import { loadAgg, loadCore, loadGeo, loadMeta, loadVar, dataUrl, unitUnits, type Agg, type Core, type Meta, type Measure } from '../lib/data';
 import { badges, changeWindow, crossesStep, eraOf, isPartial, sameEra, defaultWindow, SEAM, type DS } from '../lib/eras';
+import { stretchAt, stretchPos, type FrameStretch } from '../lib/imagery';
 import { seqScale, changeColor, logChange, CHANGE_BREAKS, type ClassScale } from '../lib/scales';
 import { NIGHT, DIVERGING, DARK0, SERIES, COMPARE, INK, ACCENT } from '../lib/palette';
 import { bands, ranks, finite } from '../lib/stats';
@@ -269,7 +270,7 @@ export default function Explorer({ lang, urlState = true }: { lang: Lang; urlSta
               </div>
             )}
             {imagery
-              ? <ImageLegend lang={lang} stretch={imgManifest.stretch} />
+              ? <ImageLegend lang={lang} stretch={stretchAt(imgManifest.stretch, st.year)} />
               : <Legend lang={lang} scale={scale} mode={st.mode} isShare={isShare} unit={unitLbl} title={m ? m[lang].short : st.v} kind={scaleKind} y0={st.y0} y1={st.year} />}
           </div>
           <Timeline ds={st.ds} lang={lang} year={st.year} onYear={onYear} from={st.y0} onFrom={onFrom} mode={st.mode} />
@@ -405,10 +406,10 @@ export default function Explorer({ lang, urlState = true }: { lang: Lang; urlSta
   );
 }
 
-/** Legend of the satellite image layer: the fixed log stretch of scripts/imagery.py, from its manifest. */
-function ImageLegend({ lang, stretch: st }: { lang: Lang; stretch: { floor: number; top: number; units: string; ticks: number[]; stops: [number, string][] } }) {
+/** Legend of the satellite image layer: the era's log stretch of scripts/imagery.py, from its manifest. */
+function ImageLegend({ lang, stretch: st }: { lang: Lang; stretch: FrameStretch }) {
   const es = lang === 'es';
-  const pos = (v: number) => (Math.log(v / st.floor) / Math.log(st.top / st.floor)) * 100;
+  const pos = (v: number) => stretchPos(st, v);
   return (
     <div class="absolute left-3 bottom-3 z-10 card !bg-night/85 backdrop-blur px-3 py-2.5 max-w-[calc(100%-24px)] w-[330px]">
       <div class="text-[12px] text-ink font-semibold">{es ? 'Luz en cada píxel' : 'Light in each pixel'}<span class="text-ink-3 font-normal"> · {st.units}</span></div>
@@ -418,7 +419,7 @@ function ImageLegend({ lang, stretch: st }: { lang: Lang; stretch: { floor: numb
           <span class="absolute whitespace-nowrap" style={{ left: `${pos(v)}%`, transform: i === 0 ? 'none' : i === st.ticks.length - 1 ? 'translateX(-100%)' : 'translateX(-50%)' }}>{i === st.ticks.length - 1 ? '≥' : ''}{v}</span>
         ))}
       </div>
-      <div class="mt-1.5 text-[10.5px] text-ink-3">{es ? `Escala logarítmica · bajo ${st.floor}: sin dibujar · píxeles tal como los registra la serie` : `Log scale · below ${st.floor}: not drawn · pixels as the series records them`}</div>
+      <div class="mt-1.5 text-[10.5px] text-ink-3">{es ? `Escala logarítmica de esta era, ${st.from}–${st.to} · todo píxel con luz se dibuja · blanco: el 5 % más brillante · píxeles tal como los registra la serie` : `Log scale for this era, ${st.from}–${st.to} · every pixel with light is drawn · white: the brightest 5 % · pixels as the series records them`}</div>
     </div>
   );
 }

@@ -58,242 +58,263 @@
  ],
  "stretch": {
   "kind": "log",
-  "floor": 1.0,
-  "top": 150.0,
   "units": "DN",
-  "ticks": [
-   1,
-   5,
-   20,
-   63,
-   150
-  ],
   "lit": null,
   "stops": [
    [
     0.0,
-    "#7d2e0c"
+    "#b24210"
    ],
    [
-    0.22,
-    "#c45210"
+    0.25,
+    "#e47018"
    ],
    [
     0.5,
-    "#f3981c"
+    "#faa82c"
    ],
    [
-    0.78,
-    "#ffde84"
+    0.75,
+    "#ffde8a"
    ],
    [
     1.0,
     "#fffff5"
    ]
+  ],
+  "eras": [
+   {
+    "from": 1992,
+    "to": 2013,
+    "floor": 1.0,
+    "top": 50.0,
+    "ticks": [
+     1,
+     3,
+     10,
+     50
+    ],
+    "p95": 49.0,
+    "clipped_share": 0.0443
+   },
+   {
+    "from": 2014,
+    "to": 2024,
+    "floor": 1.0,
+    "top": 50.0,
+    "ticks": [
+     1,
+     3,
+     10,
+     50
+    ],
+    "p95": 51.0,
+    "clipped_share": 0.0503
+   }
   ]
  },
  "lo": {
   "pool": "max",
-  "k": 1
+  "k": 2
  },
  "files": {
   "1992": {
    "full": "1992.webp",
    "lo": "1992_lo.webp",
-   "bytes": 11514,
-   "bytes_lo": 11296
+   "bytes": 11626,
+   "bytes_lo": 5148
   },
   "1993": {
    "full": "1993.webp",
    "lo": "1993_lo.webp",
-   "bytes": 14564,
-   "bytes_lo": 14138
+   "bytes": 14786,
+   "bytes_lo": 6908
   },
   "1994": {
    "full": "1994.webp",
    "lo": "1994_lo.webp",
-   "bytes": 14774,
-   "bytes_lo": 14332
+   "bytes": 15016,
+   "bytes_lo": 6928
   },
   "1995": {
    "full": "1995.webp",
    "lo": "1995_lo.webp",
-   "bytes": 17030,
-   "bytes_lo": 16580
+   "bytes": 17400,
+   "bytes_lo": 8232
   },
   "1996": {
    "full": "1996.webp",
    "lo": "1996_lo.webp",
-   "bytes": 17206,
-   "bytes_lo": 16690
+   "bytes": 17480,
+   "bytes_lo": 8146
   },
   "1997": {
    "full": "1997.webp",
    "lo": "1997_lo.webp",
-   "bytes": 17908,
-   "bytes_lo": 17374
+   "bytes": 18196,
+   "bytes_lo": 8332
   },
   "1998": {
    "full": "1998.webp",
    "lo": "1998_lo.webp",
-   "bytes": 19004,
-   "bytes_lo": 18396
+   "bytes": 19294,
+   "bytes_lo": 9060
   },
   "1999": {
    "full": "1999.webp",
    "lo": "1999_lo.webp",
-   "bytes": 19206,
-   "bytes_lo": 18588
+   "bytes": 19474,
+   "bytes_lo": 8986
   },
   "2000": {
    "full": "2000.webp",
    "lo": "2000_lo.webp",
-   "bytes": 19408,
-   "bytes_lo": 18852
+   "bytes": 19752,
+   "bytes_lo": 9090
   },
   "2001": {
    "full": "2001.webp",
    "lo": "2001_lo.webp",
-   "bytes": 18966,
-   "bytes_lo": 18380
+   "bytes": 19230,
+   "bytes_lo": 8914
   },
   "2002": {
    "full": "2002.webp",
    "lo": "2002_lo.webp",
-   "bytes": 20108,
-   "bytes_lo": 19542
+   "bytes": 20444,
+   "bytes_lo": 9436
   },
   "2003": {
    "full": "2003.webp",
    "lo": "2003_lo.webp",
-   "bytes": 20142,
-   "bytes_lo": 19568
+   "bytes": 20412,
+   "bytes_lo": 9566
   },
   "2004": {
    "full": "2004.webp",
    "lo": "2004_lo.webp",
-   "bytes": 22324,
-   "bytes_lo": 21616
+   "bytes": 22804,
+   "bytes_lo": 10482
   },
   "2005": {
    "full": "2005.webp",
    "lo": "2005_lo.webp",
-   "bytes": 20292,
-   "bytes_lo": 19642
+   "bytes": 20682,
+   "bytes_lo": 9686
   },
   "2006": {
    "full": "2006.webp",
    "lo": "2006_lo.webp",
-   "bytes": 22520,
-   "bytes_lo": 21770
+   "bytes": 22936,
+   "bytes_lo": 10788
   },
   "2007": {
    "full": "2007.webp",
    "lo": "2007_lo.webp",
-   "bytes": 23628,
-   "bytes_lo": 22912
+   "bytes": 24116,
+   "bytes_lo": 11262
   },
   "2008": {
    "full": "2008.webp",
    "lo": "2008_lo.webp",
-   "bytes": 23130,
-   "bytes_lo": 22346
+   "bytes": 23516,
+   "bytes_lo": 11066
   },
   "2009": {
    "full": "2009.webp",
    "lo": "2009_lo.webp",
-   "bytes": 23022,
-   "bytes_lo": 22374
+   "bytes": 23858,
+   "bytes_lo": 11292
   },
   "2010": {
    "full": "2010.webp",
    "lo": "2010_lo.webp",
-   "bytes": 25358,
-   "bytes_lo": 24662
+   "bytes": 25776,
+   "bytes_lo": 12254
   },
   "2011": {
    "full": "2011.webp",
    "lo": "2011_lo.webp",
-   "bytes": 27762,
-   "bytes_lo": 26786
+   "bytes": 28456,
+   "bytes_lo": 13754
   },
   "2012": {
    "full": "2012.webp",
    "lo": "2012_lo.webp",
-   "bytes": 27322,
-   "bytes_lo": 26332
+   "bytes": 27740,
+   "bytes_lo": 13258
   },
   "2013": {
    "full": "2013.webp",
    "lo": "2013_lo.webp",
-   "bytes": 27046,
-   "bytes_lo": 26228
+   "bytes": 27324,
+   "bytes_lo": 13146
   },
   "2014": {
    "full": "2014.webp",
    "lo": "2014_lo.webp",
-   "bytes": 25364,
-   "bytes_lo": 24414
+   "bytes": 26048,
+   "bytes_lo": 12898
   },
   "2015": {
    "full": "2015.webp",
    "lo": "2015_lo.webp",
-   "bytes": 26806,
-   "bytes_lo": 25682
+   "bytes": 27516,
+   "bytes_lo": 13650
   },
   "2016": {
    "full": "2016.webp",
    "lo": "2016_lo.webp",
-   "bytes": 28574,
-   "bytes_lo": 27460
+   "bytes": 29402,
+   "bytes_lo": 14622
   },
   "2017": {
    "full": "2017.webp",
    "lo": "2017_lo.webp",
-   "bytes": 32648,
-   "bytes_lo": 31298
+   "bytes": 33760,
+   "bytes_lo": 16586
   },
   "2018": {
    "full": "2018.webp",
    "lo": "2018_lo.webp",
-   "bytes": 32646,
-   "bytes_lo": 31368
+   "bytes": 33718,
+   "bytes_lo": 16602
   },
   "2019": {
    "full": "2019.webp",
    "lo": "2019_lo.webp",
-   "bytes": 32650,
-   "bytes_lo": 31494
+   "bytes": 33840,
+   "bytes_lo": 16716
   },
   "2020": {
    "full": "2020.webp",
    "lo": "2020_lo.webp",
-   "bytes": 34056,
-   "bytes_lo": 32684
+   "bytes": 35338,
+   "bytes_lo": 17188
   },
   "2021": {
    "full": "2021.webp",
    "lo": "2021_lo.webp",
-   "bytes": 34146,
-   "bytes_lo": 32670
+   "bytes": 35378,
+   "bytes_lo": 17294
   },
   "2022": {
    "full": "2022.webp",
    "lo": "2022_lo.webp",
-   "bytes": 39072,
-   "bytes_lo": 37398
+   "bytes": 40742,
+   "bytes_lo": 19874
   },
   "2023": {
    "full": "2023.webp",
    "lo": "2023_lo.webp",
-   "bytes": 42480,
-   "bytes_lo": 40630
+   "bytes": 44254,
+   "bytes_lo": 21636
   },
   "2024": {
    "full": "2024.webp",
    "lo": "2024_lo.webp",
-   "bytes": 42276,
-   "bytes_lo": 40468
+   "bytes": 44104,
+   "bytes_lo": 21364
   }
  },
  "inputs": {

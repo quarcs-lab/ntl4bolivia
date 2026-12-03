@@ -111,7 +111,8 @@ technical docs are English only and show a "solo en inglés" banner.
   each block, while a full frame shrunk by the browser would average faint lights away. A soft CSS
   glow is applied in the hero only; the Explorer's image layer shows the plain pixels.
 - **Orientation:** the national border (bright line), the departments (faint lines), a faint land
-  tint, and the nine department capitals labelled; the legend marks the lit threshold (0.4 nW).
+  tint, and the nine department capitals labelled; the legend follows the era's stretch and marks the
+  lit threshold (0.4 nW).
 - **Quiet when unseen:** playback stops while the hero is off screen (IntersectionObserver). With
   `prefers-reduced-motion`, no autoplay and no fades: a still 2024.
 
@@ -419,17 +420,30 @@ read from the site (`NTL4B_BASE` overrides the URL) and ran cleanly against the 
   (committed):
   1. reprojects to EPSG:3857 (nearest), because MapLibre image sources are linear in Mercator;
   2. masks everything outside Bolivia's outline;
-  3. colours with a fixed log stretch set from the pooled distribution of positive pixels inside
-     Bolivia, 1992–2024: VIIRS-like 0.1 → 50 nW (keeps three quarters of them; median 0.30, p99 43.6),
-     DMSP-like 1 → 150 DN (all; median 2, p99 141); ember → orange → amber → cream → white, with a bright
-     low end and alpha ≥ 150 so faint light reads as dim orange; the manifest records the lit threshold
-     (0.4 nW) for the legends;
-  4. writes `{year}.webp` (full resolution, for the Explorer) and `{year}_lo.webp` (~960 px), in which
-     each pixel keeps the **brightest** value of its k × k block (k = 2 for VIIRS-like, 1 for
-     DMSP-like), so a single lit village survives the reduction; plus `manifest.json`. About 6 minutes; 9 MB for both series, of which the hero
-     preloads the `_lo` frames (VIIRS-like 2.3 MB, DMSP-like 0.8 MB).
+  3. colours with a log stretch **set for each era**, to show as much light as possible: from the
+     faintest light the era records (every lit pixel is drawn) to about its 95th percentile of lit
+     pixels inside Bolivia (the brightest 5 % are white). Levels are comparable within an era only, so
+     each era has its own scale, and the legends follow the year shown (`src/lib/imagery.ts`).
+
+     | era | lit pixels: min, median, p95 | stretch |
+     | --- | --- | --- |
+     | VIIRS-like 1992–2011, reconstructed | 0.05, 0.13, 6.0 nW | 0.05 → 6 nW |
+     | VIIRS-like 2012–2024, VIIRS | 0.05, 0.55, 15.9 nW | 0.05 → 16 nW |
+     | DMSP-like 1992–2013, DMSP | 1, 3, 49 DN | 1 → 50 DN |
+     | DMSP-like 2014–2024, VIIRS-derived | 1, 2, 51 DN | 1 → 50 DN |
+
+     The script recomputes these and fails if a floor would hide lit pixels or a top drifts more than
+     25 % from the era's 95th percentile. The ramp runs orange → amber → cream → white and is nearly
+     opaque from its first step, so the faintest light reads as a clear orange. (The first fixed stretch,
+     0.1 → 50 nW and 1 → 150 DN for all years, hid 40 % of the reconstructed era's lit pixels and left
+     most DMSP light in dark ember.) The manifest also records the lit threshold (0.4 nW) for the legends;
+  4. writes `{year}.webp` (full resolution, for the Explorer) and `{year}_lo.webp` (at most ~960 px), in
+     which each pixel keeps the **brightest** value of its k × k block, k = ⌈width / 960⌉ (3 for
+     VIIRS-like, 2 for DMSP-like), so a single lit village survives the reduction and the browser hardly
+     shrinks the frame again (shrinking averages a lone light with its dark neighbours); plus
+     `manifest.json`. About 6 minutes.
 - **In the Explorer**, the "Satellite image" toggle shows the year's full frame in place of the fills,
-  with its own legend (the stretch, from the manifest).
+  with its own legend (the era's stretch, from the manifest).
 - **On Home**, the two-panel hero (§4).
 
 ## 10. Preview on claude.ai
