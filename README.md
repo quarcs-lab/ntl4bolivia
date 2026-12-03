@@ -21,6 +21,17 @@ where people live (WorldPop R2025A).
   dictionaries, benchmarks, executed notebooks and the documentation (DATA_GUIDE, METHODS, QUALITY,
   REPLICATION, PRIMER, EXERCISES, AUDIT, CLAIMS, DECISIONS, CHANGELOG). Each folder's `AGENTS.md` sets
   the rules for revising it.
+- **The two reharmonized packages** rebuild each panel so that its two eras can be compared on one
+  scale. Each has a pre-registration, every test result (passed or failed) and a one-command
+  rebuild:
+  - [`ntl-reharmonized-bolivia-adm3-viirs-like/`](ntl-reharmonized-bolivia-adm3-viirs-like/) (v1.1)
+    links the reconstructed years to VIIRS across the 2011→2012 seam and removes the January 2017
+    step, for total light and the population-weighted mean;
+  - [`ntl-reharmonized-bolivia-adm3-dmsp-like/`](ntl-reharmonized-bolivia-adm3-dmsp-like/) (v1.0)
+    links the DMSP years to the VIIRS-derived ones across the 2013→2014 switch, and repairs 2009 and
+    the January 2017 step.
+
+  Start with each package's README; its METHODS.md is written to be used in a paper.
 - **`site/`** is the NTL4Bolivia website (Astro, MapLibre GL, Observable Plot). It reads the pipelines,
   checks every file against their `SHA256SUMS`, and renders their documentation unchanged. Start with
   [`site/DESIGN.md`](site/DESIGN.md).
