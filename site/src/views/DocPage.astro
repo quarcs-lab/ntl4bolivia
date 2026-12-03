@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+import { link } from '../lib/links';
+import { SOURCES } from '../lib/sources';
+import type { Lang } from '../lib/format';
+import 'katex/dist/katex.min.css';
+const { lang, entry } = Astro.props as { lang: Lang; entry: any };
+const es = lang === 'es';
+const { Content, headings } = await render(entry);
+const ds = entry.data.dataset as 'viirs-like' | 'dmsp-like';
+const all = (await getCollection('techdocs')).filter((e) => e.data.dataset === ds).sort((a, b) => a.data.order - b.data.order);
+const groups = [
+  ['core', es ? 'Guía y métodos' : 'Guide and methods'],
+  ['teaching', es ? 'Docencia' : 'Teaching'],
+  ['audit', es ? 'Auditoría' : 'Audit trail'],
+] as const;
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const title = es ? entry.data.title_es : entry.data.title;
+---
+<Base lang={lang} title={`${title} · ${ds === 'viirs-like' ? 'VIIRS-like' : 'DMSP-like'}`} active="docs" wide>
+  <div class="pt-6 grid gap-8 lg:grid-cols-[230px_minmax(0,1fr)] xl:grid-cols-[230px_minmax(0,1fr)_230px]">
+    <nav class="lg:sticky lg:top-[76px] lg:max-h-[calc(100vh-90px)] lg:overflow-auto text-[13.5px]" aria-label={es ? 'Documentación' : 'Documentation'} data-pagefind-ignore>
+      <div class="seg w-full">
+        {(['viirs-like', 'dmsp-like'] as const).map((d) => (
+          <a href={link('docs', lang, `${d}/${entry.data.doc}`)} class="flex-1 text-center px-2 py-1.5 rounded-lg text-[12.5px]" style={d === ds ? 'background:#1b3c42;color:#f2f7f6' : 'color:#a9bebb'}>{d === 'viirs-like' ? 'VIIRS-like' : 'DMSP-like'}</a>
+        ))}
+      </div>
+      <a href={link('story', lang)} class="mt-4 block card p-3 hover:border-white/25"><span class="eyebrow">{es ? 'Empiece aquí' : 'Start here'}</span><span class="block mt-1 text-ink">{es ? 'Del píxel al panel' : 'From pixel to panel'} →</span></a>
+      {groups.map(([g, label]) => (
+        <div class="mt-5">
+          <div class="eyebrow mb-1.5">{label}</div>
+          {all.filter((e) => e.data.group === g).map((e) => (
+            <a href={link('docs', lang, `${ds}/${e.data.doc}`)} class={`block px-2.5 py-1.5 rounded-lg ${e.id === entry.id ? 'bg-surface-2 text-ink' : 'text-ink-2 hover:text-ink hover:bg-surface-1'}`}>{es ? e.data.title_es : e.data.title}</a>
+          ))}
+        </div>
+      ))}
+      <div class="mt-5">
+        <div class="eyebrow mb-1.5">{es ? 'Fuentes' : 'Sources'}</div>
+        {SOURCES.map((x) => <a class="block px-2.5 py-1.5 rounded-lg text-ink-2 hover:text-ink hover:bg-surface-1" href={link('docs', lang, `sources/${x.slug}`)}>{x.short}</a>)}
+      </div>
+    </nav>
+    <article class="min-w-0">
+      <div class="eyebrow">{ds === 'viirs-like' ? 'VIIRS-like v3.1.1' : 'DMSP-like v1.0'} · {groups.find(([g]) => g === entry.data.group)?.[1]}</div>
+      {es && <p class="mt-3 chip !text-sand !border-sand/40">Esta documentación técnica está disponible solo en inglés.</p>}
+      <p class="mt-3 text-[12px] text-ink-3" data-pagefind-ignore>
+        {es ? 'Generado a partir de' : 'Rendered from'} <a class="underline decoration-white/20 hover:text-ink" href={entry.data.source_url}>{entry.data.source}</a> · sha256 <span class="num">{entry.data.sha256.slice(0, 12)}…</span> · {es ? 'el pipeline es la fuente única' : 'the pipeline is the single source of truth'}
+      </p>
+      <div class="prose-doc mt-6" lang="en" id="doc-body"><Content /></div>
+      {es && <script is:inline define:vars={{ docs: `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}docs/`, esDocs: `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}es/docs/` }}>
+        // keep readers of the Spanish site inside it when they follow a link between docs
+        document.querySelectorAll('#doc-body a[href]').forEach((a) => { const h = a.getAttribute('href'); if (h && h.startsWith(docs)) a.setAttribute('href', esDocs + h.slice(docs.length)); });
+      </script>}
+    </article>
+    <aside class="hidden xl:block sticky top-[76px] max-h-[calc(100vh-90px)] overflow-auto text-[12.5px]" data-pagefind-ignore>
+      <div class="eyebrow mb-2">{es ? 'En esta página' : 'On this page'}</div>
+      {toc.map((h) => <a href={`#${h.slug}`} class={`block py-1 text-ink-3 hover:text-ink ${h.depth === 3 ? 'pl-3' : ''}`}>{h.text}</a>)}
+    </aside>
+  </div>
+</Base>

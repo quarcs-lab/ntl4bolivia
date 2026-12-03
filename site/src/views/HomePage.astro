@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import HomeView from '../components/HomeView';
+import type { Lang } from '../lib/format';
+const { lang } = Astro.props as { lang: Lang };
+---
+<Base lang={lang} title="NTL4Bolivia" wide>
+  <HomeView client:load lang={lang} />
+</Base>

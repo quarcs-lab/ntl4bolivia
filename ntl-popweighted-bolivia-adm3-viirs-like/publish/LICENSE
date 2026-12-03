@@ -1,0 +1,34 @@
+Population-weighted nighttime lights for Bolivia's 343 municipalities, 1992-2024 (version 3.1)
+Copyright (c) 2026 Carlos Mendez, Nagoya University
+
+This data set and its documentation are licensed under the Creative Commons Attribution 4.0
+International License (CC BY 4.0). You are free to share and adapt the material for any purpose,
+including commercially, provided you give appropriate credit, provide a link to the license, and
+indicate if changes were made.
+
+Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Suggested attribution:
+  Mendez, C. (2026). Population-weighted nighttime lights for Bolivia's 343 municipalities,
+  1992-2024 [data set, version 3.1]. Nagoya University. Licensed under CC BY 4.0.
+
+TERMS OF THE SOURCES (read 2026-12-02 and 2026-12-03; QUALITY.md, limitation L17)
+The panel is derived from third-party data, and users must also respect their terms:
+- Nighttime lights: Cheng et al. (2026), Earth System Science Data 18, 3449-3479
+  (doi:10.5194/essd-18-3449-2026; the article is CC BY 4.0). The annual composites v2 used here
+  (doi:10.25442/hku.31321315.v2) are CC BY 4.0 on their HKU Data Hub record.
+- Population: WorldPop R2025A (doi:10.5258/SOTON/WP00839), CC BY 4.0 as listed in the Earth Engine
+  catalog.
+- Census and GDP: Instituto Nacional de Estadistica (INE), Bolivia; public data, cite INE.
+- Boundaries: SDSN Bolivia (2025), Limites Municipales Bolivia 2025. SDSN Bolivia states them free for
+  public academic and technical use with a mandatory citation; the geo4bolivia observatory's data
+  license records them as CC BY 4.0 from SDSN Bolivia. Cite: SDSN Bolivia (2025), Limites Municipales
+  Bolivia 2025.
+- Benchmarks: SDSN Bolivia's Atlas de los ODS en Bolivia 2026 (Andersen and Argandona, 2026), CC BY 4.0.
+- Diagnostics (code/inputs/ee_diagnostics/): derived from GHS-POP R2023A (European Commission, JRC;
+  reuse authorised with acknowledgement), NASA VNP14A1 v002, EOG's VIIRS annual composites, GAIA v10
+  and Chiovelli et al.'s harmonized DMSP-like series (Chiovelli, Michalopoulos, Papaioannou and
+  Regan 2026, The Economic Journal, doi:10.1093/ej/ueaf134; data doi:10.5281/zenodo.20558766,
+  CC BY 4.0); cite them as in references.bib.
+- docs/cheng2026_mvnl_essd.md is a Markdown copy of Cheng et al. (2026), redistributed under the
+  article's CC BY 4.0 license with attribution to its authors.

@@ -1,0 +1,8 @@
+---
+import Page from '../../../views/DocPage.astro';
+import { getCollection } from 'astro:content';
+export async function getStaticPaths() {
+  return (await getCollection('techdocs')).map((entry) => ({ params: { ds: entry.data.dataset, doc: entry.data.doc }, props: { entry } }));
+}
+---
+<Page lang="en" entry={Astro.props.entry} />

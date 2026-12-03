@@ -1,0 +1,149 @@
+{
+  "seed": 20261202,
+  "anchors": {
+    "pre": [
+      2010,
+      2011
+    ],
+    "post": 2013
+  },
+  "bridgeable_units": 197,
+  "halves": {
+    "holdout": 174,
+    "select": 169
+  },
+  "T1": {
+    "g_2013": [
+      2.0401878685452064,
+      0.7021961032938173
+    ],
+    "r2_2013_select": 0.7874299315829385,
+    "n_2013": 105,
+    "r2_2012_holdout": 0.7905010705185297,
+    "slope_2012_holdout": 0.9374767441571162,
+    "n_2012": 105,
+    "passed": true
+  },
+  "tau2": 0.01,
+  "seam_gradient_raw": 1.400899472360667,
+  "candidates": {
+    "BR1": {
+      "T1": true,
+      "T2": {
+        "n": 95,
+        "d_elec": {
+          "partial_r_raw": 0.2985761048626671,
+          "partial_r_bridged": 0.285293133010596,
+          "diff_ci": [
+            -0.18217313832482798,
+            0.14315226940609135
+          ]
+        },
+        "d_asset": {
+          "partial_r_raw": 0.34109424010658806,
+          "partial_r_bridged": 0.3187178681106518,
+          "diff_ci": [
+            -0.15734329987380946,
+            0.11823528306332998
+          ]
+        },
+        "passed": false
+      },
+      "T3": {
+        "gradient_raw": 0.05444485099277996,
+        "gradient_placebo": 0.15007859390914208,
+        "shift": 0.09563374291636212,
+        "passed": true
+      },
+      "seam_gradient_bridged": null,
+      "n_units": 197,
+      "units_by_q11": {
+        "1": 0,
+        "2": 17,
+        "3": 47,
+        "4": 64,
+        "5": 69
+      },
+      "passed": false
+    },
+    "BR2": {
+      "T1": true,
+      "T2": {
+        "n": 134,
+        "d_elec": {
+          "partial_r_raw": 0.19128973663738724,
+          "partial_r_bridged": 0.19655134862751844,
+          "diff_ci": [
+            -0.03144267794617662,
+            0.04216807797772413
+          ]
+        },
+        "d_asset": {
+          "partial_r_raw": 0.20000701547926145,
+          "partial_r_bridged": 0.23199965485269147,
+          "diff_ci": [
+            -0.0002496861863634077,
+            0.06739141159303999
+          ]
+        },
+        "passed": false
+      },
+      "T3": {
+        "gradient_raw": null,
+        "gradient_placebo": null,
+        "shift": null,
+        "passed": false
+      },
+      "seam_gradient_bridged": null,
+      "n_units": 274,
+      "units_by_q11": {
+        "1": 0,
+        "2": 68,
+        "3": 69,
+        "4": 68,
+        "5": 69
+      },
+      "passed": false
+    },
+    "BR3": {
+      "T1": true,
+      "T2": {
+        "n": 93,
+        "d_elec": {
+          "partial_r_raw": 0.3037790288976857,
+          "partial_r_bridged": 0.3321047662775438,
+          "diff_ci": [
+            -0.09482054545511558,
+            0.14400198455051313
+          ]
+        },
+        "d_asset": {
+          "partial_r_raw": 0.3416572854704053,
+          "partial_r_bridged": 0.32464959921970526,
+          "diff_ci": [
+            -0.14441437653280784,
+            0.09362744064883632
+          ]
+        },
+        "passed": false
+      },
+      "T3": {
+        "gradient_raw": 0.05444485099277996,
+        "gradient_placebo": 0.15007859390914208,
+        "shift": 0.09563374291636212,
+        "passed": true
+      },
+      "seam_gradient_bridged": null,
+      "n_units": 191,
+      "units_by_q11": {
+        "1": 0,
+        "2": 17,
+        "3": 43,
+        "4": 62,
+        "5": 69
+      },
+      "passed": false
+    }
+  },
+  "decision": "no candidate passes all three tests: document, ship no bridge (owner rule)"
+}

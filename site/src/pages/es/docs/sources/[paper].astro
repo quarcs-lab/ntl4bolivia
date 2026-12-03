@@ -1,0 +1,5 @@
+---
+import Page from '../../../../views/SourcePage.astro';
+export function getStaticPaths() { return [{ params: { paper: 'cheng2026' } }, { params: { paper: 'chiovelli2026' } }]; }
+---
+<Page lang="es" slug={Astro.params.paper} />

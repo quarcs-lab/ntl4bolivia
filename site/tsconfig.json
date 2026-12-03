@@ -1,0 +1,6 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist", "artifact/dist"],
+  "compilerOptions": { "jsx": "react-jsx", "jsxImportSource": "preact", "noImplicitAny": false, "strictNullChecks": false }
+}

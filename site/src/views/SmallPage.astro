@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import { WhichMeasure, CiteView, Hub, AboutView } from '../components/SmallViews';
+import RankingsView from '../components/RankingsView';
+import CompareView from '../components/CompareView';
+import ValidationView from '../components/ValidationView';
+import AnomaliesView from '../components/AnomaliesView';
+import GlossaryView from '../components/GlossaryView';
+import { getEntry } from 'astro:content';
+import { mergeGlossary, primerRows, ES_MEANING } from '../lib/glossary';
+import { meta, catalog } from '../server/load';
+import type { Lang } from '../lib/format';
+const { lang, page } = Astro.props as { lang: Lang; page: string };
+const es = lang === 'es';
+const titles: Record<string, [string, string]> = {
+  which: ['Which measure should I use?', '¿Qué medida debo usar?'], glossary: ['Glossary', 'Glosario'], cite: ['How to cite', 'Cómo citar'], learn: ['Learn', 'Aprender'], docs: ['Documentation', 'Documentación'],
+  rankings: ['Rankings', 'Clasificaciones'], compare: ['Compare the two series', 'Comparar las dos series'], validation: ['Validation', 'Validación'], anomalies: ['Anomalies', 'Anomalías'], about: ['About', 'Acerca de'],
+};
+const active = (page === 'which' || page === 'glossary' ? 'learn' : page) as any;
+let glossary = null;
+if (page === 'glossary') {
+  const body = async (ds: string) => (await getEntry('techdocs', `${ds}/primer`))?.body ?? '';
+  glossary = mergeGlossary({ 'viirs-like': primerRows(await body('viirs-like')), 'dmsp-like': primerRows(await body('dmsp-like')) });
+  if (glossary.length < 15) throw new Error('glossary: PRIMER §8 did not parse');
+  const stale = glossary.flatMap((e) => e.meanings).filter((m) => !ES_MEANING[m.md]);
+  if (es && stale.length) console.warn(`glossary: ${stale.length} PRIMER §8 meanings have no Spanish translation (shown in English):\n  ${stale.map((m) => m.md).join('\n  ')}`);
+}
+const wide = ['rankings', 'compare', 'validation', 'anomalies'].includes(page);
+---
+<Base lang={lang} title={titles[page][es ? 1 : 0]} active={active} wide={wide}>
+  {page === 'which' && <WhichMeasure lang={lang} measures={meta().measures} />}
+  {page === 'cite' && <CiteView client:idle lang={lang} />}
+  {(page === 'learn' || page === 'docs') && <Hub lang={lang} kind={page as any} />}
+  {page === 'rankings' && <RankingsView client:only="preact" lang={lang} />}
+  {page === 'compare' && <CompareView client:only="preact" lang={lang} />}
+  {page === 'validation' && <ValidationView client:only="preact" lang={lang} />}
+  {page === 'anomalies' && <AnomaliesView client:only="preact" lang={lang} />}
+  {page === 'glossary' && <GlossaryView client:idle lang={lang} entries={glossary} />}
+  {page === 'about' && <AboutView lang={lang} built={catalog().built} />}
+</Base>

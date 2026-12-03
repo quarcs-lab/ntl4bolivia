@@ -1,0 +1,58 @@
+// UI strings (EN/ES). Long technical docs stay English; everything a reader clicks is bilingual.
+import type { Lang } from '../lib/format';
+
+const ui = {
+  en: {
+    site: 'NTL4Bolivia',
+    tagline: 'Nighttime lights for Bolivia’s 343 municipalities, 1992–2024',
+    nav: { explore: 'Explore', municipalities: 'Municipalities', analyze: 'Analyze', learn: 'Learn', docs: 'Docs', data: 'Data',
+      rankings: 'Rankings', compare: 'Compare the two series', validation: 'Validation', anomalies: 'Anomalies' },
+    search: 'Search a municipality…', searchHint: 'Name, INE code or department', noMatch: 'No match',
+    lang: 'ES', langLabel: 'Ver en español',
+    ds: { viirs: 'VIIRS-like', dmsp: 'DMSP-like' },
+    dsLong: { viirs: 'VIIRS-like series (radiance, ~464 m)', dmsp: 'DMSP-like series (digital numbers, ~928 m)' },
+    level: { mun: 'Municipalities', dept: 'Departments', nat: 'Bolivia' },
+    mode: { level: 'Level', change: 'Change', swipe: 'Swipe' },
+    badge: { reconstructed: 'Reconstructed', viirs: 'VIIRS', dmsp: 'DMSP', 'viirs-derived': 'VIIRS-derived', partial: 'Partial year', small: 'Small unit', modelled: 'Modelled core' },
+    legend: { dark: '0 = observed dark', undef: 'Not defined', nodata: 'No data', classes: 'Fixed classes for all 33 years', log: 'Log classes: ln(1 + x/ε)', change: 'Change, log points (shown as %)' },
+    measure: 'Measure', year: 'Year', play: 'Play', pause: 'Pause', allVars: 'All variables', which: 'Which measure should I use?',
+    rank: 'Rank', of: 'of', inDept: 'in department', national: 'Bolivia', deptMedian: 'Department median', natMedian: 'National median',
+    p1090: 'Middle 80% of municipalities', p2575: 'Middle 50%', top10: 'Brightest 10', bottom10: 'Dimmest 10', distribution: 'Distribution by department',
+    openProfile: 'Open profile', compareAdd: 'Compare', compareRemove: 'Remove', clickMap: 'Click a municipality on the map, or search for one.',
+    seamBanner: 'The data source changes here', step2017: 'VIIRS input step (Jan 2017)', crossEra: 'This window crosses a change of instrument: compare growth within one era.',
+    crossStep: 'This window crosses the January 2017 VIIRS input step.', partialNote: 'Partial year: built from April–December only.',
+    chart: 'Chart', table: 'Table', since: 'since', change: 'Change', from: 'From', to: 'To',
+    era: { viirs: ['Reconstructed from DMSP', 'VIIRS'], dmsp: ['DMSP-OLS (corrected)', 'VIIRS converted to DMSP-like'] },
+    caveat: 'Caveat', readMore: 'Read in the quality register',
+    footer: { built: 'Built from the audited pipelines', licence: 'Data CC BY 4.0', cite: 'How to cite', about: 'About', code: 'Source on GitHub' },
+    loading: 'Loading data…', mapFallback: 'Simplified map (WebGL unavailable)',
+  },
+  es: {
+    site: 'NTL4Bolivia',
+    tagline: 'Luces nocturnas de los 343 municipios de Bolivia, 1992–2024',
+    nav: { explore: 'Explorar', municipalities: 'Municipios', analyze: 'Analizar', learn: 'Aprender', docs: 'Documentación', data: 'Datos',
+      rankings: 'Clasificaciones', compare: 'Comparar las dos series', validation: 'Validación', anomalies: 'Anomalías' },
+    search: 'Buscar un municipio…', searchHint: 'Nombre, código INE o departamento', noMatch: 'Sin resultados',
+    lang: 'EN', langLabel: 'View in English',
+    ds: { viirs: 'VIIRS-like', dmsp: 'DMSP-like' },
+    dsLong: { viirs: 'Serie VIIRS-like (radiancia, ~464 m)', dmsp: 'Serie DMSP-like (números digitales, ~928 m)' },
+    level: { mun: 'Municipios', dept: 'Departamentos', nat: 'Bolivia' },
+    mode: { level: 'Nivel', change: 'Cambio', swipe: 'Deslizar' },
+    badge: { reconstructed: 'Reconstruido', viirs: 'VIIRS', dmsp: 'DMSP', 'viirs-derived': 'Derivado de VIIRS', partial: 'Año parcial', small: 'Unidad pequeña', modelled: 'Núcleo modelado' },
+    legend: { dark: '0 = oscuridad observada', undef: 'No definido', nodata: 'Sin datos', classes: 'Clases fijas para los 33 años', log: 'Clases logarítmicas: ln(1 + x/ε)', change: 'Cambio, puntos log (en %)' },
+    measure: 'Medida', year: 'Año', play: 'Reproducir', pause: 'Pausa', allVars: 'Todas las variables', which: '¿Qué medida debo usar?',
+    rank: 'Puesto', of: 'de', inDept: 'en el departamento', national: 'Bolivia', deptMedian: 'Mediana departamental', natMedian: 'Mediana nacional',
+    p1090: '80% central de los municipios', p2575: '50% central', top10: 'Los 10 más brillantes', bottom10: 'Los 10 más oscuros', distribution: 'Distribución por departamento',
+    openProfile: 'Abrir ficha', compareAdd: 'Comparar', compareRemove: 'Quitar', clickMap: 'Haga clic en un municipio del mapa o búsquelo.',
+    seamBanner: 'Aquí cambia la fuente de datos', step2017: 'Cambio de insumo VIIRS (ene. 2017)', crossEra: 'Esta ventana cruza un cambio de instrumento: compare el crecimiento dentro de una era.',
+    crossStep: 'Esta ventana cruza el cambio de insumo VIIRS de enero de 2017.', partialNote: 'Año parcial: construido solo con abril–diciembre.',
+    chart: 'Gráfico', table: 'Tabla', since: 'desde', change: 'Cambio', from: 'Desde', to: 'Hasta',
+    era: { viirs: ['Reconstruido desde DMSP', 'VIIRS'], dmsp: ['DMSP-OLS (corregido)', 'VIIRS convertido a DMSP-like'] },
+    caveat: 'Advertencia', readMore: 'Leer en el registro de calidad',
+    footer: { built: 'Construido a partir de los pipelines auditados', licence: 'Datos CC BY 4.0', cite: 'Cómo citar', about: 'Acerca de', code: 'Código en GitHub' },
+    loading: 'Cargando datos…', mapFallback: 'Mapa simplificado (WebGL no disponible)',
+  },
+} as const;
+
+export type UI = (typeof ui)['en'];
+export const t = (lang: Lang): UI => ui[lang] as unknown as UI;

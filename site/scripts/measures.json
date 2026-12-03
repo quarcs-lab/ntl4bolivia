@@ -1,0 +1,264 @@
+{
+  "_about": "Curated headline measures of NTL4Bolivia: the single source for their names, descriptions, scales and inline caveats (EN/ES). build_data.py copies them into app-data/v1/meta.json. Units come from the dataset ('nW' = nW/cm²/sr radiance; 'DN' = DMSP-like digital numbers). 'quality' names the QUALITY.md item of each dataset that backs the caveat.",
+  "units": {
+    "viirs": {
+      "bright": "nW/cm²/sr",
+      "bright_short": "nW",
+      "sum": "nW/cm²/sr × pixels",
+      "pc": "nW/cm²/sr × pixels per person"
+    },
+    "dmsp": {
+      "bright": "DN",
+      "bright_short": "DN",
+      "sum": "DN × pixels",
+      "pc": "DN × pixels per person"
+    }
+  },
+  "measures": [
+    {
+      "id": "ntl_pw_mean",
+      "datasets": [
+        "viirs",
+        "dmsp"
+      ],
+      "unit": "bright",
+      "scale": "log",
+      "default": true,
+      "en": {
+        "name": "Brightness where people live",
+        "short": "Brightness where people live",
+        "desc": "How bright the night is at the average resident's home: each 93 m population cell takes the brightness of its light pixel, weighted by the people in it.",
+        "caveat": "The weights are where people lived in 2024, in every year: the measure cannot see migration."
+      },
+      "es": {
+        "name": "Brillo donde vive la gente",
+        "short": "Brillo donde vive la gente",
+        "desc": "Qué tan brillante es la noche en el hogar del residente promedio: cada celda de población de 93 m toma el brillo de su píxel de luz, ponderado por las personas que viven en ella.",
+        "caveat": "Las ponderaciones son dónde vivía la gente en 2024, en todos los años: la medida no ve la migración."
+      },
+      "quality": {
+        "viirs": "L04",
+        "dmsp": "L13"
+      }
+    },
+    {
+      "id": "ntl_sum",
+      "datasets": [
+        "viirs",
+        "dmsp"
+      ],
+      "unit": "sum",
+      "scale": "log",
+      "en": {
+        "name": "Total light",
+        "short": "Total light",
+        "desc": "All the light the municipality emits, summed over its pixels. It adds up across municipalities to departments and the country.",
+        "caveat": "Includes light from gas flares, mines and roads: lights are a proxy for activity, not GDP."
+      },
+      "es": {
+        "name": "Luz total",
+        "short": "Luz total",
+        "desc": "Toda la luz que emite el municipio, sumada sobre sus píxeles. Se suma entre municipios para obtener departamentos y el país.",
+        "caveat": "Incluye la luz de quemas de gas, minas y carreteras: las luces aproximan la actividad, no son el PIB."
+      },
+      "quality": {
+        "viirs": "L13",
+        "dmsp": "L07"
+      }
+    },
+    {
+      "id": "ntl_pc_census",
+      "datasets": [
+        "viirs",
+        "dmsp"
+      ],
+      "unit": "pc",
+      "scale": "log",
+      "en": {
+        "name": "Light per person",
+        "short": "Light per person",
+        "desc": "Total light divided by the census population of the year (interpolated between the 1992, 2001, 2012 and 2024 censuses).",
+        "caveat": "Not a brightness: it is light per person. Gas fields and mines can make it extreme."
+      },
+      "es": {
+        "name": "Luz por habitante",
+        "short": "Luz por habitante",
+        "desc": "Luz total dividida por la población censal del año (interpolada entre los censos de 1992, 2001, 2012 y 2024).",
+        "caveat": "No es un brillo: es luz por persona. Los campos de gas y las minas pueden volverla extrema."
+      },
+      "quality": {
+        "viirs": "L13",
+        "dmsp": "L07"
+      }
+    },
+    {
+      "id": "lit_share",
+      "datasets": [
+        "viirs",
+        "dmsp"
+      ],
+      "unit": "share",
+      "scale": "log",
+      "en": {
+        "name": "Share of land lit",
+        "short": "Land lit",
+        "desc": "The fraction of the municipality's land whose light is above the lit threshold (VIIRS-like: radiance > 0.4 nW; DMSP-like: DN > 0).",
+        "caveat": "It jumps when the data source changes and in January 2017: compare levels within one era."
+      },
+      "es": {
+        "name": "Territorio iluminado",
+        "short": "Territorio iluminado",
+        "desc": "La fracción del territorio del municipio cuya luz supera el umbral de iluminación (VIIRS-like: radiancia > 0,4 nW; DMSP-like: DN > 0).",
+        "caveat": "Salta cuando cambia la fuente de datos y en enero de 2017: compare niveles dentro de una misma era."
+      },
+      "quality": {
+        "viirs": "L25",
+        "dmsp": "L02"
+      }
+    },
+    {
+      "id": "ntl_mean_lit",
+      "datasets": [
+        "viirs",
+        "dmsp"
+      ],
+      "unit": "bright",
+      "scale": "log",
+      "en": {
+        "name": "Brightness of lit areas",
+        "short": "Lit-area brightness",
+        "desc": "Average brightness of the lit part of the municipality only.",
+        "caveat": "Falls when dim new areas light up, so read it together with the share of land lit. Blank = no lit pixel."
+      },
+      "es": {
+        "name": "Brillo de las zonas iluminadas",
+        "short": "Brillo de zonas iluminadas",
+        "desc": "Brillo promedio solo de la parte iluminada del municipio.",
+        "caveat": "Baja cuando se iluminan zonas nuevas y tenues: léalo junto con el territorio iluminado. En blanco = ningún píxel iluminado."
+      },
+      "quality": {
+        "viirs": "L26",
+        "dmsp": "L02"
+      }
+    },
+    {
+      "id": "nonres_share",
+      "datasets": [
+        "viirs",
+        "dmsp"
+      ],
+      "unit": "share",
+      "scale": "linear",
+      "en": {
+        "name": "Light where nobody lives",
+        "short": "Non-residential light",
+        "desc": "Share of the municipality's light on pixels with no residents (GHS-POP): gas fields, mines, industry, transport and glow spilling from towns.",
+        "caveat": "The sources cannot be told apart: flares, mines, roads and glow all count."
+      },
+      "es": {
+        "name": "Luz donde no vive nadie",
+        "short": "Luz no residencial",
+        "desc": "Proporción de la luz del municipio sobre píxeles sin residentes (GHS-POP): campos de gas, minas, industria, transporte y resplandor de los pueblos.",
+        "caveat": "Las fuentes no se distinguen: quemas, minas, carreteras y resplandor cuentan por igual."
+      },
+      "quality": {
+        "viirs": "L13",
+        "dmsp": "L07"
+      }
+    },
+    {
+      "id": "ntl_sum_res",
+      "datasets": [
+        "viirs"
+      ],
+      "unit": "sum",
+      "scale": "log",
+      "en": {
+        "name": "Residential light",
+        "short": "Residential light",
+        "desc": "Total light on pixels where people live: total light × (1 − light where nobody lives). Best for department and national totals.",
+        "caveat": "Built from a second population map (GHS-POP); missing where the unit has no light on the light grid."
+      },
+      "es": {
+        "name": "Luz residencial",
+        "short": "Luz residencial",
+        "desc": "Luz total sobre píxeles donde vive gente: luz total × (1 − luz donde no vive nadie). Lo mejor para totales departamentales y nacionales.",
+        "caveat": "Se construye con un segundo mapa de población (GHS-POP); falta donde la unidad no tiene luz en la grilla de luz."
+      },
+      "quality": {
+        "viirs": "L13"
+      }
+    },
+    {
+      "id": "pop_census",
+      "datasets": [
+        "viirs"
+      ],
+      "unit": "persons",
+      "scale": "log",
+      "context": true,
+      "en": {
+        "name": "Population (census)",
+        "short": "Population",
+        "desc": "INE census population on 1 July of each year, interpolated between the 1992, 2001, 2012 and 2024 censuses. Context, not light.",
+        "caveat": "Interpolated between censuses; 1992 is shared out from 339 to 343 units."
+      },
+      "es": {
+        "name": "Población (censo)",
+        "short": "Población",
+        "desc": "Población censal del INE al 1 de julio de cada año, interpolada entre los censos de 1992, 2001, 2012 y 2024. Contexto, no luz.",
+        "caveat": "Interpolada entre censos; 1992 se reparte de 339 a 343 unidades."
+      },
+      "quality": {
+        "viirs": "L15"
+      }
+    },
+    {
+      "id": "lit_share_t",
+      "datasets": [
+        "dmsp"
+      ],
+      "unit": "share",
+      "scale": "log",
+      "en": {
+        "name": "Brightly lit land (DN > 9)",
+        "short": "Brightly lit land",
+        "desc": "The share of land above the strict threshold DN > 9. In 2024, 84% of units are lit at DN > 0, so the strict share separates them better.",
+        "caveat": "A stricter threshold does not remove the 2013→2014 jump of instrument."
+      },
+      "es": {
+        "name": "Territorio con luz intensa (DN > 9)",
+        "short": "Luz intensa",
+        "desc": "La proporción del territorio por encima del umbral estricto DN > 9. En 2024 el 84% de las unidades está iluminado con DN > 0, así que la proporción estricta las distingue mejor.",
+        "caveat": "Un umbral más estricto no elimina el salto de instrumento de 2013→2014."
+      },
+      "quality": {
+        "dmsp": "L03"
+      }
+    },
+    {
+      "id": "gt63_share",
+      "datasets": [
+        "dmsp"
+      ],
+      "unit": "share",
+      "scale": "linear",
+      "derived": "ntl_sum_gt63 / ntl_sum",
+      "en": {
+        "name": "Modelled bright-core share",
+        "short": "Modelled core",
+        "desc": "Share of the municipality's light coming from pixels above DN 63, where raw DMSP saturates and the values are modelled by the top-coding correction.",
+        "caveat": "Zero everywhere in 2009: the source applied no top-coding correction that year."
+      },
+      "es": {
+        "name": "Núcleo brillante modelado",
+        "short": "Núcleo modelado",
+        "desc": "Proporción de la luz del municipio que viene de píxeles por encima de DN 63, donde el DMSP original se satura y los valores son modelados por la corrección de saturación.",
+        "caveat": "Cero en todas partes en 2009: la fuente no aplicó corrección de saturación ese año."
+      },
+      "quality": {
+        "dmsp": "L04"
+      }
+    }
+  ]
+}

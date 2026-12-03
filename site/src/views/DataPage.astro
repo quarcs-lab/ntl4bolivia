@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import DataView from '../components/DataView';
+import { catalog } from '../server/load';
+import type { Lang } from '../lib/format';
+const { lang, ds } = Astro.props as { lang: Lang; ds: 'viirs-like' | 'dmsp-like' | 'shared' };
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const siteUrl = new URL(base, Astro.site ?? 'https://quarcs-lab.github.io').href;
+const files = catalog().files;
+---
+<Base lang={lang} title={`${lang === 'es' ? 'Datos' : 'Data'}: ${ds === 'viirs-like' ? 'VIIRS-like' : ds === 'dmsp-like' ? 'DMSP-like' : lang === 'es' ? 'archivos comunes' : 'shared files'}`} active="data" wide>
+  <DataView client:load lang={lang} ds={ds} files={files} siteUrl={siteUrl} dataBase={`${base}data/`} />
+</Base>

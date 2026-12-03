@@ -1,0 +1,1970 @@
+-------------------------------------------------------------------------------
+      name:  cb_txt
+       log:  /Users/carlosmendez/Documents/GitHub/gee/exports/ntl-popweighted-b
+> olivia-adm3-dmsp-like/dmsp-like-via-bolivia343-boundaries/ntl_popw_bolivia343
+> _dmsplike_annual_panel_codebook.log
+  log type:  text
+ opened on:   3 Dec 2026, 13:03:44
+
+. 
+. display as text "CODEBOOK - ntl_popw_bolivia343_dmsplike_annual_panel.dta (ve
+> rsion `version')"
+CODEBOOK - ntl_popw_bolivia343_dmsplike_annual_panel.dta (version 1.0 (2026-12-
+> 03))
+
+. display as text "Built by build_bolivia343_dmsplike_panel_dta.do. See DATA_GU
+> IDE.md and METHODS.md for the full documentation."
+Built by build_bolivia343_dmsplike_panel_dta.do. See DATA_GUIDE.md and METHODS.
+> md for the full documentation.
+
+. datasignature confirm
+  (data unchanged since 03dec2026 13:03)
+
+. describe, fullnames
+
+Contains data from dmsp-like-via-bolivia343-boundaries/ntl_popw_bolivia343_dmsp
+> like_annual_panel.dta
+ Observations:        11,319                  Bolivia 343: pop-weighted
+                                                DMSP-like nighttime lights
+                                                1992-2024, v1.0
+    Variables:            65                  3 Dec 2026 13:03
+                                              (_dta has notes)
+-------------------------------------------------------------------------------
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+-------------------------------------------------------------------------------
+mun_id          long    %06.0f              * Panel id: INE 2024 municipal code
+                                                as a number (display %06.0f)
+geo_id          str11   %11s                * SDSN 2025 unit key BO-dd-pp-mm
+                                                (merge key to the boundary
+                                                files)
+ine_mun_id      str6    %9s                 * INE 2024 census code
+                                                IDEP+IPROV+IMUN (6-digit text,
+                                                leading zero)
+mun_name        str79   %79s                * Municipality / TIOC name
+                                                (official, with accents)
+mun_name_ascii  str77   %77s                  Municipality / TIOC name, ASCII
+                                                transliteration
+dept            str10   %10s                  Department name
+dept_code       byte    %10.0g     dept_lbl * Department (INE code 1-9)
+unit_type       str19   %19s                  Unit type (source string)
+unit_type_code  byte    %44.0g     unit_type_lbl
+                                            * Unit type
+year            int     %ty                   Year of the annual light
+                                                composite
+era             byte    %57.0g     era_lbl  * Instrument: 1 DMSP-OLS
+                                                (1992-2013), 2 VIIRS-derived
+                                                (2014-2024)
+vnl_phase       byte    %57.0g     vnl_phase_lbl
+                                            * VNL phase: 0 DMSP years, 1 =
+                                                2014-2016, 2 = 2017-2024
+ntl_pw_mean     double  %10.0g              * Population-weighted mean DN
+                                                (fixed 2024 weights)
+ntl_pw_mean_tv  double  %8.0g               * Population-weighted mean DN,
+                                                weights of the same year
+                                                (2015-2024)
+ntl_sum         double  %10.0g              * Total light: DN summed over
+                                                pixels with DN > 0 (DN x
+                                                pixels)
+ntl_sum_area    double  %10.0g              * Total light, area-weighted: DN x
+                                                km2 over pixels with DN > 0
+ntl_sum_lit     double  %10.0g              * Light of lit pixels (DN > 0):
+                                                equal to ntl_sum here
+ntl_sum_res     double  %10.0g              * Residential light: ntl_sum on
+                                                pixels with residents (GHS-POP)
+ntl_sum_lit_t   double  %10.0g              * Light of strictly lit pixels (DN
+                                                > 9), DN x pixels
+ntl_sum_gt63    double  %10.0g              * Light of pixels above DN 63 (the
+                                                top-coding correction), DN x
+                                                pixels
+ntl_mean_lit    double  %10.0g              * Mean DN of lit land (DN > 0) (.
+                                                if none)
+ntl_mean_lit_t  double  %10.0g              * Mean DN of strictly lit land (DN
+                                                > 9) (. if none)
+n_px_lit        int     %8.0g               * Lit pixels (DN > 0), whole-pixel
+                                                count
+n_px_lit_t      int     %8.0g                 Strictly lit pixels (DN > 9),
+                                                whole-pixel count
+n_px_gt63       int     %8.0g                 Pixels above DN 63, whole-pixel
+                                                count
+n_px_valid      long    %12.0g              * Pixels with a valid observation,
+                                                whole-pixel count
+n_px_lit_w      double  %10.0g              * Lit pixels (DN > 0),
+                                                coverage-weighted
+                                                pixel-equivalents (93 m grid)
+n_px_lit_t_w    double  %10.0g                Strictly lit pixels (DN > 9),
+                                                coverage-weighted (93 m grid)
+n_px_valid_w    double  %10.0g              * Observed pixels,
+                                                coverage-weighted
+                                                pixel-equivalents (93 m grid)
+pw_obs_share    double  %10.0g              * Share of the unit's population on
+                                                observed pixels (0-1)
+pop_2024        double  %10.0g              * Population 2024, WorldPop R2025A,
+                                                native 93 m sum (fixed, all
+                                                years)
+pop_census      double  %10.0g              * Population, census-based,
+                                                interpolated to 1 July (INE
+                                                1992-2024)
+pop_census_method
+                byte    %58.0g     popmeth_lbl
+                                            * How pop_census was obtained for
+                                                this year
+pop_wp          double  %10.0g              * Population, WorldPop R2025A of
+                                                this year, native 93 m sum
+                                                (2015-2024)
+area_ea_km2     double  %10.0g              * Land area km2, equal-area
+                                                ESRI:102033 (source; use for
+                                                densities)
+area_geod_km2   double  %10.0g              * Area km2, Earth Engine geodesic
+                                                (0.25-0.41% above area_ea_km2)
+lit_share       double  %10.0g              * Lit share of the unit's land (DN
+                                                > 0) = n_px_lit_w /
+                                                n_px_valid_w
+lit_share_t     double  %10.0g              * Strictly lit share (DN > 9) =
+                                                n_px_lit_t_w / n_px_valid_w
+ntl_pc          double  %10.0g              * Total light per person, fixed
+                                                2024 pop = ntl_sum / pop_2024
+ntl_pc_census   double  %10.0g              * Total light per person, census
+                                                pop = ntl_sum / pop_census
+ntl_pc_wp       double  %10.0g              * Total light per person, WorldPop
+                                                of the year = ntl_sum / pop_wp
+nonres_share    double  %10.0g              * Share of light on pixels with no
+                                                residents (GHS-POP), light grid
+fire_share      double  %10.0g              * Upper bound: share of light on
+                                                night-fire pixels, 2014-2024
+gaia_imperv_px  double  %10.0g              * Impervious surface, GAIA
+                                                pixel-equivalents (~30 m),
+                                                1992-2018
+flag_light_pc10 byte    %8.0g      yesno_lbl
+                                            * Light per census person above 10x
+                                                the national level of the year
+ln_ntl_pw_mean  double  %10.0g              * ln(ntl_pw_mean + eps), eps in
+                                                char epsilon (detectors, not
+                                                growth)
+ln_ntl_pc       double  %10.0g              * ln(ntl_pc + eps), eps in char
+                                                epsilon (not for growth)
+ln_ntl_mean_lit double  %10.0g              * ln(ntl_mean_lit + eps), eps in
+                                                char epsilon (detectors)
+ln_lit_share    double  %10.0g              * ln(lit_share + eps), eps in char
+                                                epsilon (detectors, not growth)
+lnp_ntl_sum     double  %10.0g              * ln(ntl_sum), . if 0 (use for
+                                                growth rates)
+lnp_ntl_pw_mean double  %10.0g                ln(ntl_pw_mean), . if 0 (use for
+                                                growth rates)
+lnp_ntl_pc      double  %10.0g                ln(ntl_pc), . if 0 (use for
+                                                growth rates)
+lnp_ntl_pc_census
+                double  %10.0g                ln(ntl_pc_census), . if 0 (use
+                                                for growth rates)
+lnp_ntl_pc_wp   double  %10.0g                ln(ntl_pc_wp), . if 0 or outside
+                                                2015-2024
+lnp_ntl_mean_lit
+                double  %10.0g                ln(ntl_mean_lit), . if no lit
+                                                pixel
+lnp_lit_share   double  %10.0g                ln(lit_share), . if 0 (use for
+                                                growth rates)
+lnp_ntl_mean_lit_t
+                double  %10.0g                ln(ntl_mean_lit_t), . if no
+                                                strictly lit pixel
+lnp_lit_share_t double  %10.0g                ln(lit_share_t), . if 0
+anom_n          byte    %8.0g               * Anomaly flags at this unit-year
+                                                (all types)
+anom_n_cand     byte    %8.0g               * Anomaly flags not explained by
+                                                any context tag ('candidate')
+anom_n_spike    byte    %8.0g                 Anomaly flags: one-year spikes
+                                                and dips
+anom_n_break    byte    %8.0g                 Anomaly flags: level shifts and
+                                                trend changes
+anom_n_spatial  byte    %8.0g                 Anomaly flags: spatial outliers
+                                                (LISA HL/LH, out of line)
+anom_corrob     byte    %8.0g               * Max # of the 4 measures flagging
+                                                within +/-1 year (0 = no flag)
+anom_shortlist  byte    %8.0g      yesno_lbl
+                                            * Unit on the shortlist of
+                                                corroborated candidates (both
+                                                eras)
+                                            * indicated variables have notes
+-------------------------------------------------------------------------------
+Sorted by: mun_id  year
+
+. notes
+
+_dta:
+  1.  CONTENT. Long panel of nighttime light in DMSP-like digital numbers for
+      Bolivia's 343 municipalities / TIOCs (INE Censo 2024 list), one row per
+      unit-year, 1992-2024 (343 x 33 = 11,319 rows, strongly balanced). xtset
+      mun_id year. Version 1.0 (2026-12-03).
+  2.  CITE THE PANEL AS: Mendez, C. (2026). Population-weighted DMSP-like
+      nighttime lights for Bolivia's 343 municipalities, 1992-2024 [data set,
+      version 1.0]. Nagoya University. LICENSE: CC BY 4.0; users must also
+      respect the terms of the sources. Full references: references.bib; data
+      and methods text: METHODS.md.
+  3.  SOURCE 1 (LIGHTS): Chiovelli, G., Michalopoulos, S., Papaioannou, E. and
+      Regan, T. (2026). Illuminating the Global South. The Economic Journal,
+      doi:10.1093/ej/ueaf134. Data: Harmonized Nighttime Lights, 1992-2025,
+      file bloomtopcode_fix, Zenodo doi:10.5281/zenodo.20558766 (CC BY 4.0). 30
+      arc-seconds, digital numbers.
+  4.  SOURCE 2 (POPULATION): WorldPop Global2 R2025A (Earth Engine
+      WorldPop/GP/100m/R2025A/v1/pop), Bolivia raster, building-constrained, on
+      its native 3-arc-second grid: 2024 for the fixed weight, each year
+      2015-2024 for pop_wp and ntl_pw_mean_tv. INE Censos de Poblacion y
+      Vivienda 1992, 2001, 2012, 2024 for pop_census. SOURCE 3 (BOUNDARIES):
+      SDSN Bolivia (2025), Limites Municipales Bolivia 2025, 343 units matching
+      the INE Censo 2024 codes.
+  5.  ERAS: 1992-2013 DMSP-OLS (de-bloomed, top-coding corrected); 2014-2024
+      VIIRS turned into DMSP-like values by a model trained on 2013. Variable
+      era encodes this. The switch changes lit area much more than total light
+      (AUDIT.md PT1, PT2).
+  6.  CONSTRUCTION: Google Earth Engine,
+      ntl-popweighted-bolivia-adm3-dmsp-like.js v1.0 (repository gee,
+      exports/ntl-popweighted-bolivia-adm3-dmsp-like/), a configuration fork of
+      the VIIRS-like panel's script (version 3.1). Per year, two pinned
+      reductions, each passing a raster's own projection and no metre scale: on
+      the 30-arc-second light grid, the whole-pixel counts; on WorldPop's
+      3-arc-second grid, each 93 m cell reading the DN of the light pixel that
+      holds it, the population-weighted means and every light sum and
+      coverage-weighted count. Lit = DN > 0; strictly lit = DN > 9. Population
+      zero-filled outside the raster.
+  7.  GEOMETRY: not included. Merge on geo_id with
+      ntl_popw_bolivia343_annual_boundaries.geojson (UTF-8), the VIIRS-like
+      panel's boundary file, copied unchanged (it carries geo_id, ine_mun_id,
+      names, pop and both areas).
+  8.  CREDIBILITY (METHODS.md section 5, bolivia343_dmsplike_validation.ipynb):
+      levels and growth are benchmarked against INE census population,
+      household electricity and a household asset index, SDSN Bolivia's Atlas
+      ODS 2026 and INE department GDP, with province-clustered standard errors
+      and Holm adjustments, under rules pre-registered in AUDIT.md section 1.
+  9.  BUILT BY build_bolivia343_dmsplike_panel_dta.do from
+      ntl_popw_bolivia343_dmsplike_annual_panel.csv,
+      bolivia343_population_annual_census.csv,
+      pop_bolivia343_wpr2025a_2015_2024.csv,
+      bolivia343_dmsplike_light_diagnostics.csv and
+      bolivia343_dmsplike_anomalies.csv; cross-checked by
+      check_bolivia343_dmsplike_panel_dta.py. Analyst documentation:
+      DATA_GUIDE.md.
+ 10.  QUALITY AND REPLICATION: QUALITY.md, CLAIMS.md (every number in the
+      documentation recomputed by verify_bolivia343_dmsplike_claims.py),
+      REPLICATION.md, DECISIONS.md, AGENTS.md, AUDIT.md (the pre-registered
+      tests, their results, and the cold read).
+ 11.  VERSIONS: 1.0 (2026-12-03) first release. Details: CHANGELOG.md.
+
+mun_id:
+  1.  The INE 2024 code (ine_mun_id) as a number, unique for each of the 343
+      units; use it with xtset. format %06.0f shows the leading zero.
+
+geo_id:
+  1.  SDSN Bolivia 2025 key BO-dd-pp-mm (SDSN department order, not INE order).
+      The boundary GeoJSON and Shapefile carry the same geo_id: merge the
+      geometry on it.
+
+ine_mun_id:
+  1.  Official INE Censo 2024 municipio/TIOC code, 6-digit text with leading
+      zero (IDEP 2 + IPROV 2 + IMUN 2). Use it to join INE 2024 census tables.
+      Keep it a string. CAUTION: INE's older (1992/2001/2012 online) code list
+      numbers seven units differently (four around Lake Titicaca, three in
+      Santa Cruz): join older INE tables by name, or use
+      bolivia343_census_benchmarks.csv (METHODS 2.4).
+
+mun_name:
+  1.  Eight names are shared by 17 units, each time in different departments
+      (San Pedro x3, El Puente, Entre Rios, San Javier, San Lorenzo, San Ramon,
+      Santa Rosa, Totora): a name is a label, never a key.
+
+dept_code:
+  1.  INE department code taken from the first two digits of ine_mun_id; the
+      build asserts that it matches dept everywhere.
+
+unit_type_code:
+  1.  From the source field unit_type, corrected once from INE's list: 335
+      municipalities, 5 indigenous autonomies built on a municipality, 3 TIOCs.
+      Uru Chipaya (040903) carries no label in its name and is typed
+      indigenous_autonomy from INE's list, as in the VIIRS-like panel.
+
+era:
+  1.  Chiovelli et al. (2026, section 1). 1992-2013: DMSP-OLS annual composites
+      (Li et al. 2020's inter-calibrated series), with blooming removed and
+      top-coded pixels (DN >= 55) replaced by truncated-Pareto draws assigned
+      by rank. 2014-2024: EOG's annual VIIRS (VNL v2, average_masked) turned
+      into DMSP-like digital numbers by an extremely randomised trees model
+      trained on 2013. Two instruments. Nationally the switch is a composition
+      shift: total light +0.24% into 2014, but lit share +26.6% and mean lit DN
+      x0.79. The pre-registered gate on total light did not fire, so nothing
+      was bridged (AUDIT.md PT2); the national total is continuous, but unit
+      totals shift by brightness, and the lit measures are not comparable
+      across 2013->2014.
+
+vnl_phase:
+  1.  0 = 1992-2013 (DMSP, no VNL input); 1 = 2014-2016; 2 = 2017-2024. In
+      January 2017 the series' VIIRS input (EOG's VNL v2) steps up, as in the
+      VIIRS-like panel: the dimmest fifth's population-weighted mean rises a
+      median 0.242 log points into 2017 and its lit share 0.387, both outside
+      the prediction intervals of the other VIIRS-derived years (AUDIT.md
+      VT-F). Nothing is adjusted: control for vnl_phase in VIIRS-derived-era
+      work.
+
+ntl_pw_mean:
+  1.  Sum over the unit's 93 m WorldPop cells of pop x the DN of the light
+      pixel that holds the cell, divided by the sum of pop: how bright the
+      night is where the 2024 population lives, in digital numbers. Dark
+      populated cells count as 0. Weight fixed at 2024 in every year
+      (Laspeyres-type): it cannot see migration; ntl_pw_mean_tv uses each
+      year's own weight, 2015-2024.
+
+ntl_pw_mean_tv:
+  1.  The population-weighted mean with each year's own WorldPop R2025A weight,
+      2015-2024 (missing before 2015). Equal to ntl_pw_mean in 2024 (the same
+      raster, asserted).
+
+ntl_sum:
+  1.  Sum of DN over pixels with DN > 0 (all positive light), on WorldPop's 93
+      m sub-grid: each 30-arc-second light pixel is split into the 93 m cells
+      it contains, and a unit takes the cells it covers, coverage-weighted at
+      its boundary. Extensive: it adds up across units. Equal to 0 in 4,876
+      unit-years with no light at all, 3,828 of them in the DMSP years. Units:
+      DN x pixels, not radiance.
+
+ntl_sum_area:
+  1.  Sum over pixels with DN > 0 of DN x area (km2), on the same 93 m cells.
+      Removes the latitude tilt of ntl_sum; growth rates are practically
+      identical.
+
+ntl_sum_lit:
+  1.  Equal to ntl_sum in this panel: lit means DN > 0, which is all positive
+      light. Kept so that the variable list matches the VIIRS-like panel's.
+
+ntl_sum_res:
+  1.  Residential light = ntl_sum x (1 - nonres_share): the part of the light
+      on pixels where GHS-POP places residents. 0 where ntl_sum = 0; missing
+      where the share is undefined although ntl_sum > 0.
+
+ntl_sum_lit_t:
+  1.  The light of strictly lit pixels, DN > 9 (DN >= 10), on the 93 m
+      sub-grid. The stricter threshold was chosen by the pre-registered test
+      PT1 (AUDIT.md section 3): no threshold from 1 to 10 passed all three
+      conditions (the national lit-area change inside its placebo interval, the
+      same in all but two evaluated departments, and the national number of lit
+      units inside its interval), so the frozen fallback picked 9, the
+      threshold with the smallest standardised national change (|z| = 0.04). It
+      does not resolve the switch.
+
+ntl_sum_gt63:
+  1.  The light of pixels above DN 63, the sensor's saturation: their values
+      come from the authors' top-coding correction (truncated-Pareto draws
+      assigned by rank, Chiovelli et al. 2026 section 1.1.2), not from an
+      observation. Its share of ntl_sum says how much of a unit's light is
+      modelled rather than measured.
+
+ntl_mean_lit:
+  1.  ntl_sum_lit / n_px_lit_w, the mean DN of the lit land (DN > 0). Missing
+      (.) in 4,891 unit-years where no lit pixel touches the unit (n_px_lit =
+      0). It falls at the 2013->2014 switch (national mean lit DN x0.79), when
+      dim pixels dark in 2013 are lit in 2014 and enter the mean.
+
+ntl_mean_lit_t:
+  1.  ntl_sum_lit_t / n_px_lit_t_w, the mean DN of the strictly lit land (DN >
+      9). Missing (.) in 8,794 unit-years where no strictly lit pixel touches
+      the unit.
+
+n_px_lit:
+  1.  Whole-pixel count of light pixels with DN > 0 touching the unit, on the
+      30-arc-second light grid: a pixel counts once even if only a sliver lies
+      inside. Use n_px_lit_w for shares and means.
+
+n_px_valid:
+  1.  Whole-pixel count of light pixels with a valid observation; every
+      unit-year is observed.
+
+n_px_lit_w:
+  1.  Coverage-weighted count of lit pixels (DN > 0), in light-pixel
+      equivalents on the 93 m sub-grid.
+
+n_px_valid_w:
+  1.  Coverage-weighted count of observed pixels, in light-pixel equivalents on
+      the 93 m sub-grid. Constant within a unit.
+
+pw_obs_share:
+  1.  Population on observed pixels / pop_2024. Equal to 1 in every unit-year
+      of this panel.
+
+pop_2024:
+  1.  Sum of WorldPop R2025A 2024 (Bolivia raster, building-constrained,
+      adjusted to UN totals) over the unit's 93 m cells, on WorldPop's native
+      grid. National total 12,326,588.92, 8.5% above the 2024 census count
+      (11,365,333). Identical to the VIIRS-like panel's. It is the DENOMINATOR
+      of ntl_pw_mean.
+
+pop_census:
+  1.  INE census counts (1992, 2001, 2012, 2024) on the 343 units, interpolated
+      geometrically between census dates and evaluated at 1 July (METHODS 2.4).
+
+pop_census_method:
+  1.  1 = interpolated between two census dates (1992-2023); 2 = 2024, 100 days
+      after the last census, extrapolated at the 2012-2024 rate.
+
+pop_wp:
+  1.  WorldPop R2025A of that year on its native grid, like pop_2024 (pop_wp =
+      pop_2024 in 2024, asserted). Missing outside 2015-2024. Never splice with
+      pop_census.
+
+area_ea_km2:
+  1.  Land area from the source boundary file (ESRI:102033 equal-area). Lakes
+      and salt flats belong to no unit. Use this area for densities.
+
+area_geod_km2:
+  1.  Earth Engine's geodesic area of the polygon it reduced over, 0.25-0.41%
+      above area_ea_km2 on every unit. Do not mix the two areas in one density.
+
+lit_share:
+  1.  n_px_lit_w / n_px_valid_w with lit = DN > 0, on the 93 m sub-grid: the
+      share of the unit's land that is lit. It jumps at the 2013->2014 switch,
+      when dim pixels dark in 2013 (DMSP) are lit in 2014 (VIIRS-derived;
+      AUDIT.md PT1): compare levels within an era.
+
+lit_share_t:
+  1.  n_px_lit_t_w / n_px_valid_w with strictly lit = DN > 9. Less affected by
+      the switch nationally, but not free of it (AUDIT.md PT1).
+
+ntl_pc:
+  1.  ntl_sum / pop_2024: light per person with the FIXED 2024 population. Its
+      time shape is exactly ntl_sum's.
+
+ntl_pc_census:
+  1.  ntl_sum / pop_census: light per person with a population that changes
+      every year (census-based).
+
+ntl_pc_wp:
+  1.  ntl_sum / pop_wp: light per person with WorldPop of the same year,
+      2015-2024 only.
+
+nonres_share:
+  1.  Share of the unit's light on light-grid pixels with no residents in
+      GHS-POP R2023A (nearest 5-year epoch; fewer than 0.5 persons per
+      30-arc-second pixel): gas fields, mines, industry, transport, and glow on
+      empty pixels beside towns. Nationally 6.9% in 1992, 7.5% in 2013 and
+      12.8% in 2024, its peak (AUDIT.md PT5: material). Measured on the
+      30-arc-second light grid. Missing where the unit has no light on that
+      grid.
+
+fire_share:
+  1.  2014-2024: the share of the unit's light (light grid) on pixels with at
+      least one NIGHT fire detection that year (NASA VNP14A1 v002, dilated one
+      light pixel). An UPPER BOUND: the series' VIIRS input (EOG VNL v2
+      average_masked) already removes fires, and a pixel that saw one fire also
+      carries its town's light: nationally 9.3-17.2% of light by this bound
+      (AUDIT.md PT4: not excluded). Missing before 2014 and where the unit has
+      no light on the light grid.
+
+gaia_imperv_px:
+  1.  1992-2018: GAIA v10 impervious surface inside the unit, in
+      pixel-equivalents of GAIA's ~30 m grid. Missing after 2018.
+
+flag_light_pc10:
+  1.  1 where light per census person (ntl_pc_census) exceeds ten times the
+      national level of the same year: 25 unit-years in 5 units. A robustness
+      flag for per-person work.
+
+ln_ntl_pw_mean:
+  1.  ln(ntl_pw_mean + eps), eps = 0.1 x median positive ntl_pw_mean over the
+      panel (char epsilon). Built for the anomaly detectors; use
+      lnp_ntl_pw_mean for growth.
+
+ln_ntl_pc:
+  1.  ln(ntl_pc + eps), eps = 0.1 x median positive ntl_pc (char epsilon). For
+      growth use lnp_ntl_pc. Not an input of the anomaly detectors: per person
+      they use census population, while ntl_pc divides by the 2024 WorldPop
+      weight, which is not credible unit by unit (QUALITY.md).
+
+ln_ntl_mean_lit:
+  1.  ln(ntl_mean_lit + eps), eps = 0.1 x median positive ntl_mean_lit (char
+      epsilon). Missing where ntl_mean_lit is missing.
+
+ln_lit_share:
+  1.  ln(lit_share + eps), eps = 0.1 x median positive lit_share (char
+      epsilon). For growth use lnp_lit_share.
+
+lnp_ntl_sum:
+  1.  ln(ntl_sum); missing in the 4,876 dark unit-years. Pure logs drop zeros,
+      which are concentrated in the DMSP years' dim units: state the sample
+      when reporting growth.
+
+anom_n:
+  1.  Count of distinct (measure x anomaly kind) flags at this unit-year in
+      bolivia343_dmsplike_anomalies.csv, over the 4 measures ntl_pw_mean,
+      ntl_pc_census, ntl_mean_lit, lit_share and the windows 1992-2024,
+      1992-2013, 2014-2024. A flag found in several windows counts once. anom_n
+      = anom_n_spike + anom_n_break + anom_n_spatial.
+
+anom_n_cand:
+  1.  Flags not explained by any context tag: switch (2013-2015), sensor-2009
+      (2008-2011), system-step (2016-2018), dark/zero, low-signal, small-unit,
+      window-edge.
+
+anom_corrob:
+  1.  For the flags at this unit-year: the largest number of the 4 measures
+      that flag the same unit within +/-1 year. 0 if there is no flag.
+
+anom_shortlist:
+  1.  Time-invariant. 1 for the units with at least one candidate flag that 3
+      or more measures corroborate, in either era (both are observations): the
+      notebook's shortlist to ground-truth first.
+
+. char list
+  _dta[note1]:                CONTENT. Long panel of nighttime light in DMSP..
+  _dta[note2]:                CITE THE PANEL AS: Mendez, C. (2026). Populati..
+  _dta[note3]:                SOURCE 1 (LIGHTS): Chiovelli, G., Michalopoulo..
+  _dta[note4]:                SOURCE 2 (POPULATION): WorldPop Global2 R2025A..
+  _dta[note5]:                ERAS: 1992-2013 DMSP-OLS (de-bloomed, top-codi..
+  _dta[note6]:                CONSTRUCTION: Google Earth Engine, ntl-popweig..
+  _dta[note7]:                GEOMETRY: not included. Merge on geo_id with n..
+  _dta[note8]:                CREDIBILITY (METHODS.md section 5, bolivia343_..
+  _dta[note9]:                BUILT BY build_bolivia343_dmsplike_panel_dta.d..
+  _dta[note10]:               QUALITY AND REPLICATION: QUALITY.md, CLAIMS.md..
+  _dta[note0]:                11
+  _dta[note11]:               VERSIONS: 1.0 (2026-12-03) first release. Deta..
+  _dta[title]:                Population-weighted DMSP-like nighttime lights..
+  _dta[version]:              1.0 (2026-12-03)
+  _dta[author]:               Carlos Mendez, Nagoya University
+  _dta[license]:              CC BY 4.0
+  _dta[builder]:              build_bolivia343_dmsplike_panel_dta.do
+  _dta[_TStvar]:              year
+  _dta[_TSpanel]:             mun_id
+  _dta[_TSdelta]:             +1.0000000000000X+000
+  _dta[_TSitrvl]:             1
+  _dta[tis]:                  year
+  _dta[iis]:                  mun_id
+  _dta[datasignature_si]:     11319:65(108485):2223508084:3722070630
+  _dta[datasignature_vl1]:    mun_id geo_id ine_mun_id mun_name mun_name_asc..
+  _dta[datasignature_dt]:     +1.ebb85fb798000X+028
+  mun_id[note0]:              1
+  mun_id[note1]:              The INE 2024 code (ine_mun_id) as a number, un..
+  geo_id[csv_name]:           geo_id
+  geo_id[note0]:              1
+  geo_id[note1]:              SDSN Bolivia 2025 key BO-dd-pp-mm (SDSN depart..
+  ine_mun_id[csv_name]:       ine_mun_id
+  ine_mun_id[note0]:          1
+  ine_mun_id[note1]:          Official INE Censo 2024 municipio/TIOC code, 6..
+  mun_name[csv_name]:         name
+  mun_name[note0]:            1
+  mun_name[note1]:            Eight names are shared by 17 units, each time ..
+  mun_name_a~i[csv_name]:     name_ascii
+  dept[csv_name]:             dept
+  dept_code[note0]:           1
+  dept_code[note1]:           INE department code taken from the first two d..
+  unit_type[csv_name]:        unit_type
+  unit_type_~e[note0]:        1
+  unit_type_~e[note1]:        From the source field unit_type, corrected onc..
+  year[csv_name]:             year
+  era[formula]:               1 if year <= 2013; 2 if year >= 2014
+  era[note0]:                 1
+  era[note1]:                 Chiovelli et al. (2026, section 1). 1992-2013:..
+  vnl_phase[formula]:         0 if year <= 2013; 1 if 2014-2016; 2 if 2017-2..
+  vnl_phase[note0]:           1
+  vnl_phase[note1]:           0 = 1992-2013 (DMSP, no VNL input); 1 = 2014-2..
+  ntl_pw_mean[csv_name]:      PWMean_NTL
+  ntl_pw_mean[units]:         DN (digital number, DMSP-like scale; the top-c..
+  ntl_pw_mean[source]:        Chiovelli et al. (2026) harmonized DMSP-like s..
+  ntl_pw_mean[note0]:         1
+  ntl_pw_mean[note1]:         Sum over the unit's 93 m WorldPop cells of pop..
+  ntl_pw_mea~v[csv_name]:     PWMeanTV_NTL
+  ntl_pw_mea~v[units]:        DN (digital number, DMSP-like scale; the top-c..
+  ntl_pw_mea~v[source]:       Chiovelli et al. (2026) harmonized DMSP-like s..
+  ntl_pw_mea~v[note0]:        1
+  ntl_pw_mea~v[note1]:        The population-weighted mean with each year's ..
+  ntl_sum[csv_name]:          Sum_NTL
+  ntl_sum[units]:             DN x pixels (sum of pixel DN)
+  ntl_sum[source]:            Chiovelli et al. (2026) harmonized DMSP-like s..
+  ntl_sum[note0]:             1
+  ntl_sum[note1]:             Sum of DN over pixels with DN > 0 (all positiv..
+  ntl_sum_area[csv_name]:     SumArea_NTL
+  ntl_sum_area[units]:        DN x km2 (DN x pixel area, summed)
+  ntl_sum_area[source]:       Chiovelli et al. (2026) harmonized DMSP-like s..
+  ntl_sum_area[note0]:        1
+  ntl_sum_area[note1]:        Sum over pixels with DN > 0 of DN x area (km2)..
+  ntl_sum_lit[csv_name]:      SumLit_NTL
+  ntl_sum_lit[units]:         DN x pixels (sum of pixel DN)
+  ntl_sum_lit[source]:        Chiovelli et al. (2026) harmonized DMSP-like s..
+  ntl_sum_lit[note0]:         1
+  ntl_sum_lit[note1]:         Equal to ntl_sum in this panel: lit means DN >..
+  ntl_sum_res[units]:         DN x pixels (sum of pixel DN)
+  ntl_sum_res[source]:        ntl_sum and nonres_share (bolivia343_dmsplike_..
+  ntl_sum_res[formula]:       ntl_sum x (1 - nonres_share); 0 if ntl_sum = 0
+  ntl_sum_res[note0]:         1
+  ntl_sum_res[note1]:         Residential light = ntl_sum x (1 - nonres_shar..
+  ntl_sum_l~_t[csv_name]:     SumLit_NTL_T
+  ntl_sum_l~_t[units]:        DN x pixels (sum of pixel DN)
+  ntl_sum_l~_t[source]:       Chiovelli et al. (2026) harmonized DMSP-like s..
+  ntl_sum_l~_t[note0]:        1
+  ntl_sum_l~_t[note1]:        The light of strictly lit pixels, DN > 9 (DN >..
+  ntl_sum_gt63[csv_name]:     SumGt63_NTL
+  ntl_sum_gt63[units]:        DN x pixels (sum of pixel DN)
+  ntl_sum_gt63[source]:       Chiovelli et al. (2026) harmonized DMSP-like s..
+  ntl_sum_gt63[note0]:        1
+  ntl_sum_gt63[note1]:        The light of pixels above DN 63, the sensor's ..
+  ntl_mean_lit[csv_name]:     Mean_NTL
+  ntl_mean_lit[units]:        DN (digital number, DMSP-like scale; the top-c..
+  ntl_mean_lit[source]:       Chiovelli et al. (2026) harmonized DMSP-like s..
+  ntl_mean_lit[formula]:      ntl_sum_lit / n_px_lit_w (lit = DN > 0)
+  ntl_mean_lit[note0]:        1
+  ntl_mean_lit[note1]:        ntl_sum_lit / n_px_lit_w, the mean DN of the l..
+  ntl_mean_~_t[csv_name]:     Mean_NTL_T
+  ntl_mean_~_t[units]:        DN (digital number, DMSP-like scale; the top-c..
+  ntl_mean_~_t[source]:       Chiovelli et al. (2026) harmonized DMSP-like s..
+  ntl_mean_~_t[formula]:      ntl_sum_lit_t / n_px_lit_t_w (strictly lit = D..
+  ntl_mean_~_t[note0]:        1
+  ntl_mean_~_t[note1]:        ntl_sum_lit_t / n_px_lit_t_w, the mean DN of t..
+  n_px_lit[csv_name]:         N_Lit
+  n_px_lit[units]:            pixels (30 arc-seconds: about 922 m N-S x 855-..
+  n_px_lit[source]:           Chiovelli et al. (2026) harmonized DMSP-like s..
+  n_px_lit[note0]:            1
+  n_px_lit[note1]:            Whole-pixel count of light pixels with DN > 0 ..
+  n_px_lit_t[csv_name]:       N_LitT
+  n_px_lit_t[units]:          pixels (30 arc-seconds: about 922 m N-S x 855-..
+  n_px_lit_t[source]:         Chiovelli et al. (2026) harmonized DMSP-like s..
+  n_px_gt63[csv_name]:        N_Gt63
+  n_px_gt63[units]:           pixels (30 arc-seconds: about 922 m N-S x 855-..
+  n_px_gt63[source]:          Chiovelli et al. (2026) harmonized DMSP-like s..
+  n_px_valid[csv_name]:       N_Valid
+  n_px_valid[units]:          pixels (30 arc-seconds: about 922 m N-S x 855-..
+  n_px_valid[source]:         Chiovelli et al. (2026) harmonized DMSP-like s..
+  n_px_valid[note0]:          1
+  n_px_valid[note1]:          Whole-pixel count of light pixels with a valid..
+  n_px_lit_w[csv_name]:       N_LitW
+  n_px_lit_w[units]:          pixel-equivalents (each light pixel split into..
+  n_px_lit_w[source]:         Chiovelli et al. (2026) harmonized DMSP-like s..
+  n_px_lit_w[note0]:          1
+  n_px_lit_w[note1]:          Coverage-weighted count of lit pixels (DN > 0)..
+  n_px_lit_t_w[csv_name]:     N_LitTW
+  n_px_lit_t_w[units]:        pixel-equivalents (each light pixel split into..
+  n_px_lit_t_w[source]:       Chiovelli et al. (2026) harmonized DMSP-like s..
+  n_px_valid_w[csv_name]:     N_ValidW
+  n_px_valid_w[units]:        pixel-equivalents (each light pixel split into..
+  n_px_valid_w[source]:       Chiovelli et al. (2026) harmonized DMSP-like s..
+  n_px_valid_w[note0]:        1
+  n_px_valid_w[note1]:        Coverage-weighted count of observed pixels, in..
+  pw_obs_share[csv_name]:     PWObsShare
+  pw_obs_share[units]:        share (0-1)
+  pw_obs_share[source]:       Chiovelli et al. (2026) harmonized DMSP-like s..
+  pw_obs_share[note0]:        1
+  pw_obs_share[note1]:        Population on observed pixels / pop_2024. Equa..
+  pop_2024[csv_name]:         Population
+  pop_2024[units]:            persons
+  pop_2024[source]:           WorldPop Global2 R2025A, 2024, Bolivia raster ..
+  pop_2024[note0]:            1
+  pop_2024[note1]:            Sum of WorldPop R2025A 2024 (Bolivia raster, b..
+  pop_census[units]:          persons
+  pop_census[source]:         INE Censo de Poblacion y Vivienda 1992, 2001, ..
+  pop_census[formula]:        P(t) = P(c0) x (P(c1)/P(c0))^((t - c0)/(c1 - c..
+  pop_census[note0]:          1
+  pop_census[note1]:          INE census counts (1992, 2001, 2012, 2024) on ..
+  pop_census~d[note0]:        1
+  pop_census~d[note1]:        1 = interpolated between two census dates (199..
+  pop_wp[units]:              persons
+  pop_wp[source]:             WorldPop Global2 R2025A of each year 2015-2024..
+  pop_wp[note0]:              1
+  pop_wp[note1]:              WorldPop R2025A of that year on its native gri..
+  area_ea_km2[csv_name]:      AreaEA_km2
+  area_ea_km2[units]:         km2
+  area_ea_km2[source]:        SDSN Bolivia (2025) Limites Municipales, field..
+  area_ea_km2[note0]:         1
+  area_ea_km2[note1]:         Land area from the source boundary file (ESRI:..
+  area_geod_~2[csv_name]:     Area_km2
+  area_geod_~2[units]:        km2
+  area_geod_~2[source]:       Earth Engine geometry.area(maxError 30 m) of t..
+  area_geod_~2[note0]:        1
+  area_geod_~2[note1]:        Earth Engine's geodesic area of the polygon it..
+  lit_share[units]:           share (0-1)
+  lit_share[formula]:         n_px_lit_w / n_px_valid_w (lit = DN > 0)
+  lit_share[note0]:           1
+  lit_share[note1]:           n_px_lit_w / n_px_valid_w with lit = DN > 0, o..
+  lit_share_t[units]:         share (0-1)
+  lit_share_t[formula]:       n_px_lit_t_w / n_px_valid_w (strictly lit = DN..
+  lit_share_t[note0]:         1
+  lit_share_t[note1]:         n_px_lit_t_w / n_px_valid_w with strictly lit ..
+  ntl_pc[units]:              DN x pixels per person
+  ntl_pc[formula]:            ntl_sum / pop_2024
+  ntl_pc[note0]:              1
+  ntl_pc[note1]:              ntl_sum / pop_2024: light per person with the ..
+  ntl_pc_cen~s[units]:        DN x pixels per person
+  ntl_pc_cen~s[formula]:      ntl_sum / pop_census
+  ntl_pc_cen~s[note0]:        1
+  ntl_pc_cen~s[note1]:        ntl_sum / pop_census: light per person with a ..
+  ntl_pc_wp[units]:           DN x pixels per person
+  ntl_pc_wp[formula]:         ntl_sum / pop_wp
+  ntl_pc_wp[note0]:           1
+  ntl_pc_wp[note1]:           ntl_sum / pop_wp: light per person with WorldP..
+  nonres_share[units]:        share (0-1)
+  nonres_share[source]:       GHS-POP R2023A (JRC/GHSL/P2023A/GHS_POP, neare..
+  nonres_share[note0]:        1
+  nonres_share[note1]:        Share of the unit's light on light-grid pixels..
+  fire_share[units]:          share (0-1)
+  fire_share[source]:         NASA VNP14A1 v002 (night detections) x the ann..
+  fire_share[note0]:          1
+  fire_share[note1]:          2014-2024: the share of the unit's light (ligh..
+  gaia_imper~x[units]:        pixel-equivalents of GAIA's ~30 m grid (propor..
+  gaia_imper~x[source]:       GAIA v10 (Tsinghua/FROM-GLC/GAIA/v10, Gong et ..
+  gaia_imper~x[note0]:        1
+  gaia_imper~x[note1]:        1992-2018: GAIA v10 impervious surface inside ..
+  flag_ligh~10[source]:       ntl_sum and pop_census
+  flag_ligh~10[formula]:      ntl_pc_census > 10 x (sum of ntl_sum / sum of ..
+  flag_ligh~10[note0]:        1
+  flag_ligh~10[note1]:        1 where light per census person (ntl_pc_census..
+  ln_ntl_pw_~n[share_below_eps_1992_2013]:
+                              0.597
+  ln_ntl_pw_~n[formula]:      ln(ntl_pw_mean + eps), eps = 0.1 x median of n..
+  ln_ntl_pw_~n[epsilon]:      .133443074878038
+  ln_ntl_pw_~n[note0]:        1
+  ln_ntl_pw_~n[note1]:        ln(ntl_pw_mean + eps), eps = 0.1 x median posi..
+  ln_ntl_pc[share_below_eps_1992_2013]:
+                              0.585
+  ln_ntl_pc[formula]:         ln(ntl_pc + eps), eps = 0.1 x median of ntl_pc..
+  ln_ntl_pc[epsilon]:         .000559764191268866
+  ln_ntl_pc[note0]:           1
+  ln_ntl_pc[note1]:           ln(ntl_pc + eps), eps = 0.1 x median positive ..
+  ln_ntl_mea~t[share_below_eps_1992_2013]:
+                              0.000
+  ln_ntl_mea~t[formula]:      ln(ntl_mean_lit + eps), eps = 0.1 x median of ..
+  ln_ntl_mea~t[epsilon]:      .222138166289214
+  ln_ntl_mea~t[note0]:        1
+  ln_ntl_mea~t[note1]:        ln(ntl_mean_lit + eps), eps = 0.1 x median pos..
+  ln_lit_share[share_below_eps_1992_2013]:
+                              0.595
+  ln_lit_share[formula]:      ln(lit_share + eps), eps = 0.1 x median of lit..
+  ln_lit_share[epsilon]:      .00198773754971279
+  ln_lit_share[note0]:        1
+  ln_lit_share[note1]:        ln(lit_share + eps), eps = 0.1 x median positi..
+  lnp_ntl_sum[formula]:       ln(ntl_sum), missing where ntl_sum = 0 or miss..
+  lnp_ntl_sum[note0]:         1
+  lnp_ntl_sum[note1]:         ln(ntl_sum); missing in the 4,876 dark unit-ye..
+  lnp_ntl_pw~n[formula]:      ln(ntl_pw_mean), missing where ntl_pw_mean = 0..
+  lnp_ntl_pc[formula]:        ln(ntl_pc), missing where ntl_pc = 0 or missing
+  lnp_ntl_pc~s[formula]:      ln(ntl_pc_census), missing where ntl_pc_census..
+  lnp_ntl_pc~p[formula]:      ln(ntl_pc_wp), missing where ntl_pc_wp = 0 or ..
+  lnp_ntl_m~it[formula]:      ln(ntl_mean_lit), missing where ntl_mean_lit =..
+  lnp_lit_sh~e[formula]:      ln(lit_share), missing where lit_share = 0 or ..
+  lnp_ntl_m~_t[formula]:      ln(ntl_mean_lit_t), missing where ntl_mean_lit..
+  lnp_lit_sh~t[formula]:      ln(lit_share_t), missing where lit_share_t = 0..
+  anom_n[source]:             bolivia343_dmsplike_anomalies.csv, from bolivi..
+  anom_n[note0]:              1
+  anom_n[note1]:              Count of distinct (measure x anomaly kind) fla..
+  anom_n_cand[source]:        bolivia343_dmsplike_anomalies.csv, from bolivi..
+  anom_n_cand[note0]:         1
+  anom_n_cand[note1]:         Flags not explained by any context tag: switch..
+  anom_n_spike[source]:       bolivia343_dmsplike_anomalies.csv, from bolivi..
+  anom_n_break[source]:       bolivia343_dmsplike_anomalies.csv, from bolivi..
+  anom_n_spa~l[source]:       bolivia343_dmsplike_anomalies.csv, from bolivi..
+  anom_corrob[source]:        bolivia343_dmsplike_anomalies.csv, from bolivi..
+  anom_corrob[note0]:         1
+  anom_corrob[note1]:         For the flags at this unit-year: the largest n..
+  anom_short~t[source]:       bolivia343_dmsplike_anomalies.csv, from bolivi..
+  anom_short~t[note0]:        1
+  anom_short~t[note1]:        Time-invariant. 1 for the units with at least ..
+
+. codebook, compact
+
+Variable        Obs Unique       Mean        Min        Max  Label
+-------------------------------------------------------------------------------
+mun_id        11319    343   43010.61      10101      90503  Panel id: INE 2...
+geo_id        11319    343          .          .          .  SDSN 2025 unit ...
+ine_mun_id    11319    343          .          .          .  INE 2024 census...
+mun_name      11319    334          .          .          .  Municipality / ...
+mun_name_a~i  11319    334          .          .          .  Municipality / ...
+dept          11319      9          .          .          .  Department name
+dept_code     11319      9   4.227405          1          9  Department (INE...
+unit_type     11319      3          .          .          .  Unit type (sour...
+unit_type_~e  11319      3    1.03207          1          3  Unit type
+year          11319     33       2008       1992       2024  Year of the ann...
+era           11319      2   1.333333          1          2  Instrument: 1 D...
+vnl_phase     11319      3   .5757576          0          2  VNL phase: 0 DM...
+ntl_pw_mean   11319   6185   4.321563          0   226.2008  Population-weig...
+ntl_pw_mea~v   3430   2477   6.995033          0   226.2008  Population-weig...
+ntl_sum       11319   5926    511.906          0   55589.29  Total light: DN...
+ntl_sum_area  11319   6301   417.4462          0   45300.34  Total light, ar...
+ntl_sum_lit   11319   5926    511.906          0   55589.29  Light of lit pi...
+ntl_sum_res   11304   5986     463.65          0   54598.44  Residential lig...
+ntl_sum_l~_t  11319   2451   425.1623          0    54137.2  Light of strict...
+ntl_sum_gt63  11319    342   176.0824          0   41893.88  Light of pixels...
+ntl_mean_lit   6428   5231   4.966728          1   121.4658  Mean DN of lit ...
+ntl_mean_~_t   2525   2318   20.72536         10   151.0661  Mean DN of stri...
+n_px_lit      11319    538   48.98843          0       1239  Lit pixels (DN ...
+n_px_lit_t    11319    298   11.75846          0        785  Strictly lit pi...
+n_px_gt63     11319    121   1.478134          0        361  Pixels above DN...
+n_px_valid    11319    328   3972.294         29      88566  Pixels with a v...
+n_px_lit_w    11319   5563    44.9704          0   1120.348  Lit pixels (DN ...
+n_px_lit_t_w  11319   2044   10.60642          0   720.4461  Strictly lit pi...
+n_px_valid_w  11319    527   3806.139    15.6904   87715.67  Observed pixels...
+pw_obs_share  11319      5          1          1          1  Share of the un...
+pop_2024      11319    343   35937.58   406.2186    2120730  Population 2024...
+pop_census    11319  11319   26696.36    92.6701    1615234  Population, cen...
+pop_census~d  11319      2   1.030303          1          2  How pop_census ...
+pop_wp         3430   3430   33936.82   360.0702    2120730  Population, Wor...
+area_ea_km2   11319    343   3115.984     12.897    70954.2  Land area km2, ...
+area_geod_~2  11319    343   3126.447   12.94111   71170.65  Area km2, Earth...
+lit_share     11319   6079   .0617721          0          1  Lit share of th...
+lit_share_t   11319   2213   .0189526          0          1  Strictly lit sh...
+ntl_pc        11319   6288   .0074214          0   .3719513  Total light per...
+ntl_pc_cen~s  11319   6444    .008352          0   .3130942  Total light per...
+ntl_pc_wp      3430   2518    .015176          0   .4132635  Total light per...
+nonres_share   6428   4721   .2539582          0          1  Share of light ...
+fire_share     2714   1500   .1741865          0          1  Upper bound: sh...
+gaia_imper~x   9261   2864   2338.246          0   121499.8  Impervious surf...
+flag_ligh~10  11319      2   .0022087          0          1  Light per censu...
+ln_ntl_pw_~n  11319   6185   -.567391   -2.01408   5.422013  ln(ntl_pw_mean ...
+ln_ntl_pc     11319   6288  -6.133127  -7.487995  -.9874886  ln(ntl_pc + eps...
+ln_ntl_mea~t   6428   5231   1.101575   .2006019    4.80146  ln(ntl_mean_lit...
+ln_lit_share  11319   6058  -4.728297  -6.220758   .0019858  ln(lit_share + ...
+lnp_ntl_sum    6443   5925   4.461039  -8.354657   10.92575  ln(ntl_sum), . ...
+lnp_ntl_pw~n   6357   6184   .1072403  -14.79493   5.421423  ln(ntl_pw_mean)...
+lnp_ntl_pc     6443   6287  -5.427751  -17.70872  -.9889924  ln(ntl_pc), . i...
+lnp_ntl_pc~s   6443   6443  -5.239312  -17.76987  -1.161251  ln(ntl_pc_censu...
+lnp_ntl_pc~p   2517   2517  -4.859731  -17.67218  -.8836698  ln(ntl_pc_wp), ...
+lnp_ntl_m~it   6428   5231   .9963397          0   4.799633  ln(ntl_mean_lit...
+lnp_lit_sh~e   6443   6056  -3.939104  -15.77607          0  ln(lit_share), ...
+lnp_ntl_m~_t   2525   2313   2.879953   2.302585   5.017718  ln(ntl_mean_lit...
+lnp_lit_sh~t   2531   2198   -4.53472   -16.0525          0  ln(lit_share_t)...
+anom_n        11319      9   .3330683          0          8  Anomaly flags a...
+anom_n_cand   11319      7   .0520364          0          7  Anomaly flags n...
+anom_n_spike  11319      5   .0713844          0          4  Anomaly flags: ...
+anom_n_break  11319      6   .2476367          0          5  Anomaly flags: ...
+anom_n_spa~l  11319      7   .0140472          0          7  Anomaly flags: ...
+anom_corrob   11319      5   .4027741          0          4  Max # of the 4 ...
+anom_short~t  11319      2   .1632653          0          1  Unit on the sho...
+-------------------------------------------------------------------------------
+
+. codebook
+
+-------------------------------------------------------------------------------
+mun_id           Panel id: INE 2024 municipal code as a number (display %06.0f)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (long)
+
+                 Range: [10101,90503]                 Units: 1
+         Unique values: 343                       Missing .: 0/11,319
+
+                  Mean: 43010.6
+             Std. dev.:   23603
+
+           Percentiles:     10%       25%       50%       75%       90%
+                          20201     21102     40302     70201     80101
+
+-------------------------------------------------------------------------------
+geo_id         SDSN 2025 unit key BO-dd-pp-mm (merge key to the boundary files)
+-------------------------------------------------------------------------------
+
+                  Type: String (str11)
+
+         Unique values: 343                       Missing "": 0/11,319
+
+              Examples: "BO-02-13-05"
+                        "BO-04-12-03"
+                        "BO-05-09-01"
+                        "BO-07-16-03"
+
+-------------------------------------------------------------------------------
+ine_mun_id    INE 2024 census code IDEP+IPROV+IMUN (6-digit text, leading zero)
+-------------------------------------------------------------------------------
+
+                  Type: String (str6)
+
+         Unique values: 343                       Missing "": 0/11,319
+
+              Examples: "020803"
+                        "030901"
+                        "050203"
+                        "070703"
+
+-------------------------------------------------------------------------------
+mun_name                      Municipality / TIOC name (official, with accents)
+-------------------------------------------------------------------------------
+
+                  Type: String (str79)
+
+         Unique values: 334                       Missing "": 0/11,319
+
+              Examples: "Colcha "K""
+                        "Llica"
+                        "Quime"
+                        "TIOC-Territorio Indígena Multiétnico"
+
+               Warning: Variable has embedded blanks.
+
+-------------------------------------------------------------------------------
+mun_name_ascii                  Municipality / TIOC name, ASCII transliteration
+-------------------------------------------------------------------------------
+
+                  Type: String (str77)
+
+         Unique values: 334                       Missing "": 0/11,319
+
+              Examples: "Colcha K"
+                        "Llica"
+                        "Quime"
+                        "TIOC-Territorio Indigena Multietnico"
+
+               Warning: Variable has embedded blanks.
+
+-------------------------------------------------------------------------------
+dept                                                            Department name
+-------------------------------------------------------------------------------
+
+                  Type: String (str10)
+
+         Unique values: 9                         Missing "": 0/11,319
+
+            Tabulation: Freq.  Value
+                          660  "Beni"
+                          957  "Chuquisaca"
+                        1,584  "Cochabamba"
+                        2,871  "La Paz"
+                        1,155  "Oruro"
+                          495  "Pando"
+                        1,386  "Potosí"
+                        1,848  "Santa Cruz"
+                          363  "Tarija"
+
+               Warning: Variable has embedded blanks.
+
+-------------------------------------------------------------------------------
+dept_code                                             Department (INE code 1-9)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (byte)
+                 Label: dept_lbl
+
+                 Range: [1,9]                         Units: 1
+         Unique values: 9                         Missing .: 0/11,319
+
+            Tabulation: Freq.   Numeric  Label
+                          957         1  Chuquisaca
+                        2,871         2  La Paz
+                        1,584         3  Cochabamba
+                        1,155         4  Oruro
+                        1,386         5  Potosí
+                          363         6  Tarija
+                        1,848         7  Santa Cruz
+                          660         8  Beni
+                          495         9  Pando
+
+-------------------------------------------------------------------------------
+unit_type                                             Unit type (source string)
+-------------------------------------------------------------------------------
+
+                  Type: String (str19)
+
+         Unique values: 3                         Missing "": 0/11,319
+
+            Tabulation: Freq.  Value
+                          165  "indigenous_autonomy"
+                       11,055  "municipality"
+                           99  "tioc"
+
+-------------------------------------------------------------------------------
+unit_type_code                                                        Unit type
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (byte)
+                 Label: unit_type_lbl
+
+                 Range: [1,3]                         Units: 1
+         Unique values: 3                         Missing .: 0/11,319
+
+            Tabulation: Freq.   Numeric  Label
+                       11,055         1  Municipality
+                          165         2  Indigenous autonomy (AIOC) on a
+                                         municipality
+                           99         3  TIOC (indigenous territory)
+
+-------------------------------------------------------------------------------
+year                                         Year of the annual light composite
+-------------------------------------------------------------------------------
+
+                  Type: Numeric yearly date (int)
+
+                 Range: [1992,2024]                   Units: 1
+       Or equivalently: [1992,2024]                   Units: years
+         Unique values: 33                        Missing .: 0/11,319
+
+                  Mean:    2008 = 2008
+             Std. dev.: 9.52233
+           Percentiles:  10%        25%        50%        75%        90%
+                        1995       2000       2008       2016       2021
+                        1995       2000       2008       2016       2021
+
+-------------------------------------------------------------------------------
+era             Instrument: 1 DMSP-OLS (1992-2013), 2 VIIRS-derived (2014-2024)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (byte)
+                 Label: era_lbl
+
+                 Range: [1,2]                         Units: 1
+         Unique values: 2                         Missing .: 0/11,319
+
+            Tabulation: Freq.   Numeric  Label
+                        7,546         1  DMSP-OLS 1992-2013 (de-bloomed,
+                                         top-coding corrected)
+                        3,773         2  VIIRS-derived 2014-2024
+                                         (model-converted to DMSP-like
+                                         DN)
+
+-------------------------------------------------------------------------------
+vnl_phase                 VNL phase: 0 DMSP years, 1 = 2014-2016, 2 = 2017-2024
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (byte)
+                 Label: vnl_phase_lbl
+
+                 Range: [0,2]                         Units: 1
+         Unique values: 3                         Missing .: 0/11,319
+
+            Tabulation: Freq.   Numeric  Label
+                        7,546         0  DMSP years (no VNL input)
+                        1,029         1  VIIRS-derived 2014-2016
+                        2,744         2  VIIRS-derived 2017-2024 (after
+                                         the January 2017 VNL step)
+
+-------------------------------------------------------------------------------
+ntl_pw_mean                    Population-weighted mean DN (fixed 2024 weights)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [0,226.20084]                 Units: 1.000e-15
+         Unique values: 6,185                     Missing .: 0/11,319
+
+                  Mean: 4.32156
+             Std. dev.: 14.6313
+
+           Percentiles:     10%       25%       50%       75%       90%
+                              0         0   .083106   1.77923   9.92294
+
+-------------------------------------------------------------------------------
+ntl_pw_mean_tv                         Population-weighted mean DN, weights of
+                                       the same year (2015-2024)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [0,226.20084]                 Units: 1.000e-13
+         Unique values: 2,477                     Missing .: 7,889/11,319
+
+                  Mean: 6.99503
+             Std. dev.: 20.9463
+
+           Percentiles:     10%       25%       50%       75%       90%
+                              0         0   .523392   3.44038   17.7665
+
+-------------------------------------------------------------------------------
+ntl_sum            Total light: DN summed over pixels with DN > 0 (DN x pixels)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [0,55589.29]                  Units: 1.000e-12
+         Unique values: 5,926                     Missing .: 0/11,319
+
+                  Mean: 511.906
+             Std. dev.: 2751.99
+
+           Percentiles:     10%       25%       50%       75%       90%
+                              0         0   6.56912       129       673
+
+-------------------------------------------------------------------------------
+ntl_sum_area       Total light, area-weighted: DN x km2 over pixels with DN > 0
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [0,45300.341]                 Units: 1.000e-11
+         Unique values: 6,301                     Missing .: 0/11,319
+
+                  Mean: 417.446
+             Std. dev.: 2246.97
+
+           Percentiles:     10%       25%       50%       75%       90%
+                              0         0   5.47683   105.994   546.596
+
+-------------------------------------------------------------------------------
+ntl_sum_lit                 Light of lit pixels (DN > 0): equal to ntl_sum here
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [0,55589.29]                  Units: 1.000e-12
+         Unique values: 5,926                     Missing .: 0/11,319
+
+                  Mean: 511.906
+             Std. dev.: 2751.99
+
+           Percentiles:     10%       25%       50%       75%       90%
+                              0         0   6.56912       129       673
+
+-------------------------------------------------------------------------------
+ntl_sum_res       Residential light: ntl_sum on pixels with residents (GHS-POP)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [0,54598.444]                 Units: 1.000e-10
+         Unique values: 5,986                     Missing .: 15/11,319
+
+                  Mean:  463.65
+             Std. dev.: 2664.97
+
+           Percentiles:     10%       25%       50%       75%       90%
+                              0         0         4   90.0591   494.949
+
+-------------------------------------------------------------------------------
+ntl_sum_lit_t                Light of strictly lit pixels (DN > 9), DN x pixels
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [0,54137.204]                 Units: 1.000e-11
+         Unique values: 2,451                     Missing .: 0/11,319
+
+                  Mean: 425.162
+             Std. dev.: 2666.33
+
+           Percentiles:     10%       25%       50%       75%       90%
+                              0         0         0         0       388
+
+-------------------------------------------------------------------------------
+ntl_sum_gt63                           Light of pixels above DN 63 (the
+                                       top-coding correction), DN x pixels
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [0,41893.876]                 Units: 1.000e-08
+         Unique values: 342                       Missing .: 0/11,319
+
+                  Mean: 176.082
+             Std. dev.: 1853.74
+
+           Percentiles:     10%       25%       50%       75%       90%
+                              0         0         0         0         0
+
+-------------------------------------------------------------------------------
+ntl_mean_lit                           Mean DN of lit land (DN > 0) (. if none)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [1,121.46581]                 Units: 1.000e-11
+         Unique values: 5,231                     Missing .: 4,891/11,319
+
+                  Mean: 4.96673
+             Std. dev.: 9.17192
+
+           Percentiles:     10%       25%       50%       75%       90%
+                              1   1.21429   2.22138   4.62901   10.1538
+
+-------------------------------------------------------------------------------
+ntl_mean_lit_t                Mean DN of strictly lit land (DN > 9) (. if none)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [10,151.06611]                Units: 1.000e-08
+         Unique values: 2,318                     Missing .: 8,794/11,319
+
+                  Mean: 20.7254
+             Std. dev.: 14.9584
+
+           Percentiles:     10%       25%       50%       75%       90%
+                          10.75   12.1903   15.7059   23.0476    36.334
+
+-------------------------------------------------------------------------------
+n_px_lit                                 Lit pixels (DN > 0), whole-pixel count
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (int)
+
+                 Range: [0,1239]                      Units: 1
+         Unique values: 538                       Missing .: 0/11,319
+
+                  Mean: 48.9884
+             Std. dev.: 108.259
+
+           Percentiles:     10%       25%       50%       75%       90%
+                              0         0         7        50       133
+
+-------------------------------------------------------------------------------
+n_px_lit_t                      Strictly lit pixels (DN > 9), whole-pixel count
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (int)
+
+                 Range: [0,785]                       Units: 1
+         Unique values: 298                       Missing .: 0/11,319
+
+                  Mean: 11.7585
+             Std. dev.: 47.0162
+
+           Percentiles:     10%       25%       50%       75%       90%
+                              0         0         0         0        25
+
+-------------------------------------------------------------------------------
+n_px_gt63                                 Pixels above DN 63, whole-pixel count
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (int)
+
+                 Range: [0,361]                       Units: 1
+         Unique values: 121                       Missing .: 0/11,319
+
+                  Mean: 1.47813
+             Std. dev.: 14.4517
+
+           Percentiles:     10%       25%       50%       75%       90%
+                              0         0         0         0         0
+
+-------------------------------------------------------------------------------
+n_px_valid                   Pixels with a valid observation, whole-pixel count
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (long)
+
+                 Range: [29,88566]                    Units: 1
+         Unique values: 328                       Missing .: 0/11,319
+
+                  Mean: 3972.29
+             Std. dev.: 7925.98
+
+           Percentiles:     10%       25%       50%       75%       90%
+                            310       719      1441      3620     10003
+
+-------------------------------------------------------------------------------
+n_px_lit_w                             Lit pixels (DN > 0), coverage-weighted
+                                       pixel-equivalents (93 m grid)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [0,1120.3479]                 Units: 1.000e-12
+         Unique values: 5,563                     Missing .: 0/11,319
+
+                  Mean: 44.9704
+             Std. dev.:  100.29
+
+           Percentiles:     10%       25%       50%       75%       90%
+                              0         0         6   46.1158   122.316
+
+-------------------------------------------------------------------------------
+n_px_lit_t_w        Strictly lit pixels (DN > 9), coverage-weighted (93 m grid)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [0,720.44607]                 Units: 1.000e-12
+         Unique values: 2,044                     Missing .: 0/11,319
+
+                  Mean: 10.6064
+             Std. dev.: 43.3959
+
+           Percentiles:     10%       25%       50%       75%       90%
+                              0         0         0         0    22.863
+
+-------------------------------------------------------------------------------
+n_px_valid_w   Observed pixels, coverage-weighted pixel-equivalents (93 m grid)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [15.6904,87715.668]           Units: 1.000e-07
+         Unique values: 527                       Missing .: 0/11,319
+
+                  Mean: 3806.14
+             Std. dev.: 7810.85
+
+           Percentiles:     10%       25%       50%       75%       90%
+                        252.472   641.399   1328.41   3398.46   9605.49
+
+-------------------------------------------------------------------------------
+pw_obs_share            Share of the unit's population on observed pixels (0-1)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [1,1]                         Units: 1
+         Unique values: 5                         Missing .: 0/11,319
+
+            Tabulation: Freq.  Value
+                            1  1
+                           89  1
+                           58  1
+                       11,004  1
+                          167  1
+
+-------------------------------------------------------------------------------
+pop_2024   Population 2024, WorldPop R2025A, native 93 m sum (fixed, all years)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [406.21856,2120730.4]         Units: .00001
+         Unique values: 343                       Missing .: 0/11,319
+
+                  Mean: 35937.6
+             Std. dev.:  145007
+
+           Percentiles:     10%       25%       50%       75%       90%
+                        3145.81   6200.31   11936.6   24005.9   53820.5
+
+-------------------------------------------------------------------------------
+pop_census     Population, census-based, interpolated to 1 July (INE 1992-2024)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [92.6701,1615234.2]           Units: .0001
+         Unique values: 11,319                    Missing .: 0/11,319
+
+                  Mean: 26696.4
+             Std. dev.: 97302.7
+
+           Percentiles:     10%       25%       50%       75%       90%
+                        2467.29   5355.96   10251.5   18286.4   35601.1
+
+-------------------------------------------------------------------------------
+pop_census_method                     How pop_census was obtained for this year
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (byte)
+                 Label: popmeth_lbl
+
+                 Range: [1,2]                         Units: 1
+         Unique values: 2                         Missing .: 0/11,319
+
+            Tabulation: Freq.   Numeric  Label
+                       10,976         1  Interpolated: geometric between
+                                         census dates, at 1 July
+                          343         2  Extrapolated: beyond the 2024
+                                         census at the 2012-2024 rate
+
+-------------------------------------------------------------------------------
+pop_wp    Population, WorldPop R2025A of this year, native 93 m sum (2015-2024)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [360.07025,2120730.4]         Units: 1.000e-07
+         Unique values: 3,430                     Missing .: 7,889/11,319
+
+                  Mean: 33936.8
+             Std. dev.:  137039
+
+           Percentiles:     10%       25%       50%       75%       90%
+                        2992.59    5720.3   11309.5   22171.8   49968.1
+
+-------------------------------------------------------------------------------
+area_ea_km2   Land area km2, equal-area ESRI:102033 (source; use for densities)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [12.897,70954.201]            Units: .001
+         Unique values: 343                       Missing .: 0/11,319
+
+                  Mean: 3115.98
+             Std. dev.:  6399.1
+
+           Percentiles:     10%       25%       50%       75%       90%
+                        205.977    523.66   1082.56   2820.77   7948.85
+
+-------------------------------------------------------------------------------
+area_geod_km2    Area km2, Earth Engine geodesic (0.25-0.41% above area_ea_km2)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [12.941114,71170.649]         Units: 1.000e-07
+         Unique values: 343                       Missing .: 0/11,319
+
+                  Mean: 3126.45
+             Std. dev.:  6420.7
+
+           Percentiles:     10%       25%       50%       75%       90%
+                        206.649   525.427   1085.85   2832.13   7976.27
+
+-------------------------------------------------------------------------------
+lit_share     Lit share of the unit's land (DN > 0) = n_px_lit_w / n_px_valid_w
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [0,1]                         Units: 1.000e-15
+         Unique values: 6,079                     Missing .: 0/11,319
+
+                  Mean: .061772
+             Std. dev.: .165003
+
+           Percentiles:     10%       25%       50%       75%       90%
+                              0         0    .00165   .029071     .1704
+
+-------------------------------------------------------------------------------
+lit_share_t           Strictly lit share (DN > 9) = n_px_lit_t_w / n_px_valid_w
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [0,1]                         Units: 1.000e-15
+         Unique values: 2,213                     Missing .: 0/11,319
+
+                  Mean: .018953
+             Std. dev.: .093321
+
+           Percentiles:     10%       25%       50%       75%       90%
+                              0         0         0         0   .016191
+
+-------------------------------------------------------------------------------
+ntl_pc              Total light per person, fixed 2024 pop = ntl_sum / pop_2024
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [0,.37195126]                 Units: 1.000e-15
+         Unique values: 6,288                     Missing .: 0/11,319
+
+                  Mean: .007421
+             Std. dev.: .017314
+
+           Percentiles:     10%       25%       50%       75%       90%
+                              0         0   .000519   .007418   .021952
+
+-------------------------------------------------------------------------------
+ntl_pc_census         Total light per person, census pop = ntl_sum / pop_census
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [0,.31309421]                 Units: 1.000e-15
+         Unique values: 6,444                     Missing .: 0/11,319
+
+                  Mean: .008352
+             Std. dev.: .017949
+
+           Percentiles:     10%       25%       50%       75%       90%
+                              0         0   .000641   .009386   .025607
+
+-------------------------------------------------------------------------------
+ntl_pc_wp       Total light per person, WorldPop of the year = ntl_sum / pop_wp
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [0,.41326354]                 Units: 1.000e-15
+         Unique values: 2,518                     Missing .: 7,889/11,319
+
+                  Mean: .015176
+             Std. dev.: .026704
+
+           Percentiles:     10%       25%       50%       75%       90%
+                              0         0   .004729   .019506   .041809
+
+-------------------------------------------------------------------------------
+nonres_share   Share of light on pixels with no residents (GHS-POP), light grid
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [0,1]                         Units: 1.000e-13
+         Unique values: 4,721                     Missing .: 4,891/11,319
+
+                  Mean: .253958
+             Std. dev.: .234188
+
+           Percentiles:     10%       25%       50%       75%       90%
+                              0    .06664   .197148   .381753   .570911
+
+-------------------------------------------------------------------------------
+fire_share          Upper bound: share of light on night-fire pixels, 2014-2024
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [0,1]                         Units: 1.000e-12
+         Unique values: 1,500                     Missing .: 8,605/11,319
+
+                  Mean: .174187
+             Std. dev.: .255372
+
+           Percentiles:     10%       25%       50%       75%       90%
+                              0         0   .027488    .27871   .577548
+
+-------------------------------------------------------------------------------
+gaia_imperv_px    Impervious surface, GAIA pixel-equivalents (~30 m), 1992-2018
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [0,121499.83]                 Units: 1.000e-09
+         Unique values: 2,864                     Missing .: 2,058/11,319
+
+                  Mean: 2338.25
+             Std. dev.: 10374.4
+
+           Percentiles:     10%       25%       50%       75%       90%
+                              0         0        59       652      2437
+
+-------------------------------------------------------------------------------
+flag_light_pc10                        Light per census person above 10x the
+                                       national level of the year
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (byte)
+                 Label: yesno_lbl, but label does not exist
+
+                 Range: [0,1]                         Units: 1
+         Unique values: 2                         Missing .: 0/11,319
+
+            Tabulation: Freq.  Value
+                       11,294  0
+                           25  1
+
+-------------------------------------------------------------------------------
+ln_ntl_pw_mean                         ln(ntl_pw_mean + eps), eps in char
+                                       epsilon (detectors, not growth)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [-2.0140803,5.4220131]        Units: 1.000e-12
+         Unique values: 6,185                     Missing .: 0/11,319
+
+                  Mean: -.567391
+             Std. dev.:  1.80258
+
+           Percentiles:      10%       25%       50%       75%       90%
+                        -2.01408  -2.01408  -1.52994   .648501   2.30821
+
+-------------------------------------------------------------------------------
+ln_ntl_pc                ln(ntl_pc + eps), eps in char epsilon (not for growth)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [-7.4879949,-.98748864]       Units: 1.000e-11
+         Unique values: 6,288                     Missing .: 0/11,319
+
+                  Mean: -6.13313
+             Std. dev.:  1.53849
+
+           Percentiles:      10%       25%       50%       75%       90%
+                        -7.48799  -7.48799  -6.83205  -4.83104  -3.79371
+
+-------------------------------------------------------------------------------
+ln_ntl_mean_lit         ln(ntl_mean_lit + eps), eps in char epsilon (detectors)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [.20060192,4.80146]           Units: 1.000e-12
+         Unique values: 5,231                     Missing .: 4,891/11,319
+
+                  Mean: 1.10158
+             Std. dev.: .883564
+
+           Percentiles:     10%       25%       50%       75%       90%
+                        .200602   .362157   .893439   1.57922   2.33949
+
+-------------------------------------------------------------------------------
+ln_lit_share   ln(lit_share + eps), eps in char epsilon (detectors, not growth)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [-6.2207582,.00198576]        Units: 1.000e-11
+         Unique values: 6,058                     Missing .: 0/11,319
+
+                  Mean:  -4.7283
+             Std. dev.:  1.82512
+
+           Percentiles:      10%       25%       50%       75%       90%
+                        -6.22076  -6.22076  -5.61637  -3.47187  -1.75801
+
+-------------------------------------------------------------------------------
+lnp_ntl_sum                          ln(ntl_sum), . if 0 (use for growth rates)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [-8.3546566,10.925746]        Units: 1.000e-16
+         Unique values: 5,925                     Missing .: 4,876/11,319
+
+                  Mean: 4.46104
+             Std. dev.: 2.29945
+
+           Percentiles:     10%       25%       50%       75%       90%
+                        1.60944   2.94444   4.52179   6.01798   7.24895
+
+-------------------------------------------------------------------------------
+lnp_ntl_pw_mean                  ln(ntl_pw_mean), . if 0 (use for growth rates)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [-14.79493,5.4214233]         Units: 1.000e-12
+         Unique values: 6,184                     Missing .: 4,962/11,319
+
+                  Mean:   .10724
+             Std. dev.:   2.4352
+
+           Percentiles:      10%       25%       50%       75%       90%
+                        -2.60402  -1.18171   .288505   1.69841   3.06994
+
+-------------------------------------------------------------------------------
+lnp_ntl_pc                            ln(ntl_pc), . if 0 (use for growth rates)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [-17.708718,-.98899244]       Units: 1.000e-10
+         Unique values: 6,287                     Missing .: 4,876/11,319
+
+                  Mean: -5.42775
+             Std. dev.:  1.78243
+
+           Percentiles:      10%       25%       50%       75%       90%
+                        -7.79762  -6.49949  -5.18541  -4.13937  -3.41858
+
+-------------------------------------------------------------------------------
+lnp_ntl_pc_census              ln(ntl_pc_census), . if 0 (use for growth rates)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [-17.76987,-1.1612512]        Units: 1.000e-10
+         Unique values: 6,443                     Missing .: 4,876/11,319
+
+                  Mean: -5.23931
+             Std. dev.:  1.75786
+
+           Percentiles:      10%       25%       50%       75%       90%
+                        -7.57968  -6.28661  -4.91227  -3.94849  -3.31395
+
+-------------------------------------------------------------------------------
+lnp_ntl_pc_wp                        ln(ntl_pc_wp), . if 0 or outside 2015-2024
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [-17.672183,-.88366979]       Units: 1.000e-10
+         Unique values: 2,517                     Missing .: 8,802/11,319
+
+                  Mean: -4.85973
+             Std. dev.:  1.81473
+
+           Percentiles:      10%       25%       50%       75%       90%
+                        -7.13803  -5.74139  -4.52959  -3.60342  -2.99964
+
+-------------------------------------------------------------------------------
+lnp_ntl_mean_lit                            ln(ntl_mean_lit), . if no lit pixel
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [0,4.7996328]                 Units: 1.000e-12
+         Unique values: 5,231                     Missing .: 4,891/11,319
+
+                  Mean:  .99634
+             Std. dev.: .943259
+
+           Percentiles:     10%       25%       50%       75%       90%
+                              0   .194156   .798129   1.53234   2.31785
+
+-------------------------------------------------------------------------------
+lnp_lit_share                      ln(lit_share), . if 0 (use for growth rates)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [-15.776067,0]                Units: 1.000e-13
+         Unique values: 6,056                     Missing .: 4,876/11,319
+
+                  Mean:  -3.9391
+             Std. dev.:  2.16086
+
+           Percentiles:      10%       25%       50%       75%       90%
+                        -6.65837  -5.41633  -3.91817   -2.3397  -1.05031
+
+-------------------------------------------------------------------------------
+lnp_ntl_mean_lit_t               ln(ntl_mean_lit_t), . if no strictly lit pixel
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [2.3025851,5.0177176]         Units: 1.000e-10
+         Unique values: 2,313                     Missing .: 8,794/11,319
+
+                  Mean: 2.87995
+             Std. dev.: .495591
+
+           Percentiles:     10%       25%       50%       75%       90%
+                        2.37491   2.50064   2.75404   3.13756   3.59275
+
+-------------------------------------------------------------------------------
+lnp_lit_share_t                                         ln(lit_share_t), . if 0
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [-16.052503,0]                Units: 1.000e-10
+         Unique values: 2,198                     Missing .: 8,788/11,319
+
+                  Mean: -4.53472
+             Std. dev.:   2.3923
+
+           Percentiles:      10%       25%       50%       75%       90%
+                        -7.48293  -6.19379  -4.50629  -2.70383  -1.34593
+
+-------------------------------------------------------------------------------
+anom_n                              Anomaly flags at this unit-year (all types)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (byte)
+
+                 Range: [0,8]                         Units: 1
+         Unique values: 9                         Missing .: 0/11,319
+
+            Tabulation: Freq.  Value
+                        9,204  0
+                        1,114  1
+                          545  2
+                          336  3
+                           75  4
+                           21  5
+                           17  6
+                            5  7
+                            2  8
+
+-------------------------------------------------------------------------------
+anom_n_cand        Anomaly flags not explained by any context tag ('candidate')
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (byte)
+
+                 Range: [0,7]                         Units: 1
+         Unique values: 7                         Missing .: 0/11,319
+
+            Tabulation: Freq.  Value
+                       10,912  0
+                          279  1
+                           90  2
+                           29  3
+                            6  4
+                            2  6
+                            1  7
+
+-------------------------------------------------------------------------------
+anom_n_spike                            Anomaly flags: one-year spikes and dips
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (byte)
+
+                 Range: [0,4]                         Units: 1
+         Unique values: 5                         Missing .: 0/11,319
+
+            Tabulation: Freq.  Value
+                       10,789  0
+                          335  1
+                          115  2
+                           77  3
+                            3  4
+
+-------------------------------------------------------------------------------
+anom_n_break                      Anomaly flags: level shifts and trend changes
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (byte)
+
+                 Range: [0,5]                         Units: 1
+         Unique values: 6                         Missing .: 0/11,319
+
+            Tabulation: Freq.  Value
+                        9,613  0
+                          953  1
+                          443  2
+                          277  3
+                           32  4
+                            1  5
+
+-------------------------------------------------------------------------------
+anom_n_spatial        Anomaly flags: spatial outliers (LISA HL/LH, out of line)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (byte)
+
+                 Range: [0,7]                         Units: 1
+         Unique values: 7                         Missing .: 0/11,319
+
+            Tabulation: Freq.  Value
+                       11,219  0
+                           66  1
+                           20  2
+                           10  3
+                            1  4
+                            2  6
+                            1  7
+
+-------------------------------------------------------------------------------
+anom_corrob     Max # of the 4 measures flagging within +/-1 year (0 = no flag)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (byte)
+
+                 Range: [0,4]                         Units: 1
+         Unique values: 5                         Missing .: 0/11,319
+
+            Tabulation: Freq.  Value
+                        9,204  0
+                          666  1
+                          592  2
+                          719  3
+                          138  4
+
+-------------------------------------------------------------------------------
+anom_shortlist     Unit on the shortlist of corroborated candidates (both eras)
+-------------------------------------------------------------------------------
+
+                  Type: Numeric (byte)
+                 Label: yesno_lbl, but label does not exist
+
+                 Range: [0,1]                         Units: 1
+         Unique values: 2                         Missing .: 0/11,319
+
+            Tabulation: Freq.  Value
+                        9,471  0
+                        1,848  1
+
+. xtdescribe
+
+  mun_id:  10101, 10102, ..., 90503                          n =        343
+    year:  1992, 1993, ..., 2024                             T =         33
+           Delta(year) = 1 year
+           Span(year)  = 33 periods
+           (mun_id*year uniquely identifies each observation)
+
+Distribution of T_i:   min      5%     25%       50%       75%     95%     max
+                        33      33      33        33        33      33      33
+
+     Freq.  Percent    Cum. |  Pattern
+ ---------------------------+-----------------------------------
+      343    100.00  100.00 |  111111111111111111111111111111111
+ ---------------------------+-----------------------------------
+      343    100.00         |  XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+
+. xtsum ntl_pw_mean ntl_sum ntl_sum_area ntl_mean_lit lit_share lit_share_t ntl
+> _pc ntl_pc_census lnp_ntl_sum lnp_ntl_pw_mean lnp_ntl_pc_census
+
+Variable         |      Mean   Std. dev.       Min        Max |    Observations
+-----------------+--------------------------------------------+----------------
+ntl_pw~n overall |  4.321563   14.63133          0   226.2008 |     N =   11319
+         between |             12.90353          0   99.36992 |     n =     343
+         within  |             6.931503  -69.10025   133.3938 |     T =      33
+                 |                                            |
+ntl_sum  overall |   511.906   2751.994          0   55589.29 |     N =   11319
+         between |             2448.522          0      31793 |     n =     343
+         within  |             1262.997  -22290.16   26239.17 |     T =      33
+                 |                                            |
+ntl_su~a overall |  417.4462   2246.966          0   45300.34 |     N =   11319
+         between |             1999.199          0   25908.82 |     n =     343
+         within  |             1031.195  -18164.29   21523.46 |     T =      33
+                 |                                            |
+ntl_m~it overall |  4.966728   9.171917          1   121.4658 |     N =    6428
+         between |             7.038733          1   60.27472 |     n =     295
+         within  |             3.777486   -33.5162   66.15782 | T-bar = 21.7898
+                 |                                            |
+lit_sh~e overall |  .0617721   .1650033          0          1 |     N =   11319
+         between |             .1477709          0   .9908718 |     n =     343
+         within  |              .073835  -.5970153   .7144443 |     T =      33
+                 |                                            |
+lit_sh~t overall |  .0189526   .0933207          0          1 |     N =   11319
+         between |             .0865904          0   .9601067 |     n =     343
+         within  |             .0351006  -.4937657    .521704 |     T =      33
+                 |                                            |
+ntl_pc   overall |  .0074214    .017314          0   .3719513 |     N =   11319
+         between |              .012619          0   .1011772 |     n =     343
+         within  |             .0118737  -.0691855   .3180709 |     T =      33
+                 |                                            |
+ntl_pc~s overall |   .008352   .0179491          0   .3130942 |     N =   11319
+         between |             .0145815          0   .1534582 |     n =     343
+         within  |             .0104954  -.0687107   .2708547 |     T =      33
+                 |                                            |
+lnp_nt~m overall |  4.461039   2.299448  -8.354657   10.92575 |     N =    6443
+         between |              2.23308  -4.562956   10.25839 |     n =     295
+         within  |              1.16825  -4.276694   11.34767 | T-bar = 21.8407
+                 |                                            |
+lnp_nt~n overall |  .1072403   2.435197  -14.79493   5.421423 |     N =    6357
+         between |             2.414896  -10.22287   4.526817 |     n =     291
+         within  |             1.220894  -10.28467   5.814225 | T-bar = 21.8454
+                 |                                            |
+lnp_nt~s overall | -5.239312   1.757862  -17.76987  -1.161251 |     N =    6443
+         between |             1.701712  -13.66609  -1.898987 |     n =     295
+         within  |             1.088615  -14.05097    1.49769 | T-bar = 21.8407
+
+. tabulate era vnl_phase
+
+        Instrument: 1 |
+DMSP-OLS (1992-2013), |   VNL phase: 0 DMSP years, 1 =
+      2 VIIRS-derived |     2014-2016, 2 = 2017-2024
+          (2014-2024) | DMSP year  VIIRS-der  VIIRS-der |     Total
+----------------------+---------------------------------+----------
+DMSP-OLS 1992-2013 (d |     7,546          0          0 |     7,546 
+VIIRS-derived 2014-20 |         0      1,029      2,744 |     3,773 
+----------------------+---------------------------------+----------
+                Total |     7,546      1,029      2,744 |    11,319 
+
+. tabulate pop_census_method
+
+   How pop_census was obtained for this |
+                                   year |      Freq.     Percent        Cum.
+----------------------------------------+-----------------------------------
+Interpolated: geometric between census  |     10,976       96.97       96.97
+Extrapolated: beyond the 2024 census at |        343        3.03      100.00
+----------------------------------------+-----------------------------------
+                                  Total |     11,319      100.00
+
+. tabulate dept_code unit_type_code if year == 2024
+
+Department |
+ (INE code |            Unit type
+      1-9) | Municipal  Indigenou  TIOC (ind |     Total
+-----------+---------------------------------+----------
+Chuquisaca |        28          1          0 |        29 
+    La Paz |        87          0          0 |        87 
+Cochabamba |        47          0          1 |        48 
+     Oruro |        33          2          0 |        35 
+    Potosí |        41          0          1 |        42 
+    Tarija |        11          0          0 |        11 
+Santa Cruz |        54          2          0 |        56 
+      Beni |        19          0          1 |        20 
+     Pando |        15          0          0 |        15 
+-----------+---------------------------------+----------
+     Total |       335          5          3 |       343 
+
+. tabulate anom_shortlist if year == 2024
+
+Unit on the |
+  shortlist |
+         of |
+corroborate |
+          d |
+ candidates |
+(both eras) |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        287       83.67       83.67
+          1 |         56       16.33      100.00
+------------+-----------------------------------
+      Total |        343      100.00
+
+. 
+. log close cb_txt
+      name:  cb_txt
+       log:  /Users/carlosmendez/Documents/GitHub/gee/exports/ntl-popweighted-b
+> olivia-adm3-dmsp-like/dmsp-like-via-bolivia343-boundaries/ntl_popw_bolivia343
+> _dmsplike_annual_panel_codebook.log
+  log type:  text
+ closed on:   3 Dec 2026, 13:03:46
+-------------------------------------------------------------------------------

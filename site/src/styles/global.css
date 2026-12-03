@@ -1,0 +1,3 @@
+/* Web build: self-hosted Inter, then the shared theme. */
+@import "@fontsource-variable/inter";
+@import "./theme.css";

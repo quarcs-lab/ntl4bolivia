@@ -1,0 +1,91 @@
+name: Website
+
+# Builds NTL4Bolivia (site/: Astro, the data build in site/scripts/) and, once launched, deploys it to
+# GitHub Pages. Every push to main builds it, which checks the data integrity (SHA256SUMS of both
+# pipelines), the national aggregates, the docs' links, the year-rule tests and the size budget.
+# Deploying needs two things, set at launch: Settings > Pages > Source = GitHub Actions, and the
+# repository variable PAGES_DEPLOY = true. Until then the deploy job is skipped and nothing goes live.
+# Adapted from geo4bolivia/.github/workflows/pages.yml.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Least privilege by default; only the deploy job may write to Pages.
+# Actions are pinned to commit SHAs (tag in the comment); update them deliberately.
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false   # never cancel a deployment half way
+
+env:
+  SITE_URL: https://quarcs-lab.github.io
+  SITE_BASE: /ntl4bolivia/
+
+jobs:
+  build:
+    name: Build the site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          # the pipelines' inputs/ (Earth Engine and census inputs) are not needed to build the site
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !**/inputs/
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: site/scripts/pyproject.toml
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Install the build tools
+        working-directory: site
+        run: npm ci
+      - name: Check the year rules and the notebooks
+        working-directory: site
+        run: |
+          npm test
+          python3 scripts/make_notebooks.py --check
+      - name: Build the data (integrity checks, web data, downloads, docs, GeoLibre projects)
+        working-directory: site
+        run: npm run data
+      - name: Build the site and its search index
+        working-directory: site
+        run: npm run build
+      - name: Size budget (GitHub Pages allows 1 GB; files over 100 MB are refused)
+        working-directory: site
+        run: |
+          total=$(du -sm dist | cut -f1)
+          echo "dist: ${total} MB, $(find dist -type f | wc -l) files"
+          big=$(find dist -type f -size +95M)
+          if [ "$total" -ge 900 ]; then echo "::error::dist is ${total} MB, over the 900 MB budget"; exit 1; fi
+          if [ -n "$big" ]; then echo "::error::files over 95 MB:"; echo "$big"; exit 1; fi
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+        if: vars.PAGES_DEPLOY == 'true'
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site/dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: vars.PAGES_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

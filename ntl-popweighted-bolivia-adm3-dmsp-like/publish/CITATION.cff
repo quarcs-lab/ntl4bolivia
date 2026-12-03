@@ -1,0 +1,93 @@
+cff-version: 1.2.0
+message: "If you use this data set, please cite it as below, and also cite its sources (references.bib): above all Chiovelli et al. (2026) and their data release, doi:10.5281/zenodo.20558766."
+type: dataset
+title: "Population-weighted DMSP-like nighttime lights for Bolivia's 343 municipalities, 1992-2024"
+version: "1.0"
+date-released: "2026-12-03"
+license: CC-BY-4.0
+authors:
+  - family-names: Mendez
+    given-names: Carlos
+    affiliation: Nagoya University
+abstract: >-
+  Annual, strongly balanced panel of nighttime light for the 343 municipal-level units of Bolivia's
+  2024 census (343 x 33 = 11,319 unit-years), built from the harmonized DMSP-like series of
+  Chiovelli et al. (2026), the bloomtopcode_fix file of their Zenodo release, in digital numbers, with
+  WorldPop R2025A population weights. It ships with INE census, household-asset and GDP benchmarks and
+  SDSN Bolivia's Atlas ODS 2026, a pre-registered audit of the 2013-2014 switch of instrument, of
+  2009-2010, of a strict lit threshold, of fires and of non-residential light, a validation of levels
+  and growth rates, a claims register and replication code.
+keywords:
+  - nighttime lights
+  - DMSP-OLS
+  - VIIRS
+  - harmonized nighttime lights
+  - Bolivia
+  - municipalities
+  - regional development
+  - population-weighted
+references:
+  - type: article
+    authors:
+      - family-names: Chiovelli
+        given-names: Giorgio
+      - family-names: Michalopoulos
+        given-names: Stelios
+      - family-names: Papaioannou
+        given-names: Elias
+      - family-names: Regan
+        given-names: Tanner
+    title: "Illuminating the Global South"
+    journal: "The Economic Journal"
+    year: 2026
+    doi: 10.1093/ej/ueaf134
+  - type: dataset
+    authors:
+      - family-names: Chiovelli
+        given-names: Giorgio
+      - family-names: Michalopoulos
+        given-names: Stelios
+      - family-names: Papaioannou
+        given-names: Elias
+      - family-names: Regan
+        given-names: Tanner
+    title: "Harmonized Nighttime Lights, 1992-2025"
+    publisher:
+      name: "Zenodo"
+    year: 2026
+    doi: 10.5281/zenodo.20558766
+    license: CC-BY-4.0
+  - type: dataset
+    authors:
+      - family-names: Bondarenko
+        given-names: Maksym
+      - family-names: Priyatikanto
+        given-names: Rhorom
+      - family-names: Tejedor-Garavito
+        given-names: Natalia
+      - family-names: Zhang
+        given-names: Wenbin
+      - family-names: McKeen
+        given-names: Tom
+      - family-names: Cunningham
+        given-names: Alexander
+      - family-names: Woods
+        given-names: Tom
+      - family-names: Hilton
+        given-names: Joshua
+      - family-names: Cihan
+        given-names: Duygu
+      - family-names: Nosatiuk
+        given-names: Bohdan
+      - family-names: Brinkhoff
+        given-names: Thomas
+      - family-names: Tatem
+        given-names: Andrew
+      - family-names: Sorichetta
+        given-names: Alessandro
+    title: "Constrained estimates of 2015-2030 total number of people per grid square at a resolution of 3 arc seconds (approximately 100 m at the equator), R2025A version v1"
+    publisher:
+      name: "WorldPop, University of Southampton"
+    year: 2025
+    doi: 10.5258/SOTON/WP00839
+    license: CC-BY-4.0

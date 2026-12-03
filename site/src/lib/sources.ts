@@ -1,0 +1,86 @@
+// Summaries of the two source papers, written for this site. The site never republishes the papers:
+// each page summarises the method in a few points, gives the DOI and says how the panel uses it.
+type L = [string, string];
+export type Ref = [string, string, string]; // series, doc, anchor
+export type Source = {
+  slug: 'cheng2026' | 'chiovelli2026';
+  series: 'viirs-like' | 'dmsp-like';
+  short: string;
+  title: string;
+  authors: string;
+  venue: string;
+  doi: string;
+  data: [string, string][]; // [label, doi]
+  lead: L;
+  built: L[];
+  checked: L[];
+  limits: L[];
+  here: L[];
+  refs: Ref[];
+};
+
+export const SOURCES: Source[] = [
+  {
+    slug: 'cheng2026', series: 'viirs-like', short: 'Cheng et al. (2026)',
+    title: 'A temporally consistent global 500 m-resolution monthly VIIRS-like nighttime light dataset (1992–2024)',
+    authors: 'Hongquan Cheng, Mengqing Geng, Xuecao Li, Shijie Li, Min Zhao, Chen Lin, Jie Wang, Peng Gong and Yuyu Zhou',
+    venue: 'Earth System Science Data, 18, 3449 (2026)', doi: '10.5194/essd-18-3449-2026',
+    data: [['Data set (monthly and annual GeoTIFFs)', '10.25442/hku.31321315.v2'], ['NightNet code', '10.5281/zenodo.20134096']],
+    lead: ['One global series of night light at about 500 m, monthly and annual, from 1992 to 2024. Before VIIRS existed, its values are predicted from DMSP by a neural network, so the whole series reads in VIIRS radiance.',
+      'Una serie global de luz nocturna de unos 500 m, mensual y anual, de 1992 a 2024. Antes de que existiera VIIRS, sus valores se predicen a partir de DMSP con una red neuronal, de modo que toda la serie se lee en radiancia de VIIRS.'],
+    built: [
+      ['Monthly DMSP images are gap-filled and calibrated to a stepwise-calibrated annual DMSP series.', 'Las imágenes mensuales de DMSP se completan y se calibran con una serie anual de DMSP calibrada por pasos.'],
+      ['A super-resolution network, NightNet, learns the mapping from DMSP to VIIRS in 2013, with Landsat reflectance and impervious-surface fractions as extra inputs.', 'Una red de superresolución, NightNet, aprende en 2013 la relación entre DMSP y VIIRS, con la reflectancia de Landsat y la fracción de superficie impermeable como entradas adicionales.'],
+      ['The trained network turns every DMSP month from 1992 to 2012 into a VIIRS-like month.', 'La red entrenada convierte cada mes de DMSP de 1992 a 2012 en un mes VIIRS-like.'],
+      ['Monthly VIIRS from 2012 to 2024 is gap-filled where it is missing (mostly at high latitudes) and screened for extreme values.', 'El VIIRS mensual de 2012 a 2024 se completa donde falta (sobre todo en latitudes altas) y se filtran los valores extremos.'],
+      ['The reconstructed months are adjusted over time to join the observed VIIRS months of 2012–2013; annual values are means of the months, and the reconstructed years are calibrated to the 2013 annual VIIRS composite.', 'Los meses reconstruidos se ajustan en el tiempo para empalmar con los meses observados de VIIRS de 2012–2013; los valores anuales son medias de los meses, y los años reconstruidos se calibran con el compuesto anual de VIIRS de 2013.'],
+    ],
+    checked: [
+      ['Against observed VIIRS in the overlapping months of 2012: mean R² 0.65 per pixel and 0.96 per city.', 'Frente a VIIRS observado en los meses comunes de 2012: R² medio de 0,65 por píxel y 0,96 por ciudad.'],
+      ['The 2012 annual composite: R² 0.72 per pixel and 0.98 per city.', 'El compuesto anual de 2012: R² de 0,72 por píxel y 0,98 por ciudad.'],
+      ['Against radiance-calibrated DMSP at city level: R² above 0.94.', 'Frente a DMSP calibrado en radiancia, por ciudad: R² superior a 0,94.'],
+    ],
+    limits: [
+      ['Land only: lights at sea are not reconstructed.', 'Solo tierra firme: las luces en el mar no se reconstruyen.'],
+      ['Because the mapping is anchored to annual products, very bright cores and very uneven urban areas can be smoothed.', 'Como la relación se ancla en productos anuales, los núcleos muy brillantes y las zonas urbanas muy heterogéneas pueden suavizarse.'],
+      ['Viewing geometry and stray light are not modelled.', 'No se modelan la geometría de observación ni la luz parásita.'],
+    ],
+    here: [
+      ['The VIIRS-like panel uses the annual composites, 1992–2024, averaged over each municipality.', 'El panel VIIRS-like usa los compuestos anuales, 1992–2024, promediados en cada municipio.'],
+      ['1992–2011 is model output reconstructed from DMSP; 2012–2024 is observed VIIRS. The panel treats them as two eras and never computes change across the seam.', '1992–2011 es salida de un modelo reconstruida a partir de DMSP; 2012–2024 es VIIRS observado. El panel los trata como dos eras y nunca calcula cambios a través de la costura.'],
+      ['1992 and 2012 cover April–December only, because the monthly series starts in April 1992 and the VIIRS months in April 2012.', '1992 y 2012 cubren solo de abril a diciembre, porque la serie mensual empieza en abril de 1992 y los meses de VIIRS en abril de 2012.'],
+    ],
+    refs: [['viirs-like', 'quality', 'L01'], ['viirs-like', 'quality', 'L02'], ['viirs-like', 'quality', 'L03'], ['viirs-like', 'quality', 'L25'], ['viirs-like', 'data-guide', '51-lights-cheng-et-al-2026-annual-viirs-like-composites-v2']],
+  },
+  {
+    slug: 'chiovelli2026', series: 'dmsp-like', short: 'Chiovelli et al. (2026)',
+    title: 'Illuminating the Global South',
+    authors: 'Giorgio Chiovelli, Stelios Michalopoulos, Elias Papaioannou and Tanner Regan',
+    venue: 'The Economic Journal (2026)', doi: '10.1093/ej/ueaf134',
+    data: [['Harmonized Nighttime Lights, 1992–2025 (Zenodo, CC BY 4.0)', '10.5281/zenodo.20558766']],
+    lead: ['A comparable annual series of night light at 30 arc-seconds (about 1 km at the equator), built to measure local development in low-income places. DMSP is corrected first; VIIRS is then converted into DMSP-like values so that the series continues after 2013.',
+      'Una serie anual comparable de luz nocturna a 30 segundos de arco (alrededor de 1 km en el ecuador), construida para medir el desarrollo local en lugares de bajos ingresos. Primero se corrige DMSP; luego VIIRS se convierte en valores tipo DMSP para que la serie continúe después de 2013.'],
+    built: [
+      ['DMSP, 1992–2013: an inter-calibrated series across the six satellites is the starting point.', 'DMSP, 1992–2013: el punto de partida es una serie intercalibrada entre los seis satélites.'],
+      ['Top coding: pixels at DN 55 and above are ranked with the radiance-calibrated DMSP of the nearest year and replaced, in that order, by values drawn from a fitted truncated Pareto distribution. Hence values above 63.', 'Tope: los píxeles con DN de 55 o más se ordenan con el DMSP calibrado en radiancia del año más cercano y se reemplazan, en ese orden, por valores de una distribución de Pareto truncada ajustada. De ahí los valores por encima de 63.'],
+      ['Blooming: the light that spills from bright pixels onto their neighbours is estimated with a regression on nearby light and subtracted. This makes more pixels dark.', 'Desborde: la luz que se derrama de los píxeles brillantes sobre sus vecinos se estima con una regresión sobre la luz cercana y se resta. Esto deja más píxeles oscuros.'],
+      ['VIIRS, from 2014: a machine-learning model (extremely randomised trees), trained on 2013 when both sensors overlap, predicts DMSP-like values from VIIRS pixel and neighbourhood statistics.', 'VIIRS, desde 2014: un modelo de aprendizaje automático (árboles extremadamente aleatorizados), entrenado en 2013, cuando ambos sensores coinciden, predice valores tipo DMSP a partir de estadísticas de los píxeles de VIIRS y de su entorno.'],
+    ],
+    checked: [
+      ['Trained on 2012 and tested on 2013, the conversion errs less than two earlier methods (RMSE 1.50, against 3.27 and 1.57), above all for dim light.', 'Entrenada en 2012 y probada en 2013, la conversión se equivoca menos que dos métodos anteriores (RMSE de 1,50, frente a 3,27 y 1,57), sobre todo con luz tenue.'],
+      ['Lit or dark: 95 % of lit pixels are predicted lit (F1 score 0.68).', 'Iluminado u oscuro: el 95 % de los píxeles iluminados se predicen iluminados (puntuación F1 de 0,68).'],
+      ['The corrected series tracks local development (household surveys in 34 African countries; censuses and village data in Mozambique, Indonesia and India) better than the uncorrected one, above all over time and at fine scales.', 'La serie corregida sigue el desarrollo local (encuestas de hogares en 34 países africanos; censos y datos de aldeas en Mozambique, Indonesia e India) mejor que la no corregida, sobre todo en el tiempo y a escalas finas.'],
+    ],
+    limits: [
+      ['The correlations with development are clear but far from perfect.', 'Las correlaciones con el desarrollo son claras pero lejos de ser perfectas.'],
+      ['The values are digital numbers, not radiance: they compare only within this processing chain.', 'Los valores son números digitales, no radiancia: solo se comparan dentro de esta cadena de procesamiento.'],
+      ['The paper covers 1992–2023; later years come from the authors’ data release.', 'El artículo cubre 1992–2023; los años posteriores provienen de la publicación de datos de los autores.'],
+    ],
+    here: [
+      ['The DMSP-like panel uses the release’s blooming- and top-coding-corrected file, 1992–2024; its 2025 image is left out.', 'El panel DMSP-like usa el archivo de la publicación corregido por desborde y tope, 1992–2024; su imagen de 2025 queda fuera.'],
+      ['1992–2013 is DMSP and 2014–2024 is VIIRS converted to DMSP-like values. The panel treats them as two eras and never compares lit measures across the switch.', '1992–2013 es DMSP y 2014–2024 es VIIRS convertido a valores tipo DMSP. El panel los trata como dos eras y nunca compara medidas de luz iluminada a través del cambio.'],
+      ['In Bolivia, 2009 carries no top-coding correction, and values above 63 are model-based.', 'En Bolivia, 2009 no tiene corrección del tope, y los valores por encima de 63 provienen de un modelo.'],
+    ],
+    refs: [['dmsp-like', 'quality', 'L02'], ['dmsp-like', 'quality', 'L04'], ['dmsp-like', 'quality', 'L09'], ['dmsp-like', 'quality', 'L10'], ['dmsp-like', 'quality', 'L11'], ['dmsp-like', 'decisions', 'D02']],
+  },
+];

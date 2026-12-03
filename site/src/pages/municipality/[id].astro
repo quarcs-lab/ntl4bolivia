@@ -1,0 +1,6 @@
+---
+import Page from '../../views/ProfilePage.astro';
+import { meta } from '../../server/load';
+export function getStaticPaths() { return meta().units.map((u) => ({ params: { id: u.i } })); }
+---
+<Page lang="en" id={Astro.params.id} />
