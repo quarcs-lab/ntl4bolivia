@@ -90,7 +90,7 @@ technical docs are English only and show a "solo en inglés" banner.
 
 | Page | Path | Mockup status |
 |---|---|---|
-| Home | `/` | **built**: two-panel hero timelapse (satellite pixels beside the municipal choropleth, one shared timeline), search, figures, four audience doors, the two series, can / cannot / how we know |
+| Home | `/` | **built**: three-panel hero timelapse (satellite pixels, the municipal choropleth, and one municipality over time with its department and Bolivia; one shared timeline; a click on either map picks the municipality, Santa Cruz de la Sierra by default), search, figures, four audience doors, the two series, can / cannot / how we know |
 | Explorer | `/explore` | **built**: series switch, 10 curated measures + All variables, levels mun/dept/nat, Level / Change / Swipe, timeline with era rail and play, read-out card, trajectory with bands, top/bottom 10, department strip, compare up to 4, URL state, imagery toggle (appears when frames exist) |
 | Profile | `/municipality/{ine_mun_id}` ×343 | **built**; La Paz (`020101`) is the design-reviewed example |
 | Story | `/learn/pixel-to-panel` | **built**: 14 steps, La Paz 2013, numbers from `story.json` |
@@ -121,14 +121,16 @@ technical docs are English only and show a "solo en inglés" banner.
 │ municipality by municipality                [Explore the map →] [How…]      │
 │ 343 units · 33 years · 2 series                                             │
 │ [VIIRS-like | DMSP-like]                 Same series, same year: …          │
-│ 1 What the satellite sees            2 What the panel records               │
-│ ┌──────────────────────────────┐     ┌──────────────────────────────┐       │
-│ │ 2013 [VIIRS]                 │     │ 2013                         │       │
-│ │   annual composite, pixels,  │     │   343 municipalities,        │       │
-│ │   soft glow, crossfade       │     │   brightness where people    │       │
-│ │                              │     │   live (log classes)         │       │
-│ └──────────────────────────────┘     └──────────────────────────────┘       │
-│ Light in each pixel ▭▭▭▭▭ 0.25…≥100      Brightness where people live ▭▭▭▭▭ │
+│ 1 What the satellite sees  2 What the panel records  3 One municipality     │
+│ ┌──────────────────────┐   ┌──────────────────────┐  ┌──────────────────────┐│
+│ │ 2013 [VIIRS]         │   │ 2013                 │  │ SANTA CRUZ · mun.    ││
+│ │  annual composite,   │   │  343 municipalities, │  │ Santa Cruz de la S.  ││
+│ │  pixels, soft glow,  │   │  brightness where    │  │ 31.3 nW · 95 % int.  ││
+│ │  crossfade; selected │   │  people live (log);  │  │ [Linear|Log]         ││
+│ │  unit outlined       │   │  selected outlined   │  │ ╱╲ chart, year rule  ││
+│ │  (click = pick)      │   │  (click = pick)      │  │ ─ unit ┈ dept ╌ Bol. ││
+│ └──────────────────────┘   └──────────────────────┘  │ [another…] [Explore→]││
+│ Light in each pixel ▭▭▭    Brightness … ▭▭▭▭▭        └──────────────────────┘│
 │ [▶] 2013  ●●●●●●●●●●●●●●●●●●●●  ●●●●●●●●●●●●●  (era rail, seam gap)         │
 │ Panel 2 is computed from panel 1 … From pixel to panel →                    │
 ├ four doors: Research · Policy · Teaching · Press ───────────────────────────┤
@@ -139,6 +141,20 @@ technical docs are English only and show a "solo en inglés" banner.
   is the canvas choropleth of `ntl_pw_mean`. Both fit Bolivia with the same `geoMercator().fitExtent`
   (12 px inset), and the frames are EPSG:3857, so a pixel and its municipality sit at the same spot in
   both panels. The series switch changes both.
+- **Panel 3, one municipality over time** (the Explorer's trajectory in brief): `ntl_pw_mean` of the
+  selected municipality with its 95 % interval before the seam, its department and Bolivia (the
+  population-weighted means of `agg.json`), a rule and dots on the timeline's year (`trajectory`'s
+  `mark`), and a legend below the chart that names each line and gives its value in that year (one
+  column in a narrow panel, three when the panel spans the row). The chart draws no names at the line
+  ends (`endLabels: false`), so names never collide with the lines or with each other. Linear scale by default, Log on
+  demand. It opens on Santa Cruz de la Sierra (`070101`), whose light rises to 2018 and then falls
+  while Bolivia's keeps rising. A click on either map picks another municipality: panel 2 by its
+  canvas paths, panel 1 by `geoContains` at the inverted point. A hover label on both maps gives the
+  name and the year's value. The keyboard way is the panel's own search box (`hotkey={false}`, so
+  ⌘K stays with the header). "Explore" opens the Explorer on the same unit and series.
+- **Layout:** three columns from `xl`; at `md`–`lg` the two maps share a row and panel 3 spans it
+  below; one column on phones. Each figure is a CSS subgrid (caption, panel, legend), so the panels
+  line up whatever the caption length.
 - **Playback:** the shared `Timeline` (era rail, seam gap, hollow partial years, the 2017 tick), here
   with `loop`, a controlled play state and no page-wide keys (Space must keep scrolling Home). 480 ms a
   year, 1.5 s with the "data source changes" banner at the seam, 2.6 s on 2024, then 1992 again.

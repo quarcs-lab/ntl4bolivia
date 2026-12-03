@@ -7,7 +7,9 @@ import { loadMeta, type Meta, type Unit } from '../lib/data';
 import { link } from '../lib/links';
 import { t } from '../i18n/ui';
 
-type Props = { lang: Lang; compact?: boolean; onPick?: (u: Unit) => void; placeholder?: string; autofocus?: boolean };
+type Props = { lang: Lang; compact?: boolean; onPick?: (u: Unit) => void; placeholder?: string; autofocus?: boolean;
+  /** ⌘K focuses this box (compact only); off for a second compact box on the page, so the header's keeps it */
+  hotkey?: boolean };
 
 export function matchUnits(meta: Meta, q: string, max = 8): Unit[] {
   const f = fold(q.trim());
@@ -30,7 +32,7 @@ export function matchUnits(meta: Meta, q: string, max = 8): Unit[] {
   return scored.sort((a, b) => b[0] - a[0]).slice(0, max).map(([, u]) => u);
 }
 
-export default function Search({ lang, compact, onPick, placeholder, autofocus }: Props) {
+export default function Search({ lang, compact, onPick, placeholder, autofocus, hotkey = true }: Props) {
   const s = t(lang);
   const [meta, setMeta] = useState<Meta | null>(null);
   const [q, setQ] = useState('');
@@ -40,7 +42,7 @@ export default function Search({ lang, compact, onPick, placeholder, autofocus }
   useEffect(() => { if (open && !meta) loadMeta().then(setMeta).catch(() => {}); }, [open]);
   useEffect(() => { if (autofocus) box.current?.focus(); }, []);
   useEffect(() => {
-    const k = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && compact) { e.preventDefault(); box.current?.focus(); } };
+    const k = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && compact && hotkey) { e.preventDefault(); box.current?.focus(); } };
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
   }, []);
   const res = useMemo(() => (meta ? matchUnits(meta, q) : []), [meta, q]);
@@ -63,7 +65,7 @@ export default function Search({ lang, compact, onPick, placeholder, autofocus }
           }
           if (e.key === 'Escape') setOpen(false);
         }} />
-      {compact && !q && <kbd class="hidden xl:block absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-ink-3 pointer-events-none">⌘K</kbd>}
+      {compact && hotkey && !q && <kbd class="hidden xl:block absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-ink-3 pointer-events-none">⌘K</kbd>}
       {open && q && (
         <ul class="absolute z-50 mt-1 w-full min-w-[280px] card p-1 shadow-2xl max-h-[340px] overflow-auto" role="listbox">
           {!meta && <li class="px-3 py-2 text-ink-3 text-[13px]">{s.loading}</li>}

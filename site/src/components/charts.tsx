@@ -41,7 +41,11 @@ export type Band = { year: number; p10: number | null; p25: number | null; p50: 
 
 /** Trajectories over 1992–2024 with the era system. */
 export function trajectory(o: { ds: DS; lang: Lang; years: number[]; series: Series[]; bands?: Band[] | null; bandColor?: string; log: boolean;
-  width: number; height?: number; unit?: string; eraLabels: [string, string]; stepLabel: string; yLabel?: string; showMedian?: boolean }) {
+  width: number; height?: number; unit?: string; eraLabels: [string, string]; stepLabel: string; yLabel?: string; showMedian?: boolean;
+  /** a year to mark (the home hero's shared timeline): a rule and a dot on each series */
+  mark?: number;
+  /** names at the line ends (default on wide charts); off where a legend below the chart names the lines */
+  endLabels?: boolean }) {
   const { ds, years, log } = o;
   const br = bridged(ds);
   const zOf = (y: number, s?: Series) => (br && !s?.breakAtSeam ? 1 : eraOf(ds, y));
@@ -57,17 +61,19 @@ export function trajectory(o: { ds: DS; lang: Lang; years: number[]; series: Ser
   if (bandRows.length) { for (const b of bandRows) { if (b.p90 !== null) hi = Math.max(hi, b.p90); if (b.p10 !== null && (!log || b.p10 > 0)) lo = Math.min(lo, b.p10); } }
   if (log) lo = Math.max(lo, hi / 2000); // keep three to four decades: the bands' dark tail is clipped, not the series
   const narrow = o.width < 560;
+  const ends = o.endLabels !== false && !narrow;
+  const mR = ends ? 110 : 14;
   const clampLo = (v: number | null) => (v === null ? null : log ? Math.max(v, lo) : v);
   const [s0, s1] = SEAM[ds];
   const fmtV = (v: number) => fmt(v, o.lang, o.unit);
   const last = o.series.map((s) => { const r = rows.filter((q) => q.id === s.id); return r[r.length - 1]; }).filter(Boolean);
   // On a narrow chart each era label wraps to its era's width (about 5.8 px a character at 10.5 px), and the top margin grows to fit.
-  const plotW = o.width - 46 - (narrow ? 14 : 110);
+  const plotW = o.width - 46 - mR;
   const eraPx = [(s0 + 0.5 - 1991.5) / 33 * plotW, (2024.5 - (s1 - 0.5)) / 33 * plotW];
   const eraLines = narrow ? Math.max(...o.eraLabels.map((t, k) => Math.ceil((t.length * 5.8) / Math.max(eraPx[k] - 6, 40)))) : 1;
   return Plot.plot({
     ...base(o.width, o.height ?? 280),
-    marginLeft: 46, marginRight: narrow ? 14 : 110, marginTop: 22 + (eraLines - 1) * 12, marginBottom: 28,
+    marginLeft: 46, marginRight: mR, marginTop: 22 + (eraLines - 1) * 12, marginBottom: 28,
     x: { domain: [1991.5, 2024.5], ticks: narrow ? [1992, 2000, 2008, 2016, 2024] : [1992, 1996, 2000, 2004, 2008, 2012, 2016, 2020, 2024], tickFormat: 'd', label: null, tickSize: 0 },
     y: { type: log ? 'log' : 'linear', domain: log ? [lo * 0.9, hi * 1.1] : [Math.min(0, lo), hi * 1.05], grid: true, nice: !log, label: o.yLabel ?? null,
       tickFormat: (v: number) => fmt(v, o.lang), ticks: log ? 5 : 5, tickSize: 0 },
@@ -93,7 +99,11 @@ export function trajectory(o: { ds: DS; lang: Lang; years: number[]; series: Ser
         strokeWidth: s.width ?? 2, ...(s.dash ? { strokeDasharray: s.dash } : {}) })),
       Plot.dot(rows.filter((r) => o.series.find((s) => s.id === r.id)?.dots), { x: 'year', y: 'v', r: 3.2, stroke: 'color', strokeWidth: 1.6,
         fill: (d) => (d.partial ? '#0b1e22' : d.color) }),
-      ...(narrow ? [] : labelMarks(last, log, log ? [lo * 0.9, hi * 1.1] : [Math.min(0, lo), hi * 1.05], (o.height ?? 280) - 50)),
+      ...(o.mark !== undefined ? [
+        Plot.ruleX([o.mark], { stroke: 'rgba(242,247,246,.55)', strokeWidth: 1 }),
+        Plot.dot(rows.filter((r) => r.year === o.mark), { x: 'year', y: 'v', r: 4.6, fill: 'color', stroke: '#071417', strokeWidth: 1.6 }),
+      ] : []),
+      ...(ends ? labelMarks(last, log, log ? [lo * 0.9, hi * 1.1] : [Math.min(0, lo), hi * 1.05], (o.height ?? 280) - 50) : []),
       Plot.ruleX(rows, Plot.pointerX({ x: 'year', stroke: 'rgba(242,247,246,.28)' })),
       Plot.tip(rows, Plot.pointerX({ x: 'year', y: 'v', ...tipStyle,
         title: (d) => `${d.label}\n${d.year}${d.partial ? ' (partial)' : ''} · ${fmtV(d.v)}${d.lo !== null && d.hi !== null && (d.lo !== d.v || d.hi !== d.v) ? `\n95 %: ${fmt(d.lo, o.lang)} – ${fmt(d.hi, o.lang)}` : ''}` })),
@@ -101,12 +111,20 @@ export function trajectory(o: { ds: DS; lang: Lang; years: number[]; series: Ser
   });
 }
 
-/** Direct labels at the line ends, nudged apart so they never overlap (≥ 13 px). */
+/** Direct labels at the line ends, nudged apart so they never overlap. A label wraps at 10 em (about 18
+ *  characters), so each takes its own number of 11 px lines; the stack is kept inside the plot. */
 function labelMarks(last: any[], log: boolean, dom: number[], h: number) {
   const f = (v: number) => (log ? Math.log(v) : v);
   const px = (v: number) => (h * (f(dom[1]) - f(v))) / (f(dom[1]) - f(dom[0]));
-  const items = last.map((r) => ({ r, y: px(r.v as number) })).sort((a, b) => a.y - b.y);
-  for (let k = 1; k < items.length; k++) if (items[k].y - items[k - 1].y < 13) items[k].y = items[k - 1].y + 13;
+  const lines = (t: string) => Math.max(1, Math.ceil((String(t).length * 0.55) / 10));
+  const items = last.map((r) => ({ r, y: px(r.v as number), n: lines(r.label) })).sort((a, b) => a.y - b.y);
+  const need = (a: { n: number }, b: { n: number }) => (a.n + b.n) * 5.5 + 3; // half of each label's height, plus 3 px
+  for (let k = 1; k < items.length; k++) items[k].y = Math.max(items[k].y, items[k - 1].y + need(items[k - 1], items[k]));
+  const last1 = items[items.length - 1], over = last1 ? last1.y + last1.n * 5.5 - h : 0;
+  if (over > 0) { // ran past the bottom: move the stack up, keeping the gaps
+    last1.y -= over;
+    for (let k = items.length - 2; k >= 0; k--) items[k].y = Math.min(items[k].y, items[k + 1].y - need(items[k], items[k + 1]));
+  }
   return items.map(({ r, y }) => Plot.text([r], { x: 'year', y: 'v', text: 'label', dx: 7, dy: y - px(r.v as number), textAnchor: 'start', fill: INK[1], fontSize: 11, lineWidth: 10 }));
 }
 
