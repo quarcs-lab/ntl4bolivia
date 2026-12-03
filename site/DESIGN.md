@@ -1,6 +1,7 @@
 # NTL4Bolivia — design document
 
-2026-12-03. This document describes the site as designed and as built, and what remains before launch.
+2026-12-03. This document describes the site as designed and as built, and what remains open. The site
+is live at https://quarcs-lab.github.io/ntl4bolivia/ (repository: https://github.com/quarcs-lab/ntl4bolivia).
 It lives with the code: change it when the design changes.
 
 **What NTL4Bolivia is:** a bilingual (EN/ES) website to explore, understand, cite and download two audited
@@ -389,7 +390,7 @@ The preview leaves out three things, all marked on the page:
 - **URL state:** not kept.
 - **Docs and source summaries:** listed, not rendered.
 
-## 11. Deployment (workflow written, not active; launch needs Carlos's go-ahead)
+## 11. Deployment (live since 2026-12-03)
 
 - **Workflow:** `.github/workflows/pages.yml`, adapted from GDO-Bolivia with actions pinned to SHAs,
   `contents: read` by default and Pages write only in the deploy job:
@@ -403,16 +404,18 @@ The preview leaves out three things, all marked on the page:
 
   The deploy job runs only when the repo variable `PAGES_DEPLOY == 'true'`. The YAML parses and passed
   actionlint 1.7.12.
-- **Launch, in order, each with approval:**
-  1. confirm that `.gitignore` keeps out the raw INE archives and both paper full texts;
-  2. first commit;
-  3. make the repo public;
-  4. Pages source: Actions;
-  5. set `PAGES_DEPLOY=true`.
-- **After launch:** open the Colab and GeoLibre links once (they cannot be tested while the repo is
-  private).
+- **Every push to `main` rebuilds and redeploys the site** (about 1.5 minutes; the build itself takes
+  under a minute). Set `PAGES_DEPLOY` to anything but `true` to build without deploying. A run can also
+  be started by hand from the Actions tab (`workflow_dispatch`).
+- **Launch, done 2026-12-03 with Carlos's approval:**
+  1. a scan of the 389 files for keys, tokens and personal email addresses (none found); `.gitignore`
+     keeps out the raw INE archives and both paper full texts;
+  2. first commit and push to `main` (the push needed `http.postBuffer` raised, set in this clone only);
+  3. the repository renamed from `project2026h-data` to `ntl4bolivia` and made public;
+  4. Pages source: GitHub Actions;
+  5. `PAGES_DEPLOY=true`, then a first deploying run.
 
-## 12. Verification done in the mockup
+## 12. Verification
 
 - **Data build:** SHA256 and shared-file identity checks pass; national aggregates match the
   dictionaries; `ine_mun_id` stays text in every format; 11,319 rows per panel and 343 per wide file.
@@ -435,6 +438,15 @@ The preview leaves out three things, all marked on the page:
   was excluded.
 - **Preview:** checked locally on every route with no console errors, and in the claude.ai viewer, where
   the MapLibre map renders.
+- **Live site** (after the first deploy):
+  - 23 URLs return 200: pages in both languages, docs, the four analysis pages, Data (all three), app
+    data, catalogue, panels, the search index and a GeoLibre project; a missing page returns 404;
+  - four downloaded files (CSV, `.dta`, GeoPackage, a shared table) match the SHA-256 in `catalog.json`;
+  - Home, Explorer and the La Paz profile render with no console errors;
+  - the notebooks load from GitHub, which Colab reads; the GeoLibre files are served with
+    `access-control-allow-origin: *`.
+  - Not confirmed: GeoLibre itself never finished loading in the test browser, even without a project,
+    so its buttons still need one check in an ordinary browser.
 
 ## 13. Open items
 
@@ -445,8 +457,9 @@ Decisions for Carlos:
    - README §6.7 says "nine" shared names where DATA_GUIDE §5.3 says 8 names shared by 17 units.
 2. **Version labels:** the VIIRS-like `.dta` labels and codebook say v3.1 and use the old script name.
    The site takes versions from CITATION.cff.
-3. **Full imagery export** (66 frames): decide after seeing the 10 sample frames.
-4. **Launch:** make the repo public and enable Pages (§11).
+3. **Imagery:** run `scripts/ee/export_mockup_imagery.js` for the 10 sample frames; decide on the full
+   export (66 frames) after seeing them.
+4. **GeoLibre:** open one GeoLibre button from a Data page in an ordinary browser (§12).
 
 Remaining build work: the satellite-image timelapse, which waits for the imagery export (item 3). The
 notebooks read the analysis panel (`_panel_full.csv`, readable column names), not the Earth Engine CSV.
