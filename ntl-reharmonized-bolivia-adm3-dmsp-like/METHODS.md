@@ -47,7 +47,8 @@ municipality is. From 2013 to 2014, total light changes by a median of:
 - **−0.07 and −0.10** in the two brightest.
 
 No municipality of the dimmest fifth is lit by DMSP in 2013. The national total barely moves
-(+0.003), which hides the gradient.
+(+0.003), which hides the gradient. The model that joins the two parts is trained and tested on
+pixels worldwide; the municipalities of one country are not among its checks (§1.5).
 
 There are two more breaks:
 
@@ -149,6 +150,44 @@ VNL v2 annual composites.
 DMSP cannot rank the dim units, because no Q1 unit is lit in 2013. So the fifths come from the
 VIIRS-like panel. Where a statistic by fifth needs at least 10 units and a fifth has fewer, that
 fifth is pooled with the next brighter one (in practice Q1 with Q2; DECISIONS M08).
+
+### 1.5 Global calibration and the country scale
+
+Chiovelli et al. (2026) join the two eras with global data:
+
+- **Training:** the extremely randomized trees that map VIIRS to DN are trained on 30″ pixels of
+  2013 worldwide. Indicators for broad world regions are among the features.
+- **Out-of-sample test:** trained on 2012 and applied to 2013, on the global set of pixels and on
+  Africa:
+  - RMSE 1.50 DN, against 3.27 and 1.57 for two earlier methods;
+  - 95 % of lit pixels predicted lit.
+- **Validation:**
+  - against local development: household surveys in 34 African countries, and census and village
+    data in Mozambique, Indonesia and India;
+  - against national GDP, across countries.
+
+**What these checks do not ask.** None asks whether the units of one country change across the
+2013→2014 switch as they change in ordinary years. The sub-national validations are in Africa and
+Asia. Two kinds of evidence are compatible with a switch that depends on brightness within a
+country:
+
+- pixel agreement within one year;
+- relations to development or GDP estimated across many places.
+
+**Bolivia.** Across the switch (§2.2, §8.1), total light changes by a median of:
+
+- +0.87 log points in the second-dimmest fifth;
+- +0.41 in the third;
+- −0.07 and −0.10 in the two brightest.
+
+The national total changes by +0.003, inside its ordinary range (raw B-3 passes). A harmonization
+that holds for the world, or for a country's total, need not hold for the municipalities of one
+country.
+
+**What this product does.** It corrects the join for Bolivia's municipalities:
+
+- with an emulator of the derived era, fitted to Bolivia's own pixels (§5);
+- with tests against Bolivia's own within-era changes (§8).
 
 ---
 

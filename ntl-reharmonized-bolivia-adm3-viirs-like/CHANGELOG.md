@@ -28,6 +28,13 @@ columns of the panel and the v1.0 keys of every step's JSON are identical (REPLI
 8. **Documents:** README, METHODS (§3, §5.5, §7.6, §8.7, §10–12), DECISIONS (H06 and H14 updated;
    H18–H20), REPLICATION, `run_all.sh` (step 7), `inputs/README.md`.
 9. **Clean rebuild** from the inputs.
+10. **Documents (2026-12-04):**
+    - METHODS gains §1.5, "Global calibration and the country scale". It states:
+      - how Cheng et al. train, calibrate and evaluate the join, and at what scale;
+      - why those checks leave the municipal join untested;
+      - what Bolivia's national total and dimmest fifth show at the seam.
+    - The Summary points to it.
+    - No method, test or number changes.
 
 ## v1.0 (2026-12-03): first version, not yet released
 

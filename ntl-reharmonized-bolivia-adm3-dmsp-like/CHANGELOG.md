@@ -66,3 +66,9 @@ shrinkage, any reharmonized value, the calibration checks and the external bench
 - **Documents:** README, METHODS, DECISIONS, REPLICATION, this changelog, and `run_all.sh`.
 - **Clean rebuild** from the inputs (`work/` and `outputs/` deleted) to check that every product is
   reproduced. The result is in REPLICATION.md §5.
+- **METHODS §1.5 (2026-12-04),** "Global calibration and the country scale". It states:
+  - how Chiovelli et al. train, test and validate the join, and at what scale;
+  - why those checks leave the municipal switch untested;
+  - what Bolivia's national total and fifths show at the switch.
+
+  The Summary points to it. No method, test or number changes.

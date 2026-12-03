@@ -38,7 +38,7 @@ Every v1.0 method and number is unchanged.
 - **1992–2011:** a reconstruction that a neural network makes from DMSP-OLS images;
 - **2012–2024:** VIIRS observations.
 
-The two parts are calibrated to agree at the global and pixel level. Summed over Bolivia's
+The two parts are calibrated to agree at the global and pixel level (§1.5). Summed over Bolivia's
 municipalities, though, they disagree in a way that depends on how bright a municipality is. From
 2011 to 2013:
 
@@ -164,6 +164,42 @@ therefore resampled to the 15″ grid by area-weighted averaging (`rasterio`, `R
 - **Within-era two-year range:** the minimum and maximum of a fifth's change over the windows
   1993→1995 … 2009→2011 and 2013→2015 … 2022→2024 (27 windows; partial years excluded).
 - **Gradient:** the change of Q1 minus the change of Q4.
+
+### 1.5 Global calibration and the country scale
+
+Cheng et al. (2026) join the two eras with global data:
+
+- **Training:** NightNet is trained on tiles cut from the global 2013 DMSP and VIIRS images.
+- **Calibration over time:** the reconstructed months are aligned with the observed VIIRS months of
+  April 2012 to April 2013 (the stretching method of Chen et al. 2021). The reconstructed annual
+  values are calibrated to the 2013 annual VIIRS composite.
+- **Evaluation:**
+  - agreement in levels in 2012, per pixel and per city, for the globe, by continent and for ten
+    countries (Canada, the United States, Germany, Australia, Japan, China, South Africa, Mexico,
+    Brazil and India);
+  - continuity over time, shown with global and continental monthly totals.
+
+**What these checks do not ask.** None asks whether the units of one country change across the
+join as they change in ordinary years. Two kinds of evidence are compatible with a join that
+depends on brightness within a country:
+
+- agreement in levels within one year (a pixel or city R²);
+- smooth totals over large regions, where gains in dim places and losses in bright ones cancel.
+
+**Bolivia.** Bolivia is not among the countries checked, and its municipalities do not join (§2.3,
+§8.1). From 2011 to 2013:
+
+- the national total changes by +0.179 log points, inside its range of ordinary two-year changes
+  (−0.065 to +0.224);
+- the dimmest fifth changes by +1.35, against an ordinary range of −0.15 to +0.67.
+
+A harmonization that holds for the world, or for a country's total, need not hold for the
+municipalities of one country.
+
+**What this product does.** It corrects the join for one country, at the municipal scale:
+
+- with that country's own data: DMSP's continuation to 2013 is the transfer standard (§5);
+- with tests against that country's own within-era changes (§8).
 
 ---
 
@@ -1119,6 +1155,10 @@ as a registered report.
 - Cheng, H., Zhou, Y., and Li, X. (2026). The world's first long-term global 500 m-resolution
   monthly VIIRS nighttime lights dataset (1992–present), annual composites, version 2.
   https://doi.org/10.25442/hku.31321315.v2
+- Chen, Z., Yu, B., Yang, C., Zhou, Y., Yao, S., Qian, X., Wang, C., Wu, B., and Wu, J. (2021).
+  An extended time series (2000–2018) of global NPP-VIIRS-like nighttime light data from a
+  cross-sensor calibration. *Earth System Science Data*, 13, 889–906.
+  https://doi.org/10.5194/essd-13-889-2021 (Chen et al. 2021b in Cheng et al. 2026)
 - Chiovelli, G., Michalopoulos, S., Papaioannou, E., and Regan, T. (2026). Illuminating the Global
   South. *The Economic Journal*. https://doi.org/10.1093/ej/ueaf134
 - Elvidge, C. D., Zhizhin, M., Ghosh, T., Hsu, F.-C., and Taneja, J. (2021). Annual time series of
