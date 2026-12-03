@@ -1,20 +1,20 @@
 {
  "meta": {
   "step": "s6_validate",
-  "written_utc": "2026-12-03T12:52:11Z",
+  "written_utc": "2026-12-03T13:59:21Z",
   "python": "3.14.4",
   "numpy": "2.5.5",
   "pandas": "3.1.2",
   "rasterio": "1.5.2",
   "geopandas": "1.2.1",
   "inputs": {
-   "ntl-reharmonized-bolivia-adm3-viirs-like/PREREGISTRATION.md": "055d70189b1566522a3bb4a7487268fd11253f0b056eb45ee7000a42eef9d8ea",
-   "ntl-reharmonized-bolivia-adm3-viirs-like/outputs/panel/ntl_reharmonized_bolivia343_panel.csv": "13c6d09ac454b33883429ec17923ef330704764db4a10201d51d98f36e543683",
+   "ntl-reharmonized-bolivia-adm3-viirs-like/PREREGISTRATION.md": "0661127be6d155190f6bc7401ee5b20c6155d7e60c25aad3e8ee47aed2109b39",
+   "ntl-reharmonized-bolivia-adm3-viirs-like/outputs/panel/ntl_reharmonized_bolivia343_panel.csv": "14e361bf2882b46b9eb495ac01ece2e1a1bedaddaf720979fe3cab14a74e2863",
    "ntl-reharmonized-bolivia-adm3-viirs-like/outputs/validation/preregistered_products.csv": "98c0017cb372e71bdaa979ded3b45e9f9213162482df9b26464d9b6bcc4a4bef"
   }
  },
  "results": {
-  "preregistration_sha256": "055d70189b1566522a3bb4a7487268fd11253f0b056eb45ee7000a42eef9d8ea",
+  "preregistration_sha256": "0661127be6d155190f6bc7401ee5b20c6155d7e60c25aad3e8ee47aed2109b39",
   "tests": {
    "A-1": false,
    "A-2": false,
@@ -25,9 +25,13 @@
    "B'-1": true,
    "B'-2": true,
    "V-1 (reported)": false,
+   "B-1pw": true,
+   "B-2pw": true,
+   "V-1pw (reported)": true,
    "SB-1": true,
    "SB-2": false,
-   "LC-1": true
+   "LC-1": true,
+   "LC-1pw": false
   },
   "seam": {
    "raw": {
@@ -463,6 +467,174 @@
   "step2017": {
    "c0": 0.08524880930781359,
    "floor": 0.18
+  },
+  "pw": {
+   "seam": {
+    "raw": {
+     "fifths": {
+      "1": {
+       "change": 5.895394730808372,
+       "lo": -0.1514410044620833,
+       "hi": 0.36063391835234826,
+       "passed": false
+      },
+      "2": {
+       "change": 1.7613830325343784,
+       "lo": -0.07319815150954012,
+       "hi": 0.34684265232999767,
+       "passed": false
+      },
+      "3": {
+       "change": 0.6756558847110906,
+       "lo": -0.09434578045652897,
+       "hi": 0.31769817462635797,
+       "passed": false
+      },
+      "4": {
+       "change": 0.4505646807032406,
+       "lo": -0.15819237295740696,
+       "hi": 0.3391966427666691,
+       "passed": false
+      },
+      "5": {
+       "change": 0.40469563819781573,
+       "lo": -0.10265531905133507,
+       "hi": 0.3955885085997046,
+       "passed": false
+      }
+     },
+     "all_fifths_passed": false,
+     "gradient": {
+      "value": 5.444830050105131,
+      "lo": -0.32818004520300026,
+      "hi": 0.21028305867636587,
+      "passed": false
+     },
+     "national": {
+      "value": 0.4319808075381754,
+      "lo": -0.10585828742009037,
+      "hi": 0.2971545113877609,
+      "passed": false
+     }
+    },
+    "B'": {
+     "fifths": {
+      "1": {
+       "change": 0.03817499383418699,
+       "lo": -0.15144100422884876,
+       "hi": 0.3048456385338987,
+       "passed": true
+      },
+      "2": {
+       "change": -0.009367155738446653,
+       "lo": -0.07319815111298067,
+       "hi": 0.33284085047887535,
+       "passed": true
+      },
+      "3": {
+       "change": 0.0072959137928207685,
+       "lo": -0.09434578056449451,
+       "hi": 0.32759553251816853,
+       "passed": true
+      },
+      "4": {
+       "change": 0.012874253399779156,
+       "lo": -0.15819237271165373,
+       "hi": 0.3391966429911459,
+       "passed": true
+      },
+      "5": {
+       "change": 0.035737708198786855,
+       "lo": -0.10280933947355608,
+       "hi": 0.39558850856193484,
+       "passed": true
+      }
+     },
+     "all_fifths_passed": true,
+     "gradient": {
+      "value": 0.02530074043440783,
+      "lo": -0.32818004604206064,
+      "hi": 0.20232101310592307,
+      "passed": true
+     },
+     "national": {
+      "value": 0.05853962877668415,
+      "lo": -0.25024196526410625,
+      "hi": 0.43305887219545286,
+      "passed": true
+     }
+    }
+   },
+   "step_2016_2017": {
+    "fifths": {
+     "1": {
+      "change": 0.10128499630613996,
+      "lo": -0.020942416524445173,
+      "hi": 0.20110909523084147,
+      "passed": true
+     },
+     "2": {
+      "change": 0.05338450955297391,
+      "lo": -0.03476442442480465,
+      "hi": 0.1486530687792524,
+      "passed": true
+     },
+     "3": {
+      "change": 0.03634448799011632,
+      "lo": -0.04492830668685438,
+      "hi": 0.16890185295738502,
+      "passed": true
+     },
+     "4": {
+      "change": 0.016243932896394198,
+      "lo": -0.08679963280554254,
+      "hi": 0.1386846932156594,
+      "passed": true
+     },
+     "5": {
+      "change": 0.0008588615128428678,
+      "lo": -0.05936862340798754,
+      "hi": 0.09925050824360637,
+      "passed": true
+     }
+    },
+    "passed": true
+   },
+   "link_calibration": {
+    "pooled": 0.8009708737864077,
+    "n": 618,
+    "by_task": {
+     "amendment1": 0.814935064935065,
+     "test": 0.7870967741935484
+    },
+    "by_fifth": {
+     "1": 0.6351351351351351,
+     "2": 0.75,
+     "3": 0.8405797101449275,
+     "4": 0.8308823529411765,
+     "5": 0.8695652173913043
+    }
+   },
+   "external": {
+    "n": 303,
+    "d_elec": {
+     "raw": 0.23266995192485443,
+     "B'": 0.15534680230881232,
+     "B'_minus_raw_ci": [
+      -0.2263638868903348,
+      0.06027745769678845
+     ]
+    },
+    "d_asset": {
+     "raw": 0.15201915924873213,
+     "B'": 0.21192579922150945,
+     "B'_minus_raw_ci": [
+      -0.06431010957154526,
+      0.1641198428965861
+     ]
+    }
+   },
+   "prior_share_era1": 0.04143337066069429
   }
  }
 }

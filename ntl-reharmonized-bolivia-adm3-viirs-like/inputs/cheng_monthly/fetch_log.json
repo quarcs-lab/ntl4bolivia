@@ -1,0 +1,152 @@
+[
+ {
+  "month": "201101",
+  "zip": "2011.zip",
+  "figshare_file": 61858504,
+  "member": "2011/SVDNB_npp_simulated_201101.tif",
+  "compress_size": 268561877,
+  "file_size": 300211720,
+  "crc32": "e01e0891",
+  "global_size": [
+   86401,
+   33601
+  ],
+  "source_dtype": "float32",
+  "source_nodata": null,
+  "window": [
+   26485,
+   20321,
+   2927,
+   3178
+  ],
+  "crop_min": 0.0,
+  "crop_max": 134.5,
+  "crop_mean": 0.034368179738521576,
+  "crop_sha256": "0fcf076cac221ebe0186bb12fa03134430335865fd682f360c9d4aecf1114e3d"
+ },
+ {
+  "month": "201102",
+  "zip": "2011.zip",
+  "figshare_file": 61858504,
+  "member": "2011/SVDNB_npp_simulated_201102.tif",
+  "compress_size": 261769471,
+  "file_size": 293303905,
+  "crc32": "6d34890a",
+  "global_size": [
+   86401,
+   33601
+  ],
+  "source_dtype": "float32",
+  "source_nodata": null,
+  "window": [
+   26485,
+   20321,
+   2927,
+   3178
+  ],
+  "crop_min": 0.0,
+  "crop_max": 177.25,
+  "crop_mean": 0.0302934180945158,
+  "crop_sha256": "08f5c41ac35845b5380cae9118767c82aff4297677d171554d64ea7bdec35555"
+ },
+ {
+  "month": "201103",
+  "zip": "2011.zip",
+  "figshare_file": 61858504,
+  "member": "2011/SVDNB_npp_simulated_201103.tif",
+  "compress_size": 259330746,
+  "file_size": 290766983,
+  "crc32": "fc22ad6f",
+  "global_size": [
+   86401,
+   33601
+  ],
+  "source_dtype": "float32",
+  "source_nodata": null,
+  "window": [
+   26485,
+   20321,
+   2927,
+   3178
+  ],
+  "crop_min": 0.0,
+  "crop_max": 141.33999633789062,
+  "crop_mean": 0.031894028186798096,
+  "crop_sha256": "449c30b90cdf0a4871fc2f60ce618a2876b5280e7733632a0d775a0e023e9eaa"
+ },
+ {
+  "month": "201201",
+  "zip": "2012.zip",
+  "figshare_file": 61858477,
+  "member": "2012/SVDNB_npp_simulated_201201.tif",
+  "compress_size": 256985397,
+  "file_size": 288580205,
+  "crc32": "f03214a4",
+  "global_size": [
+   86401,
+   33601
+  ],
+  "source_dtype": "float32",
+  "source_nodata": null,
+  "window": [
+   26485,
+   20321,
+   2927,
+   3178
+  ],
+  "crop_min": 0.0,
+  "crop_max": 213.3800048828125,
+  "crop_mean": 0.034123364835977554,
+  "crop_sha256": "591eaaa4d8e02e2bde48fdd8004721bc3cc46f6f704c14b5a7708503fd5b2516"
+ },
+ {
+  "month": "201202",
+  "zip": "2012.zip",
+  "figshare_file": 61858477,
+  "member": "2012/SVDNB_npp_simulated_201202.tif",
+  "compress_size": 276757314,
+  "file_size": 308646839,
+  "crc32": "b47c5f85",
+  "global_size": [
+   86401,
+   33601
+  ],
+  "source_dtype": "float32",
+  "source_nodata": null,
+  "window": [
+   26485,
+   20321,
+   2927,
+   3178
+  ],
+  "crop_min": 0.0,
+  "crop_max": 188.625,
+  "crop_mean": 0.03833543509244919,
+  "crop_sha256": "5f3727ed795eefd95516be25cd23c2d1125cdbc169626351d585985f135c9c2d"
+ },
+ {
+  "month": "201203",
+  "zip": "2012.zip",
+  "figshare_file": 61858477,
+  "member": "2012/SVDNB_npp_simulated_201203.tif",
+  "compress_size": 270968231,
+  "file_size": 302698459,
+  "crc32": "b2eea7f8",
+  "global_size": [
+   86401,
+   33601
+  ],
+  "source_dtype": "float32",
+  "source_nodata": null,
+  "window": [
+   26485,
+   20321,
+   2927,
+   3178
+  ],
+  "crop_min": 0.0,
+  "crop_max": 217.0,
+  "crop_mean": 0.03949759155511856,
+  "crop_sha256": "14a97bd2402f24d5d7220d8f4a451435f215c75008fb4f411a9d9b36c00fb85d"
+ }
+]

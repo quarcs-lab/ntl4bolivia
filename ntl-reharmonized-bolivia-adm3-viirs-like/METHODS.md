@@ -1,10 +1,17 @@
-# Methods: reharmonizing the VIIRS-like night-light series for Bolivia's 343 municipalities, 1992–2024 (v1.0)
+# Methods: reharmonizing the VIIRS-like night-light series for Bolivia's 343 municipalities, 1992–2024 (v1.1)
 
 This document describes the method step by step. It is written so it can be lifted into a paper.
 Every number in it comes from a file under `outputs/validation/`. The file is named next to the
 number, and REPLICATION.md says how to rebuild it. The scripts are in `harmonize/`. The
 pre-specified tests and their amendments are in PREREGISTRATION.md. The choices made along the
-way, and why, are in DECISIONS.md (H01–H16).
+way, and why, are in DECISIONS.md (H01–H20).
+
+**Version 1.1** adds, under PREREGISTRATION Amendment 3, two things:
+
+- the population-weighted mean (§3, §7.6, §8.7);
+- check CM, against Cheng et al.'s own January–March 2012 reconstruction (§5.5).
+
+Every v1.0 method and number is unchanged.
 
 **Contents**
 
@@ -78,6 +85,17 @@ reconstruction-era value.
     the reconstruction's light falls.
   - The two pre-registered alternatives, a forward operator H and a link through H, failed their
     seam tests and are not published as products.
+
+**Version 1.1.**
+
+- **The population-weighted mean** (`ntl_pw_rh`) is reharmonized by the same link.
+  - Its seam is far larger than total light's: Q1 +5.90 log points from 2011 to 2013. In the
+    reharmonized series every fifth is ordinary (+0.04 at most).
+  - Its stated link uncertainty is too narrow: 80 % coverage of nominal 95 % intervals, against a
+    bar of 85 % (LC-1pw fails).
+- **Check CM.** Cheng et al. publish no reconstructed 2012 or 2013. Their January–March 2012 months
+  are the only reconstruction after 2011. Against them, the emulator's 2011→2012 prediction beats
+  persistence, narrowly: median error 0.249 against 0.268, correlation 0.33.
 
 ---
 
@@ -245,6 +263,9 @@ All 70 inputs are verified against their published SHA-256:
 - 66 rasters (`rasters/SHA256SUMS`);
 - the panel CSV, the boundaries, and the two census tables (the package's `SHA256SUMS`).
 
+v1.1 adds a 71st, the WorldPop 2024 grid, checked against the SHA-256 recorded at download
+(`inputs/README.md`).
+
 A mismatch stops the pipeline.
 
 ### Weights
@@ -273,6 +294,26 @@ Earth Engine:
 
 The reharmonized panel therefore aggregates like the published one, so any difference between them
 comes from the reharmonization.
+
+### Population weights (v1.1)
+
+The population-weighted mean uses the published panel's weight: WorldPop 2024 (R2025A,
+constrained, 100 m; doi:10.5258/SOTON/WP00839), downloaded as Bolivia's 3″ grid.
+
+- **Assignment:** each populated cell q goes to the unit containing its centre, and reads the 15″
+  light pixel containing its centre (the 3″ grid nests the 15″ grid exactly). The weights hold
+  551,511 unit–pixel pairs.
+- **The operator:**
+
+    PW[i](x) = Σ_q w_q · max(x[p(q)], 0) / Σ_q w_q,
+
+  with w_q the people in cell q. Dark pixels count as zero, as in the published panel.
+
+**Reproduction** of the published `ntl_pw_mean`, over 10,623 unit-years with a positive value:
+
+- median absolute gap 0.02 %, 95th percentile 0.45 %;
+- zero/positive status agrees in 99.99 %;
+- population: 12,326,898 against 12,326,589 (+0.003 %).
 
 ---
 
@@ -484,6 +525,58 @@ Base 2011, targets 2012 and 2013, h fitted on 1993–2011. National emulated tot
 The response function passes on about half of DMSP's proportional change. That is the
 reconstruction's response to DMSP over 1993–2011.
 
+### 5.5 Check CM: the emulator against Cheng et al.'s January–March 2012 (v1.1)
+
+`harmonize/s7_cheng_monthly.py` (`s7_cheng_monthly.json`; PREREGISTRATION Amendment 3(a)).
+
+**Why a substitute.** v1.0 planned to replace the emulated 2013 with Cheng et al.'s own 2012–2013
+reconstruction (DECISIONS H06). Their release has none:
+
+- the annual reconstruction ends in 2011;
+- the monthly reconstruction runs from April 1992 to March 2012;
+- VIIRS starts in April 2012, so no month is covered by both.
+
+The direct test is impossible. What can be tested is whether the emulator's 2011→2012 prediction
+points the way the reconstruction itself moved.
+
+**Data.** The monthly reconstructions of January–March 2011 and 2012, cropped to the Bolivia
+window after checking that the grids align (`inputs/README.md`). R_Q1,y is the mean of the three
+months.
+
+**Statistics,** on units with every quantity > 0 (n = 328; 15 units excluded):
+
+- the reconstruction's change: a[i] = ln S(R_Q1,2012)[i] − ln S(R_Q1,2011)[i];
+- the emulator's predicted change: p[i] = ln Ŝ₂₀₁₂[i] − ln S(R₂₀₁₁)[i] (§5.4);
+- persistence's prediction: 0;
+- **bar CM-1:** median |p − a| < median |a|.
+
+**Results:**
+
+| fifth (n) | median a | median p | median abs error, emulator | median abs error, persistence |
+|---|---|---|---|---|
+| Q1 (54) | +0.02 | 0.00 | 0.399 | 0.378 |
+| Q2 (68) | −0.01 | 0.00 | 0.260 | 0.296 |
+| Q3 (69) | +0.18 | +0.00 | 0.269 | 0.324 |
+| Q4 (68) | −0.01 | +0.06 | 0.231 | 0.191 |
+| Q5 (69) | +0.07 | +0.07 | 0.167 | 0.222 |
+| **all (328)** | | | **0.249** | **0.268** |
+
+- **CM-1 passes, narrowly.** The correlation of p and a is 0.33.
+- **National:** the reconstruction's first-quarter change is +0.115; the emulator's annual
+  change is +0.068.
+- **Sanity check:** across units, ln S of the January–March 2011 mean correlates 0.995 with the
+  annual 2011 value. Nationally it is 86 % of it.
+
+**Reading:**
+
+- The emulator's prediction carries some information about where the reconstruction moved.
+- It is noisy at the unit level: 0.25 log points, against 0.17–0.20 on its annual test tasks
+  (§5.3). Part of that is the mismatch the amendment fixed in advance: a is a first-quarter change,
+  p an annual one, and Cheng et al.'s temporal calibration applies only to the annual files.
+- In Q1–Q3 the emulator predicts no change for most units, because DMSP is dark there in both
+  years. The reconstruction's first quarter moves anyway, by +0.18 in Q3.
+- The check changes no product. It supports the link weakly and cannot validate it (fig. 7).
+
 ---
 
 ## 6. A forward operator from VIIRS to the reconstruction, and why it fails
@@ -664,6 +757,38 @@ the same series in era-1 units, with identical growth rates.
 - **Across the seam,** a unit's 2011→2013 change is, when its weight is 1, the emulator's prediction
   ln Ŝ₂₀₁₃ − ln R₂₀₁₁. The cross-seam change is therefore carried by DMSP.
 
+### 7.6 The population-weighted mean (v1.1)
+
+PREREGISTRATION Amendment 3(b); the operator PW is defined in §3.
+
+**The product** (`ntl_pw_rh`):
+
+- 2012–2024: PW(V\*_t).
+- 1992–2011: PW(R_t) · L_pw[i], with ln L̂_pw[i] = ln PW(V\*₂₀₁₃)[i] − ln PW(R̂₂₀₁₃)[i]. R̂₂₀₁₃ is
+  the emulated 2013 reconstruction (§5.4). Each unit has its own PW link, separate from its
+  total-light link.
+- **Variance:** σ²_pw,Q, the robust variance of the emulator's PW errors on the tuning task
+  (2007 → 2009, horizon 2): 0.261 (Q1), 0.179, 0.153, 0.039, 0.013 (Q5).
+- **Shrinkage, intervals, prior and twin** (`ntl_pw_rh_rs`) as for total light (§7.3–7.4).
+- **Missing values:** unit-years with PW(R_t) = 0 are missing and flagged (`flag_pw_rh_missing`):
+  609, against 307 for total light.
+
+**The links (`s5_products.json`):** 307 of 343 units are identified (Q1 36, Q2 66, Q3 68, Q4 68,
+Q5 69); τ² = 1.117.
+
+| | Q1 | Q2 | Q3 | Q4 | Q5 |
+|---|---|---|---|---|---|
+| raw ln L̂_pw, median | +5.77 | +1.77 | +0.69 | +0.41 | +0.26 |
+| raw, IQR | 3.45 | 1.13 | 0.69 | 0.36 | 0.40 |
+| posterior ln L_pw, median | +5.55 | +1.73 | +0.64 | +0.42 | +0.27 |
+| posterior sd, median | 0.46 | 0.39 | 0.37 | 0.19 | 0.11 |
+
+**The PW links are far larger than the total-light links in dim units.** Where people live in a
+dim municipality, the reconstruction has almost no light. In 2013 its emulated PW is a median
+e^5.8 ≈ 300 times smaller than VIIRS's in Q1. The raw seam shows the same: the published PW
+changes by +5.90 in Q1 from 2011 to 2013. So the era-1 PW of a dim unit is mostly the link; its
+level rests on the emulator and on one year.
+
 ---
 
 ## 8. Validation
@@ -779,6 +904,34 @@ with DMSP's blindness to dim light (§2.2): the reconstruction does not see the 
 scattered rural settlements. The link cannot repair it, because it changes levels and not
 within-era dynamics (§10).
 
+### 8.7 Tests of v1.1: the population-weighted mean and check CM
+
+PREREGISTRATION Amendment 3; same definitions and windows as for total light.
+
+| test | statistic | result | |
+|---|---|---|---|
+| B-1pw | every fifth's 2011→2013 change of `ntl_pw_rh` inside its within-era range | Q1..Q5: +0.04, −0.01, +0.01, +0.01, +0.04, all inside | pass (weak by construction) |
+| B-2pw | gradient inside the within-era range | +0.03 [−0.33, +0.20] | pass (weak by construction) |
+| V-1pw (reported) | every fifth's 2016→2017 change of PW(V\*) inside its range | +0.10, +0.05, +0.04, +0.02, +0.00, all inside | pass |
+| LC-1pw | coverage of ±1.96·σ_pw,Q on held-out tasks ≥ 0.85 | 0.801 (n = 618) | **fail** |
+| CM-1 | the emulator beats persistence on Cheng et al.'s Jan–Mar change (§5.5) | 0.249 against 0.268 (n = 328) | pass, narrowly |
+
+- **The raw PW seam:** Q1..Q5 +5.90, +1.76, +0.68, +0.45, +0.40, all outside their ranges;
+  gradient +5.44.
+- **LC-1pw by task:** 79 % (test, 2009 → 2011) and 81 % (Amendment 1, 2010 → 2011).
+- **LC-1pw by fifth:** Q1 64 %, Q2 75 %, Q3 84 %, Q4 83 %, Q5 87 %. The stated PW intervals are too
+  narrow, most of all in the dim fifths.
+- **External benchmark, PW** (Δln PW over 2001→2013; ln PW₂₀₀₁ raw among the controls; n = 303):
+
+  | | raw | rh | rh − raw, 95 % CI |
+  |---|---|---|---|
+  | Δ electricity coverage | 0.233 | 0.155 | [−0.226, +0.060] |
+  | Δ household-asset index | 0.152 | 0.212 | [−0.064, +0.164] |
+
+  The direction matches total light's (assets better, electricity worse), but neither interval
+  excludes zero.
+- **Prior links:** 4.1 % of the era-1 PW values.
+
 ---
 
 ## 9. Results
@@ -832,6 +985,8 @@ The flat-to-falling era-1 path of Q1 remains, for the reason given in §8.6.
 | `fig3_step2017.png` | the 2017 step and placebos by pixel brightness; the offset removed |
 | `fig4_fifth_paths.png` | median ln total light by fifth, raw against B′ |
 | `fig5_operator_by_fifth.png` | the operator's fifth errors against the raw seam |
+| `fig6_pw_seam_by_fifth.png` | v1.1: the 2011→2013 change of the population-weighted mean by fifth, raw and rh |
+| `fig7_cheng_monthly_check.png` | v1.1: check CM, the emulator's predicted 2011→2012 change against the reconstruction's January–March change |
 
 ---
 
@@ -863,14 +1018,18 @@ The flat-to-falling era-1 path of Q1 remains, for the reason given in §8.6.
 7. **Scope.** Only total light (and per person) is reharmonized:
    - **Lit area and lit-mean measures are not linked across the seam.** A lit pixel in the
      reconstruction and in VIIRS are different objects (§2.1).
-   - **The population-weighted mean `ntl_pw_mean` is not reharmonized.** It needs the WorldPop grid
-     at 3″, which this pipeline does not hold locally.
-   - **The DMSP-like panel is not treated.**
+   - **The population-weighted mean** was not reharmonized in v1.0. v1.1 adds it (§7.6), with the
+     limitation in item 10.
+   - **The DMSP-like panel** is treated in its own package, `../ntl-reharmonized-bolivia-adm3-dmsp-like/`.
 8. **Emulator inputs.** The emulator uses the DMSP-like series of Chiovelli et al. (2026), not the
-   inputs NightNet actually used. Cheng et al.'s own DMSP-based reconstruction of 2012–2013, if it
-   can be obtained from their data release, would be a better overlap than the emulation and would
-   allow a direct test of the link. It was not fetched here (DECISIONS H06).
+   inputs NightNet actually used. Cheng et al.'s own DMSP-based reconstruction of 2012–2013 would
+   be a better overlap and would allow a direct test of the link, but their release does not
+   contain it. Check CM (§5.5) uses the only reconstructed months after 2011, January–March 2012,
+   and supports the emulator only weakly.
 9. **Pre-specification is internal** (§12).
+10. **The population-weighted link** (v1.1) is too confident. Its intervals cover 80 % of held-out
+    errors, not 95 % (64 % in Q1). In Q1 it scales era-1 values by a median factor of about 250
+    (§7.6), so their era-1 PW levels rest on the emulator and on 2013.
 
 ---
 
@@ -897,6 +1056,11 @@ The flat-to-falling era-1 path of Q1 remains, for the reason given in §8.6.
   other DMSP-based studies, use `ntl_sum_rh_rs`.
 - **Lit-based measures.** For lit share or lit mean, use the published panel within one era, or
   `lit_share_v` / `ntl_mean_lit_v` within 2012–2024.
+- **The population-weighted mean (v1.1):**
+  - use `ntl_pw_rh`, with its own link columns (`link_pw_*`);
+  - widen its intervals: they cover about 80 % of held-out errors, not 95 % (LC-1pw);
+  - for dim municipalities, prefer total light for comparisons that reach back before 2012. In Q1
+    their era-1 PW levels are scaled by a median factor of about 250.
 
 ---
 
@@ -923,6 +1087,15 @@ The flat-to-falling era-1 path of Q1 remains, for the reason given in §8.6.
 - step 2's offset was first a brightness-dependent function, and became the constant c0 (H02);
 - the floor rule (H03);
 - the placebo rule H07.
+
+**Version 1.1.** Amendment 3 was written before any of its analyses ran. When it was written, the
+WorldPop grid had not been downloaded and no monthly file of Cheng et al. had been read. Its
+analyses ran once:
+
+- **LC-1pw fails.**
+- **CM-1 passes, narrowly.**
+
+One figure label was corrected after the first run (fig. 6's title named the wrong window).
 
 **Limits of the pre-specification:**
 

@@ -1,4 +1,4 @@
-# Decisions (v1.0)
+# Decisions (v1.1)
 
 Each entry says:
 - **Decision:** what was chosen;
@@ -93,6 +93,8 @@ revision).**
   overlap if it can be obtained from their data release. It is not among the local inputs, and
   fetching it is a download, which needs the owner's approval. It is the first candidate for v1.1
   (METHODS §10, item 8).
+- **v1.1:** the release turned out not to contain a reconstructed 2012 or 2013 (PREREGISTRATION
+  Amendment 3). Check CM uses the only reconstructed months after 2011 instead (H18).
 
 **H07: Municipal 2017 step: correct only if identified beyond a pooled placebo band (post hoc
 revision).**
@@ -174,6 +176,8 @@ measures.**
     Earth Engine export, which need the owner's approval.
   - The DMSP-like panel has its own seam, of a different nature (VIIRS-derived after 2013), and
     needs its own diagnosis.
+- **v1.1:** `ntl_pw_mean` is reharmonized (H19). The DMSP-like panel is treated in its own package,
+  `../ntl-reharmonized-bolivia-adm3-dmsp-like/`.
 
 **H15: Lit-area and lit-mean measures are not linked across the seam.**
 
@@ -203,3 +207,55 @@ measures.**
 | log offsets in pixel metrics | ln(x + 0.05) for kernel selection and emulator correlation; ln(x + 0.1) for the diagnostics | a floor-sized offset; not used in any product |
 | placebo tolerance | ±0.05 nW | about half the size of the step to be identified |
 | random seed | 20261202 | the published v3.0 audit's; department-stratified halves and the bootstrap |
+
+---
+
+## Added in v1.1
+
+**H18: Check CM against Cheng et al.'s January–March 2012, in place of the direct test.**
+
+- **Decision:** compare the emulator's 2011→2012 prediction with the reconstruction's own change
+  from January–March 2011 to January–March 2012. Bar CM-1: the emulator beats persistence. No bar
+  on the size of the error (PREREGISTRATION Amendment 3(a); METHODS §5.5).
+- **Why:**
+  - The release has no reconstructed 2012 or 2013 year, and no month that VIIRS also covers.
+  - January–March 2012 is the only reconstruction after 2011.
+  - Comparing the same months of 2011 removes the seasonal cycle.
+- **Rejected:**
+  - **comparing January–March 2012 with the annual 2011:** it mixes a season with a year (the
+    first quarter of 2011 is 86 % of the annual nationally);
+  - **using January–March 2012 as the link's overlap:** three months of a year that VIIRS covers
+    only from April are not an overlap.
+  - **a bar on the error's size:** a first-quarter change and an annual one differ by construction,
+    and only the annual files carry Cheng et al.'s temporal calibration.
+- **Evidence:** `s7_cheng_monthly.json`; `inputs/cheng_monthly/fetch_log.json`.
+
+**H19: The population-weighted mean gets its own link, built like total light's.**
+
+- **Decision:** ln L̂_pw = ln PW(V\*₂₀₁₃) − ln PW(R̂₂₀₁₃), with σ²_pw,Q from the emulator's PW
+  errors on the tuning task. Shrinkage, intervals, prior and twin as for total light (METHODS §7.6).
+- **Why:**
+  - PW weights the pixels where people live, which the two eras light very differently.
+  - The PW links differ from the total-light links: by a median of 4.4 log points in Q1 (+5.55 against +1.19).
+  - The same construction keeps the two measures comparable, and lets the same tests apply.
+- **Rejected:**
+  - **scaling PW by the total-light link:** it ignores where in the unit the light falls;
+  - **a PW from the reharmonized pixels:** there are no reharmonized era-1 pixels, only unit
+    factors.
+- **Result:** B-1pw and B-2pw pass. LC-1pw fails (0.80): the stated intervals are too narrow.
+- **Evidence:** `s5_products.json` (link_pw); `s6_validate.json` (pw).
+
+**H20: Download only what is needed, keep it small, and record its checksums.**
+
+- **Decision:**
+  - **WorldPop:** the 28.8 MB Bolivia grid is downloaded directly, not exported from Earth Engine.
+  - **Cheng et al.:** only the six monthly members are read, by HTTP range requests, and only their
+    Bolivia windows are kept (0.8–0.9 MB each).
+  - **Checks:** each kept file is checked against its SHA-256 before use (`inputs/README.md`).
+- **Why:**
+  - A direct download spends no Earth Engine quota and writes nothing to the owner's Drive.
+  - It is the grid behind the published panel's weight; the reproduction check confirms it
+    (METHODS §3).
+  - The two zips are 5.2 GB; the six members are 1.6 GB compressed.
+- **Rejected:** an Earth Engine export of WorldPop; downloading the full zips.
+- **Evidence:** `inputs/README.md`; `s1_inputs_and_weights.json`.

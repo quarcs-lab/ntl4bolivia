@@ -27,3 +27,15 @@ link_sd,Posterior s.d. of link_ln,log,sqrt(1 / (1 / tau2 + 1 / sigma2_Q)); prior
 link_weight,Shrinkage weight of the unit's own link estimate,0-1,tau2 / (tau2 + sigma2_Q),0 where the link is not identified.
 link_source,"shrunk (own estimate, shrunk) or prior (not identified: S* or S_hat zero in 2013)",,,
 flag_rh_missing,1 = reconstruction is 0 this year: ntl_sum_rh missing,,,Below the reconstruction's detection; a level on the VIIRS scale is not identified.
+ntl_pw_rh,"Reharmonized population-weighted mean radiance, VIIRS scale (v1.1)",nW/cm2/sr,2012-2024: PW of V*; 1992-2011: PW of R x exp(link_pw_ln),"WorldPop 2024 weights over all populated 3"" cells, dark cells 0 (as the published ntl_pw_mean). Missing where PW of R is 0."
+ntl_pw_rh_lo,Lower 95 % bound of ntl_pw_rh,nW/cm2/sr,1992-2011: PW(R) x exp(link_pw_ln - 1.96 link_pw_sd); 2012-2024: = ntl_pw_rh,Link uncertainty only.
+ntl_pw_rh_hi,Upper 95 % bound of ntl_pw_rh,nW/cm2/sr,1992-2011: PW(R) x exp(link_pw_ln + 1.96 link_pw_sd); 2012-2024: = ntl_pw_rh,
+ntl_pw_rh_rs,"Reharmonized population-weighted mean, reconstruction scale (twin)",nW/cm2/sr,1992-2011: PW(R); 2012-2024: PW(V*) / exp(link_pw_ln),
+ln_ntl_pw_rh,ln(ntl_pw_rh),log,ln(ntl_pw_rh) where > 0,
+ntl_pw_raw,"Population-weighted mean of the source rasters, recomputed (step 1)",nW/cm2/sr,WorldPop 2024 weights,Reproduces the published ntl_pw_mean (METHODS 3). Not harmonized.
+ntl_pw_panel,"Published ntl_pw_mean (v3.1.1), for comparison",nW/cm2/sr,,Copied from the published panel.
+link_pw_ln,"Population-weighted link, ln L_pw (posterior mean)",log,w ln L_hat_pw + (1 - w) x prior,"ln L_hat_pw = ln PW(V*, 2013) - ln PW(R_hat, 2013); shrunk as link_ln (METHODS 7.6)."
+link_pw_sd,Posterior s.d. of link_pw_ln,log,"as link_sd, with the emulator's PW error variance",
+link_pw_weight,Shrinkage weight of the unit's own PW link estimate,0-1,"tau2 / (tau2 + sigma2_pw,Q)",
+link_pw_source,"shrunk or prior, population-weighted link",,,
+flag_pw_rh_missing,1 = PW of the reconstruction is 0 this year: ntl_pw_rh missing,,,

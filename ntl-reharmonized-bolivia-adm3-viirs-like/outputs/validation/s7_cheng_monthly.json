@@ -1,0 +1,79 @@
+{
+ "meta": {
+  "step": "s7_cheng_monthly",
+  "written_utc": "2026-12-03T13:59:26Z",
+  "python": "3.14.4",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "rasterio": "1.5.2",
+  "geopandas": "1.2.1",
+  "inputs": {
+   "ntl-reharmonized-bolivia-adm3-viirs-like/inputs/cheng_monthly/cheng_simulated_bolivia_201101.tif": "0fcf076cac221ebe0186bb12fa03134430335865fd682f360c9d4aecf1114e3d",
+   "ntl-reharmonized-bolivia-adm3-viirs-like/inputs/cheng_monthly/cheng_simulated_bolivia_201102.tif": "08f5c41ac35845b5380cae9118767c82aff4297677d171554d64ea7bdec35555",
+   "ntl-reharmonized-bolivia-adm3-viirs-like/inputs/cheng_monthly/cheng_simulated_bolivia_201103.tif": "449c30b90cdf0a4871fc2f60ce618a2876b5280e7733632a0d775a0e023e9eaa",
+   "ntl-reharmonized-bolivia-adm3-viirs-like/inputs/cheng_monthly/cheng_simulated_bolivia_201201.tif": "591eaaa4d8e02e2bde48fdd8004721bc3cc46f6f704c14b5a7708503fd5b2516",
+   "ntl-reharmonized-bolivia-adm3-viirs-like/inputs/cheng_monthly/cheng_simulated_bolivia_201202.tif": "5f3727ed795eefd95516be25cd23c2d1125cdbc169626351d585985f135c9c2d",
+   "ntl-reharmonized-bolivia-adm3-viirs-like/inputs/cheng_monthly/cheng_simulated_bolivia_201203.tif": "14a97bd2402f24d5d7220d8f4a451435f215c75008fb4f411a9d9b36c00fb85d",
+   "ntl-reharmonized-bolivia-adm3-viirs-like/work/emulated/recon_hat_2012.tif": "9344a6a4dfc693af215191557d89fa6693bd60dc817f30b3e722445632a5d623",
+   "rasters/viirs-like/ntl_viirslike_bolivia_2011.tif": "bb96aa3eb294d30c063f4367d5cff2fbe38108ec88fa1cddd6a2ae05199e5a11"
+  }
+ },
+ "results": {
+  "n": 328,
+  "median_abs_error_emulator": 0.24857864449402145,
+  "median_abs_error_persistence": 0.26785170596683794,
+  "CM1": true,
+  "corr_p_a": 0.32740835422019915,
+  "by_fifth": {
+   "1": {
+    "n": 54,
+    "median_actual": 0.020055679843535956,
+    "median_predicted": 0.0,
+    "median_error": 0.04743747424471201,
+    "median_abs_error": 0.39854082550566455,
+    "median_abs_error_persistence": 0.37751229025987626
+   },
+   "2": {
+    "n": 68,
+    "median_actual": -0.006113655909570248,
+    "median_predicted": 0.0,
+    "median_error": 0.02761743270243855,
+    "median_abs_error": 0.2604151420513193,
+    "median_abs_error_persistence": 0.29576818271560223
+   },
+   "3": {
+    "n": 69,
+    "median_actual": 0.17931141138446982,
+    "median_predicted": 0.0018557153369638257,
+    "median_error": -0.04629544390203799,
+    "median_abs_error": 0.2686863929507157,
+    "median_abs_error_persistence": 0.3236309757705591
+   },
+   "4": {
+    "n": 68,
+    "median_actual": -0.012775562034420762,
+    "median_predicted": 0.05825981420489823,
+    "median_error": 0.08085130624908654,
+    "median_abs_error": 0.23087897286557024,
+    "median_abs_error_persistence": 0.1908483590081187
+   },
+   "5": {
+    "n": 69,
+    "median_actual": 0.07335054909869232,
+    "median_predicted": 0.06987267217012416,
+    "median_error": -0.015074663555330048,
+    "median_abs_error": 0.1671213928765125,
+    "median_abs_error_persistence": 0.22175821393772654
+   }
+  },
+  "national": {
+   "actual_q1_change": 0.11503287176749052,
+   "emulator_annual_change": 0.06790262685654871
+  },
+  "sanity": {
+   "corr_ln_q1_2011_vs_annual_2011": 0.9946838648122116,
+   "national_q1_2011_over_annual_2011": 0.8647127947882252
+  },
+  "excluded_units": 15
+ }
+}

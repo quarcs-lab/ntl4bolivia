@@ -10,6 +10,10 @@ The reharmonized municipal series (PREREGISTRATION.md, Amendment 2, product B'):
     95 % interval: R x exp(ln L +- 1.96 sd). Unit-years with R = 0 are missing (flag_rh_missing).
     Reconstruction-scale twin: R for 1992-2011, S* / L for 2012-2024.
 
+v1.1 (Amendment 3): the same construction for the population-weighted mean (WorldPop 2024 weights):
+    2012-2024  PW(V*_t); 1992-2011 PW(R_t) x L_pw[i], ln L^_pw = ln PW(V*_2013) - ln PW(R^_2013), with
+    sigma2_pw,Q from the emulator's PW errors on the tuning task. Its columns follow v1.0's.
+
 Also built, for the record (outputs/validation/preregistered_products.csv):
     A  (pre-registered)  R for 1992-2011, municipal totals of H(V*) for 2012-2024
     B  (pre-registered)  S* for 2012-2024; R x L_H before, L_H = sum_W S* / sum_W H(V*), W = 2013-2016,
@@ -24,10 +28,11 @@ import shutil
 import numpy as np
 import pandas as pd
 
-from common import (LIT, OUT, PARTIAL, RECON, STEP_YEAR, VAL, VIIRS, WORK, YEARS, Zonal, design, fifths, panel,
+from common import (LIT, OUT, PARTIAL, PW, RECON, STEP_YEAR, VAL, VIIRS, WORK, YEARS, Zonal, design, fifths, panel,
                     read, record, shrink, viirs_path)
 
 Z = Zonal()
+PWop = PW()
 pan = panel()
 Q = fifths(pan, Z.geo_id)
 info = pan[pan.year == 2011].set_index('geo_id').reindex(Z.geo_id)
@@ -36,17 +41,21 @@ X, xnames = design(Q, dept)
 ones = np.ones(Z.mask.size, bool).reshape(read(viirs_path(2013)).shape)
 
 # ---- municipal totals ---------------------------------------------------------------------------
-raw, raw_lit_n, raw_lit_s = {}, {}, {}
+raw, raw_lit_n, raw_lit_s, pw_raw = {}, {}, {}, {}
 for y in YEARS:
     x = read(viirs_path(y))
     raw[y], raw_lit_n[y], raw_lit_s[y] = Z.sum(x), Z.count(x > LIT), Z.sum(np.where(x > LIT, x, 0))
+    pw_raw[y] = PWop.mean(x)
 valid = Z.count(ones)
-vs, vs_lit_n, vs_lit_s, hh = {}, {}, {}, {}
+vs, vs_lit_n, vs_lit_s, hh, pw_vs = {}, {}, {}, {}, {}
 for y in VIIRS:
     x = read(WORK / 'vstar' / f'vstar_{y}.tif')
     vs[y], vs_lit_n[y], vs_lit_s[y] = Z.sum(x), Z.count(x > LIT), Z.sum(np.where(x > LIT, x, 0))
+    pw_vs[y] = PWop.mean(x)
     hh[y] = Z.sum(read(WORK / 'a' / f'a_{y}.tif'))
-rhat13 = Z.sum(read(WORK / 'emulated' / 'recon_hat_2013.tif'))
+rhat13_img = read(WORK / 'emulated' / 'recon_hat_2013.tif')
+rhat13 = Z.sum(rhat13_img)
+pw_rhat13 = PWop.mean(rhat13_img)
 rhat12 = Z.sum(read(WORK / 'emulated' / 'recon_hat_2012.tif'))
 R = {y: raw[y] for y in RECON}
 
@@ -72,6 +81,15 @@ link_diag = dict(raw_median_by_fifth={int(q): float(np.median(lnL_hat[ok & (Q ==
                                               mad=float(np.median(np.abs(d12 - np.median(d12))))),
                  units_vstar2013_zero=int((vs[2013] == 0).sum()), units_emulated2013_zero=int((rhat13 == 0).sum()),
                  units_recon2011_zero=int((R[2011] == 0).sum()))
+
+# ---- v1.1 (Amendment 3): the population-weighted link -------------------------------------------------
+tun_pw = err[(err.task == 'tuning') & (err.horizon == 2)].dropna(subset=['err_pw'])
+sig2_pw_Q = {int(q): float((1.4826 * np.median(np.abs(g.err_pw - g.err_pw.median()))) ** 2) for q, g in tun_pw.groupby('fifth')}
+okp = (pw_vs[2013] > 0) & (pw_rhat13 > 0)
+lnLpw_hat = np.where(okp, np.log(np.where(okp, pw_vs[2013], 1)) - np.log(np.where(okp, pw_rhat13, 1)), np.nan)
+s2pw = np.array([sig2_pw_Q[q] for q in Q])
+shP = shrink(lnLpw_hat, s2pw, X)
+print(f"PW link: {okp.sum()} identified of {Z.n}; tau2 {shP['tau2']:.3f}; sigma2_pw,Q { {q: round(v, 3) for q, v in sig2_pw_Q.items()} }")
 
 # ---- pre-registered B: link through H, window 2013-2016 -------------------------------------------------
 W = [2013, 2014, 2015, 2016]
@@ -119,6 +137,23 @@ DICT = [
     ('link_weight', 'Shrinkage weight of the unit\'s own link estimate', '0-1', 'tau2 / (tau2 + sigma2_Q)', '0 where the link is not identified.'),
     ('link_source', 'shrunk (own estimate, shrunk) or prior (not identified: S* or S_hat zero in 2013)', '', '', ''),
     ('flag_rh_missing', '1 = reconstruction is 0 this year: ntl_sum_rh missing', '', '', 'Below the reconstruction\'s detection; a level on the VIIRS scale is not identified.'),
+    # v1.1 (Amendment 3): the population-weighted mean
+    ('ntl_pw_rh', 'Reharmonized population-weighted mean radiance, VIIRS scale (v1.1)', 'nW/cm2/sr',
+     '2012-2024: PW of V*; 1992-2011: PW of R x exp(link_pw_ln)',
+     'WorldPop 2024 weights over all populated 3" cells, dark cells 0 (as the published ntl_pw_mean). Missing where PW of R is 0.'),
+    ('ntl_pw_rh_lo', 'Lower 95 % bound of ntl_pw_rh', 'nW/cm2/sr', '1992-2011: PW(R) x exp(link_pw_ln - 1.96 link_pw_sd); 2012-2024: = ntl_pw_rh', 'Link uncertainty only.'),
+    ('ntl_pw_rh_hi', 'Upper 95 % bound of ntl_pw_rh', 'nW/cm2/sr', '1992-2011: PW(R) x exp(link_pw_ln + 1.96 link_pw_sd); 2012-2024: = ntl_pw_rh', ''),
+    ('ntl_pw_rh_rs', 'Reharmonized population-weighted mean, reconstruction scale (twin)', 'nW/cm2/sr', '1992-2011: PW(R); 2012-2024: PW(V*) / exp(link_pw_ln)', ''),
+    ('ln_ntl_pw_rh', 'ln(ntl_pw_rh)', 'log', 'ln(ntl_pw_rh) where > 0', ''),
+    ('ntl_pw_raw', 'Population-weighted mean of the source rasters, recomputed (step 1)', 'nW/cm2/sr', 'WorldPop 2024 weights',
+     'Reproduces the published ntl_pw_mean (METHODS 3). Not harmonized.'),
+    ('ntl_pw_panel', 'Published ntl_pw_mean (v3.1.1), for comparison', 'nW/cm2/sr', '', 'Copied from the published panel.'),
+    ('link_pw_ln', 'Population-weighted link, ln L_pw (posterior mean)', 'log', 'w ln L_hat_pw + (1 - w) x prior',
+     'ln L_hat_pw = ln PW(V*, 2013) - ln PW(R_hat, 2013); shrunk as link_ln (METHODS 7.6).'),
+    ('link_pw_sd', 'Posterior s.d. of link_pw_ln', 'log', 'as link_sd, with the emulator\'s PW error variance', ''),
+    ('link_pw_weight', 'Shrinkage weight of the unit\'s own PW link estimate', '0-1', 'tau2 / (tau2 + sigma2_pw,Q)', ''),
+    ('link_pw_source', 'shrunk or prior, population-weighted link', '', '', ''),
+    ('flag_pw_rh_missing', '1 = PW of the reconstruction is 0 this year: ntl_pw_rh missing', '', '', ''),
 ]
 
 # ---- assemble ------------------------------------------------------------------------------------------
@@ -136,12 +171,21 @@ for y in YEARS:
         rs = np.where(miss, np.nan, r)
         lit_n, lit_s = np.full(Z.n, np.nan), np.full(Z.n, np.nan)
         a_val, b_val = r, np.where(miss, np.nan, r * np.exp(shH['post']))
+        pr = pw_raw[y]
+        pmiss = pr <= 0
+        pv = np.where(pmiss, np.nan, pr * np.exp(shP['post']))
+        plo = np.where(pmiss, np.nan, pr * np.exp(shP['post'] - 1.96 * shP['sd']))
+        phi = np.where(pmiss, np.nan, pr * np.exp(shP['post'] + 1.96 * shP['sd']))
+        prs = np.where(pmiss, np.nan, pr)
     else:
         miss = np.zeros(Z.n, bool)
         v = lo = hi = vs[y]
         rs = vs[y] / np.exp(sh['post'])
         lit_n, lit_s = vs_lit_n[y], vs_lit_s[y]
         a_val, b_val = hh[y], vs[y]
+        pmiss = np.zeros(Z.n, bool)
+        pv = plo = phi = pw_vs[y]
+        prs = pw_vs[y] / np.exp(shP['post'])
     with np.errstate(divide='ignore', invalid='ignore'):
         rows.append(pd.DataFrame(dict(
             geo_id=Z.geo_id, ine_mun_id=info.ine_mun_id.values, mun_name=info.mun_name.values, dept=dept,
@@ -154,7 +198,12 @@ for y in YEARS:
             lit_share_raw=raw_lit_n[y] / valid, ntl_mean_lit_raw=np.where(raw_lit_n[y] > 0, raw_lit_s[y] / np.maximum(raw_lit_n[y], 1e-12), np.nan),
             lit_share_v=lit_n / valid, ntl_mean_lit_v=np.where(lit_n > 0, lit_s / np.where(lit_n > 0, lit_n, 1), np.nan),
             link_ln=sh['post'], link_sd=sh['sd'], link_weight=sh['weight'],
-            link_source=np.where(sh['identified'], 'shrunk', 'prior'), flag_rh_missing=miss.astype(int))))
+            link_source=np.where(sh['identified'], 'shrunk', 'prior'), flag_rh_missing=miss.astype(int),
+            ntl_pw_rh=pv, ntl_pw_rh_lo=plo, ntl_pw_rh_hi=phi, ntl_pw_rh_rs=prs,
+            ln_ntl_pw_rh=np.where(pv > 0, np.log(np.where(pv > 0, pv, 1)), np.nan),
+            ntl_pw_raw=pw_raw[y], ntl_pw_panel=p.ntl_pw_mean.values,
+            link_pw_ln=shP['post'], link_pw_sd=shP['sd'], link_pw_weight=shP['weight'],
+            link_pw_source=np.where(shP['identified'], 'shrunk', 'prior'), flag_pw_rh_missing=pmiss.astype(int))))
         prer.append(pd.DataFrame(dict(geo_id=Z.geo_id, year=y, fifth_2011=Q, ntl_sum_A=a_val, ntl_sum_B=b_val,
                                       link_ln_B=shH['post'], link_sd_B=shH['sd'], ntl_sum_raw=raw[y])))
 P = pd.concat(rows, ignore_index=True)
@@ -166,7 +215,9 @@ assert [d[0] for d in DICT] == list(P.columns), 'dictionary and panel columns di
 pd.concat(prer, ignore_index=True).to_csv(VAL / 'preregistered_products.csv', index=False, float_format='%.10g')
 pd.DataFrame(dict(geo_id=Z.geo_id, fifth_2011=Q, dept=dept, ln_L_hat=lnL_hat, sigma2=s2, ln_L=sh['post'], sd=sh['sd'],
                   weight=sh['weight'], prior=sh['prior'], S_vstar_2013=vs[2013], S_emulated_2013=rhat13,
-                  ln_LH_hat=lnLH_hat, ln_LH=shH['post'], sd_H=shH['sd'])).to_csv(VAL / 'links.csv', index=False, float_format='%.10g')
+                  ln_LH_hat=lnLH_hat, ln_LH=shH['post'], sd_H=shH['sd'],
+                  pw_ln_L_hat=lnLpw_hat, pw_sigma2=s2pw, pw_ln_L=shP['post'], pw_sd=shP['sd'], pw_weight=shP['weight'],
+                  pw_prior=shP['prior'], PW_vstar_2013=pw_vs[2013], PW_emulated_2013=pw_rhat13)).to_csv(VAL / 'links.csv', index=False, float_format='%.10g')
 
 # ---- rasters: the corrected VIIRS era ------------------------------------------------------------------
 rd = OUT / 'rasters'
@@ -186,6 +237,14 @@ res = dict(
                               median_ln_L_by_fifth={int(q): float(np.median(shH['post'][Q == q])) for q in range(1, 6)}),
     link_diagnostics=link_diag,
     missing_unit_years=int(P.flag_rh_missing.sum()),
+    link_pw=dict(identified=int(okp.sum()), by_fifth={int(q): int((okp & (Q == q)).sum()) for q in range(1, 6)},
+                 sigma2_by_fifth=sig2_pw_Q, tau2=shP['tau2'], beta=dict(zip(xnames, shP['beta'])), beta_se=dict(zip(xnames, shP['beta_se'])),
+                 raw_median_by_fifth={int(q): float(np.median(lnLpw_hat[okp & (Q == q)])) for q in range(1, 6)},
+                 raw_iqr_by_fifth={int(q): iqr(lnLpw_hat[okp & (Q == q)]) for q in range(1, 6)},
+                 median_ln_L_by_fifth={int(q): float(np.median(shP['post'][Q == q])) for q in range(1, 6)},
+                 median_sd_by_fifth={int(q): float(np.median(shP['sd'][Q == q])) for q in range(1, 6)},
+                 median_weight_by_fifth={int(q): float(np.median(shP['weight'][(Q == q) & okp])) for q in range(1, 6)}),
+    missing_unit_years_pw=int(P.flag_pw_rh_missing.sum()),
     national=dict(rh={int(y): float(g.ntl_sum_rh.sum()) for y, g in P.groupby('year')},
                   raw={int(y): float(g.ntl_sum_raw.sum()) for y, g in P.groupby('year')}),
 )

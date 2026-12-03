@@ -198,3 +198,69 @@ emulated reconstruction, H's national total is +8.3 % in sample (2013) and −2.
 (2012) (`s4_operator.json`: `in_sample_2013`, `out_of_sample_2012`, `national_rel`). The in-sample
 excess comes from interpolating T linearly in ln U between the centres of the wide top bins
 (METHODS §6).
+
+### Amendment 3 (2026-12-03, for v1.1, written before any of its analyses ran): the population-weighted mean, and a check against Cheng et al.'s own January–March 2012 reconstruction
+
+**Status of v1.0:** every v1.0 method, test and result stands unchanged. This amendment adds a
+second reharmonized measure and one new check. When it was written, the WorldPop grid had not been
+downloaded and no monthly file of Cheng et al. had been read.
+
+**(a) Check CM: Cheng et al.'s own January–March 2012 reconstruction.**
+
+*Why a substitute:* v1.0 (DECISIONS H06) planned to replace the emulated 2013 with Cheng et al.'s
+own 2012–2013 reconstruction. Their public release (HKU Data Hub, doi:10.25442/hku.31321315.v2)
+has no such file:
+- the annual reconstruction ends in 2011;
+- the monthly reconstruction runs from April 1992 to March 2012, so the only reconstructed months
+  after 2011 are January–March 2012 (`SVDNB_npp_simulated_201201..03.tif`, in `2012.zip`);
+- VIIRS starts in April 2012, so no month is covered by both.
+
+The direct test is therefore impossible. What can be tested is whether the emulator's 2011→2012
+prediction points the way the reconstruction itself moved.
+
+*Data:* the monthly reconstructions of January–March 2011 (`2011.zip`) and January–March 2012
+(`2012.zip`), cropped to the VIIRS-like Bolivia window after checking that the grids align. R_Q1,y
+is the mean of the three months.
+
+*Statistics, on units with every quantity > 0:*
+- actual change: a[i] = ln S(R_Q1,2012)[i] − ln S(R_Q1,2011)[i];
+- emulator's predicted change: p[i] = ln Ŝ₂₀₁₂[i] − ln S(R₂₀₁₁)[i], from step 3's application
+  (`work/emulated/recon_hat_2012.tif`);
+- persistence's predicted change: 0.
+
+*Bar:*
+- **CM-1:** median |p − a| < median |a|, that is, the emulator beats persistence.
+
+*Reported:* the fifth medians of p − a; the correlation of p and a; the national changes; and, as
+a sanity check, the correlation across units of ln S(R_Q1,2011) with the annual ln S(R₂₀₁₁).
+
+*Caveat, fixed now:* a is a first-quarter change and p an annual one, with Cheng et al.'s annual
+temporal calibration applied only to the annual files. So no bar is set on the size of the
+error.
+
+**(b) The population-weighted mean (`ntl_pw_rh`).**
+
+*Weights:* WorldPop 2024 (R2025A, constrained, 100 m; doi:10.5258/SOTON/WP00839), the weights of
+the published `ntl_pw_mean`.
+- Each populated 3″ cell goes to the unit containing its centre and reads the light pixel
+  containing its centre.
+- PW[i](x) = Σ_q w_q · x[p(q)] / Σ_q w_q over the unit's cells, with dark pixels counting as 0.
+- **Reproduction check (reported):** the operator applied to the source rasters against the
+  published `ntl_pw_mean`.
+
+*Product:*
+- 2012–2024: PW(V\*_t).
+- 1992–2011: PW(R_t) · L_pw[i], with ln L̂_pw[i] = ln PW(V\*₂₀₁₃)[i] − ln PW(R̂₂₀₁₃)[i].
+- σ²_pw,Q: the emulator's PW errors on the tuning task (2007 → 2009, horizon 2), robust
+  (1.4826·MAD)², by fifth.
+- Shrinkage, intervals, the prior for unidentified units and the reconstruction-scale twin: as for
+  `ntl_sum_rh` (Amendment 2).
+- Unit-years with PW(R_t) = 0 are missing and flagged.
+
+*Tests, with the same definitions and windows as for total light:*
+- **B-1pw, B-2pw:** B-1 and B-2 applied to `ntl_pw_rh`;
+- **LC-1pw:** LC-1 with the PW errors of the held-out tasks (test 2009 → 2011, Amendment 1
+  2010 → 2011) and σ_pw,Q, bar 0.85;
+- **V-1pw (reported):** V-1 for PW(V\*);
+- **External benchmark (reported):** the pre-registered benchmark with Δln PW over 2001→2013, and
+  ln PW₂₀₀₁ (raw) in place of ln S₂₀₀₁ among the controls.

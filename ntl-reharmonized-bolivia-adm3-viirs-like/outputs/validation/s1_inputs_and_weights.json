@@ -1,7 +1,7 @@
 {
  "meta": {
   "step": "s1_inputs_and_weights",
-  "written_utc": "2026-12-03T12:45:50Z",
+  "written_utc": "2026-12-03T13:54:33Z",
   "python": "3.14.4",
   "numpy": "2.5.5",
   "pandas": "3.1.2",
@@ -77,14 +77,15 @@
    "ntl-popweighted-bolivia-adm3-viirs-like/viirs-like-via-bolivia343-boundaries/ntl_popw_bolivia343_annual_panel_full.csv": "89da4e2f9e34d7d86f19166c264ed1295960c662a2abed70753a6acbfc22f8a5",
    "ntl-popweighted-bolivia-adm3-viirs-like/viirs-like-via-bolivia343-boundaries/ntl_popw_bolivia343_annual_boundaries.geojson": "44541dc15724059fc9552a3f33d2e6cd64d4c57bab90bd5d5511b86f76c2b56c",
    "ntl-popweighted-bolivia-adm3-viirs-like/viirs-like-via-bolivia343-boundaries/bolivia343_census_benchmarks.csv": "8bb3663b0410a7104f5c742eec0bb620f715ce6663d07258ea001c094b330254",
-   "ntl-popweighted-bolivia-adm3-viirs-like/viirs-like-via-bolivia343-boundaries/bolivia343_census_assets.csv": "edb24877e02d0b74ea0f95cf78d4d529f73049fd86496a8c3cac30634d065f35"
+   "ntl-popweighted-bolivia-adm3-viirs-like/viirs-like-via-bolivia343-boundaries/bolivia343_census_assets.csv": "edb24877e02d0b74ea0f95cf78d4d529f73049fd86496a8c3cac30634d065f35",
+   "ntl-reharmonized-bolivia-adm3-viirs-like/inputs/worldpop/bol_pop_2024_CN_100m_R2025A_v1.tif": "1c681661e0a41fc1e92e4d96d9a9c36db4307c900061c4fb47f1268cfec37d82"
   }
  },
  "results": {
   "n_units": 343,
   "n_pairs": 5324764,
   "n_pixels": 5232107,
-  "inputs_checked": 70,
+  "inputs_checked": 71,
   "ntl_sum_by_year": {
    "1992": {
     "national_rel_gap": 0.00016168561606400011,
@@ -398,6 +399,25 @@
    "p95_abs_rel": 0.06019743876324604,
    "max_abs_rel": 41.49982584338832,
    "n": 8926
+  },
+  "ntl_pw_mean_all": {
+   "unit": {
+    "median_abs_rel": 0.0002115797201162738,
+    "p95_abs_rel": 0.0045297911977321085,
+    "max_abs_rel": 1.0,
+    "n": 10623
+   },
+   "zero_status_agreement": 0.9999116529728774
+  },
+  "population": {
+   "total": 12326898.359197259,
+   "total_panel": 12326588.917431507,
+   "unit": {
+    "median_abs_rel": 0.0002115349636080355,
+    "p95_abs_rel": 0.001976025401972317,
+    "max_abs_rel": 0.01169091692568516,
+    "n": 343
+   }
   },
   "n_px_lit_w_all": {
    "median_abs_rel": 0.0014164342832667415,

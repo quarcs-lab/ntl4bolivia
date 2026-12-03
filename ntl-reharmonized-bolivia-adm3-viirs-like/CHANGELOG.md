@@ -1,5 +1,34 @@
 # Changelog
 
+## v1.1 (2026-12-03): the population-weighted mean and check CM, not yet released
+
+Every v1.0 method, test and number is unchanged. This was checked after the rebuild: the v1.0
+columns of the panel and the v1.0 keys of every step's JSON are identical (REPLICATION.md §5).
+
+1. **PREREGISTRATION Amendment 3,** written before any of its analyses ran, and before WorldPop or
+   any monthly file had been downloaded. It defines:
+   - (a) check CM against Cheng et al.'s January–March 2012 reconstruction, the substitute for the
+     direct test that v1.0 planned (their release has no reconstructed 2012 or 2013);
+   - (b) the population-weighted mean `ntl_pw_rh`, its link, its variance and its tests.
+2. **Downloads** (`inputs/README.md`, with the owner's approval):
+   - WorldPop 2024 for Bolivia (28.8 MB);
+   - Cheng et al.'s monthly reconstruction for January–March 2011 and 2012: six members of two zips,
+     about 1.6 GB read by HTTP range requests and cropped to Bolivia (0.8–0.9 MB each);
+   - the fetcher and its range reader are in `inputs/cheng_monthly/`.
+3. **Step 1:** the WorldPop checksum and the population weights. The published `ntl_pw_mean` is
+   reproduced (median gap 0.02 %).
+4. **Step 3:** the unit-error file gains the emulator's PW errors. The emulator and its results are
+   unchanged.
+5. **Step 5:** the PW link and 12 new panel columns, after v1.0's 28. The links file gains the PW
+   columns.
+6. **Step 6:** B-1pw and B-2pw pass, V-1pw passes, LC-1pw fails (0.80), and the PW external
+   benchmark is reported. New fig. 6. Its title first named the wrong window and its y label was
+   clipped; both were corrected and the step rerun.
+7. **Step 7 (new):** check CM passes, narrowly (0.249 against 0.268). New fig. 7.
+8. **Documents:** README, METHODS (§3, §5.5, §7.6, §8.7, §10–12), DECISIONS (H06 and H14 updated;
+   H18–H20), REPLICATION, `run_all.sh` (step 7), `inputs/README.md`.
+9. **Clean rebuild** from the inputs.
+
 ## v1.0 (2026-12-03): first version, not yet released
 
 This is the order in which the work was done, all on 2026-12-03. METHODS §12 explains why the order

@@ -7,7 +7,10 @@ Series tested (municipal total light):
   B'      amended (Amendment 2), the published reharmonized series: V* 2012-2024, reconstruction x
           the link through the emulated 2013 before
 
-Outputs: outputs/validation/s6_validate.json, outputs/figures/fig{1..5}_*.png
+v1.1 (Amendment 3): the same seam tests for the population-weighted mean (B-1pw, B-2pw), its link
+calibration (LC-1pw), V-1pw and the external benchmark with PW.
+
+Outputs: outputs/validation/s6_validate.json, outputs/figures/fig{1..6}_*.png
 """
 import json
 
@@ -83,6 +86,14 @@ tests = {
     'V-1 (reported)': step['V*']['passed'],
 }
 
+# ---- v1.1 (Amendment 3): the population-weighted mean --------------------------------------------------
+SPW = {'raw': piv(P, 'ntl_pw_raw'), "B'": piv(P, 'ntl_pw_rh')}
+seam_pw = {k: seam_tests(v) for k, v in SPW.items()}
+step_pw = step_test(SPW["B'"])
+tests['B-1pw'] = seam_pw["B'"]['all_fifths_passed']
+tests['B-2pw'] = seam_pw["B'"]['gradient']['passed']
+tests['V-1pw (reported)'] = step_pw['passed']
+
 # ---- SB: synthetic back-cast inside the VIIRS era (pre-registered B's H-link) ----------------------------
 H = S['A'][list(range(2013, 2025))]
 Vs = S['B'][list(range(2013, 2025))]
@@ -116,6 +127,13 @@ lc = dict(pooled=float((held.z.abs() <= 1.96).mean()), n=int(len(held)),
           by_fifth={int(q): float((g.z.abs() <= 1.96).mean()) for q, g in held.groupby('fifth')})
 lc['LC1'] = lc['pooled'] >= 0.85
 tests['LC-1'] = lc['LC1']
+sig_pw = {int(q): np.sqrt(v) for q, v in s5['link_pw']['sigma2_by_fifth'].items()}
+held_pw = err[((err.task == 'test') & (err.target == 2011)) | (err.task == 'amendment1')].dropna(subset=['err_pw']).copy()
+held_pw['z'] = held_pw.err_pw / held_pw.fifth.map(sig_pw)
+lc_pw = dict(pooled=float((held_pw.z.abs() <= 1.96).mean()), n=int(len(held_pw)),
+             by_task={t: float((g.z.abs() <= 1.96).mean()) for t, g in held_pw.groupby('task')},
+             by_fifth={int(q): float((g.z.abs() <= 1.96).mean()) for q, g in held_pw.groupby('fifth')})
+tests['LC-1pw'] = lc_pw['pooled'] >= 0.85
 
 # ---- external benchmark (reported): census changes 2001 -> 2012 ------------------------------------------
 cb = pd.read_csv(CENSUS, dtype={'geo_id': str}); ab = pd.read_csv(ASSETS, dtype={'geo_id': str})
@@ -147,6 +165,20 @@ for b in ('d_elec', 'd_asset'):
         diffs = [partial_r(y[i], D.loc[m, k].values[i], Cm[i]) - partial_r(y[i], D.loc[m, 'raw'].values[i], Cm[i]) for i in draws]
         ext[b][f'{k}_minus_raw_ci'] = [float(np.percentile(diffs, 2.5)), float(np.percentile(diffs, 97.5))]
 
+# external benchmark with the population-weighted mean (v1.1)
+Cpw = C.copy(); Cpw['l01'] = lg(SPW['raw'])[2001].reindex(ids)
+Dpw = pd.DataFrame({k: lg(v)[2013] - lg(v)[2001] for k, v in SPW.items()})
+mp = Cpw.notna().all(axis=1) & Dpw.notna().all(axis=1)
+Cmp = Cpw.loc[mp, ['elec01', 'l01', 'lpop', 'larea']].values
+rng_pw = np.random.default_rng(SEED)
+draws_pw = [rng_pw.integers(0, mp.sum(), mp.sum()) for _ in range(2000)]
+ext_pw = {'n': int(mp.sum())}
+for b in ('d_elec', 'd_asset'):
+    y = Cpw.loc[mp, b].values
+    ext_pw[b] = {k: partial_r(y, Dpw.loc[mp, k].values, Cmp) for k in SPW}
+    diffs = [partial_r(y[i], Dpw.loc[mp, "B'"].values[i], Cmp[i]) - partial_r(y[i], Dpw.loc[mp, 'raw'].values[i], Cmp[i]) for i in draws_pw]
+    ext_pw[b]["B'_minus_raw_ci"] = [float(np.percentile(diffs, 2.5)), float(np.percentile(diffs, 97.5))]
+
 # ---- descriptive: what each era says about the dim units ------------------------------------------------------
 desc = {}
 for q in range(1, 6):
@@ -177,7 +209,10 @@ res = dict(preregistration_sha256=sha256(PRE), tests=tests, seam=seam, step_2016
            link_calibration=lc, external=ext, by_fifth=desc, jaccard=jacc, rh_era1_share_prior_link=prior_share,
            emulator=dict(passed=load('s3_emulator')['passed'], bars=load('s3_emulator')['bars']),
            operator=dict(passed=load('s4_operator')['passed'], bars=load('s4_operator')['bars']),
-           step2017=dict(c0=load('s2_step2017')['c0'], floor=load('s2_step2017')['common_floor']))
+           step2017=dict(c0=load('s2_step2017')['c0'], floor=load('s2_step2017')['common_floor']),
+           pw=dict(seam=seam_pw, step_2016_2017=step_pw, link_calibration=lc_pw, external=ext_pw,
+                   prior_share_era1=float(((P.link_pw_source == 'prior') & (P.era == 1) & P.ntl_pw_rh.notna()).sum()
+                                          / ((P.era == 1) & P.ntl_pw_rh.notna()).sum())))
 record('s6_validate', res, inputs=[PRE, OUT / 'panel' / 'ntl_reharmonized_bolivia343_panel.csv', VAL / 'preregistered_products.csv'])
 
 print('TESTS:', {k: ('PASS' if v else 'FAIL') for k, v in tests.items()})
@@ -191,6 +226,13 @@ print('link calibration:', round(lc['pooled'], 3), lc['by_task'], {q: round(v, 2
 print('external partial r:', {b: {k: (round(v, 3) if not isinstance(v, list) else [round(x, 3) for x in v]) for k, v in ext[b].items()} for b in ('d_elec', 'd_asset')}, 'n', ext['n'])
 print('by fifth:', json.dumps({q: {k: round(v, 3) for k, v in d.items()} for q, d in desc.items()}))
 print('jaccard:', {k: round(v, 3) for k, v in jacc.items()}, '| prior-only share of era-1 values', round(prior_share, 3))
+for k in SPW:
+    t = seam_pw[k]
+    print(f"PW seam {k:>4}: fifths " + ' '.join(f"{q}:{v['change']:+.2f}[{v['lo']:+.2f},{v['hi']:+.2f}]{'' if v['passed'] else 'x'}" for q, v in t['fifths'].items()) +
+          f" | gradient {t['gradient']['value']:+.2f} [{t['gradient']['lo']:+.2f},{t['gradient']['hi']:+.2f}]")
+print('PW step 2016-17:', ' '.join(f"{q}:{v['change']:+.2f}{'' if v['passed'] else 'x'}" for q, v in step_pw['fifths'].items()))
+print('PW link calibration:', round(lc_pw['pooled'], 3), lc_pw['by_task'], {q: round(v, 2) for q, v in lc_pw['by_fifth'].items()})
+print('PW external partial r:', {b: {k: (round(v, 3) if not isinstance(v, list) else [round(x, 3) for x in v]) for k, v in ext_pw[b].items()} for b in ('d_elec', 'd_asset')}, 'n', ext_pw['n'])
 
 # =================================== figures ====================================================================
 FIG.mkdir(parents=True, exist_ok=True)
@@ -292,4 +334,19 @@ ax.set_ylabel('Median log difference')
 ax.set_title('A pixel operator reproduces the seam’s own pattern:\nthe reconstruction’s allocation is not a function of VIIRS', fontsize=10, loc='left')
 grid(ax); ax.legend(frameon=False, fontsize=8, loc='upper right')
 fig.tight_layout(); fig.savefig(FIG / 'fig5_operator_by_fifth.png'); plt.close(fig)
+# fig 6 (v1.1): the seam by fifth for the population-weighted mean
+fig, ax = plt.subplots(figsize=(7.2, 4.2))
+for q in range(1, 6):
+    f = seam_pw["B'"]['fifths'][q]
+    ax.add_patch(plt.Rectangle((q - 0.32, f['lo']), 0.64, f['hi'] - f['lo'], color='#efefef', lw=0, zorder=0))
+for k, c, dx in (('raw', C1, -0.12), ("B'", C3, 0.12)):
+    ys = [seam_pw[k]['fifths'][q]['change'] for q in range(1, 6)]
+    ax.plot(np.arange(1, 6) + dx, ys, 'o', color=c, ms=8, mec='white', mew=2, zorder=3,
+            label={'raw': 'Published series (raw)', "B'": 'Reharmonized (B′)'}[k])
+ax.axhline(0, color=INK2, lw=0.8)
+ax.set_xticks(range(1, 6), ['Q1\ndimmest', 'Q2', 'Q3', 'Q4', 'Q5\nbrightest'])
+ax.set_ylabel('Median change in ln PW mean, 2011→2013')
+ax.set_title('Population-weighted mean: the seam (2011→2013) by brightness fifth\n(grey: range of ordinary two-year changes, reharmonized series)', fontsize=10, loc='left')
+grid(ax); ax.legend(frameon=False, fontsize=8, loc='upper right')
+fig.tight_layout(); fig.savefig(FIG / 'fig6_pw_seam_by_fifth.png'); plt.close(fig)
 print('figures written:', sorted(p.name for p in FIG.glob('*.png')))

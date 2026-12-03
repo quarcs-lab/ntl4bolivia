@@ -18,18 +18,22 @@ All predictions are floored like the reconstruction (values < 0.05 nW set to 0).
 Tuning: base 2007 -> 2008, 2009. Test: base 2009 -> 2010, 2011 (bars EM-1..EM-4).
 Application: base 2011 -> 2012, 2013, with h fitted on 1993-2011.
 
-Outputs: work/emulated/recon_hat_{2012,2013}.tif; outputs/validation/s3_emulator.json.
+Per-unit errors of the selected emulator (tuning, test, Amendment 1) are saved for total light and,
+from v1.1, for the population-weighted mean (Amendment 3).
+
+Outputs: work/emulated/recon_hat_{2012,2013}.tif, work/emulator_unit_errors.csv; outputs/validation/s3_emulator.json.
 """
 import itertools
 
 import numpy as np
 import pandas as pd
 
-from common import (FLOOR, WORK, Zonal, blur, dmsp_on_viirs_grid, dmsp_path, panel, pav, read, record,
+from common import (FLOOR, PW, WORK, Zonal, blur, dmsp_on_viirs_grid, dmsp_path, panel, pav, read, record,
                     viirs_path, write_cog)
 
 Z = Zonal()
 M = Z.mask
+PWop = PW()
 pan = panel()
 q11 = pan[pan.year == 2011].set_index('geo_id').ntl_pw_mean.reindex(Z.geo_id)
 Q = pd.qcut(q11.rank(method='first'), 5, labels=[1, 2, 3, 4, 5]).astype(int).values
@@ -140,9 +144,12 @@ for task, b, targets, years_h in (('tuning', 2007, (2008, 2009), range(1993, 200
                                   ('amendment1', 2010, (2011,), range(1993, 2011))):
     hh = fit_h(list(years_h), s)
     for t in targets:
-        sp, st = Z.sum(predict(kind, b, t, k, s, hh)), Z.sum(R[t])
+        pr = predict(kind, b, t, k, s, hh)
+        sp, st = Z.sum(pr), Z.sum(R[t])
+        pp, pt = PWop.mean(pr), PWop.mean(R[t])
+        lerr = lambda a, b: np.where((a > 0) & (b > 0), np.log(np.maximum(a, 1e-300)) - np.log(np.maximum(b, 1e-300)), np.nan)
         rows.append(pd.DataFrame(dict(geo_id=Z.geo_id, task=task, base=b, target=t, horizon=t - b, fifth=Q,
-                                      S_true=st, S_pred=sp, err=np.where((sp > 0) & (st > 0), np.log(np.maximum(sp, 1e-300)) - np.log(np.maximum(st, 1e-300)), np.nan))))
+                                      S_true=st, S_pred=sp, err=lerr(sp, st), PW_true=pt, PW_pred=pp, err_pw=lerr(pp, pt))))
 pd.concat(rows).to_csv(WORK / 'emulator_unit_errors.csv', index=False)
 
 # ---- application: base 2011 -> 2012, 2013 -----------------------------------------------------------

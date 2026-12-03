@@ -1,9 +1,9 @@
-"""Shared paths, constants and helpers for the reharmonization pipeline (v1.0).
+"""Shared paths, constants and helpers for the reharmonization pipeline (v1.1).
 
 Every step script (s0_... to s6_...) and the exploration scripts import this module. It defines where the inputs are, the
 fixed constants of the method, and small numerical tools: raster I/O, a Gaussian-mixture blur
 done in the Fourier domain, isotonic regression (pool-adjacent-violators), the sparse zonal
-operator, and a recorder that writes each step's results to outputs/validation/<step>.json
+operator, the population-weighted operator on WorldPop's 3" cells (v1.1), and a recorder that writes each step's results to outputs/validation/<step>.json
 together with the versions and input checksums needed to reproduce it.
 """
 from __future__ import annotations
@@ -30,6 +30,8 @@ PANEL_CSV = PANEL_DIR / 'ntl_popw_bolivia343_annual_panel_full.csv'
 BOUNDARIES = PANEL_DIR / 'ntl_popw_bolivia343_annual_boundaries.geojson'
 CENSUS = PANEL_DIR / 'bolivia343_census_benchmarks.csv'
 ASSETS = PANEL_DIR / 'bolivia343_census_assets.csv'
+WORLDPOP = ROOT / 'inputs' / 'worldpop' / 'bol_pop_2024_CN_100m_R2025A_v1.tif'   # v1.1
+CHENG_MONTHLY = ROOT / 'inputs' / 'cheng_monthly'                               # v1.1, check CM
 
 WORK = ROOT / 'work'                                       # intermediate files (git-ignored)
 OUT = ROOT / 'outputs'                                     # the published products
@@ -162,6 +164,61 @@ class Zonal:
     def count(self, cond: np.ndarray) -> np.ndarray:
         """Coverage-weighted count (pixel-equivalents) of pixels where `cond` is true."""
         return np.bincount(self.uid, weights=self.frac * cond.ravel()[self.pix], minlength=self.n)
+
+
+# --------------------------------------------------------------------------------------------
+# Population-weighted operator on WorldPop's 3" cells (built by step 1)
+# --------------------------------------------------------------------------------------------
+def build_pw(light_prof: dict, units, path: Path, strip: int = 1000) -> None:
+    """Population weights: each populated WorldPop cell goes to the unit containing its centre and
+    reads the light pixel containing its centre. Saves (unit, pixel) -> population, and each unit's
+    population. Cells with no data or no population carry no weight."""
+    from affine import Affine
+    from rasterio.features import rasterize
+    from rasterio.windows import Window
+    Tl, Wl, Hl = light_prof['transform'], light_prof['width'], light_prof['height']
+    n = len(units)
+    keys, wts = [], []
+    with rasterio.open(WORLDPOP) as s:
+        Tw, W, H, nod = s.transform, s.width, s.height, s.nodata
+        xc = Tw.c + (np.arange(W) + 0.5) * Tw.a
+        col = np.floor((xc - Tl.c) / Tl.a).astype('int64')
+        for r0 in range(0, H, strip):
+            r1 = min(H, r0 + strip)
+            pop = s.read(1, window=Window(0, r0, W, r1 - r0)).astype('float64')
+            pop[(pop == nod) | ~np.isfinite(pop) | (pop < 0)] = 0.0
+            lab = rasterize(((g, i + 1) for i, g in enumerate(units.geometry)), out_shape=(r1 - r0, W),
+                            transform=Tw * Affine.translation(0, r0), fill=0, dtype='uint16', all_touched=False)
+            yc = Tw.f + (np.arange(r0, r1) + 0.5) * Tw.e
+            row = np.floor((yc - Tl.f) / Tl.e).astype('int64')
+            m = (pop > 0) & (lab > 0)
+            rr, cc = np.nonzero(m)
+            lr, lc = row[rr], col[cc]
+            if ((lr < 0) | (lr >= Hl) | (lc < 0) | (lc >= Wl)).any():
+                raise ValueError('a populated cell falls outside the light grid')
+            keys.append((lab[m].astype('int64') - 1) * (Hl * Wl) + lr * Wl + lc)
+            wts.append(pop[m])
+    k = np.concatenate(keys); w = np.concatenate(wts)
+    uk, inv = np.unique(k, return_inverse=True)
+    wsum = np.bincount(inv, weights=w)
+    uid, pix = (uk // (Hl * Wl)).astype('int16'), (uk % (Hl * Wl)).astype('int32')
+    np.savez_compressed(path, uid=uid, pix=pix, w=wsum, pop=np.bincount(uid, weights=wsum, minlength=n),
+                        npix=np.int64(Hl * Wl), geo_id=units.geo_id.to_numpy().astype('U'))
+
+
+class PW:
+    """Population-weighted mean of a light image per unit: sum_q w_q x[p(q)] / sum_q w_q."""
+
+    def __init__(self, path: Path | None = None):
+        z = np.load(path or WORK / 'pw_weights_15s.npz', allow_pickle=False)
+        self.uid, self.pix, self.w, self.pop = z['uid'], z['pix'], z['w'], z['pop']
+        self.geo_id = z['geo_id'].astype(str)
+        self.n = len(self.geo_id)
+
+    def mean(self, a: np.ndarray) -> np.ndarray:
+        x = np.maximum(a.ravel()[self.pix], 0)
+        num = np.bincount(self.uid, weights=self.w * x, minlength=self.n)
+        return np.divide(num, self.pop, out=np.full(self.n, np.nan), where=self.pop > 0)
 
 
 # --------------------------------------------------------------------------------------------
