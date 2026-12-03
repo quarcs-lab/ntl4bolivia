@@ -1,0 +1,6 @@
+# intermediate files: rebuilt by run_all.sh (about 8 MB)
+work/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store

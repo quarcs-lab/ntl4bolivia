@@ -1,0 +1,40 @@
+variable,label,units,formula,notes
+geo_id,SDSN 2025 unit key BO-dd-pp-mm,,,As in the published panel; merge key to its boundary files.
+ine_mun_id,"INE municipal code (text, 6 digits)",,,Read as text to keep the leading zero.
+mun_name,Unit name,,,
+dept,Department,,,
+unit_type,Unit type (municipality or TIOC),,,
+year,Year,,,1992-2024.
+era,"Era: 1 = DMSP-OLS (1992-2013), 2 = VIIRS-derived (2014-2024)",,,The switch is between 2013 and 2014.
+vnl_phase,"VIIRS input phase: 0 DMSP era, 1 = 2014-2016, 2 = 2017-2024",,,The January 2017 change of the VIIRS input is removed from the rh series by the offset transfer (METHODS 4.2).
+fifth_2011,"Brightness fifth, 1 (dimmest) to 5, from the VIIRS-like panel's 2011 ntl_pw_mean",,"quintile of rank(ntl_pw_mean 2011, VIIRS-like v3.1.1)",The grouping of every test; the same as the reharmonized VIIRS-like product.
+ntl_sum_rh,"Reharmonized total light, derived (VIIRS-based) DN scale",DN x pixels,2014-2024: derived sum x adj_2017_sum; 1992-2013: DMSP sum (2009 repaired) x exp(link_ln),One scale for all 33 years. Missing where DMSP is 0 (flag_rh_missing).
+ntl_sum_rh_lo,Lower 95 % bound of ntl_sum_rh,DN x pixels,1992-2013: DMSP sum x exp(link_ln - 1.96 link_sd); 2014-2024: = ntl_sum_rh,"Uncertainty of the link only (one factor per unit, the same in every era-1 year): bounds move together across years."
+ntl_sum_rh_hi,Upper 95 % bound of ntl_sum_rh,DN x pixels,1992-2013: DMSP sum x exp(link_ln + 1.96 link_sd); 2014-2024: = ntl_sum_rh,See ntl_sum_rh_lo.
+ntl_sum_rh_ds,"Reharmonized total light, DMSP scale (twin)",DN x pixels,1992-2013: DMSP sum (2009 repaired); 2014-2024: ntl_sum_rh / exp(link_ln),The same series in era-1 units. Ratios over time are identical to ntl_sum_rh where both exist; zeros of DMSP stay zeros.
+ln_ntl_sum_rh,ln(ntl_sum_rh),log,ln(ntl_sum_rh) where > 0,
+pop_census,"Population, census-based, interpolated to 1 July",persons,,Copied from the published panel.
+ntl_pc_rh,Reharmonized total light per person,DN x pixels per person,ntl_sum_rh / pop_census,
+ntl_pw_rh,"Reharmonized population-weighted mean DN, derived scale",DN,2014-2024: derived PW x adj_2017_pw; 1992-2013: DMSP PW (2009 repaired) x exp(link_pw_ln),"WorldPop 2024 weights over all populated cells, dark cells 0. Missing where DMSP PW is 0 (flag_pw_rh_missing)."
+ntl_pw_rh_lo,Lower 95 % bound of ntl_pw_rh,DN,1992-2013: DMSP PW x exp(link_pw_ln - 1.96 link_pw_sd); 2014-2024: = ntl_pw_rh,Link uncertainty only.
+ntl_pw_rh_hi,Upper 95 % bound of ntl_pw_rh,DN,1992-2013: DMSP PW x exp(link_pw_ln + 1.96 link_pw_sd); 2014-2024: = ntl_pw_rh,
+ntl_pw_rh_ds,"Reharmonized population-weighted mean, DMSP scale (twin)",DN,1992-2013: DMSP PW; 2014-2024: ntl_pw_rh / exp(link_pw_ln),
+ln_ntl_pw_rh,ln(ntl_pw_rh),log,ln(ntl_pw_rh) where > 0,
+ntl_sum_raw,"Total light of the source rasters, recomputed (step 1)",DN x pixels,sum over pixels of DN,Reproduces the published ntl_sum (METHODS 3). Not harmonized; 2009 not repaired.
+ntl_sum_panel,"Published ntl_sum (DMSP-like v1.0), for comparison",DN x pixels,,Copied from the published panel.
+ntl_pw_raw,"Population-weighted mean of the source rasters, recomputed (step 1)",DN,WorldPop 2024 weights,Reproduces the published ntl_pw_mean. Not harmonized.
+ntl_pw_panel,"Published ntl_pw_mean (DMSP-like v1.0), for comparison",DN,,Copied from the published panel.
+adj_2009_sum,2009 top-coding repair factor on total light,ratio,repaired / raw DMSP sum in 2009; 1 otherwise,METHODS 4.1.
+adj_2009_pw,2009 top-coding repair factor on the population-weighted mean,ratio,repaired / raw PW in 2009; 1 otherwise,
+adj_2017_sum,January 2017 offset-transfer factor on total light,ratio,S_g(V - c0) / S_g(V) for 2017-2024; 1 otherwise,g the emulator trained on 2014 (METHODS 4.2).
+adj_2017_pw,January 2017 offset-transfer factor on the population-weighted mean,ratio,PW_g(V - c0) / PW_g(V) for 2017-2024; 1 otherwise,
+link_ln,"Link factor for total light, ln L (posterior mean)",log,w ln L_hat + (1 - w) x prior,"ln L_hat = ln S_hat(2013) - ln S_dmsp(2013), S_hat the emulated derived 2013; shrunk toward fifth and department means (METHODS 6)."
+link_sd,Posterior s.d. of link_ln,log,sqrt(1 / (1 / tau2 + 1 / sigma2)); prior-only: sqrt(tau2 + x Var(beta) x),"sigma2 = emulator variance + DMSP year noise, by fifth."
+link_weight,Shrinkage weight of the unit's own link estimate,0-1,tau2 / (tau2 + sigma2),0 where the link is not identified.
+link_source,"shrunk (own estimate, shrunk) or prior (not identified: DMSP or emulated 2013 total is 0)",,,
+link_pw_ln,"Link factor for the population-weighted mean, ln L_pw (posterior mean)",log,"as link_ln, with PW",
+link_pw_sd,Posterior s.d. of link_pw_ln,log,as link_sd,
+link_pw_weight,"Shrinkage weight, population-weighted link",0-1,as link_weight,
+link_pw_source,"shrunk or prior, population-weighted link",,,
+flag_rh_missing,1 = DMSP total is 0 this year: ntl_sum_rh missing,,,Below DMSP's detection; a level on the derived scale is not identified.
+flag_pw_rh_missing,1 = DMSP PW is 0 this year: ntl_pw_rh missing,,,No populated cell in a lit DMSP pixel.

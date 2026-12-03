@@ -1,0 +1,442 @@
+{
+ "meta": {
+  "step": "s3_emulator",
+  "written_utc": "2026-12-03T14:03:06Z",
+  "python": "3.14.4",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "rasterio": "1.5.2",
+  "geopandas": "1.2.1",
+  "scipy": "1.18.1",
+  "scikit_learn": "1.9.1",
+  "inputs": {
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2013.tif": "10eeb04dd60603126b18a2e512aef47d5d36ea4050b0eff9ed408032915d1214",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2014.tif": "a1ce98e449389375dad65d17d49aec40e4257cc58608156cd4adce3b9ec25243",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2015.tif": "7a921e527f2a6d314dec8efdb3709e4b400cd1ad6473e83162239e62051d5432",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2016.tif": "8adb4dea5e8430f18ccff57a03546f2a1c38caef42a5352b6aa854708b66164f",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2017.tif": "183a96355b52d148ff814fc2ea351fc3263bfea60b2dd534540163134f47a15b",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2018.tif": "f66240710cc5b7d6aa9e902f607396bc56c34c378befe6be5ea31fcf0dfdec6f",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2019.tif": "83ab8a50ea750ddb7c41a904f4fb9e337a3db36656a03230d4b3530f511c83bc",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2020.tif": "e0fe9014061084e851d163da86a053e7ab2039a8e520118bc0382a106df2d73f",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2021.tif": "978e40a324f8b305d6e03491aba5446242b4d6571ef182158f0ded08e6079952",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2022.tif": "a4613c8de29473c9de79bfe8ddfbcf3d9a6804c86ead3b74ba0ec63ad1e17be8",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2023.tif": "e56839bc1619a86b026a61193f2b28bdebb1b4541d2e183457a68b6cdb3b11cf",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2024.tif": "e11bbe563cadbd430a02253467128ee09a9ff46adaef00c8ac50200b7178b4ef",
+   "rasters/viirs-like/ntl_viirslike_bolivia_2013.tif": "11d9eaf07e2deb42e80280337473f5aa708ffcec9c19857a17a3cf31e4b23c33",
+   "rasters/viirs-like/ntl_viirslike_bolivia_2014.tif": "2618bc09e45ad724826c38d2bd8800a57672bf310f80416b1bda2e5b5a75cb81",
+   "rasters/viirs-like/ntl_viirslike_bolivia_2015.tif": "303a807bd280a97be50dec61b214d9d4ef74093299a5044a383afd4675a5e2fd",
+   "rasters/viirs-like/ntl_viirslike_bolivia_2016.tif": "62c746cd86c63109b15e3ea7b1cad5b965b71146cae62ecb27bde3c0fa566a03",
+   "rasters/viirs-like/ntl_viirslike_bolivia_2017.tif": "81b149447a6f5fdad24a9dde34a47b34e54e9981af092d9eeca323ded991e950",
+   "rasters/viirs-like/ntl_viirslike_bolivia_2018.tif": "8c84c5aa7e31bb9b4ad519b12200d564da990515603b509129bbc8b36cdb5bb9",
+   "rasters/viirs-like/ntl_viirslike_bolivia_2019.tif": "2a600770f2f2f31a9b3dfca8025d2d125887860ecf65801ade97dfaaad5a6b37",
+   "rasters/viirs-like/ntl_viirslike_bolivia_2020.tif": "8d3f6cc79f2fd8c349c5b840505989e04e777ee03e679491adc1a3f589a5f3c4",
+   "rasters/viirs-like/ntl_viirslike_bolivia_2021.tif": "95ff1a315af9570a527cc1031980e2d92f9441c8e5a75c6ceeeba98e95bc0287",
+   "rasters/viirs-like/ntl_viirslike_bolivia_2022.tif": "25e61b5561b59311e235fc06e24bb9798b80a258971d5f6e41266d21773bcdea",
+   "rasters/viirs-like/ntl_viirslike_bolivia_2023.tif": "c0760191009e0f7ba9bd2c2c746934b7d9342f2d22973c6b803d9b1f8463ee8c",
+   "rasters/viirs-like/ntl_viirslike_bolivia_2024.tif": "ba4e58af6c53c1e358944ac2e98b9eb0c120b361b132e72bdaa3202a3b1542f5",
+   "ntl-reharmonized-bolivia-adm3-viirs-like/outputs/validation/s2_step2017.json": "319bef76a492cb268fee421e0e68c6836cb134c22535921761ea28d864ba2208"
+  }
+ },
+ "results": {
+  "params": {
+   "n_estimators": 60,
+   "min_samples_leaf": 5,
+   "max_features": 0.6,
+   "random_state": 1
+  },
+  "tasks": {
+   "tuning_2015_to_2014": {
+    "S": {
+     "n": 208,
+     "median_abs": 0.08989276430670312,
+     "fifths": {
+      "1": {
+       "n": 2,
+       "median": 0.019587786858035548
+      },
+      "2": {
+       "n": 24,
+       "median": -0.003476220247757844
+      },
+      "3": {
+       "n": 49,
+       "median": 0.016391552538631338
+      },
+      "4": {
+       "n": 64,
+       "median": -0.02017643424722726
+      },
+      "5": {
+       "n": 69,
+       "median": -0.037021594210976616
+      }
+     },
+     "persistence_median_abs": 0.2078445141351022,
+     "national_rel": -0.009879913497893633,
+     "EM1": true,
+     "EM2": true,
+     "EM3": true,
+     "EM4": true
+    },
+    "PW": {
+     "n": 206,
+     "median_abs": 0.08229874779787988,
+     "fifths": {
+      "1": {
+       "n": 2,
+       "median": -0.017333523686367203
+      },
+      "2": {
+       "n": 23,
+       "median": 0.01041791784615409
+      },
+      "3": {
+       "n": 49,
+       "median": -0.02505196524084785
+      },
+      "4": {
+       "n": 63,
+       "median": -2.7430982541210014e-05
+      },
+      "5": {
+       "n": 69,
+       "median": -0.02299866999889355
+      }
+     },
+     "persistence_median_abs": 0.14028520589670546,
+     "national_rel": null,
+     "EM1": true,
+     "EM2": true,
+     "EM3": true,
+     "EM4": null
+    }
+   },
+   "test_2016_to_2015": {
+    "S": {
+     "n": 212,
+     "median_abs": 0.07581799359462638,
+     "fifths": {
+      "1": {
+       "n": 3,
+       "median": 0.7631812315693108
+      },
+      "2": {
+       "n": 24,
+       "median": 0.14637206241272138
+      },
+      "3": {
+       "n": 52,
+       "median": 0.08549876385890931
+      },
+      "4": {
+       "n": 64,
+       "median": 0.01605964977570573
+      },
+      "5": {
+       "n": 69,
+       "median": 0.010727893488132523
+      }
+     },
+     "persistence_median_abs": 0.174915614392547,
+     "national_rel": 0.03739655250643836,
+     "EM1": true,
+     "EM2": false,
+     "EM3": true,
+     "EM4": true
+    },
+    "PW": {
+     "n": 210,
+     "median_abs": 0.07643198960769743,
+     "fifths": {
+      "1": {
+       "n": 2,
+       "median": 0.18967602610859213
+      },
+      "2": {
+       "n": 24,
+       "median": 0.17782724358067215
+      },
+      "3": {
+       "n": 52,
+       "median": 0.05351765964530314
+      },
+      "4": {
+       "n": 63,
+       "median": 0.022339248435505166
+      },
+      "5": {
+       "n": 69,
+       "median": 0.012480791037335681
+      }
+     },
+     "persistence_median_abs": 0.12140688234545483,
+     "national_rel": null,
+     "EM1": true,
+     "EM2": false,
+     "EM3": true,
+     "EM4": null
+    }
+   },
+   "test_2019_to_2018": {
+    "S": {
+     "n": 245,
+     "median_abs": 0.06626719866967967,
+     "fifths": {
+      "1": {
+       "n": 8,
+       "median": 0.09925973833736285
+      },
+      "2": {
+       "n": 39,
+       "median": -0.008641102458247119
+      },
+      "3": {
+       "n": 63,
+       "median": -0.014199603276192185
+      },
+      "4": {
+       "n": 66,
+       "median": 0.0006120277190913015
+      },
+      "5": {
+       "n": 69,
+       "median": 0.002290968871976773
+      }
+     },
+     "persistence_median_abs": 0.10332199288443311,
+     "national_rel": 0.013547181382780105,
+     "EM1": true,
+     "EM2": true,
+     "EM3": true,
+     "EM4": true
+    },
+    "PW": {
+     "n": 242,
+     "median_abs": 0.054753580904347524,
+     "fifths": {
+      "1": {
+       "n": 7,
+       "median": 0.15034600049653202
+      },
+      "2": {
+       "n": 38,
+       "median": -0.026917018743656707
+      },
+      "3": {
+       "n": 62,
+       "median": -0.001451930458910962
+      },
+      "4": {
+       "n": 66,
+       "median": 0.008772964422191026
+      },
+      "5": {
+       "n": 69,
+       "median": 0.0016706130252823748
+      }
+     },
+     "persistence_median_abs": 0.05753982557639098,
+     "national_rel": null,
+     "EM1": true,
+     "EM2": true,
+     "EM3": true,
+     "EM4": null
+    }
+   },
+   "test_2024_to_2023": {
+    "S": {
+     "n": 286,
+     "median_abs": 0.07292025239890298,
+     "fifths": {
+      "1": {
+       "n": 28,
+       "median": -0.125689849059212
+      },
+      "2": {
+       "n": 54,
+       "median": -0.04914155248338514
+      },
+      "3": {
+       "n": 68,
+       "median": -0.06470009695391576
+      },
+      "4": {
+       "n": 67,
+       "median": -0.05045854416370954
+      },
+      "5": {
+       "n": 69,
+       "median": -0.0345358229878725
+      }
+     },
+     "persistence_median_abs": 0.09891919169823726,
+     "national_rel": -0.014661426170385239,
+     "EM1": true,
+     "EM2": false,
+     "EM3": true,
+     "EM4": true
+    },
+    "PW": {
+     "n": 281,
+     "median_abs": 0.06090814024214575,
+     "fifths": {
+      "1": {
+       "n": 23,
+       "median": 0.002896708545590876
+      },
+      "2": {
+       "n": 54,
+       "median": -0.028572506884743887
+      },
+      "3": {
+       "n": 68,
+       "median": -0.04203087857452841
+      },
+      "4": {
+       "n": 67,
+       "median": -0.04890419607743296
+      },
+      "5": {
+       "n": 69,
+       "median": -0.0246261127396874
+      }
+     },
+     "persistence_median_abs": 0.06890072916720791,
+     "national_rel": null,
+     "EM1": true,
+     "EM2": true,
+     "EM3": true,
+     "EM4": null
+    }
+   }
+  },
+  "bars_S": {
+   "EM1": true,
+   "EM2": false,
+   "EM3": true,
+   "EM4": true
+  },
+  "bars_PW_reported": {
+   "EM1": true,
+   "EM2": false,
+   "EM3": true
+  },
+  "sigma2_emu": {
+   "S": {
+    "groups": {
+     "1": 2,
+     "2": 2,
+     "3": 3,
+     "4": 4,
+     "5": 5
+    },
+    "by_group": {
+     "2": {
+      "members": [
+       1,
+       2
+      ],
+      "n": 26,
+      "sigma2": 0.10296733488485323
+     },
+     "3": {
+      "members": [
+       3
+      ],
+      "n": 49,
+      "sigma2": 0.06540757686795542
+     },
+     "4": {
+      "members": [
+       4
+      ],
+      "n": 64,
+      "sigma2": 0.015212865032383411
+     },
+     "5": {
+      "members": [
+       5
+      ],
+      "n": 69,
+      "sigma2": 0.004087195831097433
+     }
+    },
+    "by_fifth": {
+     "1": 0.10296733488485323,
+     "2": 0.10296733488485323,
+     "3": 0.06540757686795542,
+     "4": 0.015212865032383411,
+     "5": 0.004087195831097433
+    }
+   },
+   "PW": {
+    "groups": {
+     "1": 2,
+     "2": 2,
+     "3": 3,
+     "4": 4,
+     "5": 5
+    },
+    "by_group": {
+     "2": {
+      "members": [
+       1,
+       2
+      ],
+      "n": 25,
+      "sigma2": 0.128279876581925
+     },
+     "3": {
+      "members": [
+       3
+      ],
+      "n": 49,
+      "sigma2": 0.039838263701011
+     },
+     "4": {
+      "members": [
+       4
+      ],
+      "n": 63,
+      "sigma2": 0.016509601028199084
+     },
+     "5": {
+      "members": [
+       5
+      ],
+      "n": 69,
+      "sigma2": 0.0033070663446415596
+     }
+    },
+    "by_fifth": {
+     "1": 0.128279876581925,
+     "2": 0.128279876581925,
+     "3": 0.039838263701011,
+     "4": 0.016509601028199084,
+     "5": 0.0033070663446415596
+    }
+   }
+  },
+  "application": {
+   "train": 2014,
+   "target": 2013,
+   "national_S_hat": 194436.93617119457,
+   "national_S_dmsp": 215043.8500350155,
+   "national_rel": -0.0958265668163284,
+   "units_S_hat_pos": 231,
+   "units_dmsp_pos": 205,
+   "units_PW_hat_pos": 230,
+   "units_PW_dmsp_pos": 202
+  },
+  "offset_transfer_national_S": {
+   "2017": 0.9771614131472756,
+   "2018": 0.9764893180297259,
+   "2019": 0.9766689038709477,
+   "2020": 0.9771687893133718,
+   "2021": 0.9742213952391231,
+   "2022": 0.9748444234418284,
+   "2023": 0.9735138608471321,
+   "2024": 0.9734829406707318
+  }
+ }
+}

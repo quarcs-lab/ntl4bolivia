@@ -1,0 +1,437 @@
+{
+ "meta": {
+  "step": "s4_link",
+  "written_utc": "2026-12-03T14:03:10Z",
+  "python": "3.14.4",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "rasterio": "1.5.2",
+  "geopandas": "1.2.1",
+  "scipy": "1.18.1",
+  "scikit_learn": "1.9.1",
+  "inputs": {
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_1992.tif": "5ffab4e5bae3a0f7750d4cd7e21fda0c4f24e799eedf3d3e161f275953973a2d",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_1993.tif": "889c22bdf54b7a442bf86dd83ddb773bdd7391d67aaa877166a4eadef6638cc2",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_1994.tif": "10fea74830c79c43dd6bce9307d97357290e61d0ad4222e80dfe6c2ea352f53d",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_1995.tif": "3877a1b7a541ea3ffb9061d982b6f1e30943fcab536f8f0c65f2c84f9b2c421b",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_1996.tif": "54d32b3f977f026ee594ac5c44b8db7f543a20a00bd73afed7b4ca912bb4c7bd",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_1997.tif": "8d73fe031639659ddc62438bbe1024a683facf8a988bee8e8c352f44b7f0b86a",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_1998.tif": "68ee2fe7c6538fc94940a1dcf1db7aa46ec5853674f334eb1e34c2a59d76437a",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_1999.tif": "00e718202ef4e799bdf029ef7ad207aabb15ded931e72a6e3254ed6f38ead538",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2000.tif": "e7a0ad9d8b0988805b7b1f40e29d094263ec10facd28738bdfe3172bd69156ca",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2001.tif": "794c8da4f69f525118c002dd1e06ff49a4dc05c253c59c501b6e586e331fd42f",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2002.tif": "ebab216daa7b48207d226cb176abea1ca72722125f501d4a5b88797c28794bf4",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2003.tif": "5c78e789a89f3005237fede509660fa470ed21f8ed31e4de329bee371d4a50a9",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2004.tif": "06bababe2cbdbed72a76555fed1d1258d058c6ec44c6183264aa7b933915e260",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2005.tif": "83d5f4a0b4f763880b0fb59b87ff697cb90fae9c8e2767a1720053d37ec7ad2b",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2006.tif": "bd01f89ae2e0277b4ffcb607d4015d3f63584898318fc3fcf87e82ef5b4073f6",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2007.tif": "83ff21a338c331a360a47f2b58a171b1d9e0216c498402153d1cc35c0a994ef4",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2008.tif": "0ca389e0563565173256d264489148cdc23d6f21d5111b5001943a254d665e07",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2009.tif": "97cc342934fcc3f93abf66f942403af32ee8d7bc9d6e0e885dca36fa104d7b02",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2010.tif": "b4aa1b5e7738b229718bb6087604aa01d32301187dbda7c97fc6f9648cbad3d9",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2011.tif": "30dde41ef008bbf1abaec44362d3c56a3daa1d7e9b09fa583c855a7a87d6ccca",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2012.tif": "f02a7d68dd10a0eea50ba56e5d4d7e06da161d3daad4a9fae5352ad5fc269149",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2013.tif": "10eeb04dd60603126b18a2e512aef47d5d36ea4050b0eff9ed408032915d1214",
+   "ntl-reharmonized-bolivia-adm3-dmsp-like/work/emulated/unit_2013.csv": "7ad6cfff784873c4e880f13abe0a8f61238e00d4fb85eb0e0456e9ee30aaf83c",
+   "ntl-popweighted-bolivia-adm3-dmsp-like/dmsp-like-via-bolivia343-boundaries/ntl_popw_bolivia343_dmsplike_annual_panel_full.csv": "3f94b6bf9b8eaef6ac7ca2bee698f256ef24c1a7f518ca5e6f774e14af9a955a"
+  }
+ },
+ "results": {
+  "S": {
+   "identified": 199,
+   "identified_by_fifth": {
+    "1": 0,
+    "2": 19,
+    "3": 46,
+    "4": 65,
+    "5": 69
+   },
+   "design_groups": {
+    "1": 2,
+    "2": 2,
+    "3": 3,
+    "4": 4,
+    "5": 5
+   },
+   "sigma2_eps": {
+    "groups": {
+     "1": 2,
+     "2": 2,
+     "3": 3,
+     "4": 4,
+     "5": 5
+    },
+    "by_group": {
+     "2": {
+      "members": [
+       1,
+       2
+      ],
+      "units": 21,
+      "n": 121,
+      "sigma2": 0.27656787156963664
+     },
+     "3": {
+      "members": [
+       3
+      ],
+      "units": 50,
+      "n": 415,
+      "sigma2": 0.3122724579121769
+     },
+     "4": {
+      "members": [
+       4
+      ],
+      "units": 66,
+      "n": 823,
+      "sigma2": 0.08962832550370824
+     },
+     "5": {
+      "members": [
+       5
+      ],
+      "units": 69,
+      "n": 1079,
+      "sigma2": 0.022670305759691853
+     }
+    },
+    "by_fifth": {
+     "1": 0.27656787156963664,
+     "2": 0.27656787156963664,
+     "3": 0.3122724579121769,
+     "4": 0.08962832550370824,
+     "5": 0.022670305759691853
+    }
+   },
+   "sigma2_eps_nc": {
+    "groups": {
+     "1": 2,
+     "2": 2,
+     "3": 3,
+     "4": 4,
+     "5": 5
+    },
+    "by_group": {
+     "2": {
+      "members": [
+       1,
+       2
+      ],
+      "units": 16,
+      "n": 91,
+      "sigma2": 0.22472540323557522
+     },
+     "3": {
+      "members": [
+       3
+      ],
+      "units": 40,
+      "n": 328,
+      "sigma2": 0.3468227112681286
+     },
+     "4": {
+      "members": [
+       4
+      ],
+      "units": 60,
+      "n": 696,
+      "sigma2": 0.09786608032766934
+     },
+     "5": {
+      "members": [
+       5
+      ],
+      "units": 69,
+      "n": 941,
+      "sigma2": 0.024314635898945794
+     }
+    },
+    "by_fifth": {
+     "1": 0.22472540323557522,
+     "2": 0.22472540323557522,
+     "3": 0.3468227112681286,
+     "4": 0.09786608032766934,
+     "5": 0.024314635898945794
+    }
+   },
+   "sigma2_emu": {
+    "1": 0.10296733488485323,
+    "2": 0.10296733488485323,
+    "3": 0.06540757686795542,
+    "4": 0.015212865032383411,
+    "5": 0.004087195831097433
+   },
+   "tau2": 1.0569389035634185,
+   "beta": {
+    "const": -0.13930689833953339,
+    "G3": -0.7071106846717866,
+    "G4": -0.7518818808483866,
+    "G5": -0.6025266257973095,
+    "dept:Chuquisaca": 1.1755197667345672,
+    "dept:Cochabamba": 0.8507428428850906,
+    "dept:La Paz": 0.17559353649560056,
+    "dept:Oruro": 0.8271738340204854,
+    "dept:Pando": 0.6323755634265544,
+    "dept:Potos\u00ed": 0.3618823529470098,
+    "dept:Santa Cruz": 0.6115399337030581,
+    "dept:Tarija": 1.0303282931012114
+   },
+   "beta_se": {
+    "const": 0.4364474821270884,
+    "G3": 0.3398210216310879,
+    "G4": 0.31789171236566754,
+    "G5": 0.3173788968298374,
+    "dept:Chuquisaca": 0.4454158952678081,
+    "dept:Cochabamba": 0.37219120091822333,
+    "dept:La Paz": 0.3705050565702591,
+    "dept:Oruro": 0.42764285821405723,
+    "dept:Pando": 0.5123261581012646,
+    "dept:Potos\u00ed": 0.40033267027197744,
+    "dept:Santa Cruz": 0.35539550750846105,
+    "dept:Tarija": 0.4728629387414498
+   },
+   "raw_ln_L_by_fifth": {
+    "2": {
+     "median": 0.06463888035794252,
+     "iqr": 1.3944535300284038,
+     "n": 19
+    },
+    "3": {
+     "median": -0.033153146033277237,
+     "iqr": 0.9255308532481652,
+     "n": 46
+    },
+    "4": {
+     "median": -0.16146822326494759,
+     "iqr": 0.5367714182297068,
+     "n": 65
+    },
+    "5": {
+     "median": -0.18496300182751035,
+     "iqr": 0.24151246611988508,
+     "n": 69
+    }
+   },
+   "median_ln_L_by_fifth": {
+    "1": 0.22257545460747644,
+    "2": 0.22257545460747644,
+    "3": -0.020354593177671725,
+    "4": -0.14914133651462408,
+    "5": -0.195764868282563
+   },
+   "median_sd_by_fifth": {
+    "1": 1.091683784544271,
+    "2": 1.081850996496182,
+    "3": 0.5274953987256115,
+    "4": 0.3088367320202466,
+    "5": 0.1615451431130294
+   },
+   "median_weight_by_fifth": {
+    "1": null,
+    "2": 0.7357869495818771,
+    "3": 0.7367384294980717,
+    "4": 0.9097581452216621,
+    "5": 0.9753090427692415
+   }
+  },
+  "PW": {
+   "identified": 196,
+   "identified_by_fifth": {
+    "1": 0,
+    "2": 17,
+    "3": 46,
+    "4": 64,
+    "5": 69
+   },
+   "design_groups": {
+    "1": 2,
+    "2": 2,
+    "3": 3,
+    "4": 4,
+    "5": 5
+   },
+   "sigma2_eps": {
+    "groups": {
+     "1": 2,
+     "2": 2,
+     "3": 3,
+     "4": 4,
+     "5": 5
+    },
+    "by_group": {
+     "2": {
+      "members": [
+       1,
+       2
+      ],
+      "units": 19,
+      "n": 109,
+      "sigma2": 0.30969823541647
+     },
+     "3": {
+      "members": [
+       3
+      ],
+      "units": 49,
+      "n": 404,
+      "sigma2": 0.3012501469289159
+     },
+     "4": {
+      "members": [
+       4
+      ],
+      "units": 65,
+      "n": 822,
+      "sigma2": 0.08747627709589016
+     },
+     "5": {
+      "members": [
+       5
+      ],
+      "units": 69,
+      "n": 1079,
+      "sigma2": 0.024462220333290374
+     }
+    },
+    "by_fifth": {
+     "1": 0.30969823541647,
+     "2": 0.30969823541647,
+     "3": 0.3012501469289159,
+     "4": 0.08747627709589016,
+     "5": 0.024462220333290374
+    }
+   },
+   "sigma2_eps_nc": {
+    "groups": {
+     "1": 2,
+     "2": 2,
+     "3": 3,
+     "4": 4,
+     "5": 5
+    },
+    "by_group": {
+     "2": {
+      "members": [
+       1,
+       2
+      ],
+      "units": 12,
+      "n": 83,
+      "sigma2": 0.20313197933808755
+     },
+     "3": {
+      "members": [
+       3
+      ],
+      "units": 40,
+      "n": 318,
+      "sigma2": 0.342810188910309
+     },
+     "4": {
+      "members": [
+       4
+      ],
+      "units": 60,
+      "n": 696,
+      "sigma2": 0.0982197325500327
+     },
+     "5": {
+      "members": [
+       5
+      ],
+      "units": 69,
+      "n": 941,
+      "sigma2": 0.026671952446529035
+     }
+    },
+    "by_fifth": {
+     "1": 0.20313197933808755,
+     "2": 0.20313197933808755,
+     "3": 0.342810188910309,
+     "4": 0.0982197325500327,
+     "5": 0.026671952446529035
+    }
+   },
+   "sigma2_emu": {
+    "1": 0.128279876581925,
+    "2": 0.128279876581925,
+    "3": 0.039838263701011,
+    "4": 0.016509601028199084,
+    "5": 0.0033070663446415596
+   },
+   "tau2": 0.8647532423875121,
+   "beta": {
+    "const": -0.35475652914079275,
+    "G3": -0.49981962033348515,
+    "G4": -0.49830066243066773,
+    "G5": -0.5104969103979602,
+    "dept:Chuquisaca": 0.8820131109696948,
+    "dept:Cochabamba": 0.8033543257021815,
+    "dept:La Paz": 0.18811511060693717,
+    "dept:Oruro": 0.8563532163883449,
+    "dept:Pando": 0.7738301273582613,
+    "dept:Potos\u00ed": 0.6892608165553077,
+    "dept:Santa Cruz": 0.5804686016583401,
+    "dept:Tarija": 0.7198483412409455
+   },
+   "beta_se": {
+    "const": 0.416532740705414,
+    "G3": 0.3330059879546327,
+    "G4": 0.31626408643097603,
+    "G5": 0.3139109154638015,
+    "dept:Chuquisaca": 0.41282538448889133,
+    "dept:Cochabamba": 0.3397676872114047,
+    "dept:La Paz": 0.3383238557338541,
+    "dept:Oruro": 0.3946165393884258,
+    "dept:Pando": 0.4731311091394986,
+    "dept:Potos\u00ed": 0.3695646225051461,
+    "dept:Santa Cruz": 0.3240959442920212,
+    "dept:Tarija": 0.4310855448983988
+   },
+   "raw_ln_L_by_fifth": {
+    "2": {
+     "median": 0.04894975403511692,
+     "iqr": 0.626347297947499,
+     "n": 17
+    },
+    "3": {
+     "median": -0.05277859269012386,
+     "iqr": 0.8588592502057099,
+     "n": 46
+    },
+    "4": {
+     "median": -0.29997491527058806,
+     "iqr": 0.38174065597551615,
+     "n": 64
+    },
+    "5": {
+     "median": -0.30988882229337467,
+     "iqr": 0.17496815641156116,
+     "n": 69
+    }
+   },
+   "median_ln_L_by_fifth": {
+    "1": 0.33450428741451493,
+    "2": 0.22571207251754738,
+    "3": -0.05419903893553853,
+    "4": -0.29396581018564444,
+    "5": -0.3062732205920707
+   },
+   "median_sd_by_fifth": {
+    "1": 0.9965522354401326,
+    "2": 0.9864760899646916,
+    "3": 0.4945775973952417,
+    "4": 0.30467011904962665,
+    "5": 0.16402833171419104
+   },
+   "median_weight_by_fifth": {
+    "1": null,
+    "2": 0.6638001299931459,
+    "3": 0.717136649097828,
+    "4": 0.8926585332187543,
+    "5": 0.968886738683214
+   }
+  }
+ }
+}

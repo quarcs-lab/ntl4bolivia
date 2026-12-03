@@ -1,0 +1,81 @@
+{
+ "meta": {
+  "step": "s2_repair2009",
+  "written_utc": "2026-12-03T14:01:27Z",
+  "python": "3.14.4",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "rasterio": "1.5.2",
+  "geopandas": "1.2.1",
+  "scipy": "1.18.1",
+  "scikit_learn": "1.9.1",
+  "inputs": {
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2005.tif": "83d5f4a0b4f763880b0fb59b87ff697cb90fae9c8e2767a1720053d37ec7ad2b",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2006.tif": "bd01f89ae2e0277b4ffcb607d4015d3f63584898318fc3fcf87e82ef5b4073f6",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2007.tif": "83ff21a338c331a360a47f2b58a171b1d9e0216c498402153d1cc35c0a994ef4",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2008.tif": "0ca389e0563565173256d264489148cdc23d6f21d5111b5001943a254d665e07",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2009.tif": "97cc342934fcc3f93abf66f942403af32ee8d7bc9d6e0e885dca36fa104d7b02",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2010.tif": "b4aa1b5e7738b229718bb6087604aa01d32301187dbda7c97fc6f9648cbad3d9",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2011.tif": "30dde41ef008bbf1abaec44362d3c56a3daa1d7e9b09fa583c855a7a87d6ccca",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2012.tif": "f02a7d68dd10a0eea50ba56e5d4d7e06da161d3daad4a9fae5352ad5fc269149",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2013.tif": "10eeb04dd60603126b18a2e512aef47d5d36ea4050b0eff9ed408032915d1214"
+  }
+ },
+ "results": {
+  "rule": {
+   "lo": 45,
+   "top": 55,
+   "cap_in_mimic": 54
+  },
+  "effect_2009": {
+   "pixels_repaired": 359,
+   "pixels_raised": 351,
+   "national_raw": 108271.78001091816,
+   "national_repaired": 118402.4833120578,
+   "national_rel": 0.09356734783632503,
+   "geometric_mean_2008_2010_national": 133010.08417556062,
+   "units_changed": 9,
+   "unit_log_change": {
+    "median": 0.05185310239838684,
+    "max": 0.321251960093196
+   },
+   "pw_units_changed": 9
+  },
+  "TC1": {
+   "2006": {
+    "units_with_capped_pixel": 10,
+    "national_error_capped": -0.08155685643166166,
+    "national_error_repaired": 0.0018200186157772968,
+    "median_abs_error_capped": 0.031314907671447886,
+    "median_abs_error_repaired": 0.02433900047283678,
+    "max_abs_error_repaired": 0.10576854179321932,
+    "median_error_repaired": -0.009942750126216687,
+    "pixels_repaired": 299,
+    "passed": true
+   },
+   "2011": {
+    "units_with_capped_pixel": 13,
+    "national_error_capped": -0.17424007087906213,
+    "national_error_repaired": -0.023130390642056242,
+    "median_abs_error_capped": 0.034024636039820366,
+    "median_abs_error_repaired": 0.03336325322165451,
+    "max_abs_error_repaired": 0.17780420739486225,
+    "median_error_repaired": -0.0031417127961907436,
+    "pixels_repaired": 615,
+    "passed": true
+   },
+   "2012": {
+    "units_with_capped_pixel": 17,
+    "national_error_capped": -0.24604110509534693,
+    "national_error_repaired": -0.056184156528555684,
+    "median_abs_error_capped": 0.037930744942092594,
+    "median_abs_error_repaired": 0.04016133797860394,
+    "max_abs_error_repaired": 0.2196400340717576,
+    "median_error_repaired": -0.002027260582008835,
+    "pixels_repaired": 820,
+    "passed": true
+   }
+  },
+  "TC1_passed": true
+ }
+}

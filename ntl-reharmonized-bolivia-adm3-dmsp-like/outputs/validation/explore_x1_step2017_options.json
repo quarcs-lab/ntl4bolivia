@@ -1,0 +1,287 @@
+{
+ "meta": {
+  "step": "explore_x1_step2017_options",
+  "written_utc": "2026-12-03T14:04:37Z",
+  "python": "3.14.4",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "rasterio": "1.5.2",
+  "geopandas": "1.2.1",
+  "scipy": "1.18.1",
+  "scikit_learn": "1.9.1",
+  "inputs": {
+   "rasters/viirs-like/ntl_viirslike_bolivia_2014.tif": "2618bc09e45ad724826c38d2bd8800a57672bf310f80416b1bda2e5b5a75cb81",
+   "rasters/viirs-like/ntl_viirslike_bolivia_2015.tif": "303a807bd280a97be50dec61b214d9d4ef74093299a5044a383afd4675a5e2fd",
+   "rasters/viirs-like/ntl_viirslike_bolivia_2016.tif": "62c746cd86c63109b15e3ea7b1cad5b965b71146cae62ecb27bde3c0fa566a03",
+   "rasters/viirs-like/ntl_viirslike_bolivia_2017.tif": "81b149447a6f5fdad24a9dde34a47b34e54e9981af092d9eeca323ded991e950",
+   "rasters/viirs-like/ntl_viirslike_bolivia_2018.tif": "8c84c5aa7e31bb9b4ad519b12200d564da990515603b509129bbc8b36cdb5bb9",
+   "rasters/viirs-like/ntl_viirslike_bolivia_2019.tif": "2a600770f2f2f31a9b3dfca8025d2d125887860ecf65801ade97dfaaad5a6b37",
+   "rasters/viirs-like/ntl_viirslike_bolivia_2020.tif": "8d3f6cc79f2fd8c349c5b840505989e04e777ee03e679491adc1a3f589a5f3c4",
+   "rasters/viirs-like/ntl_viirslike_bolivia_2021.tif": "95ff1a315af9570a527cc1031980e2d92f9441c8e5a75c6ceeeba98e95bc0287",
+   "rasters/viirs-like/ntl_viirslike_bolivia_2022.tif": "25e61b5561b59311e235fc06e24bb9798b80a258971d5f6e41266d21773bcdea",
+   "rasters/viirs-like/ntl_viirslike_bolivia_2023.tif": "c0760191009e0f7ba9bd2c2c746934b7d9342f2d22973c6b803d9b1f8463ee8c",
+   "rasters/viirs-like/ntl_viirslike_bolivia_2024.tif": "ba4e58af6c53c1e358944ac2e98b9eb0c120b361b132e72bdaa3202a3b1542f5",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2014.tif": "a1ce98e449389375dad65d17d49aec40e4257cc58608156cd4adce3b9ec25243",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2015.tif": "7a921e527f2a6d314dec8efdb3709e4b400cd1ad6473e83162239e62051d5432",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2016.tif": "8adb4dea5e8430f18ccff57a03546f2a1c38caef42a5352b6aa854708b66164f",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2017.tif": "183a96355b52d148ff814fc2ea351fc3263bfea60b2dd534540163134f47a15b",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2018.tif": "f66240710cc5b7d6aa9e902f607396bc56c34c378befe6be5ea31fcf0dfdec6f",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2019.tif": "83ab8a50ea750ddb7c41a904f4fb9e337a3db36656a03230d4b3530f511c83bc",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2020.tif": "e0fe9014061084e851d163da86a053e7ab2039a8e520118bc0382a106df2d73f",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2021.tif": "978e40a324f8b305d6e03491aba5446242b4d6571ef182158f0ded08e6079952",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2022.tif": "a4613c8de29473c9de79bfe8ddfbcf3d9a6804c86ead3b74ba0ec63ad1e17be8",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2023.tif": "e56839bc1619a86b026a61193f2b28bdebb1b4541d2e183457a68b6cdb3b11cf",
+   "rasters/dmsp-like/ntl_dmsplike_bolivia_2024.tif": "e11bbe563cadbd430a02253467128ee09a9ff46adaef00c8ac50200b7178b4ef",
+   "ntl-reharmonized-bolivia-adm3-viirs-like/outputs/rasters/ntl_viirslike_vstar_bolivia_2014.tif": "4261ab89392c72e575c8db3e844c9b0f2e1f3fd98e54cebc11d8439e475d3223",
+   "ntl-reharmonized-bolivia-adm3-viirs-like/outputs/rasters/ntl_viirslike_vstar_bolivia_2015.tif": "0f14f0e33e10e51d71b66dbf0a8baa648e12b0be0dd4e095156c4a222dd62946",
+   "ntl-reharmonized-bolivia-adm3-viirs-like/outputs/rasters/ntl_viirslike_vstar_bolivia_2016.tif": "fdb4be2f110ddc9b3c4f8a7b4cf0496806be53c1c00f25377551ec119defc7ca",
+   "ntl-reharmonized-bolivia-adm3-viirs-like/outputs/rasters/ntl_viirslike_vstar_bolivia_2017.tif": "27ae5f66425f41bee4f148ffc7878dd255b5bd7fd1bc586f0c09424446de02cc",
+   "ntl-reharmonized-bolivia-adm3-viirs-like/outputs/rasters/ntl_viirslike_vstar_bolivia_2018.tif": "efd6edee5851cf55f71b66b9e43e9b8b7df42968b2d213c5ffa542a068a30718",
+   "ntl-reharmonized-bolivia-adm3-viirs-like/outputs/rasters/ntl_viirslike_vstar_bolivia_2019.tif": "9250aca8a1fbf3567b49f3ab0c8d295d74b227e48b6324a105fea5cb55bb9409",
+   "ntl-reharmonized-bolivia-adm3-viirs-like/outputs/rasters/ntl_viirslike_vstar_bolivia_2020.tif": "b69cfd632031f684fc2264404c062c367d8aa9867de9aa81243066453364a51f",
+   "ntl-reharmonized-bolivia-adm3-viirs-like/outputs/rasters/ntl_viirslike_vstar_bolivia_2021.tif": "4e351c72dd8cd4698ac87792194df72a1198f93f89f9a7abd1949f6e14b224a6",
+   "ntl-reharmonized-bolivia-adm3-viirs-like/outputs/rasters/ntl_viirslike_vstar_bolivia_2022.tif": "6bb828873f411441926a3504206952ed63745c56ad7c17c75f26c0811c8a9265",
+   "ntl-reharmonized-bolivia-adm3-viirs-like/outputs/rasters/ntl_viirslike_vstar_bolivia_2023.tif": "e68c1d3f0378a12abdfab00cb81ddf7b712d4c45f35799ea3a4bd5047076fffc",
+   "ntl-reharmonized-bolivia-adm3-viirs-like/outputs/rasters/ntl_viirslike_vstar_bolivia_2024.tif": "433b8a39596fe65e39b132bd0af92e2011ca561ef5791e9407c861f0039c17d6"
+  }
+ },
+ "results": {
+  "none": {
+   "kappa": {
+    "2": 0.3542910702065398,
+    "3": 0.38173659556177936,
+    "4": 0.12852079961099333,
+    "5": 0.06573734479799664
+   },
+   "band": 0.2329062431162569,
+   "identified": true,
+   "v1": {
+    "2": {
+     "change": 0.30066981565341133,
+     "lo": -0.03544239353695744,
+     "hi": 0.44274632691180305,
+     "passed": true
+    },
+    "3": {
+     "change": 0.3933401069328222,
+     "lo": -0.005333345975362391,
+     "hi": 0.2921076162317182,
+     "passed": false
+    },
+    "4": {
+     "change": 0.1985060457306611,
+     "lo": -0.07572204301185614,
+     "hi": 0.24667324844034155,
+     "passed": true
+    },
+    "5": {
+     "change": 0.08159972526323855,
+     "lo": -0.03853750793323041,
+     "hi": 0.14479932945434548,
+     "passed": true
+    }
+   },
+   "national_factor": {
+    "2014": 1.0,
+    "2015": 1.0,
+    "2016": 1.0,
+    "2017": 1.0,
+    "2018": 1.0,
+    "2019": 1.0,
+    "2020": 1.0,
+    "2021": 1.0,
+    "2022": 1.0,
+    "2023": 1.0,
+    "2024": 1.0
+   },
+   "median_factor_by_fifth": {
+    "2014": {
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0,
+     "5": 1.0
+    },
+    "2016": {
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0,
+     "5": 1.0
+    },
+    "2017": {
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0,
+     "5": 1.0
+    },
+    "2024": {
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0,
+     "5": 1.0
+    }
+   }
+  },
+  "vstar": {
+   "kappa": {
+    "2": 0.1935870209410833,
+    "3": 0.25989675655167294,
+    "4": 0.04380583549101886,
+    "5": 0.02509623993983272
+   },
+   "band": 0.2227080916346212,
+   "identified": true,
+   "v1": {
+    "2": {
+     "change": 0.13831501255054324,
+     "lo": -0.0790535364295698,
+     "hi": 0.5418533371908887,
+     "passed": true
+    },
+    "3": {
+     "change": 0.2533465799797696,
+     "lo": -0.03867168478671168,
+     "hi": 0.3546527240235957,
+     "passed": true
+    },
+    "4": {
+     "change": 0.11415689801847506,
+     "lo": -0.08354094609404594,
+     "hi": 0.2683538023185861,
+     "passed": true
+    },
+    "5": {
+     "change": 0.056773647009453754,
+     "lo": -0.03643832071649733,
+     "hi": 0.14561570319280648,
+     "passed": true
+    }
+   },
+   "national_factor": {
+    "2014": 0.997257184226386,
+    "2015": 0.9976126935557121,
+    "2016": 0.9970903445999341,
+    "2017": 0.9762052445335876,
+    "2018": 0.9751809238203704,
+    "2019": 0.9743019387494889,
+    "2020": 0.9769421484790487,
+    "2021": 0.9740705003062475,
+    "2022": 0.974726865419888,
+    "2023": 0.9732207232882234,
+    "2024": 0.973390489589856
+   },
+   "median_factor_by_fifth": {
+    "2014": {
+     "1": 0.8550175363781283,
+     "2": 0.8778716657100039,
+     "3": 0.8970952116737531,
+     "4": 0.9708856766632392,
+     "5": 0.9987146709647454
+    },
+    "2016": {
+     "1": 0.8835761372466163,
+     "2": 0.9204555724380931,
+     "3": 0.9203928226929365,
+     "4": 0.9641231872472917,
+     "5": 0.9974656699977748
+    },
+    "2017": {
+     "1": 0.3393598715420875,
+     "2": 0.7436032771654797,
+     "3": 0.8129090116634329,
+     "4": 0.8829992177478809,
+     "5": 0.9662557451207292
+    },
+    "2024": {
+     "1": 0.5478781730002,
+     "2": 0.7911257228805408,
+     "3": 0.8765084658841668,
+     "4": 0.8952356320102037,
+     "5": 0.9636060294584802
+    }
+   }
+  },
+  "offset": {
+   "kappa": {
+    "2": 0.17055486383613874,
+    "3": 0.18744654295639654,
+    "4": 0.040949121966347965,
+    "5": 0.02504197735382867
+   },
+   "band": 0.20213534630724866,
+   "identified": false,
+   "v1": {
+    "2": {
+     "change": 0.08517394765734387,
+     "lo": -0.07940742932481581,
+     "hi": 0.5413228622726618,
+     "passed": true
+    },
+    "3": {
+     "change": 0.18774204955820384,
+     "lo": -0.03882758046011414,
+     "hi": 0.3546527240235957,
+     "passed": true
+    },
+    "4": {
+     "change": 0.08757835191765073,
+     "lo": -0.08297299322275009,
+     "hi": 0.26839123976719126,
+     "passed": true
+    },
+    "5": {
+     "change": 0.05611537295814806,
+     "lo": -0.03648313518835611,
+     "hi": 0.1456151578566569,
+     "passed": true
+    }
+   },
+   "national_factor": {
+    "2014": 1.0,
+    "2015": 1.0,
+    "2016": 1.0,
+    "2017": 0.9772948261774118,
+    "2018": 0.9766264273371107,
+    "2019": 0.9766525889843969,
+    "2020": 0.977255180489325,
+    "2021": 0.9742230716539598,
+    "2022": 0.9747681887773618,
+    "2023": 0.9732316823621348,
+    "2024": 0.9734032924593969
+   },
+   "median_factor_by_fifth": {
+    "2014": {
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0,
+     "5": 1.0
+    },
+    "2016": {
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0,
+     "5": 1.0
+    },
+    "2017": {
+     "1": 0.4570378008537865,
+     "2": 0.7679218135338407,
+     "3": 0.8353305348235015,
+     "4": 0.9000516462434486,
+     "5": 0.966272285574548
+    },
+    "2024": {
+     "1": 0.5558809016643509,
+     "2": 0.7922293634977748,
+     "3": 0.8765084658841668,
+     "4": 0.8952356320102035,
+     "5": 0.9636060294584802
+    }
+   }
+  }
+ }
+}

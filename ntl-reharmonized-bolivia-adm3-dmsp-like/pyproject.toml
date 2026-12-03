@@ -1,0 +1,18 @@
+[project]
+name = "ntl-reharmonized-bolivia-adm3-dmsp-like"
+version = "1.0.0"
+description = "Reharmonized DMSP-like night lights for Bolivia's 343 municipalities, 1992-2024 (the 2013-2014 switch)"
+requires-python = ">=3.12"
+dependencies = [
+  "numpy>=2.0",
+  "pandas>=2.2",
+  "rasterio>=1.4",
+  "geopandas>=1.0",
+  "shapely>=2.1",
+  "pyogrio>=0.10",
+  "matplotlib>=3.9",
+  "scikit-learn>=1.5",
+]
+
+[tool.uv]
+package = false
