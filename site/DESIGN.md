@@ -1,6 +1,7 @@
 # NTL4Bolivia — design document
 
-2026-12-04 (NTL4Bolivia 1.0). This document describes the site as designed and as built, and what remains open.
+2026-12-05 (NTL4Bolivia 1.0, released in commit `7808eaa`). This document describes the site as designed and as
+built, and its known limitations.
 The site is live at https://quarcs-lab.github.io/ntl4bolivia/ (repository: https://github.com/quarcs-lab/ntl4bolivia).
 It lives with the code: change it when the design changes.
 
@@ -458,12 +459,13 @@ No on-site chat.
 
   The deploy job runs only when the repo variable `PAGES_DEPLOY == 'true'`.
 - **Every push to `main` rebuilds and redeploys the site.** A run can also be started by hand (`workflow_dispatch`).
-- **Launched 2026-12-03** (the legacy site); NTL4Bolivia 1.0 replaces it with one commit.
+- **Launched 2026-12-03** (the legacy site). NTL4Bolivia 1.0 replaced it on 2026-12-05 with one commit (`7808eaa`);
+  its run (47363195778) built in 2 min 30 s and deployed in 32 s.
 - **Licence:** everything in the repository (data, documents, code) is CC BY 4.0, the owner's choice at checkpoint 5
   (2026-12-05). `LICENSE` holds the legal code (Creative Commons' `legalcode.txt`); `mcp/` carries its own copy and
   `license = "CC-BY-4.0"`, so the wheel declares it; the kit carries `LICENSE` too.
 
-## 12. Verification (2026-12-04)
+## 12. Verification (2026-12-04 and 2026-12-05)
 
 - **Pipeline:** `verify_claims` passes for the eight datasets and the findings (89 of 89 claims); `render --check`
   is up to date.
@@ -474,9 +476,10 @@ No on-site chat.
   Markdown copies), with anchors, and none broken. A URL on the site's origin but outside the base path counts as
   broken: the first CI replica built the API with `SITE_URL` alone and dropped `/ntl4bolivia/` from 1,771 URLs;
   every script now joins `SITE_URL` (the origin) and `SITE_BASE` (the path).
-- **CI replica:** a scratch repository of exactly the files to be committed (1,663), cloned with the workflow's
+- **CI replica:** a scratch repository of exactly the files then to be committed (1,663), cloned with the workflow's
   sparse checkout (six legacy files, no `audit/`, no WorldPop), ran every step of the workflow green; its kit ZIP is
-  byte-identical to the local one.
+  byte-identical to the local one. The release tree has 1,666 entries: those, the two `LICENSE` files and the
+  `legacy/rasters` link.
 - **Narrow screens:** every page type fits a 485 px window (Chrome's narrowest), after giving the AI page's and the
   Data pages' grids a `grid-cols-1` base.
 - **AI layer:** `openapi.json` validates (openapi-spec-validator, 3.1); the 20 JSON-LD blocks parse and the
@@ -494,15 +497,20 @@ No on-site chat.
 - **The MCP server from the served wheel:** `uvx --from <site>/mcp/…whl ntl4bolivia-mcp` against the local build: 19
   tools; El Alto 2013 → 2024 in `viirs-like-original-mean` +0.55 log points (+73 %), as the AI page's example says;
   1993 → 2024 switches to `viirs-like-reharmonized-mean` with its interval.
+- **The deployed site** (2026-12-05, after the push): the pages, `llms.txt`, `llms-full.txt`, `robots.txt`, the
+  sitemap, the API, the eight panel CSVs, the kit and the wheel all return 200; old URLs give their notice pages and
+  unknown ones the 404 page. All 47 links in the live `llms.txt` resolve (two are URL templates, `{geo_id}` and
+  `{id}/{year}`); every absolute URL in the live API keeps `/ntl4bolivia/`. The MCP server installed from the live
+  wheel (`uvx --from https://quarcs-lab.github.io/ntl4bolivia/mcp/…whl`) answers from the live data: 19 tools; El
+  Alto 2013 → 2024 +0.55 log points; 1993 → 2024 in `viirs-like-reharmonized-mean` 2.42 [2.15, 2.68]; 11,319 rows
+  per dataset in SQL. GitHub detects the licence as CC-BY-4.0.
 
-## 13. Open items
+## 13. Known limitations
 
 1. **Earth Engine:** the project's assets are readable by every Earth Engine user, not anonymously; `--ee` needs an
    account.
 2. **The legacy codebook logs** (`legacy/*/…_codebook.log`) print a home folder path; they were public before 1.0
    and the archive is kept unchanged.
-3. **After the push:** check the deployed `/llms.txt`, `/api/v1/index.json`, the wheel, and install the MCP server
-   from the live URL.
 
 ## 14. Commands
 
