@@ -125,7 +125,7 @@ def blur(a: np.ndarray, sigmas: list[float], weights: list[float]) -> np.ndarray
     f2 = fy ** 2 + fx ** 2
     T = sum(wk * np.exp(-2 * np.pi ** 2 * sk ** 2 * f2) for sk, wk in zip(sigmas, weights))
     out = np.fft.irfft2(A * T, s=(H, W))[pad:pad + h, pad:pad + w]
-    out[out < 1e-9] = 0.0          # FFT round-off; a blur of non-negative light is non-negative
+    out[out < 1e-9] = 0.0          # sets FFT round-off and the Gaussian tails below 1e-9 to 0 (METHODS §5.2: this threshold defines "D~ = 0")
     return out
 
 

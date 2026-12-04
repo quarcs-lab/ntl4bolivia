@@ -34,7 +34,7 @@ KIT_MAX_BYTES = 95_000_000  # the Pages workflow refuses files over 95 MB
 
 RH = {
     "viirs_rh": dict(
-        orig="viirs", series="viirs", slug="viirs-like-reharmonized", label="VIIRS-like, reharmonized", version="1.1",
+        orig="viirs", series="viirs", slug="viirs-like-reharmonized", label="VIIRS-like, reharmonized", version="1.1.1",
         pkg="ntl-reharmonized-bolivia-adm3-viirs-like", prefix="ntl_reharmonized_bolivia343",
         seam=[2011, 2012], window=[2011, 2013], partial=[1992, 2012], units="nW/cm²/sr", grid_m=463.83,
         source="Cheng et al. (2026)", source_doi="10.5194/essd-18-3449-2026", data_doi="10.25442/hku.31321315.v2",
@@ -43,7 +43,7 @@ RH = {
         title="Reharmonized VIIRS-like nighttime lights for Bolivia's 343 municipalities, 1992-2024",
     ),
     "dmsp_rh": dict(
-        orig="dmsp", series="dmsp", slug="dmsp-like-reharmonized", label="DMSP-like, reharmonized", version="1.0",
+        orig="dmsp", series="dmsp", slug="dmsp-like-reharmonized", label="DMSP-like, reharmonized", version="1.0.1",
         pkg="ntl-reharmonized-bolivia-adm3-dmsp-like", prefix="ntl_reharmonized_dmsplike_bolivia343",
         seam=[2013, 2014], window=[2013, 2014], partial=[], units="DN", grid_m=927.66,
         source="Chiovelli et al. (2026)", source_doi="10.1093/ej/ueaf134", data_doi="10.5281/zenodo.20558766",

@@ -48,7 +48,8 @@ export default function ProfileView({ lang, p: given, pjson, measures, unitsText
   };
   // the DMSP-like reharmonized series has no value where DMSP saw no light: start at its first lit year
   const dStart = Y.find((y) => (at('dmsp_rh', 'ntl_pw_mean', y) ?? 0) > 0) ?? 2014;
-  const gV = growthIvl('viirs_rh', 'ntl_pw_mean', 1993, 2024), gD = growthIvl('dmsp_rh', 'ntl_pw_mean', dStart, 2024);
+  const dOk = dStart < 2024; // a unit first lit in 2024 has no DMSP-like growth window
+  const gV = growthIvl('viirs_rh', 'ntl_pw_mean', 1993, 2024), gD = dOk ? growthIvl('dmsp_rh', 'ntl_pw_mean', dStart, 2024) : null;
   const rangeTxt = (g: readonly [number, number] | null) => (g ? `95 %: ${signedPct(g[0], lang)} … ${signedPct(g[1], lang)}` : '');
   const type = u.t === 'municipality' ? (es ? 'Municipio' : 'Municipality') : u.t === 'tioc' ? 'TIOC' : (es ? 'Autonomía indígena' : 'Indigenous autonomy');
 
@@ -68,7 +69,7 @@ export default function ProfileView({ lang, p: given, pjson, measures, unitsText
       sub: rangeTxt(gV) || (es ? 'Brillo donde vive la gente, en una sola escala' : 'Brightness where people live, on one scale') },
     { l: `${es ? 'Crecimiento' : 'Growth'} 2013→2024`, v: signedPct(growth('viirs_rh', 'ntl_pw_mean', 2013, 2024), lang), sub: es ? 'Era VIIRS, sin el salto de 2017' : 'VIIRS era, 2017 step removed' },
     { l: `${pc[lang].name} · 2024`, v: fmt(at('viirs_rh', 'ntl_pc_census', 2024), lang), sub: unitsText.viirs.pc },
-    { l: `DMSP-like · ${es ? 'crecimiento' : 'growth'} ${dStart}→2024`, v: signedPct(growth('dmsp_rh', 'ntl_pw_mean', dStart, 2024), lang),
+    { l: `DMSP-like · ${es ? 'crecimiento' : 'growth'}${dOk ? ` ${dStart}→2024` : ''}`, v: dOk ? signedPct(growth('dmsp_rh', 'ntl_pw_mean', dStart, 2024), lang) : '—',
       sub: rangeTxt(gD) || `${fmt(at('dmsp_rh', 'ntl_pw_mean', 2024), lang)} DN ${es ? 'en' : 'in'} 2024` },
   ];
   const csv = () => {

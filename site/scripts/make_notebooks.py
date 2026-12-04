@@ -278,8 +278,9 @@ rho.round(3).loc[[1993, 2001, 2011, 2014, 2024]]
 
 1993 → 2011 (both in their first era; 1993 avoids the partial VIIRS-like 1992) and 2014 → 2024 (both
 in their second era). Growth in log points with each series' own ε, from its dictionary. Growth rates
-are unit-free, so the dashed 45° line is a fair reference; levels never are. The row of points at 0 on
-the DMSP-like axis are units that series sees as dark in both years.
+are unit-free, so the dashed 45° line is a fair reference; levels never are. Units that either series
+sees as dark in both years are left out, as on the website's Compare page: they have no growth to
+compare, and counting them as zero growth would pile them on one line and inflate or deflate ρ.
 """),
     code(f"""
 eps_v = epsilon(pd.read_csv(fetch("{V_DICT}")), "ntl_pw_mean")
@@ -287,6 +288,10 @@ eps_d = epsilon(pd.read_csv(fetch("{D_DICT}")), "ntl_pw_mean")
 
 def growth(y0, y1):
     w = m[m["year"].isin([y0, y1])].pivot(index="ine_mun_id", columns="year", values=["ntl_pw_mean_v", "ntl_pw_mean_d"])
+    dark = lambda c: (w[(c, y0)].fillna(0) == 0) & (w[(c, y1)].fillna(0) == 0)   # dark at both ends
+    keep = ~(dark("ntl_pw_mean_v") | dark("ntl_pw_mean_d"))
+    print(f"{{y0}} → {{y1}}: {{int((~keep).sum())}} units dark at both ends in either series left out")
+    w = w[keep]
     return pd.DataFrame({{
         "viirs_like": np.log((w[("ntl_pw_mean_v", y1)] + eps_v) / (w[("ntl_pw_mean_v", y0)] + eps_v)),
         "dmsp_like": np.log((w[("ntl_pw_mean_d", y1)] + eps_d) / (w[("ntl_pw_mean_d", y0)] + eps_d)),

@@ -14,7 +14,10 @@ Both light sources are global products that join two satellite eras. Their autho
 on data from around the world and check it with global, continental and selected-country data:
 
 - per pixel and per city in one year;
-- in totals over large areas.
+- in totals over large areas;
+- for the DMSP-like series, against development data, including within-unit panels in Africa and
+  Asia that span the join. These show that changes across the join track development on average,
+  not that dim and bright units of one country cross it alike.
 
 A harmonization that holds for the world need not hold for the municipalities of one country. In
 Bolivia it does not. Across the change of sensor, the dimmest municipalities jump far more than in
@@ -60,14 +63,16 @@ where people live (WorldPop R2025A).
 - **The two reharmonized packages** correct each panel's join for Bolivia, so that its two eras can
   be compared on one scale. Each has a pre-registration, every test result (passed or failed) and a one-command
   rebuild:
-  - [`ntl-reharmonized-bolivia-adm3-viirs-like/`](ntl-reharmonized-bolivia-adm3-viirs-like/) (v1.1)
+  - [`ntl-reharmonized-bolivia-adm3-viirs-like/`](ntl-reharmonized-bolivia-adm3-viirs-like/) (v1.1.1)
     links the reconstructed years to VIIRS across the 2011→2012 seam and removes the January 2017
     step, for total light and the population-weighted mean;
-  - [`ntl-reharmonized-bolivia-adm3-dmsp-like/`](ntl-reharmonized-bolivia-adm3-dmsp-like/) (v1.0)
+  - [`ntl-reharmonized-bolivia-adm3-dmsp-like/`](ntl-reharmonized-bolivia-adm3-dmsp-like/) (v1.0.1)
     links the DMSP years to the VIIRS-derived ones across the 2013→2014 switch, and repairs 2009 and
     the January 2017 step.
 
-  Start with each package's README; its METHODS.md is written to be used in a paper. The website's
+  Start with each package's README; its METHODS.md is written to be used in a paper. An independent
+  technical audit of both packages, the original panels, the website and the notebooks is in
+  [`AUDIT_2026-12.md`](AUDIT_2026-12.md), with its code in [`audit/2026-12/`](audit/2026-12/). The website's
   replication kit (`site/scripts/replication_kit/`) zips both packages with the original data they
   start from, and rebuilds and checks both with one command.
 - **`site/`** is the NTL4Bolivia website (Astro, MapLibre GL, Observable Plot). It reads the pipelines,

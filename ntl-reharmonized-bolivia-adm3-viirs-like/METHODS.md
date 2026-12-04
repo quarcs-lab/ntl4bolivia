@@ -1,10 +1,10 @@
-# Methods: reharmonizing the VIIRS-like night-light series for Bolivia's 343 municipalities, 1992–2024 (v1.1)
+# Methods: reharmonizing the VIIRS-like night-light series for Bolivia's 343 municipalities, 1992–2024 (v1.1.1)
 
 This document describes the method step by step. It is written so it can be lifted into a paper.
 Every number in it comes from a file under `outputs/validation/`. The file is named next to the
 number, and REPLICATION.md says how to rebuild it. The scripts are in `harmonize/`. The
 pre-specified tests and their amendments are in PREREGISTRATION.md. The choices made along the
-way, and why, are in DECISIONS.md (H01–H20).
+way, and why, are in DECISIONS.md (H01–H21).
 
 **Version 1.1** adds, under PREREGISTRATION Amendment 3, two things:
 
@@ -12,6 +12,11 @@ way, and why, are in DECISIONS.md (H01–H20).
 - check CM, against Cheng et al.'s own January–March 2012 reconstruction (§5.5).
 
 Every v1.0 method and number is unchanged.
+
+**Version 1.1.1** (2026-12-04) corrects the documents after an independent technical audit
+(`AUDIT_2026-12.md` at the repository root). No method, product value or pre-registered result
+changes. The corrections are listed in §12 ("Errata of v1.1.1") and marked "2026-12 audit" in the
+text.
 
 **Contents**
 
@@ -38,12 +43,14 @@ Every v1.0 method and number is unchanged.
 - **1992–2011:** a reconstruction that a neural network makes from DMSP-OLS images;
 - **2012–2024:** VIIRS observations.
 
-The two parts are calibrated to agree at the global and pixel level (§1.5). Summed over Bolivia's
+Cheng et al. join the two parts with a model trained on global 2013 data and a temporal
+calibration against VIIRS months of 2012–2013, and check their agreement per pixel and per city in
+2012 (§1.5). Summed over Bolivia's
 municipalities, though, they disagree in a way that depends on how bright a municipality is. From
 2011 to 2013:
 
 - the dimmest fifth of municipalities gains a median **+1.35 log points**;
-- the brightest fifths change by **−0.10 to +0.09**;
+- the second fifth gains +0.45, and the three brightest change by **−0.09 to +0.09**;
 - in an ordinary two-year window inside either era, the dimmest fifth changes by −0.15 to +0.67.
 
 A second, smaller break sits inside the VIIRS era, in January 2017, when the upstream VIIRS inputs
@@ -68,21 +75,27 @@ reconstruction-era value.
 **What it achieves, and what it does not.**
 
 - **Achieved:**
-  - The brightness-graded seam is gone. The 2011→2013 change of every fifth now lies inside its
-    ordinary within-era range: Q1 −0.04, Q4 +0.02, gradient −0.06 against a raw +1.45.
-  - The stated link uncertainty is close to calibrated: 85.5 % coverage of nominal 95 % intervals on
-    held-out emulator tasks, against a pre-set bar of 85 %.
-  - The 2001→2013 change of the reharmonized series agrees better with census changes in household
-    assets: partial r 0.247 against 0.146 for the raw series, 95 % CI of the difference [0.008,
-    0.200].
+  - No abnormal jump at the seam. The 2011→2013 change of every fifth lies inside its ordinary
+    within-era range: Q1 −0.04, Q4 +0.02, gradient −0.06 against a raw +1.45. This is achieved by
+    construction, not demonstrated: every range contains 0, so a link that sets each unit's change
+    to zero (persistence) passes the same tests (§8.2, corrected after the 2026-12 audit).
+  - The pre-registered calibration bar is met by the pooled held-out tasks: 85.5 % coverage of
+    nominal 95 % intervals against a bar of 85 %. At the link's own horizon (two years) coverage is
+    83.2 %, and a placebo-seam backtest of the published intervals gives about 83 % (§8.4). The
+    intervals are too narrow; §11 gives factors by fifth.
+  - The 2001→2013 change of the reharmonized series correlates more with census changes in
+    household assets: partial r 0.247 against 0.146 for the raw series, 95 % CI of the difference
+    [0.008, 0.200]. This does not survive a correction for the six comparisons made (Holm p 0.21),
+    and a series that never crosses the seam does as well (§8.5).
 - **Not achieved:**
   - The seam tests are weak by construction. Each unit's 2011→2013 change is the emulator's
     DMSP-driven prediction, and that prediction has a municipal error of about 0.17–0.20 log points.
   - The dimmest fifth still jumps in January 2017: +0.42, against an ordinary range of −0.14 to
     +0.30.
   - Within 1992–2011 the series keeps the reconstruction's own municipal dynamics. For the dimmest
-    fifth these contradict the census: the census shows electrification rising by 42 points while
-    the reconstruction's light falls.
+    fifth these contradict the census: the census shows electrification rising by 42 points, the
+    most of any fifth, while the reconstruction's light grows the least of any fifth (it falls when
+    the fifths are formed on 2011; §8.6).
   - The two pre-registered alternatives, a forward operator H and a link through H, failed their
     seam tests and are not published as products.
 
@@ -93,9 +106,11 @@ reconstruction-era value.
     reharmonized series every fifth is ordinary (+0.04 at most).
   - Its stated link uncertainty is too narrow: 80 % coverage of nominal 95 % intervals, against a
     bar of 85 % (LC-1pw fails).
-- **Check CM.** Cheng et al. publish no reconstructed 2012 or 2013. Their January–March 2012 months
-  are the only reconstruction after 2011. Against them, the emulator's 2011→2012 prediction beats
-  persistence, narrowly: median error 0.249 against 0.268, correlation 0.33.
+- **Check CM.** Cheng et al.'s released files contain no reconstructed 2012 after March and no 2013.
+  Their January–March 2012 months are the only released reconstruction after 2011. Against them,
+  the emulator's 2011→2012 prediction passes CM-1: median error 0.249 against persistence's 0.268,
+  correlation 0.33. The difference, −0.019, has a 95 % bootstrap CI of [−0.059, +0.007], so the
+  emulator cannot be told apart from persistence on this check (§8.7).
 
 ---
 
@@ -109,8 +124,8 @@ reconstruction-era value.
 - **1992–2011 (era 1):** each year is the mean of monthly images reconstructed from DMSP-OLS by the
   NightNet model. The model was trained on global DMSP–VIIRS pairs for 2013, with Landsat and
   impervious-surface inputs.
-- **2012–2024 (era 2):** each year is the mean of EOG monthly VIIRS composites, gap-filled and
-  outlier-capped.
+- **2012–2024 (era 2):** each year is the mean of EOG monthly VIIRS composites, gap-filled
+  poleward of 33° and screened by a global maximum threshold.
 - **Partial years:** 1992 and 2012 average April–December only.
 
 We use the 33 annual GeoTIFFs cropped to Bolivia's bounding box (`rasters/viirs-like/`, 2,927 ×
@@ -177,7 +192,11 @@ Cheng et al. (2026) join the two eras with global data:
   - agreement in levels in 2012, per pixel and per city, for the globe, by continent and for ten
     countries (Canada, the United States, Germany, Australia, Japan, China, South Africa, Mexico,
     Brazil and India);
-  - continuity over time, shown with global and continental monthly totals.
+  - continuity over time, shown with global and continental monthly totals;
+  - city-level agreement with radiance-calibrated DMSP in six years of 1996–2010 (R² above 0.94);
+  - relations with GDP and population by country over 1992–2024, and monthly relations with
+    economic data for Mexico and the United Kingdom across the join. (Added after the 2026-12
+    audit.)
 
 **What these checks do not ask.** None asks whether the units of one country change across the
 join as they change in ordinary years. Two kinds of evidence are compatible with a join that
@@ -186,7 +205,8 @@ depends on brightness within a country:
 - agreement in levels within one year (a pixel or city R²);
 - smooth totals over large regions, where gains in dim places and losses in bright ones cancel.
 
-**Bolivia.** Bolivia is not among the countries checked, and its municipalities do not join (§2.3,
+**Bolivia.** Bolivia is in the global and South American pixel samples, but not among the ten
+countries evaluated individually, and its municipalities do not join (§2.3,
 §8.1). From 2011 to 2013:
 
 - the national total changes by +0.179 log points, inside its range of ordinary two-year changes
@@ -413,7 +433,7 @@ are as large as the 2017 step, so no step is identified there. Pixels dark in bo
 **The problem.** VIIRS's smallest reported values rise through the era, because EOG's background
 masking tightens:
 
-- the minimum positive value is 0.05 in 2012–2016 and 0.148 in 2017;
+- the minimum positive value is 0.05 in 2012–2016 (0.055 in 2015) and 0.148 in 2017;
 - after the offset, the 0.1 % quantile of positive values rises from 0.05 (2012) to 0.175 (2023).
 
 A threshold that changes over time is itself a source of spurious change.
@@ -450,6 +470,11 @@ value.
 None does, so **no municipal correction is applied**. (H07 was revised once, before any product
 existed; see DECISIONS.)
 
+**κ and V-1 disagree for Q1** (2026-12 audit). κ, a trend break, finds no step in Q1 (−0.050), while
+V-1, a one-year change, finds Q1's 2016→2017 change (+0.42) outside its range (§4.5). A step
+followed by slower growth, or a one-year jump, can leave κ near zero, so H07's rule does not rule out
+a residual step for the dimmest units; V-1 is the more direct check.
+
 ### 4.5 Result and residual
 
 **National lit area, 2016→2017:**
@@ -474,7 +499,8 @@ existed; see DECISIONS.)
 **Raising the floor does not help** (`harmonize/explore/x1_floor.py`, `explore_x1_floor.json`):
 
 - Q1's 2016→2017 change stays above its range for every floor from 0.17 to 0.40 nW.
-- It falls inside only at F = 0.5, where Q1 keeps a median 29 % of its 2013 light.
+- It falls inside only from F = 0.5 on (0.5 and 0.6 were tried), where Q1 keeps a median 29 %
+  (22 % at 0.6) of its 2013 light.
 
 Q1's growth over the VIIRS era is in any case steep: +1.84 log points from 2013 to 2024, in line
 with rural electrification. Part of its 2017 jump may be real. The residual is reported as a
@@ -510,9 +536,19 @@ The base year is b and the target year τ. D̃ is DMSP-like on the 15″ grid, b
 **The response function h** is the isotonic conditional mean of R given D̃, pooled over the
 training years:
 
-- bins: one bin for D̃ = 0, then 100 quantile bins of D̃ > 0;
+- bins: one bin for D̃ = 0, then 100 quantile bins of D̃ > 0, with edges from the last training
+  year's D̃ (the pixel counts and means are pooled over the training years);
 - each bin's mean of R, made monotone by pool-adjacent-violators weighted by bin counts;
 - interpolated linearly in D̃.
+
+**What "D̃ = 0" means** (added after the 2026-12 audit). The blur is a Gaussian applied in the
+Fourier domain without truncation, and values below 10⁻⁹ are then set to 0 (`common.py`; the code
+comment calls this FFT round-off). The Gaussian's tails are not round-off: pixels up to about six
+σs from any DMSP light keep values between 10⁻⁹ and about 10⁻³ DN. With σs = 1, 18 % of Bolivia's
+pixels in 2013 count as D̃ > 0, against 2.1 % with a threshold of 10⁻³ DN and 2.7 % with a kernel
+truncated at 4σ. Under the package's rule 63 % of the application's quantile edges lie below
+10⁻⁷ DN (median 3·10⁻⁸), and h has its last node at 48.5 DN and is flat above it. The choice barely moves unit links but moves national figures by about
+5 % (§10, item 4).
 
 **All candidates**, like the reconstruction, set values below 0.05 nW to 0.
 
@@ -566,11 +602,12 @@ reconstruction's response to DMSP over 1993–2011.
 `harmonize/s7_cheng_monthly.py` (`s7_cheng_monthly.json`; PREREGISTRATION Amendment 3(a)).
 
 **Why a substitute.** v1.0 planned to replace the emulated 2013 with Cheng et al.'s own 2012–2013
-reconstruction (DECISIONS H06). Their release has none:
+reconstruction (DECISIONS H06). Their release has none (their paper evaluates reconstructed 2012
+values against VIIRS, but no reconstructed month after March 2012 is in the released files):
 
-- the annual reconstruction ends in 2011;
-- the monthly reconstruction runs from April 1992 to March 2012;
-- VIIRS starts in April 2012, so no month is covered by both.
+- the released annual reconstruction ends in 2011;
+- the released monthly reconstruction runs from April 1992 to March 2012;
+- VIIRS starts in April 2012, so no month is covered by both in the released files.
 
 The direct test is impossible. What can be tested is whether the emulator's 2011→2012 prediction
 points the way the reconstruction itself moved.
@@ -597,7 +634,8 @@ months.
 | Q5 (69) | +0.07 | +0.07 | 0.167 | 0.222 |
 | **all (328)** | | | **0.249** | **0.268** |
 
-- **CM-1 passes, narrowly.** The correlation of p and a is 0.33.
+- **CM-1 passes, narrowly.** The correlation of p and a is 0.33. The margin is within noise: the
+  difference −0.019 has a 95 % unit-bootstrap CI of [−0.059, +0.007] (§8.7).
 - **National:** the reconstruction's first-quarter change is +0.115; the emulator's annual
   change is +0.068.
 - **Sanity check:** across units, ln S of the January–March 2011 mean correlates 0.995 with the
@@ -608,10 +646,15 @@ months.
 - The emulator's prediction carries some information about where the reconstruction moved.
 - It is noisy at the unit level: 0.25 log points, against 0.17–0.20 on its annual test tasks
   (§5.3). Part of that is the mismatch the amendment fixed in advance: a is a first-quarter change,
-  p an annual one, and Cheng et al.'s temporal calibration applies only to the annual files.
-- In Q1–Q3 the emulator predicts no change for most units, because DMSP is dark there in both
-  years. The reconstruction's first quarter moves anyway, by +0.18 in Q3.
-- The check changes no product. It supports the link weakly and cannot validate it (fig. 7).
+  p an annual one. (Cheng et al. correct the monthly reconstructions month by month against VIIRS
+  months of 2012–2013, and calibrate only the annual files to the 2013 annual composite; corrected
+  after the 2026-12 audit, which found the earlier wording, "applies only to the annual files",
+  wrong for the month-by-month correction.)
+- The emulator predicts exactly no change for 59 % of Q1's units, 28 % of Q2's and 6 % of Q3's,
+  where DMSP is dark in both years (corrected after the 2026-12 audit: the earlier text said "most
+  units in Q1–Q3"). The reconstruction's first quarter moves anyway, by +0.18 in Q3.
+- The check changes no product. It cannot tell the emulator from persistence and cannot validate
+  the link (fig. 7).
 
 ---
 
@@ -670,7 +713,8 @@ top bins, which over-predicts there (PREREGISTRATION erratum). Out of sample it 
 
 **The fifth errors are the seam's own pattern.** In sample they are +1.13 against the raw seam's
 +1.35 for Q1. An operator that sees only VIIRS explains about 81 % of the variance of the
-reconstruction's municipal ln S, but none of its brightness-graded allocation (figure 5).
+emulated reconstruction's municipal ln S in 2013 (the target H was fitted to), but none of its
+brightness-graded allocation (figure 5).
 
 **A two-scale variant did not help.** T was conditioned on local brightness and on neighbourhood
 brightness at σ = 4–32 px (1.9–15 km). Its Q1 in-sample error stayed at +0.80 to +1.07, and its
@@ -863,6 +907,27 @@ seam tests show only that the link creates no abnormal jump. They do not show th
 accurate. The accuracy of the change is the emulator's, measured out of sample in §5.3 (median
 absolute error 0.17–0.20; fifth biases up to 0.18 in absolute value). Its uncertainty is the subject of LC-1.
 
+**The tests cannot tell B′ from persistence** (2026-12 audit). Every fifth's within-era range, and
+the gradient's, contains 0. A link S\*₂₀₁₃/R₂₀₁₁, which sets every unit's 2011→2013 change to zero,
+therefore passes B′-1 and B′-2, and so does a link with no unit information (each fifth's median
+ln L̂). Much of B′'s own change is persistence: DMSP is dark in both 2011 and 2013 in 61 of the 69
+Q1 units, where E2 predicts no change, and the emulated change is exactly 0 for 60 % of identified
+Q1 units, 30 % of Q2 and 7 % of Q3. The tests also have little power against a residual seam: a
+graded seam of 20 % of the raw one (gradient +0.26) passes both, and a single fifth fails by chance
+in 2 of 27 placebo windows, the five-fifth test in 26–30 %.
+
+**Shrinkage puts part of each unit's jump back** (2026-12 audit). A unit's B′ change is the
+emulator's prediction plus (1 − w)(ln L̂ − x′β): shrinkage returns a share 1 − w of the unit's
+deviation from its prior. The median w is 0.76 in Q1 and 0.81 in Q2, and the returned term exceeds
+0.2 log points for 56 % of identified Q1 units and 20 % of Q2's. The fifth medians barely move (−0.03
+and +0.02), so the tests are unaffected, but in the dim fifths a unit's seam change is not the
+emulator's alone (in Q1 the two correlate 0.06).
+
+**Two bounds come from the 2017 step.** The raw Q1 upper bound (+0.673) and the raw gradient's
+(+0.419) are the window 2016→2018, which crosses the January 2017 input step; without windows that
+cross it they are +0.453 and +0.242. B′'s bounds are not driven by it, except Q2's (+0.468,
+2015→2017; +0.454 without).
+
 **National seam change.** B′'s national 2011→2013 change is +0.085 log points, inside the
 within-era range [−0.038, +0.224]. It inherits the emulator's national error, which was +5.4 % and
 −5.0 % on the two held-out tasks.
@@ -879,7 +944,9 @@ within-era range [−0.038, +0.224]. It inherits the emulator's national error, 
 **What this shows:**
 
 - **Positive:** a municipality's ratio between VIIRS and its smoothed transform is stable over eight
-  years (time invariance holds within an instrument).
+  years. This concerns the operator H, a fixed transform of the same image. It says nothing about
+  whether the ratio between VIIRS and the DMSP-based reconstruction is constant over 1992–2011, the
+  assumption the link rests on (corrected after the 2026-12 audit; §10).
 - **Negative:** interval widths cannot be taken from within-window variation. This is why B′'s
   variance is taken from the emulator's out-of-sample errors instead.
 
@@ -894,9 +961,26 @@ The held-out tasks are the pre-registered test (2009 → 2011) and Amendment 1 (
 | Amendment 1 task | 87.8 % |
 | fifths Q1..Q5 | 86 %, 83 %, 86 %, 92 %, 80 % |
 
-**Reading.** The intervals are close to calibrated but somewhat narrow, more so across a satellite
-change and for the brightest fifth. A user who wants nominal 95 % coverage can widen them by about
-20 % (§11).
+The third held-out horizon of the pre-registered test, 2009 → 2010, is not part of LC-1; its
+coverage is 73.4 %.
+
+**Reading** (corrected after the 2026-12 audit). The pooled coverage passes the bar by 0.5 points,
+but the intervals are too narrow:
+
+- **At the link's horizon** (two years, the test task) coverage is 83.2 %, below the bar.
+- **The errors are heavy-tailed.** Covering 95 % of the held-out errors needs 1.96 σ_Q multiplied
+  by 1.56 overall, and by 2.08, 2.10, 1.57, 1.19 and 1.39 in Q1..Q5. A 20 % widening, the earlier
+  advice, gives about 90 %.
+- **The published intervals themselves** (the posterior s.d., narrower than σ_Q) were checked by a
+  placebo-seam backtest: the whole chain (emulator, σ_Q, shrinkage) rerun at 14 two-year origins
+  inside the reconstruction era, 1995–2009 except the tuning origin, with known true links. They
+  covered 83.5 % of the truths (Q5: 77 %).
+- **The errors are not independent across units.** Fifth-median errors change sign from task to
+  task (s.d. across tasks 0.04–0.17 by fifth), and held-out errors are spatially correlated
+  (Moran's I 0.06–0.09, p ≤ 0.05).
+
+The audit's scripts are `audit/2026-12/a1_intervals.py`, `a2_backtest_viirs.py`,
+`b2b3_link_errors.py` and `v_r1_misc.py` in the repository.
 
 ### 8.5 External benchmark (reported, no bar)
 
@@ -909,9 +993,23 @@ bridge test. n = 314. The CIs come from a paired bootstrap with 2,000 draws (see
 | Δ electricity coverage | 0.193 | 0.159 | 0.153 | 0.177 | [−0.131, +0.104] |
 | Δ household-asset index | 0.146 | 0.152 | 0.139 | **0.247** | **[+0.008, +0.200]** |
 
-**Reading.** B′ agrees better with asset change, and the CI of the difference excludes zero. It
-does no better with electrification. The benchmark's power is known to be low (published claim
-BRG-03), so this is supporting evidence, not a test.
+**Reading** (corrected after the 2026-12 audit). B′ correlates more with asset change, and this one
+CI of the difference excludes zero. It does no better with electrification. Three facts limit what
+this shows:
+
+- **Multiplicity.** Six differences are reported (A, B, B′ against raw, for two benchmarks). With a
+  Holm correction the asset difference has p = 0.21 (bootstrap p 0.035; province-cluster bootstrap
+  p 0.043, CI [+0.004, +0.203]).
+- **It is not a test of the link.** B′'s 2001→2013 change is, for most units, the emulator's
+  DMSP-driven change of the reconstruction. Series that never cross the seam do as well:
+  ln Ŝ₂₀₁₃ − ln R₂₀₀₁ (emulator only, no VIIRS) gives r = 0.236, and ln R₂₀₁₁ − ln R₂₀₀₁
+  (the reconstruction alone) 0.221. The V\* correction alone does not help (0.156).
+- **What it does show.** Removing each unit's cross-sensor jump helps: permuting the posterior links
+  within fifth × department cells never reaches B′'s r (0 of 999), and B′ stays ahead of raw with
+  department fixed effects (0.246 against 0.121).
+
+The benchmark's power is known to be low (published claim BRG-03), so this is supporting evidence,
+not a test.
 
 ### 8.6 Reported diagnostics
 
@@ -935,10 +1033,19 @@ BRG-03), so this is supporting evidence, not a test.
 | Q5 | +20 | +0.60 | +0.63 | +0.59 |
 
 **The dimmest fifth's two eras disagree.** Q1 electrified most between the 2001 and 2012 censuses,
-and it grows fastest in the VIIRS era. Yet its reconstruction-era light falls. This is consistent
+and it grows fastest in the VIIRS era. Yet its reconstruction-era light grows the least of the five
+fifths (with fifths formed on 2011, as here, it falls). This is consistent
 with DMSP's blindness to dim light (§2.2): the reconstruction does not see the electrification of
 scattered rural settlements. The link cannot repair it, because it changes levels and not
 within-era dynamics (§10).
+
+**Whether Q1's light falls depends on the grouping** (2026-12 audit). The fifths are formed on 2011,
+the end of this window, so units that are dim in 2011 partly by chance are selected into Q1. With
+fifths formed on 2001 the same reconstruction change is +0.19 for Q1, and +0.14 with the 1999–2003
+mean; with VIIRS 2014 it is −0.31. What holds under every grouping is that Q1's reconstruction-era
+change is the smallest of the five fifths, although Q1 electrified most. The raw seam itself does
+not depend on the grouping year: with fifths formed on 2010 or on the 2005–2009 mean, Q1's
+2011→2013 change is +1.36 and +1.35 and the gradient +1.49 and +1.48 (`audit/2026-12/a6_fifths_rtm.py`).
 
 ### 8.7 Tests of v1.1: the population-weighted mean and check CM
 
@@ -952,6 +1059,10 @@ PREREGISTRATION Amendment 3; same definitions and windows as for total light.
 | LC-1pw | coverage of ±1.96·σ_pw,Q on held-out tasks ≥ 0.85 | 0.801 (n = 618) | **fail** |
 | CM-1 | the emulator beats persistence on Cheng et al.'s Jan–Mar change (§5.5) | 0.249 against 0.268 (n = 328) | pass, narrowly |
 
+- **CM-1's margin is within noise** (2026-12 audit): the difference −0.019 has a 95 % unit-bootstrap
+  CI of [−0.059, +0.007]; the emulator is closer in 46.6 % of units and tied in 16.8 % (Q1–Q3 units
+  where it predicts no change). It is worse than persistence in Q1 and Q4. CM-1 passes as
+  pre-registered, but the check cannot tell the emulator from persistence.
 - **The raw PW seam:** Q1..Q5 +5.90, +1.76, +0.68, +0.45, +0.40, all outside their ranges;
   gradient +5.44.
 - **LC-1pw by task:** 79 % (test, 2009 → 2011) and 81 % (Amendment 1, 2010 → 2011).
@@ -1030,27 +1141,39 @@ The flat-to-falling era-1 path of Q1 remains, for the reason given in §8.6.
 
 1. **Time-invariant link.** One factor per unit for the whole of 1992–2011 assumes that a unit's
    ratio between VIIRS-scale and reconstruction-scale light is constant over the era. This cannot
-   be tested inside era 1, where there is no VIIRS. Within VIIRS the analogous ratio is stable over
-   eight years (§8.3). Inside the reconstruction, however, lit pixels change more between years
-   (two-year Jaccard 0.70 against VIIRS's 0.75–0.77), so the assumption weakens with distance from
-   2011.
+   be tested inside era 1, where there is no VIIRS. Synthetic back-cast SB concerns the operator H,
+   not this ratio, and is no evidence for it (§8.3; corrected after the 2026-12 audit). Inside the
+   reconstruction, lit pixels change more between years (two-year Jaccard 0.70 against VIIRS's
+   0.75–0.77), so the assumption weakens with distance from 2011. For the dimmest fifths the
+   evidence runs against it (item 5): if their light grew on the VIIRS scale before 2012 faster than
+   the reconstruction shows, B′ overstates their early era-1 levels and understates their long-run
+   growth, and the intervals do not include this.
 2. **The intervals cover the link only.** They describe the uncertainty of L. They do not cover the
    reconstruction's own year-to-year errors, which the emulator's partial fit suggests are large at
-   the municipal level (§5.3). They are close to calibrated but narrow (LC-1: 85.5 %, 83 % across a
-   satellite change).
+   the municipal level (§5.3). They are too narrow: LC-1 passes pooled (85.5 %) but covers 83.2 % at
+   the link's two-year horizon, and the published intervals covered about 83 % of known truths in a
+   placebo-seam backtest (§8.4). They also leave out errors common to a fifth and the single-year
+   noise of VIIRS 2013 (items 11–13).
 3. **Seam tests are weak by construction** (§8.2). The accuracy of each unit's cross-seam change is
    the emulator's: about 0.17–0.20 log points median absolute error, with fifth biases that change
    sign between tasks.
 4. **National level of era 1.** It depends on the choice of overlap year: a link through 2012 would
-   be lower by a median 0.18. The emulator's national errors on held-out tasks were ±5 %.
+   be lower by a median 0.18. The emulator's national errors on held-out tasks were ±5 %. It also
+   depends on a numerical detail of the blur (§5.2, corrected after the 2026-12 audit): values below
+   1e-9 are set to 0, so 18 % of Bolivia's pixels count as "D̃ > 0" through the Gaussian's tails.
+   With a zero threshold of 10⁻³ DN, or a kernel truncated at 4σ, the emulated 2013 national total
+   is 5.5 % or 4.8 % higher and the test task's national error +19 % or +18 % instead of +5 %;
+   unit links move little (fifth medians of ln L̂ by 0.02 at most).
 5. **Dim units in era 1.** The reconstruction's municipal dynamics are kept. For the dimmest fifth
-   they contradict the census: light falls while electrification rises by 42 points (§8.6).
+   they contradict the census: light grows the least of any fifth (and falls, with fifths formed on
+   2011) while electrification rises by 42 points (§8.6).
    Long-run growth of dim municipalities measured from a pre-2012 base should not be read as
    evidence about their electrification. In addition:
    - 21 of Q1's 69 units have no identified link and take the prior;
    - 17 % of Q1's era-1 unit-years are missing (R = 0).
 6. **The January 2017 residual.** Q1 and Q2 still jump in 2016→2017 (V-1). Growth windows that span
-   2016→2017 overstate the dimmest units' growth by up to about 0.1–0.2 log points.
+   2016→2017 overstate the dimmest units' growth: for Q1 by 0.11 against the largest other one-year
+   change and 0.34 against the median one, so by about 0.1–0.35 log points (Q2: 0.01–0.15).
 7. **Scope.** Only total light (and per person) is reharmonized:
    - **Lit area and lit-mean measures are not linked across the seam.** A lit pixel in the
      reconstruction and in VIIRS are different objects (§2.1).
@@ -1061,11 +1184,28 @@ The flat-to-falling era-1 path of Q1 remains, for the reason given in §8.6.
    inputs NightNet actually used. Cheng et al.'s own DMSP-based reconstruction of 2012–2013 would
    be a better overlap and would allow a direct test of the link, but their release does not
    contain it. Check CM (§5.5) uses the only reconstructed months after 2011, January–March 2012,
-   and supports the emulator only weakly.
+   and cannot tell the emulator from persistence (§8.7).
 9. **Pre-specification is internal** (§12).
 10. **The population-weighted link** (v1.1) is too confident. Its intervals cover 80 % of held-out
     errors, not 95 % (64 % in Q1). In Q1 it scales era-1 values by a median factor of about 250
     (§7.6), so their era-1 PW levels rest on the emulator and on 2013.
+11. **One τ² for all fifths** (added after the 2026-12 audit). The empirical-Bayes model uses one
+    between-unit variance for all fifths, and its residuals are heavy-tailed (excess kurtosis 7.3
+    for total light). Estimated by fifth (REML), τ² is 3.75, 0.69, 0.63, 0.14 and 0.03 for Q1..Q5,
+    against the pooled 0.81; a robust estimate by fifth gives 1.58, 0.56, 0.22, 0.08 and 0.04. So
+    the prior-only links of Q1 (21 units; 229 of the 289 era-1 values that use a prior) are stated
+    too precisely, by a factor of about 1.4 to 2 (s.d. 0.93, where fifth-specific variances give
+    about 1.3 to 2.0), and the bright fifths' links are shrunk too little (Q5 weight 0.98 instead of
+    about 0.7–0.8).
+12. **Fourteen units with no VIIRS light in 2013** (S\*₂₀₁₃ = 0; 11 in Q1) take the prior link. That
+    is informative missingness: their reharmonized 2011 value has a median of 2.74, against a median
+    of 0.26 for their 2013–2016 mean, and 8 of the 14 sit above their largest V\* of 2013–2016. They show
+    an artificial drop at the seam; `link_source` = `prior` identifies them.
+13. **The link carries the anchor year's noise.** ln L = ln S\*₂₀₁₃ − ln Ŝ₂₀₁₃ uses one VIIRS year.
+    Within fifths, a unit's posterior ln L correlates −0.50 with its V\* growth 2013→2024, fading to
+    −0.28 for 2016→2024, and +0.35 with its 2013 deviation from its own 2014–2016 mean. The stated
+    variance does not include this noise, and errors are spatially correlated (§8.4). A multi-year
+    VIIRS anchor would reduce it.
 
 ---
 
@@ -1078,23 +1218,33 @@ The flat-to-falling era-1 path of Q1 remains, for the reason given in §8.6.
 - **Uncertainty in regressions.** Because the link is one factor per unit, its uncertainty is a
   unit-level error in the era-1 level, perfectly correlated across a unit's era-1 years:
   - unit fixed effects absorb it within era 1;
-  - for a cross-seam growth rate, the relevant s.e. is `link_sd`.
-- **Wider intervals.** For conservative inference, widen the intervals by about 20 % (LC-1), or
-  report results with and without units whose `link_source` is `prior`.
+  - for a cross-seam growth rate, the relevant s.e. is at least `link_sd`; see the next two items.
+- **Wider intervals** (corrected after the 2026-12 audit; the earlier advice of about 20 % was too
+  little). For about 95 % coverage multiply the half-width of ln L's interval (1.96 `link_sd`) by
+  roughly 2.1 in Q1–Q2, 1.6 in Q3, 1.2 in Q4 and 1.4 in Q5 (total light; the factors that cover 95 %
+  of held-out emulator errors, §8.4). Prior links in Q1 need about twice their stated s.d. (§10,
+  item 11). Report results with and without units whose `link_source` is `prior`.
+- **Aggregates and redraws.** Link errors are not independent: a part is common to a fifth (s.d.
+  about 0.04–0.17 across tasks) and they are spatially correlated. Redrawing each unit's link
+  independently understates the uncertainty of any sum or average; add a common draw per fifth, or
+  report the sum of unit bounds as a conservative envelope.
 - **Windows to avoid:**
   - windows starting or ending in a partial year (`partial_year` = 1);
   - for the dimmest fifths, windows spanning 2016→2017.
 - **Robustness check.** Report growth of dim municipalities from a pre-2012 base next to the census
   electrification change. The reconstruction is blind to much of it (§10, item 5).
-- **Missing values.** Do not fill them with zeros: they mean "below the reconstruction's
-  detection".
+- **Missing values.** Do not fill them with zeros in logs or unit-level models: they mean "below the
+  reconstruction's detection". (National and departmental totals count them as zero, the
+  reconstruction's own value. On the VIIRS scale their light is unknown, but these units hold at
+  most 0.06 % of the 2013 VIIRS light, so totals are barely affected.)
 - **Reconstruction units.** For work in the reconstruction's scale, for example to compare with
   other DMSP-based studies, use `ntl_sum_rh_rs`.
 - **Lit-based measures.** For lit share or lit mean, use the published panel within one era, or
   `lit_share_v` / `ntl_mean_lit_v` within 2012–2024.
 - **The population-weighted mean (v1.1):**
   - use `ntl_pw_rh`, with its own link columns (`link_pw_*`);
-  - widen its intervals: they cover about 80 % of held-out errors, not 95 % (LC-1pw);
+  - widen its intervals: they cover about 80 % of held-out errors, not 95 % (LC-1pw); covering 95 %
+    needs about 2.1 times the half-width overall, 2.7 in Q1 and 5.6 in Q2;
   - for dim municipalities, prefer total light for comparisons that reach back before 2012. In Q1
     their era-1 PW levels are scaled by a median factor of about 250.
 
@@ -1114,7 +1264,9 @@ The flat-to-falling era-1 path of Q1 remains, for the reason given in §8.6.
 4. **Step 3 failed** its bars, leading to Amendment 1, a within-satellite check reported next to
    the original test.
 5. **Step 4 failed OP-3,** leading to Amendment 2, the link through the emulated 2013 (B′), with
-   its own calibration test LC-1. Its weakness was stated before step 6 ran.
+   its own calibration test LC-1. Its weakness was stated before step 6 ran. LC-1's bar and its
+   variance estimator were set after step 3 had reported the held-out tasks' median errors (0.200
+   and 0.167), though not their coverage; LC-1 passes by 0.5 points.
 6. **The pre-registered products** A and B were still built and tested, and their failures are
    reported.
 
@@ -1144,6 +1296,47 @@ One figure label was corrected after the first run (fig. 6's title named the wro
 
 In a paper it should be described as a pre-specified analysis plan with documented amendments, not
 as a registered report.
+
+**Errata of v1.1.1 (2026-12-04).** An independent technical audit (`AUDIT_2026-12.md`; scripts in
+`audit/2026-12/`) reran every step and recomputed the main results in separate code. Every product
+value and every pre-registered result was reproduced; none changes. PREREGISTRATION.md is not
+edited, because step 6 records its SHA-256; its wording is corrected here instead. Corrected
+statements:
+
+1. **"The seam is gone"** (Summary): the seam tests are passed by construction, and persistence
+   passes them too (§8.2). They have little power against a residual graded seam.
+2. **"Close to calibrated" and "widen by about 20 %"** (Summary, §8.4, §10, §11): LC-1 passes
+   pooled, but the intervals are too narrow, with heavy tails; factors by fifth replace the 20 %
+   (§8.4, §11). A placebo-seam backtest of the published intervals gives about 83 % coverage.
+3. **The external benchmark** (Summary, §8.5): the asset-index gain does not survive a
+   multiple-comparison correction, and series that never cross the seam do as well.
+4. **SB-1 and time invariance** (§8.3, §10 item 1): SB concerns the operator H and is no evidence
+   for a constant VIIRS-to-reconstruction ratio.
+5. **CM-1** (Summary, §5.5, §8.7, §10 item 8): passes as pre-registered, but the difference from
+   persistence is within noise.
+6. **Q1's era-1 fall** (Summary, §8.6, §10 item 5): whether Q1's light falls depends on the
+   grouping year (−0.21 with fifths formed on 2011, +0.19 on 2001); that it grows the least of the
+   five fifths does not.
+7. **The 2017 windows** (§8.2): two raw bounds are set by a window that crosses the 2017 step.
+8. **Cheng et al.'s release** (Summary, §1, §5.5): "publish no reconstructed 2012 or 2013" →
+   their released files contain none; their monthly files are corrected month by month against
+   VIIRS months of 2012–2013, not only the annual files.
+9. **The blur's zero threshold** (§5.2, §10 item 4; `common.py` comment): values below 10⁻⁹, not
+   round-off, define "D̃ = 0"; national figures depend on it by about 5 %.
+10. **New limitations** (§10 items 11–13): one τ² for all fifths; the 14 units with no VIIRS light in
+    2013; the anchor year's noise and correlated errors. New guidance in §11 on aggregates.
+11. **Numbers:** the minimum positive value in 2015 is 0.055 (§4.3); the floor grid passes from 0.5
+    on, at 0.5 and 0.6 (§4.5); bin edges come from the last training year (§5.2); the 2017 residual
+    is 0.1–0.35 log points for Q1 (§10 item 6); LC-1's horizon-1 task covers 73.4 % (§8.4).
+12. **Shrinkage and the seam change** (§8.2): a unit's B′ change is the emulator's prediction plus a
+    share 1 − w of its deviation from the prior; in Q1 the two correlate 0.06.
+13. **Smaller items:** the Summary's raw seam of the brighter fifths is −0.09 to +0.09 for Q3–Q5
+    and +0.45 for Q2 (it read "the brightest fifths −0.10 to +0.09"); §4.4, κ and V-1 disagree for
+    Q1; §6's 81 % is against the emulated reconstruction; §5.5's "most units in
+    Q1–Q3" holds for Q1 only; §10 item 12, the 14 units' medians; §12, LC-1's bar was set after the
+    held-out tasks' median errors were known; step 6 reports the pre-registered "share of B's
+    prior-only values" for B′ instead; B's own share is not reported.
+14. **DECISIONS H04, H13, H18** corrected in place; H21 records the audit.
 
 ---
 

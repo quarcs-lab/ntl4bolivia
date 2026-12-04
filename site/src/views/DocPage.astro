@@ -29,7 +29,7 @@ const target = (d: DSlug) => {
 };
 const NAME: Record<DSlug, string> = { 'viirs-like': 'VIIRS-like', 'dmsp-like': 'DMSP-like', 'viirs-like-reharmonized': 'VIIRS-like', 'dmsp-like-reharmonized': 'DMSP-like' };
 const VERSION: Record<DSlug, string> = {
-  'viirs-like-reharmonized': es ? 'VIIRS-like rearmonizado v1.1' : 'VIIRS-like reharmonized v1.1', 'dmsp-like-reharmonized': es ? 'DMSP-like rearmonizado v1.0' : 'DMSP-like reharmonized v1.0',
+  'viirs-like-reharmonized': es ? 'VIIRS-like rearmonizado v1.1.1' : 'VIIRS-like reharmonized v1.1.1', 'dmsp-like-reharmonized': es ? 'DMSP-like rearmonizado v1.0.1' : 'DMSP-like reharmonized v1.0.1',
   'viirs-like': es ? 'VIIRS-like original v3.1.1' : 'VIIRS-like original v3.1.1', 'dmsp-like': es ? 'DMSP-like original v1.0' : 'DMSP-like original v1.0' };
 const pick = (s: 'viirs-like' | 'dmsp-like', r: boolean) => (r ? `${s}-reharmonized` : s) as DSlug;
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);

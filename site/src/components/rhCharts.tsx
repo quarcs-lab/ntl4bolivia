@@ -40,7 +40,7 @@ export function seamByFifth(o: { s: RHSummary; m: 'sum' | 'pw'; ds: DS; lang: La
   });
 }
 
-/** Bolivia's total light: the published panel (dashed, broken at the seam) and the reharmonized one with its 95 % band. */
+/** Bolivia's total light: the published panel (dashed, broken at the seam) and the reharmonized one with the sum of its units' 95 % bounds (an envelope). */
 export function nationalBoth(o: { s: RHSummary; ds: DS; lang: Lang; width: number; height?: number; eraLabels: [string, string]; units: string }) {
   const es = o.lang === 'es';
   return trajectory({ ds: o.ds, lang: o.lang, years: YEARS, log: false, width: o.width, height: o.height ?? 260, unit: o.units, eraLabels: o.eraLabels, stepLabel: '',

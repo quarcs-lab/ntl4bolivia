@@ -1,4 +1,4 @@
-# Reharmonized VIIRS-like night lights for Bolivia's 343 municipalities, 1992–2024 (v1.1)
+# Reharmonized VIIRS-like night lights for Bolivia's 343 municipalities, 1992–2024 (v1.1.1)
 
 This is a municipal panel of night light for Bolivia, built so that the years 1992–2011 and
 2012–2024 can be compared on one scale. It starts from the same source as the published panel
@@ -9,7 +9,8 @@ two breaks that make that series hard to use for long-run municipal comparisons:
 - **The 2011→2012 seam.** The source changes there, from a reconstruction made from DMSP-OLS to
   VIIRS observations. At the seam:
   - the dimmest fifth of municipalities jumps a median +1.35 log points (2011→2013);
-  - the brighter fifths change by −0.10 to +0.09.
+  - the second fifth +0.45;
+  - the three brightest fifths change by −0.09 to +0.09.
 - **The January 2017 step.** The VIIRS inputs change upstream. The dimmest fifth then rises +0.56
   in one year, against at most +0.25 in its other one-year changes.
 
@@ -29,32 +30,43 @@ two breaks that make that series hard to use for long-run municipal comparisons:
 
 | | result |
 |---|---|
-| **Seam by fifth** (pre-specified test B-1) | **passes:** 2011→2013 changes −0.04 … +0.10, all inside ordinary two-year ranges. Weak by construction (see below). |
+| **Seam by fifth** (pre-specified test B-1) | **passes:** 2011→2013 changes −0.04 … +0.10, all inside ordinary two-year ranges. Weak by construction: a link that sets every change to zero passes too (see below). |
 | **Seam gradient** Q1 − Q4 (B-2) | **passes:** −0.06, against +1.45 in the published series |
-| **Link uncertainty calibrated** (LC-1, bar 85 %) | **passes, narrowly:** 85.5 % coverage of nominal 95 % intervals on held-out tasks (83 % across a satellite change) |
-| **Agreement with census asset change**, 2001→2013 | **improved:** partial r 0.247 against 0.146; 95 % CI of the difference [0.008, 0.200] |
+| **Link uncertainty** (LC-1, bar 85 %) | **passes, narrowly, pooled:** 85.5 % coverage of nominal 95 % intervals on held-out tasks; 83 % at the link's two-year horizon and in a backtest of the published intervals. Too narrow: widen them (METHODS §11) |
+| **Agreement with census asset change**, 2001→2013 | **higher, not significant after correction:** partial r 0.247 against 0.146; 95 % CI of the difference [0.008, 0.200], Holm p 0.21; series that never cross the seam do as well |
 | **Agreement with census electrification change** | **unchanged:** 0.177 against 0.193 |
 | **2017 step, dimmest two fifths** (V-1) | **fails:** Q1 +0.42 against an ordinary range of −0.14 … +0.30; Q2 +0.25 against −0.13 … +0.24 |
 | **The emulator's own accuracy** (EM-1, EM-2, EM-4) | **fails:** median municipal error 0.17–0.20 log points, carried into the intervals |
 | **Pre-registered alternatives A and B** (forward operator) | **fail** the seam tests; built and reported, not published as products |
 | **v1.1: population-weighted mean,** seam (B-1pw, B-2pw) | **passes:** every fifth +0.04 or less, against +5.90 (Q1) in the published series. Weak by construction |
 | **v1.1: its link uncertainty** (LC-1pw, bar 85 %) | **fails:** 80 % coverage (64 % in Q1); widen its intervals |
-| **v1.1: check against Cheng et al.'s own Jan–Mar 2012** (CM-1) | **passes, narrowly:** the emulator's median error 0.249 against persistence's 0.268; r = 0.33 |
+| **v1.1: check against Cheng et al.'s own Jan–Mar 2012** (CM-1) | **passes, within noise:** the emulator's median error 0.249 against persistence's 0.268 (95 % CI of the difference −0.059 … +0.007); r = 0.33 |
 
 **Read before use:**
 
 1. **The seam tests are weak by construction.** Each municipality's 2011→2013 change is the
-   emulator's DMSP-driven prediction, accurate to about 0.2 log points.
+   emulator's DMSP-driven prediction, accurate to about 0.2 log points, plus, in the dim fifths,
+   part of the unit's own raw jump that shrinkage returns. Where DMSP is dark in both years, the
+   prediction is no change, so every range test is passed by construction; a link that sets every
+   change to zero passes too.
 2. **Era-1 growth is the reconstruction's own.** Within 1992–2011 each municipality's growth is
    exactly the published reconstruction's. For the dimmest fifth that growth contradicts the census:
-   light falls while electrification rises 42 points.
+   light grows the least of any fifth while electrification rises 42 points, the most. With fifths
+   formed on 2011 the light falls; formed on 2001 it rises a little (+0.19), so whether it falls
+   depends on the grouping year (METHODS §8.6).
 3. **Scope.** Total light (and per person) and, since v1.1, the population-weighted mean are
    reharmonized. Lit area and lit mean are not.
 4. **The population-weighted mean of dim units before 2012** rests almost entirely on the link. In
    the dimmest fifth the link multiplies the reconstruction's value by a median of about 250, and
    its intervals are too narrow (LC-1pw).
+5. **The intervals are too narrow, and their errors are shared** (2026-12 audit). To cover 95 % of
+   held-out errors, the half-width of the link's interval must be multiplied by about 2.1 in the two
+   dimmest fifths, 1.6 in Q3, 1.2 in Q4 and 1.4 in Q5. The errors are partly common to a fifth and
+   spatially correlated, so sums of unit bounds, not independent redraws, bound an aggregate. The
+   link also carries the noise of its single anchor year, VIIRS 2013.
 
-METHODS.md §10–11 gives the limitations and guidance in full.
+METHODS.md §10–11 gives the limitations and guidance in full. v1.1.1 corrects the documents after
+an independent audit (`../AUDIT_2026-12.md`); no value changes.
 
 ## Files
 
@@ -70,7 +82,7 @@ METHODS.md §10–11 gives the limitations and guidance in full.
 | `outputs/SHA256SUMS` | checksums of every output |
 | `METHODS.md` | the method, step by step, written to be used in a paper |
 | `PREREGISTRATION.md` | the tests and bars fixed before steps 3–6, three amendments, one erratum |
-| `DECISIONS.md` | every judgement call (H01–H20), with reasons and rejected alternatives |
+| `DECISIONS.md` | every judgement call (H01–H21), with reasons and rejected alternatives |
 | `REPLICATION.md` | environment, commands, run time, inputs and outputs |
 | `CHANGELOG.md` | what was done, in order |
 | `harmonize/` | the code: `common.py`, steps `s0`–`s7`, `explore/` |

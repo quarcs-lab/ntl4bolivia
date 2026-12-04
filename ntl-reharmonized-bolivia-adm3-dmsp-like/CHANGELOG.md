@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.0.1 (2026-12-04): documents corrected after the 2026-12 audit
+
+No method, product value, test or pre-registered result changes; outputs and SHA256SUMS are
+unchanged. An independent technical audit (`AUDIT_2026-12.md`; `audit/2026-12/`) reran the
+pipeline (every output reproduced) and recomputed the main results in separate code. Corrected:
+
+1. **README:** the status table and "Read before use": "calibrated" → the bars pass pooled, with
+   the dim fifths' shortfall; shrinkage and the B-1s failure; the 2009 cause; growth of sums under
+   the two anchors; seven extreme links; the pre-registration's timing.
+2. **METHODS:** Summary, §1.1, §1.3, §1.5, §2.3, §3, §4.1, §4.2, §5.1, §5.5, §6.1–§6.3, §7, §8.2,
+   §8.4, §9.1, §10 (items 2, 4, 10; new 12–13), §11, §12 (new "Errata of v1.0.1").
+3. **DECISIONS:** M01, M05 and M09 corrected; new M15.
+
 ## v1.0 (2026-12-03): first version, not yet released
 
 This is the order in which the work was done, all on 2026-12-03. METHODS §12 explains why the order

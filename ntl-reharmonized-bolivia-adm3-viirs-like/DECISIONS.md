@@ -72,7 +72,12 @@ revision).**
 - **Why:**
   - It is the definition of the published seam claims (SEAM-02, SEAM-04), so the old and new results
     are comparable.
-  - It is measured before the VIIRS era, so its noise is independent of the years being tested.
+  - It is measured before the VIIRS era. (Corrected after the 2026-12 audit: the earlier wording
+    said its noise is therefore independent of the years being tested. It is not: 2011 is the first
+    year of the seam window and the last of the 2001→2011 window, so units dim in 2011 partly by
+    chance are selected into Q1. The audit measured the effect: fifths formed on 2010 or the
+    2005–2009 mean give the same raw seam (Q1 +1.36, +1.35), but Q1's reconstruction change
+    2001→2011 depends on the grouping; METHODS §8.6.)
 - **Ties:** broken by order (`rank(method='first')`).
 
 **H05: Pixels dark in both 2013 and 2015 (B < 0.05) are not used to estimate c0.**
@@ -163,8 +168,11 @@ operator is not adopted.**
     from similar units.
   - Department dummies capture regional patterns of the reconstruction. The link is lowest in Beni.
 - **Uncertainty not included:**
-  - **β.** The posterior variance of identified units does not include the uncertainty of β, which
-    is small next to σ²_Q: s.e. of the fifth effects about 0.20, against σ_Q of 0.11–0.51.
+  - **β.** The posterior variance of identified units does not include the uncertainty of β. Its
+    effect is small because identified units put little weight on the prior: it would raise their
+    s.d. by 0.2 % at the median and 1.5 % at most (2026-12 audit). (The earlier reason, that the
+    s.e. of the fifth effects, about 0.20, is small next to σ_Q of 0.11–0.51, was wrong for the
+    bright fifths.) Prior-only units do include it.
   - **Time variation.** The intervals do not include variation of the link over time (METHODS §10,
     item 1).
 
@@ -216,7 +224,9 @@ measures.**
 
 - **Decision:** compare the emulator's 2011→2012 prediction with the reconstruction's own change
   from January–March 2011 to January–March 2012. Bar CM-1: the emulator beats persistence. No bar
-  on the size of the error (PREREGISTRATION Amendment 3(a); METHODS §5.5).
+  on the size of the error (PREREGISTRATION Amendment 3(a); METHODS §5.5). The bar has no margin
+  for sampling noise; the 2026-12 audit's bootstrap CI of the difference, [−0.059, +0.007],
+  includes 0 (METHODS §8.7).
 - **Why:**
   - The release has no reconstructed 2012 or 2013 year, and no month that VIIRS also covers.
   - January–March 2012 is the only reconstruction after 2011.
@@ -227,7 +237,10 @@ measures.**
   - **using January–March 2012 as the link's overlap:** three months of a year that VIIRS covers
     only from April are not an overlap.
   - **a bar on the error's size:** a first-quarter change and an annual one differ by construction,
-    and only the annual files carry Cheng et al.'s temporal calibration.
+    and only the annual files are calibrated to the 2013 annual composite. (Corrected after the
+    2026-12 audit: the earlier wording said only the annual files carry Cheng et al.'s temporal
+    calibration, but their monthly files are corrected month by month against VIIRS months of
+    2012–2013.)
 - **Evidence:** `s7_cheng_monthly.json`; `inputs/cheng_monthly/fetch_log.json`.
 
 **H19: The population-weighted mean gets its own link, built like total light's.**
@@ -259,3 +272,25 @@ measures.**
   - The two zips are 5.2 GB; the six members are 1.6 GB compressed.
 - **Rejected:** an Earth Engine export of WorldPop; downloading the full zips.
 - **Evidence:** `inputs/README.md`; `s1_inputs_and_weights.json`.
+
+## Added in v1.1.1
+
+**H21: Correct the documents after the 2026-12 audit; change no method, value or pre-registered
+result.**
+
+- **Decision:** the statements that the audit found wrong or overstated are corrected in README,
+  METHODS (listed in §12, "Errata of v1.1.1"), DECISIONS (H04, H13, H18) and `inputs/README.md`.
+  The products, the tests and their bars are unchanged.
+- **Why:**
+  - The audit reproduced every output (`AUDIT_2026-12.md`). What it found concerns what the results
+    mean: the intervals' calibration, the power of the seam tests, the benchmark, and the wording
+    about Cheng et al.'s release.
+  - Changing the shrinkage model (τ² by fifth), the anchor (a multi-year VIIRS mean) or the blur's
+    zero threshold would change pre-registered methods. They are recorded as recommendations for a
+    future version with its own amendment, with their measured effects (METHODS §5.2, §10).
+- **Rejected:**
+  - **editing PREREGISTRATION.md:** step 6 records its SHA-256; its wording is corrected in METHODS
+    §12 instead, as for the earlier erratum;
+  - **widening the published interval columns:** the factors are estimated on four held-out tasks
+    and would become a new, untested method; §11 gives them as guidance.
+- **Evidence:** `AUDIT_2026-12.md`; `audit/2026-12/results/*.json`.

@@ -103,7 +103,7 @@ export function Hub({ lang, kind }: { lang: Lang; kind: 'learn' | 'docs' }) {
       <p class="mt-3 text-ink-2 max-w-[75ch]">{kind === 'learn'
         ? (es ? 'Para estudiantes, docentes y cualquiera que quiera entender qué miden las luces nocturnas.' : 'For students, teachers and anyone who wants to understand what night lights measure.')
         : (es ? 'La documentación completa de ambas series, generada desde los paquetes. Las tarjetas abren la serie VIIRS-like; cambie de serie y de edición en el menú lateral.' : 'The full documentation of both series, rendered from the packages. The cards open the VIIRS-like series; switch series and edition in the side menu.')}</p>
-      {kind === 'docs' && <h2 class="mt-8 text-[20px] font-semibold">{es ? 'Los paneles rearmonizados' : 'The reharmonized panels'} <span class="text-ink-3 font-normal text-[14px]">· VIIRS-like v1.1 · DMSP-like v1.0</span></h2>}
+      {kind === 'docs' && <h2 class="mt-8 text-[20px] font-semibold">{es ? 'Los paneles rearmonizados' : 'The reharmonized panels'} <span class="text-ink-3 font-normal text-[14px]">· VIIRS-like v1.1.1 · DMSP-like v1.0.1</span></h2>}
       <div class={`${kind === 'docs' ? 'mt-4' : 'mt-8'} grid gap-4 sm:grid-cols-2 lg:grid-cols-3`}>
         {cards.map(([h, title, p, tag]) => (
           <a href={h} class="card p-5 hover:border-white/25 group">

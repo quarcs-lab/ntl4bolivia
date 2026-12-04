@@ -366,10 +366,10 @@ export default function HomeView({ lang }: { lang: Lang }) {
       href: link('explore', lang), cta: es ? 'Abrir el mapa' : 'Open the map' },
   ];
   const series = [
-    { ds: 'viirs_rh' as const, name: 'VIIRS-like', v: 'v1.1', orig: 'v3.1.1', src: 'Cheng et al. (2026)', unit: es ? 'radiancia, nW/cm²/sr (escala VIIRS)' : 'radiance, nW/cm²/sr (VIIRS scale)', grid: '~464 m', vars: 40,
+    { ds: 'viirs_rh' as const, name: 'VIIRS-like', v: 'v1.1.1', orig: 'v3.1.1', src: 'Cheng et al. (2026)', unit: es ? 'radiancia, nW/cm²/sr (escala VIIRS)' : 'radiance, nW/cm²/sr (VIIRS scale)', grid: '~464 m', vars: 40,
       seam: es ? '2011 → 2012, enlazada' : '2011 → 2012, linked', slug: 'viirs-like-reharmonized',
       best: es ? 'Niveles y crecimiento en la escala VIIRS, de 1992 a 2024. Antes de 2012 cada municipio lleva un intervalo del 95 %.' : 'Levels and growth on the VIIRS scale, 1992 to 2024. Before 2012 each municipality carries a 95 % interval.' },
-    { ds: 'dmsp_rh' as const, name: 'DMSP-like', v: 'v1.0', orig: 'v1.0', src: 'Chiovelli et al. (2026)', unit: es ? 'números digitales (escala derivada de VIIRS)' : 'digital numbers (VIIRS-derived scale)', grid: '~928 m', vars: 39,
+    { ds: 'dmsp_rh' as const, name: 'DMSP-like', v: 'v1.0.1', orig: 'v1.0', src: 'Chiovelli et al. (2026)', unit: es ? 'números digitales (escala derivada de VIIRS)' : 'digital numbers (VIIRS-derived scale)', grid: '~928 m', vars: 39,
       seam: es ? '2013 → 2014, enlazada' : '2013 → 2014, linked', slug: 'dmsp-like-reharmonized',
       best: es ? 'Crecimiento de largo plazo en la escala derivada de VIIRS, con 2009 reparado. Sin valor donde DMSP no vio luz.' : 'Long-run growth on the VIIRS-derived scale, with 2009 repaired. No value where DMSP saw no light.' },
   ];

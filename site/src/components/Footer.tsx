@@ -10,8 +10,8 @@ export default function Footer({ lang }: { lang: Lang }) {
         <div class="md:col-span-2">
           <div class="font-semibold text-ink text-[15px]">NTL<span class="text-sand">4</span>Bolivia</div>
           <p class="mt-2 max-w-[52ch]">{s.tagline}. {lang === 'es'
-            ? 'Paneles rearmonizados VIIRS-like v1.1 y DMSP-like v1.0, construidos sobre los paneles originales VIIRS-like v3.1.1 (Cheng et al. 2026) y DMSP-like v1.0 (Chiovelli et al. 2026).'
-            : 'Reharmonized panels VIIRS-like v1.1 and DMSP-like v1.0, built on the original panels VIIRS-like v3.1.1 (Cheng et al. 2026) and DMSP-like v1.0 (Chiovelli et al. 2026).'}</p>
+            ? 'Paneles rearmonizados VIIRS-like v1.1.1 y DMSP-like v1.0.1, construidos sobre los paneles originales VIIRS-like v3.1.1 (Cheng et al. 2026) y DMSP-like v1.0 (Chiovelli et al. 2026).'
+            : 'Reharmonized panels VIIRS-like v1.1.1 and DMSP-like v1.0.1, built on the original panels VIIRS-like v3.1.1 (Cheng et al. 2026) and DMSP-like v1.0 (Chiovelli et al. 2026).'}</p>
           <p class="mt-2 text-ink-3">{lang === 'es'
             ? 'Las luces nocturnas aproximan la actividad humana; no son el PIB ni la pobreza.'
             : 'Night lights are a proxy for human activity; they are not GDP or poverty.'}</p>

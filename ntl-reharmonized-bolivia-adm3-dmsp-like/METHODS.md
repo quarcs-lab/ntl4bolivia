@@ -1,4 +1,4 @@
-# Methods: reharmonizing the DMSP-like night-light series for Bolivia's 343 municipalities, 1992–2024 (v1.0)
+# Methods: reharmonizing the DMSP-like night-light series for Bolivia's 343 municipalities, 1992–2024 (v1.0.1)
 
 This document describes the method step by step, so it can be lifted into a paper.
 
@@ -6,7 +6,8 @@ This document describes the method step by step, so it can be lifted into a pape
   says how to rebuild every file.
 - **Code:** the scripts are in `harmonize/`.
 - **Tests:** the pre-specified tests are in PREREGISTRATION.md.
-- **Choices:** the choices made along the way, and why, are in DECISIONS.md (M01–M14).
+- **Choices:** the choices made along the way, and why, are in DECISIONS.md (M01–M15). Version 1.0.1 (2026-12-04) corrects
+  the documents after an independent audit; no value changes (§12, "Errata of v1.0.1").
 
 The method follows the reharmonized VIIRS-like product (`../ntl-reharmonized-bolivia-adm3-viirs-like/`,
 "the VIIRS-like product" below): a correction inside each era, then one link per municipality
@@ -48,11 +49,14 @@ municipality is. From 2013 to 2014, total light changes by a median of:
 
 No municipality of the dimmest fifth is lit by DMSP in 2013. The national total barely moves
 (+0.003), which hides the gradient. The model that joins the two parts is trained and tested on
-pixels worldwide; the municipalities of one country are not among its checks (§1.5).
+pixels worldwide and validated against development data, including within-unit panels that span
+the switch in Africa and Asia. None of its checks asks whether one country's units change across the
+switch as they do in ordinary years (§1.5).
 
 There are two more breaks:
 
-- **2009:** the source's top-coding correction is missing, so no 2009 pixel exceeds DN 54;
+- **2009:** the top-coded light is missing: no 2009 pixel exceeds DN 54, for a reason the source
+  does not document (§2.3);
 - **January 2017:** the derived era's VIIRS input changes.
 
 **What we do.**
@@ -78,11 +82,16 @@ There are two more breaks:
 - **Achieved:**
   - The switch gradient (second fifth minus brightest) falls from +0.97 to +0.23, inside its
     within-era range. Every fifth's 2013→2014 change lies inside its within-era range (B-1, B-2,
-    B-3 pass).
+    B-3 pass). These tests are weak by construction, and most of the remaining gradient, and the
+    B-1s failure below, come from the shrinkage step, not the emulator (§8.2; 2026-12 audit).
   - The January 2017 step is no longer identified: every fifth's 2016→2017 change is ordinary.
-  - The 2009 repair passes its pre-registered check on three mimicked years.
-  - The stated link uncertainty is calibrated: 91 % coverage (emulator part) and 94 % (DMSP noise
-    part) of nominal 95 % intervals, against a bar of 85 %.
+  - The 2009 repair passes its pre-registered check on three mimicked years. The check has little
+    power: leaving 2009 unrepaired also passes it in 2006 (§4.1).
+  - Both parts of the stated link uncertainty pass their pre-registered bar, pooled: 91 % coverage
+    (emulator part) and 94 % (DMSP noise part) of nominal 95 % intervals, against a bar of 85 %.
+    They are not calibrated in the dim fifths (79 % and 73 %), their errors are heavy-tailed and
+    shared within fifths, and they were checked inside the derived era, not across the switch
+    (§8.4; corrected after the 2026-12 audit, which found "calibrated" too strong).
 - **Not achieved:**
   - Against the derived era's own one-year changes, the third fifth's switch change (+0.36) is
     still just above the range (+0.35): the strict test B-1s fails.
@@ -105,12 +114,19 @@ Zenodo release (doi:10.5281/zenodo.20558766), on a 30″ grid (about 928 m).
 
 - **1992–2013:** Li et al. (2020)'s harmonized DMSP-OLS, corrected by Chiovelli et al. for blooming
   and for top coding. Raw DMSP saturates at DN 63. Pixels with DN ≥ 55 are replaced by draws from a
-  truncated Pareto distribution, placed by the radiance-calibrated DMSP composites. Those composites
-  do not exist for 2009.
+  truncated Pareto distribution, ranked by the radiance-calibrated DMSP composite of the nearest
+  year (Chiovelli et al. 2026, §1.1.2). In Bolivia's 2009 file no pixel exceeds DN 54, so the
+  top-coded light that other years carry is missing; an uncorrected year would still reach DN 63.
+  The source does not document why (corrected after the 2026-12 audit; the earlier text said the
+  composites do not exist for 2009, but the correction uses the nearest year's).
 - **2014–2024:** EOG's VNL v2 annual VIIRS composites mapped to DN by extremely randomized trees.
   Chiovelli et al. trained the trees on 2013, the one full year both sensors observe. The VIIRS
   input's configuration changes between the training year (`vcmcfg`, 2013) and the years the model
-  is applied to (`vcmslcfg`, from 2014; the published package's METHODS §2.1).
+  is applied to (`vcmslcfg`, from 2014; the published package's METHODS §2.1). Over Bolivia the
+  change does nothing: the 2026-12 audit compared the two configurations' monthly composites in
+  Earth Engine and found them identical over Bolivia (they differ at high latitudes, where the
+  stray-light correction applies), and VNL v2's 2013→2014 change by fifth differs from a
+  single-configuration change by −0.008 to +0.020 log points.
 
 The values are digital numbers: a relative brightness scale with no physical unit (the published
 package's QUALITY L09).
@@ -128,9 +144,11 @@ this product's raw series.
 The emulator (§5) learns the derived era's VIIRS→DN model. Its VIIRS input is the VIIRS era
 (2012–2024) of the VIIRS-like series of Cheng et al. (2026), averaged from its 15″ grid onto the
 30″ grid. That series takes EOG's monthly composites and averages them to years. The derived DN
-were computed from EOG's VNL v2 annual composites, a related but different product. So the
-emulator approximates Chiovelli et al.'s model; it does not reproduce it. The repository holds no
-VNL v2 annual composites.
+were computed from EOG's VNL v2 annual composites, a related but different product: their
+`average_masked` band removes fires, gas flares, background and outliers, which EOG's monthly
+composites do not. So the emulator approximates Chiovelli et al.'s model; it does not reproduce it.
+The repository holds no VNL v2 annual composites. Whether the masking difference drives some
+extreme links (several sit in fire- or flare-prone units) has not been tested (2026-12 audit).
 
 ### 1.4 Notation
 
@@ -160,11 +178,14 @@ Chiovelli et al. (2026) join the two eras with global data:
 - **Out-of-sample test:** trained on 2012 and applied to 2013, on the global set of pixels and on
   Africa:
   - RMSE 1.50 DN, against 3.27 and 1.57 for two earlier methods;
-  - 95 % of lit pixels predicted lit.
+  - 95 % of lit pixels predicted lit (recall), but only 53 % of the pixels predicted lit are lit
+    (precision): the model lights many pixels that DMSP leaves dark.
 - **Validation:**
   - against local development: household surveys in 34 African countries, and census and village
-    data in Mozambique, Indonesia and India;
-  - against national GDP, across countries.
+    data in Mozambique, Indonesia and India. Several are within-unit panels that span the switch
+    (survey grid cells with cell fixed effects, Mozambique's admin-4 units in 1997, 2007 and 2017,
+    Indonesian villages 1996–2018);
+  - against GDP, across countries and within countries over time.
 
 **What these checks do not ask.** None asks whether the units of one country change across the
 2013→2014 switch as they change in ordinary years. The sub-national validations are in Africa and
@@ -172,7 +193,10 @@ Asia. Two kinds of evidence are compatible with a switch that depends on brightn
 country:
 
 - pixel agreement within one year;
-- relations to development or GDP estimated across many places.
+- relations to development or GDP estimated across many places, including within-unit panels: they
+  show that changes across the switch track development on average, not that the change at the
+  switch is the same for dim and bright units of one country. (Corrected after the 2026-12 audit:
+  the earlier text omitted the within-unit panels.)
 
 **Bolivia.** Across the switch (§2.2, §8.1), total light changes by a median of:
 
@@ -230,8 +254,11 @@ Median change of ln X by fifth (units with X > 0 at both ends; n in brackets):
 
 ### 2.3 The 2009 gap
 
-The source's top-coding correction needs the radiance-calibrated composites, which do not exist for
-2009 (the published package's QUALITY L04).
+The 2009 file carries no top-coding correction: no pixel exceeds DN 54 (the published package's
+QUALITY L04). The source does not say why. Its correction ranks the pixels to replace by the
+radiance-calibrated composite of the nearest year, so the absence of a 2009 composite does not
+explain it, and an uncorrected year would still reach the sensor's DN 63 (corrected after the
+2026-12 audit).
 
 - **Pixels:** no 2009 pixel reaches DN 55; the 2009 maximum is 54. Other years have 190 (2008) to
   600 (2013) pixels at DN ≥ 55, holding 15–40 % of the light.
@@ -306,7 +333,7 @@ Dark cells count as zero, as in the published panel.
 
 | statistic | national gap | median unit gap | 95th percentile | zero/positive agreement |
 |---|---|---|---|---|
-| `ntl_sum` | ≤ 0.002 % | 0.01 % | 0.48 % | 99.87 % |
+| `ntl_sum` | ≤ 0.002 % | 0.01 % | 0.47 % | 99.87 % |
 | `ntl_pw_mean` | — | 0.02 % | 0.85 % | 99.89 % |
 | lit pixel count | — | 0.01 % | 0.31 % | — |
 | population | +0.003 % (12,326,898 against 12,326,589) | — | — | — |
@@ -350,9 +377,15 @@ TC-1 passes on all three years (`s2_repair2009.json`). The repair restores the n
 does not improve the median unit error, which is small before and after: the capped light sits in
 a few bright units.
 
+**TC-1 has little power** (2026-12 audit). Leaving the year unrepaired also passes both bars in 2006
+(national −8.2 %, median 0.031), and passes the unit bar in all three years. In 2012 the repair
+raises the median error slightly (0.038 → 0.040).
+
 **Effect on 2009.** 359 pixels are repaired (351 raised). National 2009 total light rises 9.4 %,
 from 108,272 to 118,402 (municipal sums). Nine units change, by a median of +0.052 log points and
-at most +0.321. The repaired 2009 lies between 2008 (116,369) and 2010 (152,031).
+at most +0.321. The repaired 2009 lies between 2008 (116,369) and 2010 (152,031), still 0.116 log
+points below their log-linear interpolation (133,010). Part of the 2008→2010 rise may be real, so
+the remaining gap is not necessarily an artifact.
 
 ### 4.2 The January 2017 offset transfer
 
@@ -385,6 +418,12 @@ Alternatives (DECISIONS M04, exploration x1):
 
 The offset-only transfer is the smallest change that removes the step.
 
+**At the unit level the factor can be large** (2026-12 audit). Its 5 % quantile over 2017–2024 is
+0.12; 110 units have a factor below 0.5 in some year; 4 era-2 unit-years with positive derived
+light become 0. It is a ratio of two emulator outputs near the detection threshold and carries no
+uncertainty (§10, item 7). V-1d and κ for S informed the choice among the alternatives (x1), so
+they are not independent tests of it; κ for PW is.
+
 ---
 
 ## 5. The emulator of the derived era
@@ -399,7 +438,9 @@ The offset-only transfer is the smallest change that removes the step.
 - the share of pixels with V > 0.4 in k × k windows, k ∈ {7, 15}.
 
 The neighbourhood features let g reproduce what Chiovelli et al.'s model does: spread dim VIIRS
-light into DMSP-like blooming and saturate bright cores.
+light into DMSP-like blooming, and give bright cores their top-coding-corrected values (derived DN
+are not capped at 63: in Bolivia 793 pixels exceed 63 in 2014, up to DN 321). (Corrected after the
+2026-12 audit: the earlier text said "saturate".)
 
 **Model:** extremely randomized trees (scikit-learn `ExtraTreesRegressor`, 60 trees,
 `min_samples_leaf` 5, `max_features` 0.6, `random_state` 1). It is trained on every Bolivian pixel
@@ -469,19 +510,27 @@ The emulated image is `work/emulated/derived_hat_2013.tif`.
 input, their model reproduces DMSP 2013 on average over its training pixels. The emulator instead
 learns the mapping as applied in 2014, and finds that 2013's VIIRS would give 0.10 log points less
 light than DMSP 2013 (−9.6 %). That matches VIIRS's own national growth from 2013 to 2014, +0.095 log
-points in the VIIRS-like series (ln 70,574 − ln 64,187). The published derived 2014, by contrast, is
-only 0.2 % above DMSP 2013.
+points in the VIIRS-like series (its published panel: 256,920 to 282,461; corrected after the
+2026-12 audit, which could not reproduce the earlier figures, 64,187 and 70,574, though their log
+change agrees). The published derived 2014, by contrast, is only 0.2 % above DMSP 2013.
 
-The two facts fit together only if the mapping as applied from 2014 differs from the one fitted in
-2013. One candidate is the change of the VIIRS input's configuration (§1.1); the published package's
-QUALITY L02 lists it as one of two candidate mechanisms of the switch. The national level of era 1
-therefore depends on which year's mapping defines "the derived scale".
+One explanation is that the mapping as applied from 2014 differs from the one fitted in 2013.
+Another fits the same facts: a global model trained on 2013 may under-predict Bolivia by about 10 %
+on its own training year, which the 2013 DMSP values would not show. Neither the −9.6 % nor the
+2013→2014 growth has a stated uncertainty (the emulator's national errors on its test tasks range
+from −1.5 % to +3.7 %). The change of the VIIRS input's configuration (§1.1), one of the two
+candidate mechanisms in the published package's QUALITY L02, is ruled out over Bolivia. (Corrected
+after the 2026-12 audit: the earlier text said the two facts fit together "only if" the mapping
+changed.) The national level of era 1 therefore depends on which year's mapping defines "the
+derived scale".
 
 - **Our convention:** the derived scale is the scale of the 2014–2024 values, which is what users of
   the derived era have (DECISIONS M01).
 - **The alternative:** the DMSP-scale twin (`_ds`).
 - **What does not depend on the choice:** the two anchors differ by one factor per unit, so every
-  growth rate is the same under both.
+  unit's growth rate is the same under both. Growth of a sum is not: the anchors weight units
+  differently. National growth 2014→2024 is +0.489 log points on the derived scale and +0.588 on
+  the DMSP scale; 1992→2024 +2.313 and +2.399 (corrected after the 2026-12 audit).
 
 ---
 
@@ -493,8 +542,9 @@ For each unit, separately for S and PW (step 4, `s4_link.py`):
 
   ln L̂[i] = ln X̂[i,2013] − ln D-X[i,2013],
 
-identified where both are positive. D-X is the published statistic of DMSP 2013, which needs no
-repair.
+identified where both are positive. D-X is DMSP 2013's statistic, recomputed here from the source
+raster (§3), which needs no repair. (Corrected after the 2026-12 audit: the earlier text, and
+PREREGISTRATION, said "published"; two units differ in zero status from the published panel.)
 
 **Identified links:**
 
@@ -526,7 +576,7 @@ scaled up a little. The spread within a fifth is wide, and it is the reason for 
 |---|---|---|---|---|
 | σ_ε, S (units, residuals) | 0.526 (21, 121) | 0.559 (50, 415) | 0.299 (66, 823) | 0.151 (69, 1079) |
 | σ_ε, PW | 0.557 | 0.549 | 0.296 | 0.156 |
-| σ_i, S = √(σ²_emu + σ²_ε) | 0.62 | 0.62 | 0.32 | 0.16 |
+| σ_i, S = √(σ²_emu + σ²_ε) | 0.62 | 0.61 | 0.32 | 0.16 |
 
 In dim fifths, DMSP's noise is the larger part of the link's error.
 
@@ -574,6 +624,15 @@ through DMSP's blooming over different terrain and settlement patterns. The data
 The sd of a prior link is large because τ² is large: unit links differ a lot even within a fifth
 and department.
 
+**Seven links drive τ²** (added after the 2026-12 audit). Seven of the 199 identified S links rest
+on a 2013 total below 1 DN·px (emulated or DMSP). Their median |ln L̂| is 4.17, against 0.27 for
+the rest; the five largest squared residuals hold 58 % of the sum that sets τ². Without the seven,
+τ² is 0.26 instead of 1.06, the fifth effects −0.36, −0.64, −0.61 instead of −0.71, −0.75, −0.60,
+and the department effects +0.28 to +0.68 instead of +0.18 to +1.18. So the prior links, and their
+s.d. of about 1.1, are set largely by these seven units; 11 units have a posterior |ln L| above 2.
+The pre-registered model is kept; a minimum light for identification, or a heavy-tailed model,
+would be a new method (§10, item 12).
+
 ---
 
 ## 7. The reharmonized series
@@ -582,7 +641,7 @@ Step 5 (`s5_products.py`) builds the panel. For X ∈ {S, PW}:
 
 | years | value (derived scale) | 95 % interval | DMSP-scale twin (`_ds`) |
 |---|---|---|---|
-| 2014–2016 | X (published) | = value | X / L[i] |
+| 2014–2016 | X (recomputed, §3) | = value | X / L[i] |
 | 2017–2024 | X^c (offset transfer, §4.2) | = value | X^c / L[i] |
 | 1992–2013 | X^r · L[i] | X^r · exp(ln L ± 1.96 sd) | X^r |
 
@@ -598,7 +657,9 @@ Step 5 (`s5_products.py`) builds the panel. For X ∈ {S, PW}:
   `pop_census`).
 
 The units dark in DMSP 2013 hold only 0.02 % of 2014's derived light, so the national sums of era 1
-leave out little light near the switch.
+leave out little light near the switch. Further back they leave out more: the 247 units missing in
+1992 hold 4.5 % of 2014's derived light (182 units in 2001, 1.4 %), so early national sums on the
+derived scale are a few per cent low, and growth from them a little high (2026-12 audit).
 
 ### What the link changes and what it does not
 
@@ -653,10 +714,16 @@ For S, the ranges are:
   are below their minimums of −0.07 and −0.05. The rh series passes Q4 and Q5, and fails Q3.
 - **B-1s fails for rh in Q3, for both measures.** Q3 gains a little more at the switch than in any
   derived-era year. The raw Q3 change (+0.41) was also above that range.
-- **The tests are weak by construction** (stated in the pre-registration). A unit's rh change at
-  the switch is the emulator's predicted one-year change of the derived scale, ln X^c₂₀₁₄ − ln
-  X̂₂₀₁₃. So B-1 to B-3 only show that the link creates no abnormal jump. The link's accuracy is
-  what LC-1 and NC-1 test.
+- **The tests are weak by construction** (stated in the pre-registration). Without shrinkage, a
+  unit's rh change at the switch would be the emulator's predicted one-year change of the derived
+  scale, ln X₂₀₁₄ − ln X̂₂₀₁₃. So B-1 to B-3 only show that the link creates no abnormal jump. The
+  link's accuracy is what LC-1 and NC-1 test.
+- **Shrinkage brings part of the switch back** (corrected after the 2026-12 audit). With shrinkage,
+  an identified unit's change is the emulator's prediction plus (1 − w)(ln L̂ − x′β): with w about
+  0.74 in Q2–Q3, a quarter of each unit's deviation from its prior returns. The fifth medians of the
+  emulator's prediction alone are +0.15 (Q2) and +0.21 (Q3), inside the strict range; those of the
+  rh series are +0.32 and +0.36. So most of the remaining gradient (+0.23) and the B-1s failure in
+  Q3 come from the shrinkage step, with its prior set largely by seven extreme links (§6.3).
 
 ### 8.3 The 2017 step
 
@@ -685,6 +752,19 @@ The link's variance has two parts, and each is checked on data it was not estima
 Both pass the 85 % bar, pooled. The stated uncertainty is too small in Q1 (emulator part, 79 %)
 and in Q1 + Q2 (noise part, 73 %). The intervals of dim units should be read as lower bounds of
 the uncertainty.
+
+**What the checks do not show** (added after the 2026-12 audit):
+
+- **Heavy tails.** Covering 95 % of the held-out emulator errors needs 1.96 σ_emu multiplied by
+  1.53 overall, 2.73 in Q1 and 2.22 in Q5 (PW: 1.30; Q1 3.45).
+- **Shared errors.** The fifth-median error changes from task to task (pooled +0.03, −0.00, −0.05),
+  so errors are partly common to a fifth. (Spatial correlation of the shrinkage residuals is weak:
+  Moran's I 0.08, p = 0.06.)
+- **Where they were checked.** The test tasks are one-year steps inside the derived era (2016→2015,
+  2019→2018, 2024→2023). The link's own task, 2014 → 2013, crosses the switch and cannot be
+  checked.
+- **What the intervals cover.** The link only: they do not include DMSP's noise in the year whose
+  level they bound, so they are not intervals for a unit's true derived-scale level in that year.
 
 ### 8.5 External benchmark (reported, no bar)
 
@@ -735,7 +815,8 @@ National total light, sum over units with a value (thousand DN × pixels; `s5_pr
 - **Era 1 sits 9–13 % lower** on the derived scale (rh over the twin, 0.874–0.912 by year). §5.5
   explains why the national level depends on the anchor. The national 2013→2014 change becomes +0.114,
   in line with the derived era's own growth (2014→2015 +0.126), instead of +0.003.
-- **The 2009 dip is gone:** 2008→2009 +0.03 and 2009→2010 +0.25 (raw −0.07 and +0.34).
+- **The 2009 dip is reduced:** 2008→2009 +0.03 and 2009→2010 +0.25 (raw −0.07 and +0.34). The
+  repaired 2009 is still 0.12 log points below the log-linear path between 2008 and 2010 (§4.1).
 - **Era-1 national sums leave out the dark units.** Their derived-scale light is not identified.
   Near the switch they hold almost no light (0.02 % of 2014's).
 
@@ -764,11 +845,13 @@ era 1 remain noisy: that is DMSP's noise, which the link does not touch (fig. 4)
    bar EM-2 on two of three test tasks, with fifth biases up to about ±0.15.
 2. **One year anchors each link.** The link uses 2013 only. DMSP's noise in that year enters the link
    in full, and the noise part of the variance is under-stated for the dimmest units (NC-1: 73 %
-   coverage in Q1 + Q2).
+   coverage in Q1 + Q2). Within fifths, a unit's posterior ln L correlates −0.48 with its derived
+   growth 2014→2024 (2026-12 audit), which a smoothed DMSP anchor would reduce.
 3. **The emulator is trained one year away.** It emulates 2013 from a model of 2014. Any change in
    Chiovelli et al.'s model inputs between years is not seen.
 4. **The switch tests are weak.** They show that no abnormal jump is created, not that the level is
-   right. The strict test B-1s fails in Q3. The census benchmark shows no gain.
+   right. The strict test B-1s fails in Q3, because of the shrinkage (§8.2). The census benchmark
+   shows no gain.
 5. **Missing values.** Half of the era-1 unit-years have no derived-scale value. Any analysis of
    dim units before 2014 rests on the units DMSP lit, a selected sample (the published package's
    QUALITY L01).
@@ -782,11 +865,18 @@ era 1 remain noisy: that is DMSP's noise, which the link does not touch (fig. 4)
    (QUALITY L09); values above DN 63 are modelled (L10); 2024 lies beyond the source paper's span
    (L11); the population weight is fixed at 2024 (L13).
 10. **The national level of era 1 is a convention.** The derived scale is defined by the 2014–2024
-    mapping, which differs nationally from the 2013 mapping Chiovelli et al. fitted (§5.5). Levels
-    on the DMSP scale (`_ds`) are about 10 % higher in era 1; growth is the same.
+    mapping, which gives 2013 about 10 % less light than DMSP (§5.5). Levels on the DMSP scale
+    (`_ds`) are about 10 % higher in era 1. Each unit's growth is the same under both; the growth of
+    sums is not (national 2014→2024: +0.49 against +0.59).
 11. **The method is not independent of the VIIRS-like product.** It uses the VIIRS-like product's
     brightness fifths, its 2017 offset and the VIIRS era of the VIIRS-like series. An error in those
     carries into both products.
+12. **Seven extreme links set the prior** (§6.3; added after the 2026-12 audit). Links that rest on
+    a 2013 total below 1 DN·px raise τ² from 0.26 to 1.06. Every prior link, its s.d., and the
+    shrinkage weights depend on them.
+13. **The intervals cover the link only, and their errors are shared** (§8.4). They do not include
+    DMSP's noise in the year bounded, they are heavy-tailed, and errors are partly common to a
+    fifth.
 
 ---
 
@@ -794,10 +884,14 @@ era 1 remain noisy: that is DMSP's noise, which the link does not touch (fig. 4)
 
 - **Levels across 1992–2024:** use `ntl_sum_rh` or `ntl_pw_rh`, with their 95 % intervals
   (`_lo`, `_hi`) for the DMSP years. Do not read a dim unit's level before 2014 as precise. In Q2
-  and Q3 the median interval spans a factor of about 8; in Q5, about 1.9.
+  and Q3 the median interval spans a factor of about 8; in Q5, about 1.9. The intervals cover the
+  link only, not DMSP's noise in that year, and are too narrow in Q1 and Q5 (§8.4).
 - **Growth across the switch** (a window that contains 2013→2014): use the rh series. Report the
   link uncertainty, for example by redrawing each unit's link from N(link_ln, link_sd²) and
-  recomputing.
+  recomputing. Add a draw common to each fifth (errors are partly shared, §8.4), or the redraws
+  will understate the uncertainty of any sum or average.
+- **Sums across the anchor choice:** a unit's growth is the same on both scales, but national and
+  departmental growth is not (§5.5). Report both if the conclusion depends on aggregate growth.
 - **Growth inside 1992–2013:** the rh and raw series give the same growth (apart from 2009). The
   link does not help, and DMSP's noise argues for multi-year averages.
 - **Growth inside 2014–2024:** use the rh series, which removes the January 2017 step.
@@ -836,6 +930,38 @@ imprecise figures:
 
 Neither enters a rule or a test. The pre-registration is left unedited, since its SHA-256 is
 recorded.
+
+**Errata of v1.0.1 (2026-12-04).** An independent technical audit (`AUDIT_2026-12.md`; scripts in
+`audit/2026-12/`) reran every step and recomputed the main results in separate code. Every product
+value and every pre-registered result was reproduced; none changes. Corrected statements, marked
+"2026-12 audit" in the text:
+
+1. **The 2009 cause** (§1.1, §2.3; DECISIONS M05; README): the source ranks the pixels to replace
+   by the nearest year's radiance-calibrated composite; the missing 2009 correction is not explained
+   by the absence of a 2009 composite.
+2. **"Calibrated"** (Summary, §8.4; README): the coverage bars pass pooled; the intervals are not
+   calibrated in the dim fifths, are heavy-tailed, share errors within fifths, and cover the link
+   only.
+3. **Shrinkage and the switch** (§8.2): the rh switch change is the emulator's prediction only
+   without shrinkage; the B-1s failure comes from the shrinkage step.
+4. **Seven extreme links** (§6.3, §10 item 12): they set τ² and the priors.
+5. **Growth under the two anchors** (§5.5, §10 item 10, §11; DECISIONS M01; README): equal for
+   units, not for sums.
+6. **"Only if"** (§5.5): one explanation among others; the VIIRS configuration change is ruled out
+   over Bolivia (Earth Engine).
+7. **Chiovelli et al.'s checks** (Summary, §1.5): they include within-unit panels across the switch;
+   precision 0.53.
+8. **"Published" statistics** (§6.1, §7; PREREGISTRATION's "D-X is the published statistic"): they
+   are recomputed here.
+9. **TC-1's power and "the 2009 dip is gone"** (§4.1, §9.1).
+10. **The 2017 factor at unit level** (§4.2).
+11. **Numbers:** σ_i for Q3 is 0.61 (§6.2); the 95th percentile of the unit gap is 0.47 % (§3); the
+    VIIRS-like national totals of §5.5; derived DN are not capped at 63 (§5.1).
+12. **The emulator's input** (§1.3): the masking difference.
+13. **Unit sets:** EM-4's national total and B-3's national change use only units lit in both years
+    of the pair (`s3_emulator.py`, `s6_validate.py`). On all units EM-4's 2016 → 2015 error is +4.1 %
+    instead of +3.7 %; it passes either way.
+
 
 **Limits of the pre-specification:** as in the VIIRS-like product, it is internal. It was written by
 the analyst within the same working session and not deposited with an external registry. Step 6

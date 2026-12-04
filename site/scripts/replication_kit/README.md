@@ -3,8 +3,8 @@
 This kit rebuilds the two reharmonized municipal panels of NTL4Bolivia from the original data, with
 one command. It then compares what you get with the published results.
 
-- **VIIRS-like, reharmonized (v1.1):** `ntl-reharmonized-bolivia-adm3-viirs-like/`
-- **DMSP-like, reharmonized (v1.0):** `ntl-reharmonized-bolivia-adm3-dmsp-like/`
+- **VIIRS-like, reharmonized (v1.1.1):** `ntl-reharmonized-bolivia-adm3-viirs-like/`
+- **DMSP-like, reharmonized (v1.0.1):** `ntl-reharmonized-bolivia-adm3-dmsp-like/`
 
 Both put the two eras of their source series on one scale, so that municipal night light can be
 compared from 1992 to 2024. Each package's `METHODS.md` explains how, step by step.

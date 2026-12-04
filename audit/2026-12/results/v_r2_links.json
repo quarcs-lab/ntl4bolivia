@@ -1,0 +1,93 @@
+{
+ "S": {
+  "n_identified": 199,
+  "n_tiny_denominator": 7,
+  "median_abs_lnLhat_tiny": 4.165233169,
+  "median_abs_lnLhat_rest": 0.27157588795,
+  "tau2_all": 1.0569389035969292,
+  "tau2_without_tiny": 0.26001654100731153,
+  "top5_share_of_sum_sq_resid": 0.5788783225136459,
+  "beta_all": {
+   "const": -0.139,
+   "G3": -0.707,
+   "G4": -0.752,
+   "G5": -0.603,
+   "dept:Chuquisaca": 1.176,
+   "dept:Cochabamba": 0.851,
+   "dept:La Paz": 0.176,
+   "dept:Oruro": 0.827,
+   "dept:Pando": 0.632,
+   "dept:Potos\u00ed": 0.362,
+   "dept:Santa Cruz": 0.612,
+   "dept:Tarija": 1.03
+  },
+  "beta_without_tiny": {
+   "const": 0.066,
+   "G3": -0.362,
+   "G4": -0.639,
+   "G5": -0.606,
+   "dept:Chuquisaca": 0.675,
+   "dept:Cochabamba": 0.541,
+   "dept:La Paz": 0.284,
+   "dept:Oruro": 0.464,
+   "dept:Pando": 0.333,
+   "dept:Potos\u00ed": 0.434,
+   "dept:Santa Cruz": 0.33,
+   "dept:Tarija": 0.675
+  },
+  "units_abs_post_lnL_gt_2": 11
+ },
+ "PW": {
+  "n_identified": 196,
+  "n_tiny_denominator": 90,
+  "median_abs_lnLhat_tiny": 0.40208399955,
+  "median_abs_lnLhat_rest": 0.3099640281,
+  "tau2_all": 0.864753241888437,
+  "tau2_without_tiny": 0.0001,
+  "top5_share_of_sum_sq_resid": 0.6943165265353678,
+  "beta_all": {
+   "const": -0.355,
+   "G3": -0.5,
+   "G4": -0.498,
+   "G5": -0.51,
+   "dept:Chuquisaca": 0.882,
+   "dept:Cochabamba": 0.803,
+   "dept:La Paz": 0.188,
+   "dept:Oruro": 0.856,
+   "dept:Pando": 0.774,
+   "dept:Potos\u00ed": 0.689,
+   "dept:Santa Cruz": 0.58,
+   "dept:Tarija": 0.72
+  },
+  "beta_without_tiny": {
+   "const": -0.012,
+   "G3": -0.349,
+   "G4": -0.441,
+   "G5": -0.384,
+   "dept:Chuquisaca": 0.284,
+   "dept:Cochabamba": 0.252,
+   "dept:La Paz": 0.217,
+   "dept:Oruro": 0.127,
+   "dept:Pando": 0.055,
+   "dept:Potos\u00ed": 0.079,
+   "dept:Santa Cruz": 0.038,
+   "dept:Tarija": 0.225
+  },
+  "units_abs_post_lnL_gt_2": 5
+ },
+ "F2_national_log_growth": {
+  "2014_2024": {
+   "rh": 0.48894308560875893,
+   "ds": 0.5883298338828287
+  },
+  "2012_2024": {
+   "rh": 0.6463352232629198,
+   "ds": 0.7489716135505524
+  },
+  "1992_2024": {
+   "rh": 2.3134348422113966,
+   "ds": 2.399009054456083
+  }
+ },
+ "F2_unit_growth_max_abs_diff": 6.768063887108156e-10
+}

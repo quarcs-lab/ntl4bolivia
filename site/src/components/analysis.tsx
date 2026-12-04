@@ -139,7 +139,11 @@ export function OriginalBanner({ lang, what }: { lang: Lang; what: [string, stri
 
 export const Loading = ({ lang }: { lang: Lang }) => <div class="card p-10 text-center text-ink-2 animate-pulse">{lang === 'es' ? 'Cargando datos…' : 'Loading data…'}</div>;
 
-/** Growth as a fraction (e^lp − 1) from log points with the dictionary's ε. */
+/** Growth as a fraction, x1/x0 − 1, as on the profile pages; null unless the start is positive. */
+export const growthExact = (x0: number | null | undefined, x1: number | null | undefined) =>
+  x0 !== null && x0 !== undefined && x1 !== null && x1 !== undefined && Number.isFinite(x0) && Number.isFinite(x1) && x0 > 0 ? x1 / x0 - 1 : null;
+
+/** Growth as a fraction (e^lp − 1) from log points with ε added to both ends (the dictionary's ε, or the site's 10 % of the median positive value). */
 export const growth = (x0: number | null | undefined, x1: number | null | undefined, eps: number) => {
   const lp = logChange(x0 ?? null, x1 ?? null, eps);
   return lp === null || !Number.isFinite(lp) ? null : Math.expm1(lp);

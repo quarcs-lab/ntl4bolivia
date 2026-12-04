@@ -1,0 +1,23 @@
+[project]
+name = "ntl4bolivia-audit-2026-12"
+version = "1.0.0"
+description = "Independent recomputations and checks of the NTL4Bolivia audit (AUDIT_2026-12.md)"
+requires-python = ">=3.12"
+dependencies = [
+  "numpy>=2.0",
+  "pandas>=2.2",
+  "scipy>=1.13",
+  "statsmodels>=0.14",
+  "scikit-learn>=1.5",
+  "rasterio>=1.4",
+  "geopandas>=1.0",
+  "pyogrio>=0.10",
+  "shapely>=2.1",
+  "exactextract>=0.2",
+  "matplotlib>=3.9",
+  "libpysal>=4.10",
+  "esda>=2.5",
+]
+
+[tool.uv]
+package = false

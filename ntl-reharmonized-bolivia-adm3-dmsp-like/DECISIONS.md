@@ -1,4 +1,4 @@
-# Decisions (v1.0)
+# Decisions (v1.0.1)
 
 Each entry says:
 - **Decision:** what was chosen;
@@ -21,8 +21,9 @@ PREREGISTRATION.md was written. Section numbers (§) refer to METHODS.md. Files 
   - The derived era's year-to-year changes are far less noisy than DMSP's (§2.1, §2.5).
   - Users of 2014–2024 keep the published values, apart from the 2017 correction.
 - **Rejected:** the DMSP scale as the main series. It is kept as the twin, because the national
-  level of era 1 depends on which year's mapping defines the derived scale (§5.5). Growth is the
-  same under both anchors.
+  level of era 1 depends on which year's mapping defines the derived scale (§5.5). Each unit's
+  growth is the same under both anchors; the growth of sums is not (corrected after the 2026-12
+  audit: national 2014→2024 +0.489 against +0.588).
 - **Evidence:** `s0_diagnose.json`; `s3_emulator.json` (application); `s5_products.json`
   (national).
 
@@ -79,8 +80,10 @@ year (exploration).**
 - **Decision:** for pixels with D₂₀₀₉ ≥ 45 and max(D₂₀₀₈, D₂₀₁₀) ≥ 55, D\*₂₀₀₉ = max(D₂₀₀₉,
   √(D₂₀₀₈·D₂₀₁₀)) (§4.1).
 - **Why:**
-  - The source's top-coding correction needs the radiance-calibrated composites, which do not exist
-    for 2009, so its brightest pixels stay at the ceiling (maximum 54).
+  - The source's top-coding correction is missing in 2009, so its brightest pixels stay at the
+    ceiling (maximum 54). (Corrected after the 2026-12 audit: the earlier text gave the missing
+    2009 radiance-calibrated composite as the cause, but the source ranks pixels by the nearest
+    year's composite; the cause is not documented.)
   - The pixels top-coded in 2008 or 2010 sit at that ceiling in 2009 (median 54, 5th percentile
     48).
   - The geometric mean is the log-linear interpolation; the max never lowers a pixel.
@@ -132,6 +135,9 @@ year (exploration).**
   - The links depend on brightness: the fifth effects are about −0.6 to −0.75.
   - They also depend on region: department effects of +0.18 to +1.18 against Beni.
   - Units without an identified link need a prior that reflects both.
+- **Found later** (2026-12 audit): seven identified links rest on a 2013 total below 1 DN·px. They
+  raise τ² from 0.26 to 1.06 and widen the department effects (+0.28 to +0.68 without them), so
+  they set the priors and their s.d. (METHODS §6.3). The model is kept as pre-registered.
 - **Rejected:** shrinkage toward one national mean; covariates such as area or population, which
   were not pre-registered.
 - **Evidence:** `s4_link.json` (beta, beta_se, tau2).
@@ -194,3 +200,22 @@ panel does.**
   - The same benchmark design as the VIIRS-like product.
 - **Rejected:** a 2001→2012 window, which lies inside era 1, where the link does not change growth.
 - **Evidence:** `s6_validate.json` (external).
+
+## Added in v1.0.1
+
+**M15: Correct the documents after the 2026-12 audit; change no method, value or pre-registered
+result.**
+
+- **Decision:** the statements the audit found wrong or overstated are corrected in README,
+  METHODS (listed in §12, "Errata of v1.0.1") and DECISIONS (M01, M05, M09). The products, the tests
+  and their bars are unchanged.
+- **Why:**
+  - The audit reproduced every output (`AUDIT_2026-12.md`). What it found concerns what the results
+    mean: the intervals' coverage, the effect of shrinkage on the switch tests, seven extreme links,
+    aggregate growth under the two anchors, and statements about the source.
+  - A minimum light for identification, a heavy-tailed shrinkage model or a smoothed DMSP anchor
+    would change pre-registered methods. They are recommendations for a future version with an
+    amendment, with their measured effects (METHODS §6.3, §8.2, §10).
+- **Rejected:** editing PREREGISTRATION.md, whose SHA-256 step 6 records; its wording is corrected in
+  METHODS §12.
+- **Evidence:** `AUDIT_2026-12.md`; `audit/2026-12/results/*.json`.

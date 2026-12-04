@@ -8,6 +8,7 @@ import { YEARS, SEAM, STEP_2017, crossesStep, editionDS, type Edition } from '..
 import { INK, SERIES, ACCENT } from '../lib/palette';
 import { fmt, signedPct, type Lang } from '../lib/format';
 import { link } from '../lib/links';
+import { ranks } from '../lib/stats';
 import type { Core, Agg } from '../lib/data';
 
 type Files = { cv: Core; cd: Core; av: Agg; ad: Agg };
@@ -53,9 +54,8 @@ export default function CompareView({ lang }: { lang: Lang }) {
   const disagree = useMemo(() => {
     if (!meta || !data?.cv.data[v] || !data.cd.data[v]) return [];
     const j = year - 1992;
-    const rank = (col: (number | null)[]) => { const o = col.map((x, i) => [x, i] as const).filter(([x]) => x !== null && Number.isFinite(x as number)).sort((p, q) => (q[0] as number) - (p[0] as number)); const r = new Map<number, number>(); o.forEach(([, i], k) => r.set(i, k + 1)); return r; };
-    const rv = rank(data.cv.data[v].map((r) => r[j])), rd = rank(data.cd.data[v].map((r) => r[j]));
-    return meta.units.map((u, i) => ({ i, u, a: rv.get(i) ?? null, b: rd.get(i) ?? null }))
+    const rv = ranks(data.cv.data[v].map((r) => r[j])).rank, rd = ranks(data.cd.data[v].map((r) => r[j])).rank; // tied values share the better rank
+    return meta.units.map((u, i) => ({ i, u, a: rv[i], b: rd[i] }))
       .filter((r) => r.a !== null && r.b !== null).map((r) => ({ ...r, d: (r.b as number) - (r.a as number) }))
       .sort((p, q) => Math.abs(q.d) - Math.abs(p.d)).slice(0, 15);
   }, [meta, data, v, year]);
@@ -113,7 +113,7 @@ export default function CompareView({ lang }: { lang: Lang }) {
           <div class="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-start">
             <Card title={t('Do they agree on growth?', '¿Coinciden en el crecimiento?')} sub={`${m?.[lang].name} · ${winLabel(win)}`}>
               <div class="mt-3 seg flex-wrap" role="group">{WINDOWS.map((_, k) => <button aria-pressed={win === k} onClick={() => setWin(k)}>{winLabel(k)}</button>)}</div>
-              <p class="mt-2 text-[13px] text-ink-2">{t('One dot per municipality: growth in VIIRS-like (across) against DMSP-like (up), on a log scale of the growth factor. The diagonal is perfect agreement.', 'Un punto por municipio: crecimiento en VIIRS-like (horizontal) frente a DMSP-like (vertical), en escala logarítmica del factor de crecimiento. La diagonal es acuerdo perfecto.')}
+              <p class="mt-2 text-[13px] text-ink-2">{t('One dot per municipality: growth in VIIRS-like (across) against DMSP-like (up), on a log scale of the growth factor, with each measure\'s ε added to both ends so that units dark at one end can be shown. The diagonal is perfect agreement.', 'Un punto por municipio: crecimiento en VIIRS-like (horizontal) frente a DMSP-like (vertical), en escala logarítmica del factor de crecimiento, con el ε de cada medida sumado a ambos extremos para mostrar las unidades sin luz en un extremo. La diagonal es acuerdo perfecto.')}
                 {sc?.rho !== null && sc ? ` ρ = ${fmt(sc.rho, lang)}, n = ${sc.n}.` : ''}
                 {nDark ? ' ' + t(`${nDark} units dark at both ends in either series are left out: they have no growth to compare.`, `Se excluyen ${nDark} unidades sin luz en ambos extremos en alguna serie: no tienen crecimiento que comparar.`) : ''}</p>
               {crossesStep(wa, wb, dv) && <p class="mt-1 text-[12.5px] text-sand">{t('This window crosses the January 2017 VIIRS input step in both series; 2014→2016 and 2017→2024 avoid it.', 'Esta ventana cruza el cambio de insumo VIIRS de enero de 2017 en ambas series; 2014→2016 y 2017→2024 lo evitan.')}</p>}

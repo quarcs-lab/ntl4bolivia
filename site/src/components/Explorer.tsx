@@ -410,7 +410,7 @@ export default function Explorer({ lang, urlState = true }: { lang: Lang; urlSta
                     log: scaleKind === 'log', width: w, height: 270, unit: isShare ? undefined : unitLbl, eraLabels: s.era[st.ds] as any, stepLabel: s.step2017 })} />
                 <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11.5px] text-ink-2">
                   {series.map((x) => <span class="inline-flex items-center gap-1.5"><span class="w-3 h-[2px]" style={x.dash ? { borderTop: `2px dashed ${x.color}` } : { background: x.color }} />{x.label}</span>)}
-                  {series.some((x) => x.lo) && <span class="inline-flex items-center gap-1.5"><span class="w-3 h-2 rounded-sm" style={{ background: ACCENT, opacity: 0.3 }} />{s.rh.band}</span>}
+                  {series.some((x) => x.lo) && <span class="inline-flex items-center gap-1.5"><span class="w-3 h-2 rounded-sm" style={{ background: ACCENT, opacity: 0.3 }} />{level === 'mun' ? s.rh.band : s.rh.bandSum}</span>}
                   {level === 'mun' && <><span class="inline-flex items-center gap-1.5"><span class="w-3 h-2 rounded-sm" style={{ background: SERIES[st.ds], opacity: 0.35 }} />{s.p1090} / {s.p2575}</span>
                     <span class="inline-flex items-center gap-1.5"><span class="w-3 border-t border-dashed border-ink-3" />{lang === 'es' ? 'Municipio mediano' : 'Median municipality'}</span></>}
                 </div>
@@ -458,7 +458,7 @@ export default function Explorer({ lang, urlState = true }: { lang: Lang; urlSta
               : (lang === 'es'
                 ? 'El cambio se mide en puntos logarítmicos, ln((x₁+ε)/(x₀+ε)), y se muestra como porcentaje. Solo se compara dentro de una misma era: cruzar el cambio de instrumento mezclaría dos sensores.'
                 : 'Change is measured in log points, ln((x₁+ε)/(x₀+ε)), and shown as a percentage. It is only computed within one era: crossing the change of instrument would mix two sensors.')}</p>
-            <p class="mt-2">ε = {fmt(epsCh, lang)} {unitLbl} ({lang === 'es' ? 'del diccionario' : 'from the dictionary'})</p>
+            <p class="mt-2">ε = {fmt(epsCh, lang)} {unitLbl} ({vm?.eps !== null && vm?.eps !== undefined ? (lang === 'es' ? 'del diccionario' : 'from the dictionary') : (lang === 'es' ? 'fijado por el sitio: el 10 % de la mediana de los valores positivos' : 'set by the site: 10 % of the median positive value')})</p>
           </div>
         )}
       </div>

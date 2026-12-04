@@ -248,13 +248,13 @@
         "name": "Modelled bright-core share",
         "short": "Modelled core",
         "desc": "Share of the municipality's light coming from pixels above DN 63, where raw DMSP saturates and the values are modelled by the top-coding correction.",
-        "caveat": "Zero everywhere in 2009: the source applied no top-coding correction that year."
+        "caveat": "Zero everywhere in 2009: no 2009 pixel of the source exceeds DN 54, so no light is top-coded that year (the source does not document why)."
       },
       "es": {
         "name": "Núcleo brillante modelado",
         "short": "Núcleo modelado",
         "desc": "Proporción de la luz del municipio que viene de píxeles por encima de DN 63, donde el DMSP original se satura y los valores son modelados por la corrección de saturación.",
-        "caveat": "Cero en todas partes en 2009: la fuente no aplicó corrección de saturación ese año."
+        "caveat": "Cero en todas partes en 2009: ningún píxel de 2009 de la fuente supera DN 54, así que ese año no hay luz corregida por saturación (la fuente no documenta por qué)."
       },
       "quality": {
         "dmsp": "L04"

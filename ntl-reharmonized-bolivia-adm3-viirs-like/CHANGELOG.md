@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.1.1 (2026-12-04): documents corrected after the 2026-12 audit
+
+No method, product value, test or pre-registered result changes; outputs and SHA256SUMS are
+unchanged. An independent technical audit (`AUDIT_2026-12.md`; `audit/2026-12/`) reran the
+pipeline (every output reproduced) and recomputed the main results in separate code. Corrected:
+
+1. **README:** the status table and "Read before use": the seam tests pass by construction; LC-1
+   passes pooled but the intervals are too narrow (factors by fifth); the benchmark's asset gain does
+   not survive a multiple-comparison correction; CM-1 is within noise; the dimmest fifth's era-1
+   light grows the least of any fifth, and whether it falls depends on the grouping year.
+2. **METHODS:** Summary, §1, §4.3–§4.5, §5.2, §5.5, §6, §8.2–§8.7, §10 (items 1, 2, 4, 5, 6, 8; new
+   11–13), §11, §12 (new "Errata of v1.1.1").
+3. **DECISIONS:** H04, H13 and H18 corrected; new H21.
+4. **`inputs/README.md`:** Cheng et al.'s released files, not their publication.
+5. **`harmonize/common.py`:** the blur's comment no longer calls the 10⁻⁹ threshold round-off. Code
+   unchanged.
+
 ## v1.1 (2026-12-03): the population-weighted mean and check CM, not yet released
 
 Every v1.0 method, test and number is unchanged. This was checked after the rebuild: the v1.0

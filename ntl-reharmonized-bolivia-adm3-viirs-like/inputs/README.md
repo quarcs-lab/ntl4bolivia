@@ -31,9 +31,9 @@ shasum -a 256 inputs/worldpop/bol_pop_2024_CN_100m_R2025A_v1.tif
 
 ## `cheng_monthly/`: Cheng et al.'s monthly reconstruction, January–March 2011 and 2012
 
-These files are the input of check CM (step 7). Cheng et al. publish no reconstructed 2012 or 2013
-year. Their monthly reconstruction runs from April 1992 to March 2012, so January–March 2012 is
-the only reconstructed period after 2011.
+These files are the input of check CM (step 7). Cheng et al.'s released files contain no
+reconstructed 2012 or 2013 year. Their released monthly reconstruction runs from April 1992 to
+March 2012, so January–March 2012 is the only released reconstruction after 2011.
 
 | | |
 |---|---|

@@ -3,9 +3,9 @@
 import type { DS } from './eras';
 
 export const CITE: Record<DS, { title: string; version: string; year: number; source: string; sourceDoi: string; key: string }> = {
-  viirs_rh: { title: "Reharmonized VIIRS-like nighttime lights for Bolivia's 343 municipalities, 1992-2024", version: '1.1', year: 2026, key: 'mendez2026viirsrh',
+  viirs_rh: { title: "Reharmonized VIIRS-like nighttime lights for Bolivia's 343 municipalities, 1992-2024", version: '1.1.1', year: 2026, key: 'mendez2026viirsrh',
     source: 'Cheng, H., et al. (2026). Earth System Science Data, 18, 3449.', sourceDoi: '10.5194/essd-18-3449-2026' },
-  dmsp_rh: { title: "Reharmonized DMSP-like nighttime lights for Bolivia's 343 municipalities, 1992-2024", version: '1.0', year: 2026, key: 'mendez2026dmsprh',
+  dmsp_rh: { title: "Reharmonized DMSP-like nighttime lights for Bolivia's 343 municipalities, 1992-2024", version: '1.0.1', year: 2026, key: 'mendez2026dmsprh',
     source: 'Chiovelli, G., et al. (2026). The Economic Journal.', sourceDoi: '10.1093/ej/ueaf134' },
   viirs: { title: "Population-weighted nighttime lights for Bolivia's 343 municipalities, 1992-2024", version: '3.1.1', year: 2026, key: 'mendez2026viirslike',
     source: 'Cheng, H., et al. (2026). Earth System Science Data, 18, 3449.', sourceDoi: '10.5194/essd-18-3449-2026' },

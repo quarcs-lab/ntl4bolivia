@@ -5,13 +5,14 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import * as Plot from '@observablehq/plot';
 import { PlotBox, deptStrip } from './charts';
-import { useFiles, useMeta, tr, SeriesSwitch, MeasureSelect, YearSelect, DeptSelect, Card, PageHead, Loading, growth, Th, EditionTabs, EditionNote, urlEdition, syncEdition } from './analysis';
+import { useFiles, useMeta, tr, SeriesSwitch, MeasureSelect, YearSelect, DeptSelect, Card, PageHead, Loading, growthExact, Th, EditionTabs, EditionNote, urlEdition, syncEdition } from './analysis';
 import { bridged, isRH, seriesOf, editionOf, dsOf, type Edition } from '../lib/eras';
 import { t as ui } from '../i18n/ui';
 import { defaultWindow, eraOf, SEAM, STEP_2017, YEARS, type DS } from '../lib/eras';
 import { INK, SERIES, ACCENT } from '../lib/palette';
 import { fmt, signedPct, type Lang } from '../lib/format';
 import { link } from '../lib/links';
+import { ranks } from '../lib/stats';
 import type { Core, Agg, Measure } from '../lib/data';
 
 type Files = { core: Core; agg: Agg; bands: Record<string, any[]> };
@@ -73,8 +74,6 @@ export default function RankingsView({ lang }: { lang: Lang }) {
 
   const m: Measure | undefined = meta?.measures.find((x) => x.id === v);
   const changeDs = (d: DS) => { setDs(d); if (!meta?.measures.find((x) => x.id === v)?.datasets.includes(d)) setV('ntl_pw_mean'); };
-  const vm = meta?.datasets[ds].vars[v];
-  const eps = vm?.eps ?? vm?.eps_auto ?? 1e-6;
   const unit = meta && m ? (m.unit === 'share' || m.unit === 'persons' ? '' : meta.units_text[ds][m.unit === 'bright' ? 'bright_short' : m.unit] || '') : '';
   const isShare = m?.unit === 'share';
   const fv = (x: number | null) => (x === null ? '—' : isShare ? `${fmt(x * 100, lang)}%` : fmt(x, lang, unit));
@@ -84,11 +83,10 @@ export default function RankingsView({ lang }: { lang: Lang }) {
   const table = useMemo(() => {
     if (!meta || !data?.core.data[v]) return [];
     const cube = data.core.data[v];
-    const rows = meta.units.map((u, i) => ({ i, u, v: cube[i][j], g: growth(cube[i][w0 - 1992], cube[i][w1 - 1992], eps) }));
-    const ranked = rows.filter((r) => r.v !== null && Number.isFinite(r.v)).sort((a, b) => (b.v as number) - (a.v as number));
-    const rank = new Map<number, number>(); ranked.forEach((r, k) => rank.set(r.i, k + 1));
-    return rows.map((r) => ({ ...r, rank: rank.get(r.i) ?? null }));
-  }, [meta, data, v, year, eps]);
+    const rows = meta.units.map((u, i) => ({ i, u, v: cube[i][j], g: growthExact(cube[i][w0 - 1992], cube[i][w1 - 1992]) }));
+    const { rank } = ranks(rows.map((r) => r.v)); // tied values share the better rank, as on the map
+    return rows.map((r) => ({ ...r, rank: rank[r.i] }));
+  }, [meta, data, v, year]);
 
   if (!meta) return <Loading lang={lang} />;
   const depts = meta.depts.map((d) => d.name);
@@ -168,7 +166,7 @@ export default function RankingsView({ lang }: { lang: Lang }) {
                   <tr class={`border-t border-white/[.05] ${r.name === 'Bolivia' ? 'font-semibold' : ''}`}>
                     <td class="py-1.5 px-2">{r.name}</td><td class="py-1.5 px-2 text-right num text-ink-3">{r.n}</td>
                     <td class="py-1.5 px-2 text-right num">{fv(r.s[v]?.[j] ?? null)}</td>
-                    <td class="py-1.5 px-2 text-right num text-ink-2">{signedPct(growth(r.s[v]?.[w0 - 1992], r.s[v]?.[w1 - 1992], eps), lang)}</td>
+                    <td class="py-1.5 px-2 text-right num text-ink-2">{signedPct(growthExact(r.s[v]?.[w0 - 1992], r.s[v]?.[w1 - 1992]), lang)}</td>
                     {extra.map((x) => <td class="py-1.5 px-2 text-right num text-ink-2">{fmt(r.s[x]?.[j] ?? null, lang)}</td>)}
                   </tr>))}</tbody>
               </table>
