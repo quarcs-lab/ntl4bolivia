@@ -1,0 +1,40 @@
+{
+ "meta": {
+  "step": "rasters",
+  "written_utc": "2026-12-04T10:44:07Z",
+  "python": "3.14.4",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scipy": "1.18.1",
+  "scikit_learn": "1.9.1",
+  "rasterio": "1.5.2"
+ },
+ "results": {
+  "dmsp-like-reharmonized-mean": {
+   "files": 33,
+   "megabytes": 6.0,
+   "max_rel_diff_vs_panel": 1.539319971754034e-14,
+   "equal": true
+  },
+  "viirs-like-reharmonized-mean": {
+   "files": 33,
+   "megabytes": 44.49,
+   "max_rel_diff_vs_panel": 7.327809783589109e-15,
+   "equal": true
+  },
+  "dmsp-like-reharmonized-pw": {
+   "files": 33,
+   "megabytes": 6.0,
+   "max_rel_diff_vs_panel": 7.32407331765506e-15,
+   "equal": true
+  },
+  "viirs-like-reharmonized-pw": {
+   "files": 33,
+   "megabytes": 44.56,
+   "max_rel_diff_vs_panel": 9.105251949549242e-15,
+   "equal": true
+  },
+  "all_equal": true,
+  "total_megabytes": 101.05
+ }
+}

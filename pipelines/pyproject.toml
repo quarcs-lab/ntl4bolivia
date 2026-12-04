@@ -1,0 +1,30 @@
+[project]
+name = "ntl4bolivia-pipelines"
+version = "1.0.0"
+description = "NTL4Bolivia 2.0: eight municipal night-light datasets for Bolivia, 1992-2024 (Earth Engine originals, reharmonization, evaluation)"
+requires-python = ">=3.12"
+dependencies = [
+  "numpy>=2.0",
+  "pandas>=2.2",
+  "scipy>=1.14",
+  "scikit-learn>=1.5",
+  "statsmodels>=0.14",
+  "rasterio>=1.4",
+  "geopandas>=1.0",
+  "shapely>=2.1",
+  "pyogrio>=0.10",
+  "matplotlib>=3.9",
+  "earthengine-api>=1.4",
+  "google-cloud-storage>=2.18",
+  "jinja2>=3.1",
+  "pyyaml>=6.0",
+  "libpysal>=4.12",
+  "esda>=2.6",
+  "nbformat>=5.10",
+  "nbconvert>=7.16",
+  "ipykernel>=6.29",
+  "openpyxl>=3.1.5",
+]
+
+[tool.uv]
+package = false

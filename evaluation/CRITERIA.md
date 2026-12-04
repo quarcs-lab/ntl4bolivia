@@ -1,0 +1,91 @@
+# Evaluation criteria for the eight NTL4Bolivia datasets
+
+**Status: FROZEN 2026-12-04 (owner, checkpoint 3), before `evaluation/run.py` first ran.** The SHA-256 of
+this file and of `criteria.yaml` (every parameter below, machine-readable) is recorded in
+`evaluation/criteria.lock`, and `run.py` refuses to run if either differs. Any later change is a dated
+amendment at the end of this file, with the original kept.
+
+## 1. What is evaluated
+
+Eight datasets of Bolivia's 343 units, 1992–2024:
+
+| id | series | kind | measure |
+|---|---|---|---|
+| `dmsp-like-original-mean` | DMSP-like (Chiovelli et al. 2026) | original | plain mean over land |
+| `dmsp-like-original-pw` | DMSP-like | original | population-weighted mean |
+| `viirs-like-original-mean` | VIIRS-like (Cheng et al. 2026) | original | plain mean over land |
+| `viirs-like-original-pw` | VIIRS-like | original | population-weighted mean |
+| `*-reharmonized-mean`, `*-reharmonized-pw` | both | reharmonized | as above, relinked across the seam |
+
+Each series' **seam** is the year pair across which its two eras meet:
+- VIIRS-like: 2011 → 2013 (2012 is a partial year, April–December);
+- DMSP-like: 2013 → 2014.
+
+An **ordinary window** is a pair of years t → t + L inside one era that crosses neither the seam nor
+January 2017 (the VIIRS input step, t < 2017 ≤ t + L) and includes no partial year (VIIRS-like 1992 and
+2012). C1 and C2 compare the seam with the ordinary windows of the seam's length L.
+
+**Units** are grouped by the **common fifths** in `datasets/_shared/units.csv`: quintiles of the
+`viirs-like-original-pw` mean of levels over 2009–2011, ties broken by `geo_id` (owner, checkpoint 1;
+the mean of logs fails for the 36 units with a zero). All criteria use logs of the measure. A unit-year
+whose measure is 0 (a dark unit; in the reharmonized datasets flagged `flag_rh_dark`) is missing in
+logs, and criterion C7 reports how many there are.
+
+## 2. Purposes
+
+A recommendation is made for each of three uses:
+
+- **L, levels:** a cross-section in one year, such as ranking units or regressing on a level.
+- **W, growth within an era:** changes between two years of the same era.
+- **S, growth across the seam:** changes between a year before the seam and one after it. This
+  includes long differences such as 2001 → 2024 and the census windows.
+
+## 3. Criteria
+
+Each criterion is computed identically for all eight datasets. Where a criterion cannot apply to a
+dataset, the scorecard says `n/a` and why.
+
+| | criterion | statistic | purpose |
+|---|---|---|---|
+| C1 | **Seam continuity by fifth** | For each fifth q: the seam change of the fifth's median log measure, minus the median ordinary change over every same-length window inside one era that does not cross the seam or January 2017; scaled by the MAD of the ordinary changes. Plus the gradient (Q1 − Q5) on the same scale. Reported with the rank of the seam among all windows. | S |
+| C2 | **Power of C1** | For the same windows, the share of injected graded seams (Q1 +δ … Q5 0, with δ = 0.25, 0.5, 1.0) that C1 flags at the 5 % rank level. This shows whether a pass in C1 means anything. | S |
+| C3 | **Census change across the seam** | Within-department partial Spearman correlation of the unit's log change with the census change, with province-cluster bootstrap 95 % CIs. Windows: 2001 → 2012 (crosses the VIIRS-like seam) and 2012 → 2024 (crosses the DMSP-like seam), in electrification, ln population and the pooled asset index. Holm-adjusted across the family of comparisons between datasets. | S |
+| C4 | **Census change within an era** | As C3, for windows inside one era: 1992 → 2001 (both series), and 2001 → 2012 for DMSP-like. | W |
+| C5 | **Levels** | Within-department Spearman correlation of the log level with census electrification, ln population density, the asset index and SDSN's IDS, in 2001, 2012 and 2024 (census years), with province-cluster bootstrap CIs. | L |
+| C6 | **Agreement between the series** | Spearman correlation of the DMSP-like and VIIRS-like log changes of the same kind and weight, over 1992 → 2024, 2001 → 2024, 1992 → 2011 and 2014 → 2024. | S, W |
+| C7 | **Missingness** | Share of unit-years whose measure is 0 or missing, by fifth and era. | L, W, S |
+| C8 | **Placebo-seam accuracy** (reharmonized only) | The link's emulation step at placebo seams where the truth is known: VIIRS-like, the 13 backtest origins (1996–2008; the reconstruction emulated two years ahead); DMSP-like, the 9 emulator tasks (train t + 1, emulate t). The median absolute error of ln m by fifth, against persistence (the base year's level carried forward) as the baseline the method must beat. | S |
+| C9 | **Interval coverage** (reharmonized only) | Coverage by fifth, in C8's placebo tasks, of the emulation-error part of the published 95 % intervals (the error scale and the common error, ±1.96 √(sd² + common²)), **leave one task out**: the scales are re-estimated without the task whose coverage is measured (the published scales use every task, so in-sample coverage would be circular). The anchors' year-noise part cannot be tested this way (a placebo's truth comes from the same instrument); it is estimated from ordinary within-era windows. The nominal level is 95 %. | S |
+| C10 | **Anchor noise** (reharmonized only) | Within-fifth Spearman correlation of the posterior link with the 2013 anchor's own deviation from the unit's neighbouring years (on the reference side: ln m in 2013 minus the mean of 2014 and 2015; VIIRS-like: V*; DMSP-like: the derived series). Values near 0 mean the anchor year's noise does not leak into the reconstructed era. | S |
+
+## 4. Decision rules (fixed before the run)
+
+For each purpose, one **primary criterion**, and **tie-breakers** in order:
+
+| purpose | primary | tie-breakers |
+|---|---|---|
+| L | C5: mean ρ over benchmarks and census years | C7, then the simpler dataset (original before reharmonized) |
+| W | C4: mean ρ | C7, then the simpler dataset |
+| S | C3: mean ρ, among datasets that pass C1 (no fifth's seam ranks beyond the 5 % level) where C2's power at δ = 0.5 is at least 0.8 | C8 (beats persistence), C9 (coverage ≥ 0.90 in every fifth), C6, then the simpler dataset |
+
+**No dataset passes the gate.** If no dataset of a series passes the S gate (C1, with C2's power), the
+recommendation for growth across the seam is *none* for that series: RECOMMENDATION.md says so and names
+what failed (C1 or C2), and the scorecard still reports C3 for every dataset (owner, checkpoint 3).
+
+**Ties.**
+- A dataset is **better** than another on a ρ criterion only if the province-cluster bootstrap 95 % CI of the difference excludes 0 after the Holm adjustment.
+- Otherwise the two are **tied**, and the tie-breakers decide.
+
+**The recommendation** names, for each purpose:
+- one dataset per series;
+- one overall, if the two series can be compared on that criterion;
+- each dataset that is not recommended, and why (the criterion it lost on).
+
+## 5. Outputs
+
+- `evaluation/scorecard.csv`: one row per dataset × criterion × statistic.
+- `evaluation/scorecard.md`: the scorecard, readable.
+- `evaluation/RECOMMENDATION.md`: the decision for each purpose, produced by the rules in §4.
+- `evaluation/results/*.json`: every number behind them.
+
+A one-command rerun (`uv run python evaluation/run.py`) must reproduce these files byte for byte.

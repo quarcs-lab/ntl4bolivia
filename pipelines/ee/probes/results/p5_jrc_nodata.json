@@ -1,0 +1,195 @@
+{
+ "15s": {
+  "pixels_in_units": 5222030,
+  "jrc_by_year": {
+   "1984": {
+    "unobserved_share": 0.0003565663161644035,
+    "partly_observed_share": 0.0393008083063483
+   },
+   "1985": {
+    "unobserved_share": 0.0002499028155717221,
+    "partly_observed_share": 0.03580006242782979
+   },
+   "1986": {
+    "unobserved_share": 4.481016003355017e-05,
+    "partly_observed_share": 0.01767071426246115
+   },
+   "1987": {
+    "unobserved_share": 3.25543897679638e-06,
+    "partly_observed_share": 0.019339413982684895
+   },
+   "1988": {
+    "unobserved_share": 6.434279389432845e-05,
+    "partly_observed_share": 0.011424292851630496
+   },
+   "1989": {
+    "unobserved_share": 1.1489784623987223e-05,
+    "partly_observed_share": 0.014807842926984333
+   },
+   "1990": {
+    "unobserved_share": 3.829928207995741e-06,
+    "partly_observed_share": 0.01116864514374678
+   },
+   "1991": {
+    "unobserved_share": 6.51087795359276e-06,
+    "partly_observed_share": 0.011955503894079506
+   },
+   "1992": {
+    "unobserved_share": 5.7448923119936116e-06,
+    "partly_observed_share": 0.02704312307665793
+   },
+   "1993": {
+    "unobserved_share": 3.638431797595954e-06,
+    "partly_observed_share": 0.01565483155018259
+   },
+   "1994": {
+    "unobserved_share": 5.017205952474421e-05,
+    "partly_observed_share": 0.014099114712094721
+   },
+   "1995": {
+    "unobserved_share": 6.0895858507132286e-05,
+    "partly_observed_share": 0.013407429677730691
+   },
+   "1996": {
+    "unobserved_share": 5.2278520039141866e-05,
+    "partly_observed_share": 0.010793120682952798
+   },
+   "1997": {
+    "unobserved_share": 9.000331288789992e-06,
+    "partly_observed_share": 0.017969257166274417
+   },
+   "1998": {
+    "unobserved_share": 4.0022749773555495e-05,
+    "partly_observed_share": 0.013218422720666102
+   },
+   "1999": {
+    "unobserved_share": 9.574820519989353e-07,
+    "partly_observed_share": 0.012772810573665796
+   },
+   "2000": {
+    "unobserved_share": 0.0,
+    "partly_observed_share": 0.0034229983358961937
+   },
+   "2001": {
+    "unobserved_share": 0.0,
+    "partly_observed_share": 0.0029228097119319498
+   },
+   "2002": {
+    "unobserved_share": 0.0,
+    "partly_observed_share": 0.004616978454738866
+   },
+   "2003": {
+    "unobserved_share": 6.893870774392334e-06,
+    "partly_observed_share": 0.007976974471613529
+   },
+   "2004": {
+    "unobserved_share": 9.574820519989353e-07,
+    "partly_observed_share": 0.0026077981168243
+   },
+   "2005": {
+    "unobserved_share": 0.0,
+    "partly_observed_share": 0.0022496998293766984
+   },
+   "2006": {
+    "unobserved_share": 0.0,
+    "partly_observed_share": 0.0033724432835506497
+   },
+   "2007": {
+    "unobserved_share": 0.0,
+    "partly_observed_share": 0.0022638705637462826
+   },
+   "2008": {
+    "unobserved_share": 9.574820519989353e-07,
+    "partly_observed_share": 0.003370719815857052
+   },
+   "2009": {
+    "unobserved_share": 0.0,
+    "partly_observed_share": 0.002384896295118948
+   },
+   "2010": {
+    "unobserved_share": 9.191827699189778e-06,
+    "partly_observed_share": 0.002056671447693713
+   },
+   "2011": {
+    "unobserved_share": 0.0,
+    "partly_observed_share": 0.005607397889326565
+   },
+   "2012": {
+    "unobserved_share": 0.0,
+    "partly_observed_share": 0.008796962100945417
+   },
+   "2013": {
+    "unobserved_share": 0.0,
+    "partly_observed_share": 0.003989636214269164
+   },
+   "2014": {
+    "unobserved_share": 2.489453335197232e-06,
+    "partly_observed_share": 0.002064905793340904
+   },
+   "2015": {
+    "unobserved_share": 0.0,
+    "partly_observed_share": 0.004139003414380997
+   },
+   "2016": {
+    "unobserved_share": 1.1489784623987223e-06,
+    "partly_observed_share": 0.0012539184952978057
+   },
+   "2017": {
+    "unobserved_share": 0.0,
+    "partly_observed_share": 0.0021650584159799923
+   },
+   "2018": {
+    "unobserved_share": 0.0,
+    "partly_observed_share": 0.00156471716937666
+   },
+   "2019": {
+    "unobserved_share": 0.0,
+    "partly_observed_share": 0.0026273307506850785
+   },
+   "2020": {
+    "unobserved_share": 0.0,
+    "partly_observed_share": 0.0009050120355493936
+   },
+   "2021": {
+    "unobserved_share": 0.0,
+    "partly_observed_share": 0.002451345549527674
+   }
+  },
+  "water_pixels_in_units": {
+   "1992": 29385,
+   "1993": 27649,
+   "1994": 26249,
+   "1995": 25750,
+   "1996": 25817,
+   "1997": 27614,
+   "1998": 26253,
+   "1999": 26141,
+   "2000": 25421,
+   "2001": 30602,
+   "2002": 28001,
+   "2003": 24690,
+   "2004": 25652,
+   "2005": 24219,
+   "2006": 25434,
+   "2007": 23432,
+   "2008": 25166,
+   "2009": 24993,
+   "2010": 23105,
+   "2011": 23875,
+   "2012": 26572,
+   "2013": 26457,
+   "2014": 25484,
+   "2015": 24651,
+   "2016": 24004,
+   "2017": 24183,
+   "2018": 25056,
+   "2019": 24384,
+   "2020": 21932,
+   "2021": 22861,
+   "2022": 22861,
+   "2023": 22861,
+   "2024": 22861
+  },
+  "max_unobserved_share_1992_2021": 6.0895858507132286e-05
+ }
+}

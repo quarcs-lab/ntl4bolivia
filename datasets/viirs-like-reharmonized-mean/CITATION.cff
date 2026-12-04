@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this dataset, please cite it as below, and cite its sources (references.bib)."
+type: dataset
+title: "NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992-2024 (viirs-like-reharmonized-mean)"
+version: "1.0"
+date-released: "2026-12-04"
+license: CC-BY-4.0
+authors:
+  - family-names: Mendez
+    given-names: Carlos
+    affiliation: Nagoya University
+keywords:
+  - nighttime lights
+  - Bolivia
+  - municipalities
+  - VIIRS-like
+  - plain mean
+abstract: >-
+  VIIRS-like, reharmonized, plain mean: the plain mean over land pixels of the VIIRS-like night-light
+  series (Cheng et al. (2026)) for Bolivia's 343 municipalities and indigenous territories, annual 1992-2024, with the
+  satellite eras linked unit by unit and 95 % intervals for the linked era. One of the eight datasets of NTL4Bolivia 1.0.
+references:
+  - type: article
+    title: "A temporally consistent global 500 m-resolution monthly VIIRS-like nighttime light dataset (1992-2024)"
+    authors:
+      - family-names: Cheng
+        given-names: Haodong
+    journal: "Earth System Science Data"
+    doi: "10.5194/essd-18-3449-2026"
+    year: 2026

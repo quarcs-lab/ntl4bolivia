@@ -1,0 +1,20 @@
+{% import '_macros.j2' as m %}
+# Claims register: {{ d.title }} (NTL4Bolivia {{ VERSION }})
+
+{{ m.nav(d, 'CLAIMS') }}
+
+Every number printed in this dataset's documents, where it comes from, and how it is checked. Two kinds:
+- **computed**: from this dataset's files and `datasets/_shared/`, by the key shown (grammar in
+  `pipelines/docs/facts.py`); `verify_claims.py` re-derives each one with separate code (the csv module, no pandas)
+  and compares the printed text.
+- **quoted**: a value in a results file of the pipeline or the evaluation (file and path shown); `verify_claims.py`
+  reads the file and compares the printed text.
+
+Run: `cd pipelines && uv run python docs/verify_claims.py {{ d.id }}`. The machine-readable list is
+`validation/claims.json`. {{ claims | length }} claims.
+
+| # | document | kind | key or path | source | as printed |
+|---|---|---|---|---|---|
+{% for c in claims %}
+| {{ loop.index }} | {{ c.document }} | {{ c.kind }} | `{{ c.key }}` | {{ ('`' ~ c.source ~ '`') if c.source else 'dataset files' }} | {{ c.text }} |
+{% endfor %}

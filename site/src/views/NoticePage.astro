@@ -1,0 +1,24 @@
+---
+// A notice for a URL of the site before NTL4Bolivia 1.0 (noindex): where its content is now. With `to`, the page
+// also redirects there.
+import Base from '../layouts/Base.astro';
+import { LEGACY_TREE } from '../lib/legacy';
+import type { Lang } from '../lib/format';
+const { lang, title, links, to, pkg } = Astro.props as { lang: Lang; title: string; links: [string, string][]; to?: string; pkg?: string };
+const es = lang === 'es';
+---
+<Base lang={lang} title={title} noindex>
+  {to && <meta slot="head" http-equiv="refresh" content={`0; url=${to}`} />}
+  <div class="pt-14 max-w-[760px]">
+    <div class="eyebrow">{es ? 'Esta página se movió' : 'This page has moved'}</div>
+    <h1 class="mt-2 text-[32px] font-semibold tracking-tight">{title}</h1>
+    <p class="mt-3 text-[15.5px] text-ink-2">{es
+      ? 'NTL4Bolivia 1.0 reemplaza los cuatro paquetes anteriores por ocho conjuntos de datos, construidos con un mismo proceso y evaluados con los mismos criterios. Esta dirección era del sitio anterior.'
+      : 'NTL4Bolivia 1.0 replaces the four earlier packages with eight datasets, built by one pipeline and evaluated on the same criteria. This address belonged to the earlier site.'}</p>
+    <ul class="mt-6 grid gap-2">
+      {links.map(([href, label]) => <li><a class="card p-4 flex justify-between items-center hover:border-white/25" href={href}><span>{label}</span><span class="text-sand">→</span></a></li>)}
+    </ul>
+    <p class="mt-6 text-[14px] text-ink-3">{es ? 'Los paquetes anteriores siguen disponibles, sin cambios, en el archivo del repositorio: ' : 'The earlier packages remain available, unchanged, in the repository’s archive: '}
+      <a class="text-sand hover:underline" href={pkg ? `${LEGACY_TREE}/${pkg}` : LEGACY_TREE}>{pkg ? `legacy/${pkg}` : 'legacy/'}</a>.</p>
+  </div>
+</Base>

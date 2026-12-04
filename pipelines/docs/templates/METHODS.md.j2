@@ -1,0 +1,264 @@
+{% import '_macros.j2' as m %}
+{% set R = 'pipelines/reharmonize/results/' %}
+{% set k = d.weight %}
+{% set tag = 'viirs_like' if viirs else 'dmsp_like' %}
+# Methods: {{ d.title }} (NTL4Bolivia {{ VERSION }})
+
+{{ m.nav(d, 'METHODS') }}
+
+## 1. Overview
+
+`{{ d.measure }}` is {{ m.measure_sentence(d, s) }}, for Bolivia's 343 municipalities and indigenous territories, every
+year 1992–2024. {% if rh %}It is the reharmonized version of [`{{ twin.id }}`](../{{ twin.id }}/README.md): era 1 ({{ s.era1[0] }}–{{ s.era1[1] }}) is
+multiplied, unit by unit, by a link that puts it on the scale of era 2 ({{ s.era2[0] }}–{{ s.era2[1] }}), and era 2 is corrected at the pixel
+for the January 2017 input step. §3 describes the construction it shares with the original datasets; §4 the
+reharmonization; §5 the checks; §6 the pixel products.{% else %}§2 gives the sources, §3 the construction, §5 the checks of the computation.
+The reharmonized version of the same measure is [`{{ twin.id }}`](../{{ twin.id }}/METHODS.md).{% endif +%}
+
+The eight datasets of NTL4Bolivia cross two light series (VIIRS-like, DMSP-like), two aggregations (plain mean,
+population-weighted mean) and two treatments of the seam between satellite eras (original, reharmonized). All eight
+come from one pipeline (`pipelines/`), are evaluated on one set of criteria frozen before the run
+([`evaluation/CRITERIA.md`](../../evaluation/CRITERIA.md)), and share units, fifths and benchmarks
+(`datasets/_shared/`).
+
+## 2. Data sources
+
+| input | source | Earth Engine asset |
+|---|---|---|
+| light | {{ s.source }}, {{ s.label }}, {{ s.pixel }}, {{ s.unit }}, 1992–2024 | `projects/ee-carlosmendez777/assets/{{ 'viirs_like_annual' if viirs else 'dmsp_like_econ' }}` |
+| boundaries | SDSN Bolivia 2025, 343 units | `projects/ee-carlosmendez777/assets/bolivia/bolivia343` |
+{% if pw %}
+| population | WorldPop R2025A, 100 m, constrained, v1; 2024 (2015–2024 for the check column) | `WorldPop/GP/100m/R2025A/v1/pop` |
+{% else %}
+| water | JRC Global Surface Water v1.4, Yearly Water Classification History, 1984–2021 | `JRC/GSW1_4/YearlyHistory` |
+| salt flats | MODIS MCD43A3 albedo and MOD13A1 NDVI, dry seasons 2015–2020; SRTM 90 m elevation | `MODIS/061/MCD43A3`, `MODIS/061/MOD13A1`, `CGIAR/SRTM90_V4` |
+{% endif %}
+{% if rh and viirs %}
+| auxiliary light | the DMSP-like series (Chiovelli et al., 2026), resampled to 15″, drives the emulator (§4.2) | `projects/ee-carlosmendez777/assets/dmsp_like_econ` |
+{% elif rh %}
+| auxiliary light | the VIIRS-like series (Cheng et al., 2026), averaged onto 30″, gives the emulator's features (§4.2) | `projects/ee-carlosmendez777/assets/viirs_like_annual` |
+{% endif %}
+
+The light series are described in [DATA_GUIDE.md §5](DATA_GUIDE.md#5-the-sources). The census, atlas and GDP
+benchmarks (`datasets/_shared/`) are built by `pipelines/benchmarks/build_bolivia343_benchmarks.py` from INE and SDSN
+files; they enter the evaluation and the notebooks, never the measure.
+
+## 3. Construction
+
+### 3.1 The grid and the units
+
+Everything is computed on the light source's own grid ({{ s.pixel }}), with `crs` and `crsTransform` pinned in every
+Earth Engine call. A pixel belongs to the unit that contains its centre. Earth Engine rasterizes polygon edges in its
+own way: compared with an exact point-in-polygon test, {{ q('datasets/_shared/membership/summary.json', ('15s' if viirs else '30s') ~ '/units_differing') }} units gain or lose one or two pixels whose
+centres lie within about half a metre of an edge ({{ q('datasets/_shared/membership/summary.json', ('15s' if viirs else '30s') ~ '/pixels_total_ee', 'int') }} pixels in all, against
+{{ q('datasets/_shared/membership/summary.json', ('15s' if viirs else '30s') ~ '/pixels_total_exact', 'int') }} exactly). The local twin uses Earth Engine's assignment
+(`datasets/_shared/rasters/units_ee_{{ s.grid }}.tif`), reproduced from five pixel-index fingerprints per unit
+(`pipelines/ee/membership.py`), so the two count the same pixels. No unit is left without pixels: the smallest
+holds {{ q('pipelines/ee/probes/results/p1_membership.json', s.key ~ '/min_pixels_unit_ee') }}.
+
+{% if d.weight == 'mean' %}
+### 3.2 The land mask
+
+A pixel is **water** in year t if at least half of its JRC-observed area is permanent water (class 3) in t. JRC marks
+cells it did not observe in a year as "no data": they are left out of the share, and a pixel unobserved in a year
+takes its last observed year's state (the carry rule). JRC ends in 2021; 2022–2024 use 2021. A pixel is **salt flat**
+if at least half of it meets a physical rule computed once on MODIS's 500 m grid: white-sky shortwave albedo ≥ 0.35
+and NDVI < 0.10 (dry-season medians 2015–2020), SRTM slope < 0.5° and elevation > 3,500 m. The owner chose this rule
+over GLWD v2's salt-pan class at checkpoint 1 (DECISIONS.md). Both masks are computed in Earth Engine as shares of each
+light pixel (`reduceResolution`, batch exports) and shipped in `datasets/_shared/rasters/`, so both engines use the
+same bytes.
+
+### 3.3 The plain mean
+
+`ntl_mean` = Σ x / N over the unit's land pixels, with x = 0 where the source is 0 (or masked as dark by the source)
+and N = `n_px`. In Earth Engine: the light image, unmasked to 0, then masked to land in year t, reduced with
+`ee.Reducer.mean().unweighted()` (unweighted: a pixel counts fully or not at all, by its centre). Total light, lit
+counts and the lit-land mean come from the same reduction (`sum`, `count`) and are shipped in
+`datasets/_shared/{{ s.key }}_auxiliaries.csv`.
+{% else %}
+### 3.2 The population weight
+
+WorldPop R2025A 2024 (100 m) is summed onto the light grid: each WorldPop cell's population goes to the light pixel(s)
+it overlaps, split by area where a cell straddles a pixel edge (`reduceResolution` with the sum reducer, weights by
+area). The result, people per light pixel, is computed in Earth Engine, checked against a local block sum of the
+committed WorldPop raster, and shipped (`datasets/_shared/rasters/pop2024_{{ s.grid }}.tif`). WorldPop 2024 in Earth
+Engine equals the committed raster cell by cell (probe P3).
+
+### 3.3 The population-weighted mean
+
+`ntl_pw` = Σ wᵢ xᵢ / Σ wᵢ over the pixels whose centre is in the unit, w the 2024 people per pixel and x the light
+value (0 where dark). No water or salt mask: unpopulated pixels have no weight. In Earth Engine:
+`ee.Reducer.mean().splitWeights()` on the image [light, people]. The weight is the same in every year, so the measure
+moves only with light. The check column `ntl_pw_tv` uses the same year's WorldPop (2015–2024).
+{% endif %}
+
+### 3.4 Earth Engine, the local twin and the JavaScript twin
+
+Each (series, year) is one `reduceRegions` call over the 343 units, at the source's scale, its result cached as JSON
+in `datasets/_shared/ee_exports/{{ s.key }}/<year>.json`, so that everything downstream of Earth Engine rebuilds without
+credentials. A local twin (`pipelines/lib/aggregate.py`) recomputes every value from the source rasters, the shipped
+masks and labels; the panels are assembled only if every value agrees within 1e-9 (relative) and every count exactly.
+The same graph written in JavaScript (`pipelines/ee/ntl_bolivia343.js`) runs in the Code Editor and under Node; it must
+reproduce the Python results within 1e-12 (relative) and give the same units and fields. Over the {{ q('pipelines/ee/probes/results/js_parity.json', 'series_years_compared') }} series-years
+the largest difference is {{ qmax('pipelines/ee/probes/results/js_parity.json', 'by_series_year', 'max_rel_diff', '.1e') }}, the last bit or two of a double.
+
+{% if rh %}
+## 4. Reharmonization
+
+### 4.1 Pixel corrections
+
+{% if viirs %}
+**The January 2017 offset.** In January 2017 the VIIRS input of the source changed, and dim pixels stepped up by a
+roughly constant amount. The offset c0 is estimated on the pixels whose centre is in a unit, from split-year trend fits
+with a break in 2017, over bins of brightness identified by placebo breaks (2015, 2020): c0 =
+{{ q(R ~ 'viirs_like.json', 'results/c0', '.6f') }} nW (the legacy package: {{ q(R ~ 'viirs_like.json', 'results/c0_legacy', '.6f') }}; the difference comes from the 2.0 membership).
+From 2017, V* = max(V − c0, 0) where V > 0.
+
+**The common floor.** From 2012, values below F = {{ q(R ~ 'viirs_like.json', 'results/floor', 'g') }} nW are set to 0 in every year, so that
+the dimmest pixels are treated alike before and after the step.
+
+V* is the era-2 pixel value of this dataset: `{{ d.measure }}` in 2012–2024 is the {{ 'plain' if k == 'mean' else 'population-weighted' }} mean of V*.
+{% else %}
+**The 2009 composite.** Where the 2009 DMSP composite is high (D ≥ 45) and a neighbouring year is near the ceiling
+(max(D₂₀₀₈, D₂₀₁₀) ≥ 55), the value is replaced by max(D, √(D₂₀₀₈ D₂₀₁₀)): D*₂₀₀₉. Other years are unchanged.
+
+**The January 2017 step.** The derived era (2014–2024) inherits the VIIRS input's step of January 2017. For each unit
+and year from 2017, `adj_2017` = m(g(V − c0)) / m(g(V)), the ratio of the dataset's measure of the emulated DMSP-like
+image (§4.2, trained on 2014) with and without the VIIRS-like offset c0 = {{ q(R ~ 'dmsp_like.json', 'results/c0', '.6f') }} nW. It is set to 1 where
+the emulated total m × N is below 1 DN·px (the ratio of two near-zero numbers), and floored at 0.5 elsewhere (audit
+R7): {{ q(R ~ 'r7_offset_transfer.json', 'results/' ~ k ~ '/set_to_one_unit_years', 'int') }} unit-years set to 1 and {{ q(R ~ 'r7_offset_transfer.json', 'results/' ~ k ~ '/floored_unit_years', 'int') }} floored, of
+{{ q(R ~ 'r7_offset_transfer.json', 'results/' ~ k ~ '/unit_years', 'int') }}. The era-2 value is X × `adj_2017`.
+{% endif %}
+
+### 4.2 The emulator
+
+{% if viirs %}
+The link needs to know what the era-1 source (the reconstruction R) would have shown in 2013, a year it does not
+cover. The emulator E2 carries R forward with the change of the DMSP-like series D̃ (resampled to 15″ and blurred with
+a Gaussian of 1 pixel, cut at 4σ; audit R6): R̂ₚ,τ = max(Rₚ,b + h(D̃ₚ,τ) − h(D̃ₚ,b), 0), where h is an isotonic
+regression of R on D̃ fitted over 1993–b, and predictions below 0.05 nW are 0. D*₂₀₀₉ (the repaired 2009 DMSP
+composite) is used. The link anchors R̂₂₀₁₃, emulated from b = 2011.
+{% else %}
+The link needs to know what the derived series (DMSP-like from VIIRS) would have shown in 2013, when DMSP-OLS is
+observed. The emulator g maps VIIRS to DMSP-like DN as the source does: extremely randomized trees (60 trees, leaves of
+at least 5 pixels) on 13 features of the VIIRS-like image averaged onto the 30″ grid and its neighbourhoods (blurred
+with a Gaussian cut at 4σ; audit R6). Trained on the derived series of 2014, it emulates 2013: X̂₂₀₁₃ = g(V₂₀₁₃).
+{% endif %}
+
+### 4.3 Errors of the emulator (audit R1)
+
+{% if viirs %}
+**The backtest.** For origins b = {{ q(R ~ 'viirs_like.json', 'results/origins/0') }}–{{ q(R ~ 'viirs_like.json', 'results/origins/12') }}, h is fitted on 1993–b, R is emulated from b
+to b + 2, and the emulated measure is compared with the true one in b + 2: the one-year error is ln m(R̂_{b+2}) −
+ln m(R_{b+2}), where both sides are usable. These are the rows of `validation/placebo_tasks.csv`.
+{% else %}
+**The tasks.** For t = 2014, 2015 and 2017–2023, g is trained on t + 1 and emulates t; the error is ln m(ĝ(V_t)) −
+ln m(X_t), where both are usable (2016 is left out: training on 2017 would cross the January 2017 step). These are the
+rows of `validation/placebo_tasks.csv`.
+{% endif %}
+
+The errors are split by fifth into a **common** part (the median error of a fifth in a task, shared by all its units)
+and an **idiosyncratic** part. The idiosyncratic scale is the empirical 95th percentile of |error| divided by 1.96
+(the owner's choice at checkpoint 2; a Student-t fit is kept as a diagnostic); fifths with fewer than 10 errors are
+pooled with the next brighter fifth. For this dataset:
+
+| fifth | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| idiosyncratic s.d. |{% for q_ in range(1, 6) %} {{ q(R ~ 'r1_error_scales.json', 'results/' ~ s.key ~ '/' ~ k ~ '/sd_idiosyncratic/' ~ q_, '.3f') }} |{% endfor +%}
+| common s.d. |{% for q_ in range(1, 6) %} {{ q(R ~ 'r1_error_scales.json', 'results/' ~ s.key ~ '/' ~ k ~ '/common_sd/' ~ q_, '.3f') }} |{% endfor +%}
+| errors inside ±1.96 √(sd² + common²) |{% for q_ in range(1, 6) %} {{ q(R ~ 'r1_error_scales.json', 'results/' ~ s.key ~ '/' ~ k ~ '/coverage_of_errors/' ~ q_ ~ '/inside', 'pct1') }} |{% endfor +%}
+
+### 4.4 The link (audit R3, R4)
+
+In the anchor year 2013, with m the dataset's measure:
+
+{% if viirs %}
+- VIIRS side: a_V = ln m(V*₂₀₁₃). A unit not usable in 2013 takes its first usable year t of 2014–2016, less its
+  fifth's median change from 2013 to t, and that change's spread is added to its variance ({{ f('anchor_later') }} units).
+- Reconstruction side: a_R = ln m(R̂₂₀₁₃).
+- The raw link: ln L̂ = a_V − a_R.
+{% else %}
+- Derived side: a_X = ln m(g(V₂₀₁₃)), g trained on 2014.
+- DMSP side: a_D = ln m(D₂₀₁₃).
+- The raw link: ln L̂ = a_X − a_D.
+{% endif %}
+
+A side is **usable** if m × N ≥ 1 {{ s.unit_short }}·px and at least 2 pixels are lit (audit R3). A unit is
+**identified** if both sides are usable: {{ f('identified') }} of 343 (by fifth: {% for q_ in range(1, 6) %}{{ f('identified:' ~ q_) }}{{ ', ' if not loop.last }}{% endfor %}). The legacy rule
+(both anchors above 0) would identify {{ q(R ~ 'r3_identification.json', 'results/' ~ s.key ~ '/' ~ k ~ '/identified_legacy_rule') }}.
+
+The anchors are one year (2013) on both sides (the owner's choice at checkpoint 2). Each side's year-to-year noise in
+its own series is added to the error variance: σ²ᵢ = s²_emulator,Q + s²_era2,Q + s²_era1,Q (Q the unit's fifth).
+Anchors on multi-year lines are reported as a sensitivity (`links.csv`, `ln_L_hat_multi`; correlation with the
+one-year raw link {{ q(R ~ 'r4_anchor.json', 'results/' ~ s.key ~ '/' ~ k ~ '/corr_one_vs_multi', '.3f') }}).
+
+### 4.5 Shrinkage (audit R2)
+
+The raw links are shrunk toward a prior that depends on the unit's fifth group and department: ln Lᵢ = xᵢ′β + uᵢ + eᵢ,
+eᵢ ~ N(0, σ²ᵢ), with a Student-t random effect uᵢ (ν = 4, as a scale mixture uᵢ | λᵢ ~ N(0, τ²_g/λᵢ)). τ²_g is
+estimated by fifth group (fifths pooled upward until a group has at least 10 identified units) with an EM algorithm on
+the Li–Lahiri adjusted likelihood, which keeps τ² away from 0 (the owner's choice at checkpoint 2), and a
+degrees-of-freedom correction n/(n − p) = {{ q(R ~ 'r2_shrinkage.json', 'results/' ~ s.key ~ '/' ~ k ~ '/df_correction', '.3f') }}. The posterior mean is
+`ln_L` = w ln L̂ + (1 − w) x′β̂ with w = (τ²/λ)/(τ²/λ + σ²), and its variance w σ² + (1 − w)² x′V_β x. Units not
+identified get w = 0: the prior and its variance.
+
+| group | {% for g in rawq(R ~ 'r2_shrinkage.json', 'results/' ~ s.key ~ '/' ~ k ~ '/tau2_primary') %}{{ g }} | {% endfor +%}
+|---|{% for g in rawq(R ~ 'r2_shrinkage.json', 'results/' ~ s.key ~ '/' ~ k ~ '/tau2_primary') %}---|{% endfor +%}
+| τ² |{% for g in rawq(R ~ 'r2_shrinkage.json', 'results/' ~ s.key ~ '/' ~ k ~ '/tau2_primary') %} {{ q(R ~ 'r2_shrinkage.json', 'results/' ~ s.key ~ '/' ~ k ~ '/tau2_primary/' ~ g, '.4f') }} |{% endfor +%}
+
+The total s.d. of a unit's link, `link_sd`, is √(posterior variance + `link_common_sd`²). By fifth, the median
+`link_sd` is {% for q_ in range(1, 6) %}{{ f('link_sd_median:' ~ q_, '.3f') }}{{ ', ' if not loop.last }}{% endfor %}, and the median link factor exp(`link_ln`) is
+{% for q_ in range(1, 6) %}{{ f('link_ratio_median:' ~ q_, '.2f') }}{{ ', ' if not loop.last }}{% endfor %}.
+
+### 4.6 The products
+
+- Era 2 ({{ s.era2[0] }}–2024): {% if viirs %}m(V*_t){% else %}m(X_t) × `adj_2017` (1 before 2017){% endif %}.
+- Era 1 ({{ s.era1[0] }}–{{ s.era1[1] }}): m({% if viirs %}R_t{% else %}D*_t{% endif %}) × exp(`link_ln`), with the interval m × exp(`link_ln` ± 1.96 `link_sd`).
+  Where m = 0 the value is 0 and `flag_rh_dark` = 1 ({{ f('dark_unit_years', 'int') }} unit-years).
+- `{{ d.measure }}_{{ 'rs' if viirs else 'ds' }}`: the same series on the era-1 scale (era 2 divided by the link).
+
+Because the link is constant over a unit's pixels, the era-1 value is also the mean of the pixel values
+{% if viirs %}R_t{% else %}D*_t{% endif %} × exp(`link_ln`): the pixel products of §6 aggregate to the panel exactly.
+
+### 4.7 Sensitivities
+
+- **Blur (R6):** the Fourier blur zeroed below 1e-3 instead of the kernel cut at 4σ changes `ln_L` by at most
+  {{ q(R ~ 'r6_blur.json', 'results/' ~ s.key ~ '/' ~ k ~ '/max_abs_diff_ln_L', '.3f') }} (median of the raw link {{ q(R ~ 'r6_blur.json', 'results/' ~ s.key ~ '/' ~ k ~ '/median_abs_diff_raw', '.4f') }}).
+- **Anchors (R4):** multi-year line anchors (`ln_L_hat_multi`), above.
+{% if dmsp %}
+- **Fire and flares (R3):** treating as unidentified the {{ q(R ~ 'r3_identification.json', 'results/dmsp-like/' ~ k ~ '/fire_sensitivity/units_masked') }} units with the highest legacy
+  fire-excess share changes the other units' `ln_L` by a median of {{ q(R ~ 'r3_identification.json', 'results/dmsp-like/' ~ k ~ '/fire_sensitivity/median_abs_change_ln_L_other_units', '.3f') }}.
+{% endif %}
+{% endif %}
+
+## {{ '5' if rh else '4' }}. Checks of the computation
+
+| check | result |
+|---|---|
+| Earth Engine against the local twin, every value of the original {{ s.label }} datasets | {{ q('pipelines/originals/results/check_local.json', s.key ~ '/n_failures') }} failures |
+| membership fingerprints reproduced locally | {{ q('datasets/_shared/membership/summary.json', ('15s' if viirs else '30s') ~ '/fingerprints_reproduced', 'yn') }} |
+{% if rh %}
+| the ported code with legacy options reproduces the legacy links (regression gate) | {{ q(R ~ 'gate.json', 'results/' ~ s.key ~ '/passed', 'yn') }} |
+| the reharmonized images built in Earth Engine, reduced there, against the panel (all years) | max relative difference {{ qmax('pipelines/ee/probes/results/ee_rh_check.json', 'images/' ~ d.id, 'max_rel', '.1e') }} |
+| the COGs of `rasters/`, reduced locally, against the panel | max relative difference {{ q(R ~ 'rasters.json', 'results/' ~ d.id ~ '/max_rel_diff_vs_panel', '.1e') }} |
+{% endif %}
+| the Stata file against the CSV (`check_panel_dta.py`) | every value equal |
+| every number of the documents re-derived (`verify_claims.py`) | [CLAIMS.md](CLAIMS.md) |
+
+{% if rh %}
+## 6. The pixel products
+
+`rasters/{{ d.stem }}_<year>.tif` holds the reharmonized pixel values of each year (float64 Cloud-Optimized GeoTIFF,
+DEFLATE with a floating-point predictor, the source's grid, NaN outside the units): {{ q(R ~ 'rasters.json', 'results/' ~ d.id ~ '/megabytes', '.1f') }} MB
+for 33 years. The same images are built in Earth Engine from the source assets, the per-unit factors painted on the
+unit labels, and exported as a public image collection, `projects/ee-carlosmendez777/assets/ntl4bolivia/rh/{{ d.id }}`.
+{% endif %}
+
+## {{ '7' if rh else '5' }}. The evaluation
+
+The eight datasets are compared on ten criteria frozen before the run ([`evaluation/CRITERIA.md`](../../evaluation/CRITERIA.md)):
+continuity at the seam by fifth (C1) and the power of that test (C2); within-department rank correlations with census
+changes across the seam (C3), within an era (C4) and with levels (C5); agreement between the two series (C6);
+missingness (C7); and, for the reharmonized datasets, placebo-seam accuracy (C8), held-out interval coverage (C9) and
+anchor noise (C10). This dataset's results are in [README.md](README.md#what-the-common-evaluation-found) and
+`evaluation/results/{{ d.id }}.json`.

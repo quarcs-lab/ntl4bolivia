@@ -9,8 +9,13 @@ export const UNDEF = '#0e2125';
 /** Diverging, for change maps: decline (teal) ← neutral grey → growth (amber); each half passes the ordinal checks. */
 export const DIVERGING = ['#7fe3d6', '#3fa9a0', '#2a7a74', '#454d4f', '#93692c', '#c9953f', '#f1dcae'];
 /** Dataset identity (categorical, validated together with the accent: CVD ΔE ≥ 8.3, normal ≥ 21.9). */
-export const SERIES = { viirs: '#d98a26', dmsp: '#27aa9c', viirs_rh: '#d98a26', dmsp_rh: '#27aa9c' } as const;
-/** The original panels when drawn next to the reharmonized ones: recessive, dashed. */
+export const SERIES = { 'viirs-like': '#d98a26', 'dmsp-like': '#27aa9c' } as const;
+/** A dataset's colour is its series'; in charts that show several datasets of one series, the original ones are
+ *  drawn solid and the reharmonized ones dashed, the plain mean thin and the PW mean thick. */
+export const dsColor = (ds: string) => (ds.startsWith('viirs-like') ? SERIES['viirs-like'] : SERIES['dmsp-like']);
+export const dsDash = (ds: string) => (ds.includes('-reharmonized-') ? '5 3' : undefined);
+export const dsWidth = (ds: string) => (ds.endsWith('-pw') ? 2.4 : 1.5);
+/** Recessive grey, for a second dataset drawn behind the selected one. */
 export const ORIGINAL = '#8fa6a3';
 export const ACCENT = '#dc4a63';
 /** Compare slots (selected unit = slot 0). */

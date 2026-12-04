@@ -1,167 +1,135 @@
-// NTL4Bolivia — copy the pipelines' Markdown documentation into the site, unchanged in substance.
+// NTL4Bolivia: copy the datasets' Markdown documents into the site, unchanged in substance.
 //
-// The pipeline folders are the single source of truth: this script copies each document into
-// src/content/techdocs/<dataset>/<slug>.md (git-ignored, never edited by hand), adds frontmatter
-// (title, group, source path, sha256) and rewrites the few relative links so they point at site
-// routes. A relative link it does not know FAILS the build, so a new link can never break silently.
-// Links to the source papers' full texts go to the site's summary pages: the site does not republish them.
-// The two reharmonized packages are copied the same way (RH_DATASETS below): their README, METHODS,
-// PREREGISTRATION, REPLICATION, DECISIONS, CHANGELOG and inputs README.
+// datasets/<id>/*.md, datasets/_shared/README.md, evaluation/{CRITERIA,RECOMMENDATION,scorecard}.md and the
+// root FINDINGS.md are the single source of truth: this script copies each into src/content/techdocs/<group>/<slug>.md
+// (git-ignored, never edited by hand), adds frontmatter (title, group, source path, sha256), drops the
+// document's own H1 and navigation line (the page renders its own), and rewrites every relative link to a
+// site route: a document to its page, a data file to its download, anything else in the repository to
+// GitHub. A relative link it cannot resolve FAILS the build, so a new link can never break silently.
+// It also writes src/content/techdocs/_links.json, the registry the renderer (rehype-doc-links.mjs) uses to
+// link L-codes (QUALITY), D-codes (DECISIONS), C-codes (the evaluation's criteria) and variable names.
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ROOT = resolve(SITE, '..');
 const OUT = resolve(SITE, 'src/content/techdocs');
-const REPO = 'https://github.com/quarcs-lab/ntl4bolivia/blob/main';
+export const REPO = 'https://github.com/quarcs-lab/ntl4bolivia/blob/main';
 
-const DATASETS = {
-  'viirs-like': { pipe: 'ntl-popweighted-bolivia-adm3-viirs-like', data: 'viirs-like-via-bolivia343-boundaries' },
-  'dmsp-like': { pipe: 'ntl-popweighted-bolivia-adm3-dmsp-like', data: 'dmsp-like-via-bolivia343-boundaries' },
-};
-// slug, file, where (pipe | data), group, order, EN title, ES title
+// The eight datasets, in the registry's order (pipelines/registry.py), read from the built meta.json.
+const meta = JSON.parse(readFileSync(resolve(SITE, 'public/app-data/v2/meta.json'), 'utf8'));
+export const DATASETS = meta.order;
+
+// slug, file, group, order, EN title, ES title
 export const DOCS = [
-  ['data-guide', 'DATA_GUIDE.md', 'data', 'core', 1, 'Data guide', 'Guía de datos'],
-  ['methods', 'METHODS.md', 'data', 'core', 2, 'Data and methods', 'Datos y métodos'],
-  ['quality', 'QUALITY.md', 'data', 'core', 3, 'Quality and limitations', 'Calidad y limitaciones'],
-  ['replication', 'REPLICATION.md', 'data', 'core', 4, 'Replication', 'Replicación'],
-  ['pipeline', 'README.md', 'pipe', 'core', 5, 'Pipeline reference (Earth Engine)', 'Referencia del pipeline (Earth Engine)'],
-  ['primer', 'PRIMER.md', 'pipe', 'teaching', 1, 'Primer: remote sensing from zero', 'Introducción: teledetección desde cero'],
-  ['exercises', 'EXERCISES.md', 'pipe', 'teaching', 2, 'Exercises (lab sheet)', 'Ejercicios (guía de laboratorio)'],
-  ['audit', 'AUDIT.md', 'pipe', 'audit', 1, 'Audit', 'Auditoría'],
-  ['claims', 'CLAIMS.md', 'data', 'audit', 2, 'Claims register', 'Registro de afirmaciones'],
-  ['decisions', 'DECISIONS.md', 'data', 'audit', 3, 'Decision log', 'Registro de decisiones'],
-  ['changelog', 'CHANGELOG.md', 'data', 'audit', 4, 'Changelog', 'Historial de cambios'],
+  ['readme', 'README.md', 'core', 1, 'Overview', 'Resumen'],
+  ['data-guide', 'DATA_GUIDE.md', 'core', 2, 'Data guide', 'Guía de datos'],
+  ['methods', 'METHODS.md', 'core', 3, 'Methods', 'Métodos'],
+  ['quality', 'QUALITY.md', 'core', 4, 'Quality and limitations', 'Calidad y limitaciones'],
+  ['replication', 'REPLICATION.md', 'core', 5, 'Replication', 'Replicación'],
+  ['license', 'LICENSE.md', 'core', 6, 'Licence', 'Licencia'],
+  ['primer', 'PRIMER.md', 'teaching', 1, 'Primer', 'Introducción'],
+  ['exercises', 'EXERCISES.md', 'teaching', 2, 'Exercises', 'Ejercicios'],
+  ['audit', 'AUDIT.md', 'audit', 1, 'Audit', 'Auditoría'],
+  ['claims', 'CLAIMS.md', 'audit', 2, 'Claims register', 'Registro de afirmaciones'],
+  ['decisions', 'DECISIONS.md', 'audit', 3, 'Decision log', 'Registro de decisiones'],
+  ['changelog', 'CHANGELOG.md', 'audit', 4, 'Changelog', 'Historial de cambios'],
 ];
-const SLUG_OF = Object.fromEntries(DOCS.map(([slug, file]) => [file, slug]));
-
-// The reharmonized packages: slug, file (in the package), group, order, EN title, ES title
-const RH_DATASETS = {
-  'viirs-like-reharmonized': { pkg: 'ntl-reharmonized-bolivia-adm3-viirs-like' },
-  'dmsp-like-reharmonized': { pkg: 'ntl-reharmonized-bolivia-adm3-dmsp-like' },
-};
-export const RH_DOCS = [
-  ['overview', 'README.md', 'core', 1, 'Overview: what passes and what does not', 'Resumen: qué pasa y qué no'],
-  ['methods', 'METHODS.md', 'core', 2, 'Methods', 'Métodos'],
-  ['preregistration', 'PREREGISTRATION.md', 'core', 3, 'Pre-registration', 'Prerregistro'],
-  ['replication', 'REPLICATION.md', 'core', 4, 'Replication', 'Replicación'],
-  ['inputs', 'inputs/README.md', 'core', 5, 'Downloaded inputs', 'Insumos descargados'],
-  ['decisions', 'DECISIONS.md', 'audit', 1, 'Decision log', 'Registro de decisiones'],
-  ['changelog', 'CHANGELOG.md', 'audit', 2, 'Changelog', 'Historial de cambios'],
+// documents that belong to the project rather than one dataset: group, slug, repository path, EN, ES
+export const PROJECT_DOCS = [
+  ['shared', 'readme', 'datasets/_shared/README.md', 'The shared files', 'Los archivos compartidos'],
+  ['evaluation', 'criteria', 'evaluation/CRITERIA.md', 'Evaluation criteria (frozen)', 'Criterios de evaluación (congelados)'],
+  ['evaluation', 'recommendation', 'evaluation/RECOMMENDATION.md', 'Recommendation', 'Recomendación'],
+  ['evaluation', 'scorecard', 'evaluation/scorecard.md', 'Scorecard', 'Tabla de resultados'],
+  ['project', 'findings', 'FINDINGS.md', 'Main findings', 'Hallazgos principales'],
 ];
-function rewriteRH(href, ds, from) {
-  const [path, hash = ''] = href.split('#');
-  if (/^(https?:|mailto:|#)/.test(href) || path === '') return href;
-  // the package's figures are published with its downloads
-  const fig = path.match(/^outputs\/figures\/([\w.-]+\.png)$/);
-  if (fig) return `/data/${ds}/figures/${fig[1]}`;
-  const doc = RH_DOCS.find(([, file]) => file === path);
-  if (doc) return `/docs/${ds}/${doc[0]}/${hash ? `#${hash}` : ''}`;
-  throw new Error(`${from}: unknown relative link "${href}" — map it in docs_sync.mjs`);
-}
+const ROUTE_OF = {}; // repository path -> site route
+for (const id of DATASETS) for (const [slug, file] of DOCS) ROUTE_OF[`datasets/${id}/${file}`] = `/docs/${id}/${slug}/`;
+for (const [g, slug, path] of PROJECT_DOCS) ROUTE_OF[path] = g === 'project' && slug === 'findings' ? '/findings/' : `/docs/${g}/${slug}/`;
+const published = new Set(JSON.parse(readFileSync(resolve(SITE, 'public/data/catalog.json'), 'utf8')).files.map((f) => f.path));
 
-function rewrite(href, ds, from) {
+/** A relative link in the document at repository path `from`, as a site route (or a GitHub URL). */
+function rewrite(href, from) {
+  if (/^(https?:|mailto:|#)/.test(href)) return href;
   const [path, hash = ''] = href.split('#');
   const anchor = hash ? `#${hash}` : '';
-  if (/^(https?:|mailto:|#)/.test(href) || path === '') return href;
-  const file = path.replace(/^\.\.\//, '').replace(/^(viirs|dmsp)-like-via-bolivia343-boundaries\//, '');
-  // the papers' full texts are not republished: link to the site's summary page (which gives the DOI)
-  if (file === 'docs/cheng2026_mvnl_essd.md') return '/docs/sources/cheng2026/';
-  if (file === 'docs/chiovelli2026.md') return '/docs/sources/chiovelli2026/';
-  if (file === 'references.bib') return `/data/${ds}/#references`;
-  if (file === 'AGENTS.md') return `${REPO}/${DATASETS[ds].pipe}/AGENTS.md`;
-  if (/^ntl-popweighted-bolivia-adm3-(viirs|dmsp)-like\/?$/.test(file)) return `/docs/${file.includes('viirs') ? 'viirs' : 'dmsp'}-like/pipeline/`;
-  if (/^ntl-popweighted-(japan|world)-/.test(file)) return null; // sibling pipelines outside this repo: keep the text
-  if (SLUG_OF[file]) return `/docs/${ds}/${SLUG_OF[file]}/${anchor}`;
-  throw new Error(`${from}: unknown relative link "${href}" — map it in docs_sync.mjs`);
+  const target = posix.normalize(posix.join(posix.dirname(from), path)).replace(/\/$/, '');
+  if (ROUTE_OF[target]) return ROUTE_OF[target] + anchor;
+  if (target === 'README.md') return '/';
+  // a file of a dataset, of _shared or of the evaluation: its download
+  let m = target.match(/^datasets\/([a-z-]+|_shared)\/(.+)$/);
+  if (m) {
+    const dl = `${m[1] === '_shared' ? 'shared' : m[1]}/${m[2]}`;
+    if (published.has(dl)) return `/data/${dl}`;
+  }
+  m = target.match(/^evaluation\/(.+)$/);
+  if (m && published.has(`evaluation/${m[1]}`)) return `/data/evaluation/${m[1]}`;
+  // anything else that exists in the repository: GitHub
+  if (existsSync(resolve(ROOT, target))) return `${REPO}/${target}${anchor}`;
+  throw new Error(`${from}: unknown relative link "${href}" (resolved to ${target}); map it in docs_sync.mjs`);
 }
 
-// ---- Link registry: which document defines each ID, so the renderer (scripts/rehype-doc-links.mjs)
-// can link "L03", "D29", "VAL-01" and variable names wherever the docs mention them.
+// ---- Link registry
 const plain = (md) => md.replace(/\*\*|`|\\/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').trim();
 const cells = (line) => line.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim());
-function headline(cell) {
-  const bold = cell.match(/^\*\*(.+?)\*\*/);
-  const t = plain(bold ? bold[1] : cell);
-  return t.length > 110 ? `${t.slice(0, 107).replace(/\s+\S*$/, '')}…` : t.replace(/[.:]$/, '');
-}
-function registry(read) {
+const short = (t) => (t.length > 110 ? `${t.slice(0, 107).replace(/\s+\S*$/, '')}…` : t.replace(/[.:]$/, ''));
+function registry(id) {
+  const read = (f) => readFileSync(resolve(ROOT, 'datasets', id, f), 'utf8');
   const reg = { ids: {}, vars: {} };
-  const rows = (slug, re, title = (c) => headline(c[1] ?? '')) => {
-    for (const line of read(slug).split('\n')) {
-      const m = line.match(re);
-      if (m && !reg.ids[m[1]]) reg.ids[m[1]] = { doc: slug, title: title(cells(line)) };
-    }
-  };
-  rows('quality', /^\| *(L\d{2}) *\|/);
-  rows('decisions', /^\| *(D\d{2}) *\|/);
-  // claims: id | verdict | statement | …
-  rows('claims', /^\| *([A-Z]{2,6}-\d{2}[a-z]?) *\|/, (c) => `${plain(c[1] ?? '')}: ${headline(c[2] ?? '')}`);
-  // the variable dictionary: DATA_GUIDE §7, rows whose first cell names one or more variables
-  const dict = read('data-guide').split(/^## /m).find((sec) => /^7\. Variable dictionary/.test(sec)) ?? '';
-  for (const line of dict.split('\n')) {
-    if (!/^\| *`/.test(line)) continue;
-    const [first, ...rest] = cells(line);
-    const names = [...first.matchAll(/`([a-z][a-z0-9_]*)`/g)].map((m) => m[1]);
-    const desc = rest.length >= 3 ? rest[1] : rest[rest.length - 1] ?? '';
-    for (const v of names) if (!reg.vars[v]) reg.vars[v] = { anchor: `var-${names[0]}`, title: headline(desc) };
+  for (const m of read('QUALITY.md').matchAll(/^\*\*(L\d{2})\. ([^*]+?)\.?\*\*/gm)) reg.ids[m[1]] = { doc: 'quality', title: short(plain(m[2])) };
+  for (const line of read('DECISIONS.md').split('\n')) {
+    const m = line.match(/^\| *(D\d{2}) *\|/);
+    if (m && !reg.ids[m[1]]) { const c = cells(line); reg.ids[m[1]] = { doc: 'decisions', title: short(plain(c.length > 3 ? c[2] : c[1])) }; }
   }
-  if (Object.keys(reg.ids).length < 50 || Object.keys(reg.vars).length < 40) throw new Error('docs_sync: the link registry looks too small; did a table format change?');
+  // the variable dictionary: DATA_GUIDE §7, rows whose second cell names a variable
+  const dict = read('DATA_GUIDE.md').split(/^## /m).find((sec) => /^7\. Variable dictionary/.test(sec)) ?? '';
+  for (const line of dict.split('\n')) {
+    const c = cells(line);
+    const v = c[1]?.match(/^`([a-z][a-z0-9_]*)`$/);
+    if (v && !reg.vars[v[1]]) reg.vars[v[1]] = { anchor: `var-${v[1]}`, title: short(plain(c[2] ?? '')) };
+  }
+  if (Object.keys(reg.ids).length < 20 || Object.keys(reg.vars).length < 12) throw new Error(`docs_sync: the link registry of ${id} looks too small; did a format change?`);
   return reg;
+}
+function criteria() {
+  const out = {};
+  for (const line of readFileSync(resolve(ROOT, 'evaluation/CRITERIA.md'), 'utf8').split('\n')) {
+    const m = line.match(/^\| *(C\d{1,2}) *\|/);
+    if (m) out[m[1]] = { doc: 'criteria', title: short(plain(cells(line)[1])) };
+  }
+  if (Object.keys(out).length !== 10) throw new Error('docs_sync: CRITERIA.md should define C1-C10');
+  return out;
+}
+
+// ---- Copy
+function copy(group, slug, rel, en, es, extra = {}) {
+  const raw = readFileSync(resolve(ROOT, rel), 'utf8');
+  const sha = createHash('sha256').update(raw).digest('hex');
+  let body = raw
+    .replace(/^# .*\n+/, '')                                        // the H1: the page renders its own
+    .replace(/^`[a-z-]+` · NTL4Bolivia [^\n]*\n+/, '');            // the documents' navigation line
+  body = body.replace(/\]\(([^)\s]+)\)/g, (m, href) => `](${rewrite(href, rel)})`);
+  const fm = ['---', `title: ${JSON.stringify(en)}`, `title_es: ${JSON.stringify(es)}`, `dataset: ${group}`, `doc: ${slug}`,
+    ...Object.entries(extra).map(([k, v]) => `${k}: ${JSON.stringify(v)}`),
+    `source: ${JSON.stringify(rel)}`, `source_url: ${JSON.stringify(`${REPO}/${rel}`)}`, `sha256: ${sha}`, '---', ''].join('\n');
+  mkdirSync(resolve(OUT, group), { recursive: true });
+  writeFileSync(resolve(OUT, group, `${slug}.md`), fm + body);
 }
 
 rmSync(OUT, { recursive: true, force: true });
 let n = 0;
-const links = {};
-for (const [ds, cfg] of Object.entries(DATASETS)) {
-  mkdirSync(resolve(OUT, ds), { recursive: true });
-  const srcOf = (slug) => { const [, file, where] = DOCS.find((d) => d[0] === slug); return where === 'pipe' ? `${cfg.pipe}/${file}` : `${cfg.pipe}/${cfg.data}/${file}`; };
-  links[ds] = registry((slug) => readFileSync(resolve(ROOT, srcOf(slug)), 'utf8'));
-  for (const [slug, file, where, group, order, en, es] of DOCS) {
-    const rel = where === 'pipe' ? `${cfg.pipe}/${file}` : `${cfg.pipe}/${cfg.data}/${file}`;
-    const raw = readFileSync(resolve(ROOT, rel), 'utf8');
-    const sha = createHash('sha256').update(raw).digest('hex');
-    let body = raw.replace(/\]\(([^)\s]+)\)/g, (m, href) => {
-      const to = rewrite(href, ds, rel);
-      return to === null ? ']()' : `](${to})`;
-    });
-    body = body.replace(/\[([^\]]+)\]\(\)/g, '$1'); // unlinked sibling-pipeline references keep their text
-    // The pipeline READMEs start with a version line; drop the first H1 (the page renders its own).
-    const fm = [
-      '---',
-      `title: ${JSON.stringify(en)}`,
-      `title_es: ${JSON.stringify(es)}`,
-      `dataset: ${ds}`,
-      `doc: ${slug}`,
-      `group: ${group}`,
-      `order: ${order}`,
-      `source: ${JSON.stringify(rel)}`,
-      `source_url: ${JSON.stringify(`${REPO}/${rel}`)}`,
-      `sha256: ${sha}`,
-      '---',
-      '',
-    ].join('\n');
-    writeFileSync(resolve(OUT, ds, `${slug}.md`), fm + body);
-    n++;
-  }
+const links = { _criteria: criteria() };
+for (const id of DATASETS) {
+  links[id] = registry(id);
+  for (const [slug, file, group, order, en, es] of DOCS) { copy(id, slug, `datasets/${id}/${file}`, en, es, { group, order }); n++; }
 }
-for (const [ds, cfg] of Object.entries(RH_DATASETS)) {
-  mkdirSync(resolve(OUT, ds), { recursive: true });
-  for (const [slug, file, group, order, en, es] of RH_DOCS) {
-    const rel = `${cfg.pkg}/${file}`;
-    let raw;
-    try { raw = readFileSync(resolve(ROOT, rel), 'utf8'); } catch { continue; } // inputs/README.md: VIIRS-like only
-    const sha = createHash('sha256').update(raw).digest('hex');
-    // formulas written in plain text: "PW[i](x)" is notation, not a link
-    let body = raw.replace(/\]\(x\)/g, ']\\(x)');
-    body = body.replace(/\]\(([^)\s]+)\)/g, (m, href) => `](${rewriteRH(href, ds, rel)})`);
-    const fm = ['---', `title: ${JSON.stringify(en)}`, `title_es: ${JSON.stringify(es)}`, `dataset: ${ds}`, `doc: ${slug}`, `group: ${group}`,
-      `order: ${order}`, `source: ${JSON.stringify(rel)}`, `source_url: ${JSON.stringify(`${REPO}/${rel}`)}`, `sha256: ${sha}`, '---', ''].join('\n');
-    writeFileSync(resolve(OUT, ds, `${slug}.md`), fm + body);
-    n++;
-  }
+for (const [g, slug, path, en, es] of PROJECT_DOCS) {
+  if (!existsSync(resolve(ROOT, path))) { if (slug === 'findings') continue; throw new Error(`docs_sync: ${path} is missing`); }
+  copy(g, slug, path, en, es, { group: 'core', order: 1 }); n++;
 }
 writeFileSync(resolve(OUT, '_links.json'), JSON.stringify(links));
-console.log(`docs_sync: ${n} documents copied into src/content/techdocs/; link registry ${Object.entries(links).map(([k, r]) => `${k} ${Object.keys(r.ids).length} IDs + ${Object.keys(r.vars).length} variables`).join(', ')}`);
+const left = readdirSync(OUT).length;
+console.log(`docs_sync: ${n} documents copied into src/content/techdocs/ (${left - 1} folders); link registry: `
+  + `${DATASETS.map((id) => `${Object.keys(links[id].ids).length}+${Object.keys(links[id].vars).length}`).join(', ')} (IDs+variables per dataset), 10 criteria`);

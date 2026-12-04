@@ -1,11 +1,13 @@
-"""Write the Colab quick-start notebooks in notebooks/ (outputs cleared).
+"""Write the Colab quick-start notebooks in notebooks/ (outputs cleared), for NTL4Bolivia 1.0.
 
     python3 site/scripts/make_notebooks.py           # write
     python3 site/scripts/make_notebooks.py --check   # exit 1 if a notebook differs from this script
 
-Standard library only. The notebooks read the published files from BASE, the website's data folder,
-or from the NTL4B_BASE environment variable (for a local build: http://127.0.0.1:4322/data/).
-To test them: NTL4B_BASE=http://127.0.0.1:4322/data/ jupyter nbconvert --to notebook --execute <file>.
+Standard library only. The notebooks read the published files from the website's data folder, or from the
+NTL4B_BASE environment variable (a local build: NTL4B_BASE=http://127.0.0.1:4321/ntl4bolivia/data/).
+To test them: NTL4B_BASE=... jupyter nbconvert --to notebook --execute <file>.
+
+In the cell sources below, @@NAME@@ stands for a constant of this script (fill()), so the code needs no brace escaping.
 """
 from __future__ import annotations
 
@@ -18,20 +20,36 @@ REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "notebooks"
 COLAB = "https://colab.research.google.com/github/quarcs-lab/ntl4bolivia/blob/main/notebooks/"
 SITE = "https://quarcs-lab.github.io/ntl4bolivia/"
-BASE_DEFAULT = SITE + "data/"
-V_FULL = "viirs-like/ntl_popw_bolivia343_annual_panel_full.csv"
-D_FULL = "dmsp-like/ntl_popw_bolivia343_dmsplike_annual_panel_full.csv"
-V_DICT = "viirs-like/ntl_popw_bolivia343_annual_panel_variables.csv"
-D_DICT = "dmsp-like/ntl_popw_bolivia343_dmsplike_annual_panel_variables.csv"
-V_GPKG = "viirs-like/ntl_popw_bolivia343_annual_mun_wide.gpkg"
+CONST = {
+    "SITE": SITE,
+    "BASE": SITE + "data/",
+    "VM": "viirs-like-original-mean",
+    "VRM": "viirs-like-reharmonized-mean",
+    "VP": "viirs-like-original-pw",
+    "DP": "dmsp-like-original-pw",
+    "DM": "dmsp-like-original-mean",
+    "WIDE": "viirs-like-original-mean/maps/ntl4bolivia_viirs_like_original_mean_wide.gpkg",
+    "BOUNDARIES": "shared/boundaries/bolivia343.gpkg",
+    "QUALITY": SITE + "docs/viirs-like-original-mean/quality/",
+    "WHICH": SITE + "learn/which-dataset/",
+    "EVALUATION": SITE + "evaluation/",
+    "FINDINGS": SITE + "findings/",
+}
+
+
+def fill(text: str) -> str:
+    for k, v in CONST.items():
+        text = text.replace(f"@@{k}@@", v)
+    assert "@@" not in text, text[text.index("@@"):][:40]
+    return text
 
 
 def md(text: str) -> dict:
-    return {"cell_type": "markdown", "metadata": {}, "source": text.strip("\n")}
+    return {"cell_type": "markdown", "metadata": {}, "source": fill(text).strip("\n")}
 
 
 def code(text: str) -> dict:
-    return {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": text.strip("\n")}
+    return {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": fill(text).strip("\n")}
 
 
 def header(file: str, title: str, lede: str) -> dict:
@@ -42,12 +60,12 @@ def header(file: str, title: str, lede: str) -> dict:
 
 {lede}
 
-Part of [NTL4Bolivia]({SITE}), nighttime lights for Bolivia's 343 municipalities, 1992–2024 (CC BY 4.0).
-The Colab link and the data URLs work once the repository and the website are public.
+Part of [NTL4Bolivia 1.0](@@SITE@@): eight night-light datasets for Bolivia's 343 municipalities and indigenous
+territories, 1992–2024 (CC BY 4.0). [Which dataset for what](@@WHICH@@) · [the main findings](@@FINDINGS@@).
 """)
 
 
-SETUP_PY = f"""
+SETUP_PY = """
 import os
 import pathlib
 import urllib.request
@@ -57,7 +75,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 # The website's data folder; set NTL4B_BASE to read a local build instead
-BASE = os.environ.get("NTL4B_BASE", "{BASE_DEFAULT}")
+BASE = os.environ.get("NTL4B_BASE", "@@BASE@@")
 CACHE = pathlib.Path("ntl4bolivia_data")
 
 
@@ -70,130 +88,170 @@ def fetch(path):
     return local
 
 
-def epsilon(dictionary, variable):
-    \"\"\"The offset of a log variable, from the panel's dictionary (epsilon of ln_<variable>).\"\"\"
-    row = dictionary.loc[dictionary["variable"] == f"ln_{{variable}}", "epsilon"]
-    return float(row.iloc[0])
+def panel(dataset):
+    \"\"\"One dataset's panel: 343 units x 33 years. The codes are text (INE 020101 keeps its zero).\"\"\"
+    return pd.read_csv(fetch(f"{dataset}/data/panel.csv"), dtype={"geo_id": str, "ine_mun_id": str})
 """
 
 ERA_NOTE = """
-**Two eras, never compared in levels.** The VIIRS-like series is reconstructed from DMSP in
-1992–2011 (`era` 1) and observed by VIIRS from 2012 (`era` 2). Levels and growth are comparable
-within one era only, so every line below stops at the 2011 → 2012 seam. 1992 and 2012 are partial
-years (`partial_year` = 1, April–December), drawn as hollow markers. In January 2017 the VIIRS input
-changes (`viirs_phase`), a dotted line.
+**Two eras, never compared in an original dataset.** The VIIRS-like series is reconstructed from DMSP in
+1992–2011 (`era` 1) and observed by VIIRS from 2012 (`era` 2). In the original datasets, levels and change
+are comparable within one era only, so every line below stops at the 2011 → 2012 seam. 1992 and 2012 cover
+April–December only (`partial_year` = 1, hollow markers): change runs from 1993 or 2013. In January 2017
+the VIIRS input changes (`viirs_phase` 2), a dotted line.
 """
 
 # --------------------------------------------------------------------------------------------- 01
 NB01 = [
-    header("01_quickstart_python.ipynb", "Quick start in Python: the VIIRS-like panel",
-           "Load the panel with pandas, follow one municipality through 33 years, and rank the brightest in 2024."),
+    header("01_quickstart_python.ipynb", "Quick start in Python: viirs-like-original-mean",
+           "Load a panel with pandas, follow one municipality through 33 years, rank the brightest in 2024, "
+           "compute change inside an era, and cross the seam with the reharmonized dataset and its interval."),
     code(SETUP_PY),
     md("""
 ## The panel
 
-One row per municipality and year: 343 units × 33 years = 11,319 rows. Read `ine_mun_id` and
-`geo_id` as text, or the INE code loses its leading zero (`020101` is La Paz).
+One row per unit and year: 343 units × 33 years = 11,319 rows. `ntl_mean` is the plain mean of the light
+over the unit's land pixels (permanent water and salt flats left out), in nW/cm²/sr; 0 means dark.
+`ln_ntl_mean` is its plain logarithm, missing where the unit is dark.
 """),
-    code(f"""
-df = pd.read_csv(fetch("{V_FULL}"), dtype={{"ine_mun_id": str, "geo_id": str}}, low_memory=False)
+    code("""
+df = panel("@@VM@@")
 assert len(df) == 11_319 and df["ine_mun_id"].str.len().eq(6).all()
 print(df.shape)
-df[["ine_mun_id", "mun_name", "dept", "year", "era", "partial_year", "ntl_pw_mean", "lit_share"]].head()
+df[["geo_id", "ine_mun_id", "mun_name", "dept", "year", "era", "partial_year", "viirs_phase", "ntl_mean", "n_px"]].head()
 """),
     md(ERA_NOTE),
     md("""
 ## One municipality: Nuestra Señora de La Paz
-
-`ntl_pw_mean` is the brightness where people live: each WorldPop cell takes the radiance of its light
-pixel, weighted by the people in it (2024 weights in every year).
 """),
     code("""
 COLOR = "#d98a26"
-lp = df[df["ine_mun_id"] == "020101"].sort_values("year")
 
+
+def eras(ax, g, col, color=COLOR, label=None):
+    \"\"\"One line per era (none crosses the seam), hollow markers on partial years.\"\"\"
+    for era, e in g.groupby("era"):
+        ax.plot(e["year"], e[col], color=color, lw=2, label=label if era == 1 else None)
+        full, part = e[e["partial_year"] == 0], e[e["partial_year"] == 1]
+        ax.plot(full["year"], full[col], "o", color=color, ms=4)
+        ax.plot(part["year"], part[col], "o", mfc="white", mec=color, ms=6)
+
+
+def frame(ax, title):
+    ax.axvspan(1991.5, 2011.5, color="0.93", zorder=0)
+    top = ax.get_xaxis_transform()
+    ax.text(2001.5, 0.97, "reconstructed from DMSP (era 1)", transform=top, ha="center", va="top", fontsize=9)
+    ax.text(2018, 0.97, "VIIRS (era 2)", transform=top, ha="center", va="top", fontsize=9)
+    ax.axvline(2011.5, color="0.35", lw=1)
+    ax.axvline(2016.5, color="0.5", lw=1, ls=":")
+    ax.set_ylabel("nW/cm²/sr")
+    ax.set_title(title, loc="left", pad=10)
+    ax.spines[["top", "right"]].set_visible(False)
+
+
+lp = df[df["ine_mun_id"] == "020101"].sort_values("year")
 fig, ax = plt.subplots(figsize=(9, 4))
-ax.axvspan(1991.5, 2011.5, color="0.93", zorder=0)
-top = ax.get_xaxis_transform()
-ax.text(2001.5, 0.97, "Reconstructed from DMSP", transform=top, ha="center", va="top", fontsize=9)
-ax.text(2018, 0.97, "VIIRS", transform=top, ha="center", va="top", fontsize=9)
-for era, g in lp.groupby("era"):                      # one line per era: none crosses the seam
-    ax.plot(g["year"], g["ntl_pw_mean"], color=COLOR, lw=2)
-    full, part = g[g["partial_year"] == 0], g[g["partial_year"] == 1]
-    ax.plot(full["year"], full["ntl_pw_mean"], "o", color=COLOR, ms=4)
-    ax.plot(part["year"], part["ntl_pw_mean"], "o", mfc="white", mec=COLOR, ms=6)
-ax.axvline(2011.5, color="0.35", lw=1)
-ax.axvline(2016.5, color="0.5", lw=1, ls=":")
-ax.set_ylabel("nW/cm²/sr")
-ax.set_title("Brightness where people live, La Paz", loc="left", pad=10)
-ax.spines[["top", "right"]].set_visible(False)
+eras(ax, lp, "ntl_mean")
+frame(ax, "Mean light over land, Nuestra Señora de La Paz (viirs-like-original-mean)")
 plt.show()
 """),
-    md("## The brightest municipalities in 2024"),
+    md("## The brightest units in 2024"),
     code("""
 top10 = (df[df["year"] == 2024]
-         .nlargest(10, "ntl_pw_mean")[["ine_mun_id", "mun_name", "dept", "ntl_pw_mean"]]
+         .nlargest(10, "ntl_mean")[["ine_mun_id", "mun_name", "dept", "ntl_mean"]]
          .reset_index(drop=True))
 top10.index = top10.index + 1
-top10.round({"ntl_pw_mean": 1})
+top10.round({"ntl_mean": 2})
 """),
     md("""
-## Growth inside one era, 2013 → 2024
+## Change inside one era, 2013 → 2024
 
-Growth in log points, ln((x₁ + ε) / (x₀ + ε)), with the ε the panel's dictionary gives for
-`ln_ntl_pw_mean`. The window starts in 2013, the first full VIIRS year. It crosses the January 2017
-input step: for unit-level growth the documentation recommends fitted trends with a `viirs_phase` step.
-The largest rates belong to units that were almost dark in 2013: large rates on tiny bases.
+Change in log points, ln(x₂₀₂₄ / x₂₀₁₃): +0.69 is a doubling, +0.10 about +10 %. A unit dark (0) at either
+end has no log change; it is left out and counted. The window starts in 2013, the first full VIIRS year, and
+crosses the January 2017 input step, which moved the dimmest units most: for one unit's growth, the
+documentation recommends a fitted trend with a `viirs_phase` step. The largest changes belong to units that were
+almost dark in 2013: large rates on tiny bases.
 """),
-    code(f"""
-dictionary = pd.read_csv(fetch("{V_DICT}"))
-eps = epsilon(dictionary, "ntl_pw_mean")
-wide = df.pivot(index="ine_mun_id", columns="year", values="ntl_pw_mean")
-growth = np.log((wide[2024] + eps) / (wide[2013] + eps)).rename("log_points")
+    code("""
+wide = df.pivot(index="ine_mun_id", columns="year", values="ntl_mean")
+lit = (wide[2013] > 0) & (wide[2024] > 0)
+print(f"{int((~lit).sum())} units dark in 2013 or 2024 are left out")
+change = np.log(wide.loc[lit, 2024] / wide.loc[lit, 2013]).rename("log_change")
 names = df.drop_duplicates("ine_mun_id").set_index("ine_mun_id")[["mun_name", "dept"]]
-out = names.join(growth).assign(pct=lambda t: 100 * np.expm1(t["log_points"]))
-print(f"epsilon = {{eps}}")
-out.sort_values("log_points", ascending=False).head(10).round(2)
+out = names.join(change, how="inner").assign(pct=lambda t: 100 * np.expm1(t["log_change"]))
+print(f"median change: {out['log_change'].median():+.2f} log points")
+out.sort_values("log_change", ascending=False).head(10).round(2)
+"""),
+    md("""
+## Across the seam: the reharmonized dataset
+
+`@@VRM@@` puts era 1 on the scale of era 2: each unit's era-1 values are multiplied by a link,
+exp(`link_ln`), estimated where the two eras overlap. The link is uncertain, so era-1 values carry a 95 %
+interval (`ntl_mean_rh_lo`, `ntl_mean_rh_hi`); era-2 values are VIIRS, with no interval. A change across the
+seam takes its interval from the era-1 end. The evaluation did **not** validate any dataset for change across
+the seam in version 1.0: report the interval and say so.
+"""),
+    code("""
+rh = panel("@@VRM@@")
+lp_rh = rh[rh["ine_mun_id"] == "020101"].sort_values("year")
+fig, ax = plt.subplots(figsize=(9, 4))
+ax.fill_between(lp_rh["year"], lp_rh["ntl_mean_rh_lo"], lp_rh["ntl_mean_rh_hi"], color=COLOR, alpha=0.2, lw=0,
+                label="95 % interval")
+ax.plot(lp_rh["year"], lp_rh["ntl_mean_rh"], color=COLOR, lw=2, label="@@VRM@@")
+eras(ax, lp, "ntl_mean", color="0.45", label="@@VM@@ (by era)")
+frame(ax, "Nuestra Señora de La Paz, original and reharmonized")
+ax.legend(frameon=False, loc="lower right")
+plt.show()
+
+a = lp_rh.set_index("year").loc[1993]
+b = lp_rh.set_index("year").loc[2024]
+print(f"1993 -> 2024: {np.log(b.ntl_mean_rh / a.ntl_mean_rh):+.2f} log points, 95 % interval "
+      f"[{np.log(b.ntl_mean_rh / a.ntl_mean_rh_hi):+.2f}, {np.log(b.ntl_mean_rh / a.ntl_mean_rh_lo):+.2f}] "
+      "(not validated for change across the seam in version 1.0)")
 """),
     md("""
 ## Before you use it
 
-- **Levels are credible from 2012; growth is precise but weakly validated.** Compare levels and
-  growth within one era, never across 2011 → 2012.
+- **Pick the dataset by purpose.** The evaluation compares the eight on frozen criteria:
+  [the recommendation](@@EVALUATION@@).
+- **In an original dataset, compare within one era only**, never across 2011 → 2012.
+- **Avoid 1992 and 2012 as endpoints**, and mind the January 2017 step.
 - **Lights are not GDP.** They track how big, how electrified and how well-off a place is.
-- **Per person, prefer the census** (`ntl_pc_census`); WorldPop per-person values are not credible unit by unit.
-- The full list of limitations: [Quality and limitations](""" + SITE + """docs/viirs-like/quality/).
+- Every limitation, with its code: [Quality and limitations](@@QUALITY@@).
+
+Cite the dataset you use, its version (1.0) and its source series (Cheng et al. 2026 for VIIRS-like).
 """),
 ]
 
 # --------------------------------------------------------------------------------------------- 02
 NB02 = [
     header("02_maps_geopandas.ipynb", "Maps with geopandas: the wide, ready-to-map file",
-           "One feature per municipality and one column per variable and year (`ntl_pw_mean_2024`, …), in a GeoPackage."),
+           "One feature per unit and one column per year (`ntl_mean_1992` … `ntl_mean_2024`), in a GeoPackage "
+           "that every dataset ships in `maps/`."),
     code(SETUP_PY + """
 import geopandas as gpd
 from matplotlib.colors import LogNorm, TwoSlopeNorm
 """),
     md("""
-## Read the layer `mun_wide`
+## Read the layer `municipalities`
 
-The GeoPackage also holds `dept_wide`, the nine departments. `ine_mun_id` is text.
-"""),
-    code(f"""
-g = gpd.read_file(fetch("{V_GPKG}"), layer="mun_wide")
-assert len(g) == 343 and g["ine_mun_id"].str.len().eq(6).all()
-print(g.crs, g.shape)
-g[["ine_mun_id", "mun_name", "dept", "ntl_pw_mean_2013", "ntl_pw_mean_2024"]].head()
-"""),
-    md("""
-## Brightness where people live, 2024, on a log scale
-
-Values span four orders of magnitude, so the colour follows a log scale. Units with no light at all
-(exactly 0, observed dark) are drawn separately: a log scale cannot place them. The blank areas are
-Lake Titicaca, Lake Poopó and the Uyuni and Coipasa salt flats, which lie outside every unit.
+The GeoPackage of `@@VM@@` holds two layers: `municipalities` (343 units) and `departments` (9).
+The codes are text. The same table comes as CSV, GeoJSON and a zipped Shapefile on the dataset's Data page.
 """),
     code("""
-col = "ntl_pw_mean_2024"
+g = gpd.read_file(fetch("@@WIDE@@"), layer="municipalities")
+assert len(g) == 343 and g["ine_mun_id"].str.len().eq(6).all()
+print(g.crs, g.shape)
+g[["geo_id", "ine_mun_id", "mun_name", "dept", "fifth", "ntl_mean_2013", "ntl_mean_2024"]].head()
+"""),
+    md("""
+## Mean light over land, 2024, on a log scale
+
+Values span four orders of magnitude, so the colour follows a log scale. Units with no light at all (exactly 0,
+observed dark) are drawn apart: a log scale cannot place them.
+"""),
+    code("""
+col = "ntl_mean_2024"
 lit, dark = g[g[col] > 0], g[g[col] == 0]
 fig, ax = plt.subplots(figsize=(7, 8))
 lit.plot(column=col, cmap="inferno", ax=ax, linewidth=0.1, edgecolor="0.25", legend=True,
@@ -201,127 +259,148 @@ lit.plot(column=col, cmap="inferno", ax=ax, linewidth=0.1, edgecolor="0.25", leg
          legend_kwds={"label": "nW/cm²/sr (log scale)", "shrink": 0.6})
 if len(dark):
     dark.plot(ax=ax, color="#1d3236", linewidth=0.1, edgecolor="0.25")
-ax.set_title(f"Brightness where people live, 2024 ({len(dark)} units observed dark)", loc="left")
+ax.set_title(f"Mean light over land, 2024 ({len(dark)} units dark)", loc="left")
 ax.set_axis_off()
 plt.show()
 """),
     md("""
 ## Change 2013 → 2024, inside the VIIRS era
 
-Change in log points, ln((x₁ + ε) / (x₀ + ε)), with ε from the dictionary; +1 log point is +172 %.
-Both years are full VIIRS years. A change map across the 2011 → 2012 seam would show the change of
-instrument, not of the lights.
+Change in log points, ln(x₂₀₂₄ / x₂₀₁₃); +1 log point is +172 %. Both years are full VIIRS years. A unit dark at
+either end has no log change and is drawn grey. A change map across the 2011 → 2012 seam would show the change of
+instrument, not of the lights: across the seam, use a reharmonized dataset and its interval.
 """),
-    code(f"""
-dictionary = pd.read_csv(fetch("{V_DICT}"))
-eps = epsilon(dictionary, "ntl_pw_mean")
-g["change"] = np.log((g["ntl_pw_mean_2024"] + eps) / (g["ntl_pw_mean_2013"] + eps))
+    code("""
+ok = (g["ntl_mean_2013"] > 0) & (g["ntl_mean_2024"] > 0)
+g["change"] = np.log(g["ntl_mean_2024"].where(ok) / g["ntl_mean_2013"].where(ok))   # NaN where dark at an end
 fig, ax = plt.subplots(figsize=(7, 8))
-g.plot(column="change", cmap="BrBG_r", norm=TwoSlopeNorm(vmin=-1, vcenter=0, vmax=1), ax=ax,
-       linewidth=0.1, edgecolor="0.25", legend=True,
-       legend_kwds={{"label": "log points (decline ← 0 → growth)", "shrink": 0.6}})
-ax.set_title("Change in brightness where people live, 2013 → 2024", loc="left")
+g[ok].plot(column="change", cmap="BrBG_r", norm=TwoSlopeNorm(vmin=-1, vcenter=0, vmax=1), ax=ax,
+           linewidth=0.1, edgecolor="0.25", legend=True,
+           legend_kwds={"label": "log points (decline ← 0 → growth)", "shrink": 0.6})
+g[~ok].plot(ax=ax, color="0.8", linewidth=0.1, edgecolor="0.25")
+ax.set_title(f"Change in mean light, 2013 → 2024 ({int((~ok).sum())} units dark at an end, grey)", loc="left")
 ax.set_axis_off()
 plt.show()
 g["change"].describe().round(3)
 """),
     md("""
-Every other variable and year is a column of the same layer: `g.plot(column="lit_share_2024")`.
-The same file comes as GeoJSON and as one Shapefile per variable on the
-[Data page](""" + SITE + """data/viirs-like/).
+## The departments
+
+The layer `departments` carries each department's mean over its land pixels, year by year.
+"""),
+    code("""
+d = gpd.read_file(fetch("@@WIDE@@"), layer="departments")
+print(len(d), "departments")
+d.drop(columns="geometry").filter(regex="dept|_2013$|_2024$").round(3)
+"""),
+    md("""
+Every year is a column of the same layer: `g.plot(column="ntl_mean_2017")`. Each of the eight datasets ships the
+same file (`<dataset>/maps/`) with its own measure; see the [Data pages](@@SITE@@data/).
 """),
 ]
 
 # --------------------------------------------------------------------------------------------- 03
 NB03 = [
-    header("03_compare_series.ipynb", "Comparing the two series: growth and ranks, never levels",
-           "The VIIRS-like (radiance, nW/cm²/sr) and DMSP-like (digital numbers) panels measure light in different units. "
-           "They can be compared by how they rank municipalities and by how fast they grow, inside windows where both stay in one era."),
+    header("03_compare_series.ipynb", "Comparing the two series: ranks and growth, never levels",
+           "The VIIRS-like (radiance, nW/cm²/sr) and DMSP-like (digital numbers, DN) series measure light in different "
+           "units. They can be compared by how they rank units and by how fast light grows, inside windows where both "
+           "stay in one era. Here: the two population-weighted originals."),
     code(SETUP_PY),
     md("""
 ## Both panels, side by side
 
-Eras: VIIRS-like 1992–2011 | 2012–2024; DMSP-like 1992–2013 | 2014–2024. Before 2012 both are built
-from DMSP, so their agreement there is not independent evidence.
+`ntl_pw` is the population-weighted mean light: each light pixel weighted by its WorldPop 2024 residents.
+Eras: VIIRS-like 1992–2011 | 2012–2024; DMSP-like 1992–2013 | 2014–2024. Before 2012 both are built from DMSP,
+so their agreement there is not independent evidence.
 """),
-    code(f"""
-cols = ["ine_mun_id", "mun_name", "year", "era", "ntl_pw_mean", "ntl_sum"]
-v = pd.read_csv(fetch("{V_FULL}"), dtype={{"ine_mun_id": str}}, usecols=cols, low_memory=False)
-d = pd.read_csv(fetch("{D_FULL}"), dtype={{"ine_mun_id": str}}, usecols=cols, low_memory=False)
-m = v.merge(d.drop(columns="mun_name"), on=["ine_mun_id", "year"], suffixes=("_v", "_d"))
+    code("""
+cols = ["geo_id", "ine_mun_id", "mun_name", "year", "era", "ntl_pw", "pop_wp_2024"]
+v = panel("@@VP@@")[cols]
+d = panel("@@DP@@")[cols]
+m = v.merge(d.drop(columns=["ine_mun_id", "mun_name"]), on=["geo_id", "year"], suffixes=("_v", "_d"))
 assert len(m) == 11_319
 m.head()
 """),
     md("""
 ## Rank agreement by year
 
-Spearman's ρ between the two series' brightness where people live (the Pearson correlation of ranks),
-across the 343 units, year by year.
+Spearman's ρ (the Pearson correlation of ranks) between the two series, year by year, over the units lit in
+**both** series that year. The DMSP-like series has many dark units before 2014; ties at zero would pile up and
+distort ρ, so dark units are left out and the number of units kept is shown.
 """),
     code("""
 def spearman(a, b):
     return a.rank().corr(b.rank())
 
-rho = m.groupby("year").apply(lambda t: spearman(t["ntl_pw_mean_v"], t["ntl_pw_mean_d"]), include_groups=False)
-fig, ax = plt.subplots(figsize=(9, 3.5))
-ax.plot(rho.index, rho.values, "o-", color="0.2", ms=4)
-ax.axvline(2011.5, color="#d98a26", lw=1, label="VIIRS-like seam (2011 → 2012)")
-ax.axvline(2013.5, color="#27aa9c", lw=1, label="DMSP-like seam (2013 → 2014)")
-ax.set(ylabel="Spearman ρ", ylim=(min(0.5, rho.min() - 0.05), 1))
+
+def by_year(t):
+    k = t[(t["ntl_pw_v"] > 0) & (t["ntl_pw_d"] > 0)]
+    return pd.Series({"rho": spearman(k["ntl_pw_v"], k["ntl_pw_d"]), "n": len(k)})
+
+
+rho = m.groupby("year")[["ntl_pw_v", "ntl_pw_d"]].apply(by_year)
+fig, (ax, bx) = plt.subplots(2, 1, figsize=(9, 5), sharex=True, height_ratios=[2, 1])
+ax.plot(rho.index, rho["rho"], "o-", color="0.2", ms=4)
+bx.bar(rho.index, rho["n"], color="0.7")
+for a in (ax, bx):
+    a.axvline(2011.5, color="#d98a26", lw=1, label="VIIRS-like seam (2011 → 2012)")
+    a.axvline(2013.5, color="#27aa9c", lw=1, label="DMSP-like seam (2013 → 2014)")
+    a.spines[["top", "right"]].set_visible(False)
+ax.set(ylabel="Spearman ρ", ylim=(min(0.5, rho["rho"].min() - 0.05), 1))
+bx.set(ylabel="units lit in both")
 ax.legend(frameon=False, loc="lower left")
-ax.spines[["top", "right"]].set_visible(False)
 plt.show()
-rho.round(3).loc[[1993, 2001, 2011, 2014, 2024]]
+rho.loc[[1993, 2001, 2011, 2014, 2024]].round(3)
 """),
     md("""
 ## Growth in the common within-era windows
 
-1993 → 2011 (both in their first era; 1993 avoids the partial VIIRS-like 1992) and 2014 → 2024 (both
-in their second era). Growth in log points with each series' own ε, from its dictionary. Growth rates
-are unit-free, so the dashed 45° line is a fair reference; levels never are. Units that either series
-sees as dark in both years are left out, as on the website's Compare page: they have no growth to
-compare, and counting them as zero growth would pile them on one line and inflate or deflate ρ.
+1993 → 2011 (both in their first era; 1993 avoids the partial VIIRS-like 1992) and 2014 → 2024 (both in their
+second era). Change in log points; a unit dark at either end in either series has no log change and is left
+out (the count is printed). Growth rates are unit-free, so the dashed 45° line is a fair reference; levels never are.
 """),
-    code(f"""
-eps_v = epsilon(pd.read_csv(fetch("{V_DICT}")), "ntl_pw_mean")
-eps_d = epsilon(pd.read_csv(fetch("{D_DICT}")), "ntl_pw_mean")
-
+    code("""
 def growth(y0, y1):
-    w = m[m["year"].isin([y0, y1])].pivot(index="ine_mun_id", columns="year", values=["ntl_pw_mean_v", "ntl_pw_mean_d"])
-    dark = lambda c: (w[(c, y0)].fillna(0) == 0) & (w[(c, y1)].fillna(0) == 0)   # dark at both ends
-    keep = ~(dark("ntl_pw_mean_v") | dark("ntl_pw_mean_d"))
-    print(f"{{y0}} → {{y1}}: {{int((~keep).sum())}} units dark at both ends in either series left out")
+    w = m[m["year"].isin([y0, y1])].pivot(index="geo_id", columns="year", values=["ntl_pw_v", "ntl_pw_d"])
+    keep = (w > 0).all(axis=1)
+    print(f"{y0} → {y1}: {int((~keep).sum())} units dark at an end in either series left out, {int(keep.sum())} kept")
     w = w[keep]
-    return pd.DataFrame({{
-        "viirs_like": np.log((w[("ntl_pw_mean_v", y1)] + eps_v) / (w[("ntl_pw_mean_v", y0)] + eps_v)),
-        "dmsp_like": np.log((w[("ntl_pw_mean_d", y1)] + eps_d) / (w[("ntl_pw_mean_d", y0)] + eps_d)),
-    }})
+    return pd.DataFrame({
+        "viirs_like": np.log(w[("ntl_pw_v", y1)] / w[("ntl_pw_v", y0)]),
+        "dmsp_like": np.log(w[("ntl_pw_d", y1)] / w[("ntl_pw_d", y0)]),
+    })
+
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 4.6))
 for ax, (y0, y1) in zip(axes, [(1993, 2011), (2014, 2024)]):
     gr = growth(y0, y1)
     ax.scatter(gr["viirs_like"], gr["dmsp_like"], s=10, color="0.3", alpha=0.6)
-    lim = [min(gr.min()), max(gr.max())]
+    lim = [gr.min().min(), gr.max().max()]
     ax.plot(lim, lim, ls="--", color="0.6", lw=1)
-    ax.set(title=f"{{y0}} → {{y1}}  (Spearman ρ = {{spearman(gr['viirs_like'], gr['dmsp_like']):.2f}})",
-           xlabel="VIIRS-like growth, log points", ylabel="DMSP-like growth, log points")
+    ax.set(title=f"{y0} → {y1}  (Spearman ρ = {spearman(gr['viirs_like'], gr['dmsp_like']):.2f})",
+           xlabel="VIIRS-like change, log points", ylabel="DMSP-like change, log points")
     ax.spines[["top", "right"]].set_visible(False)
 plt.tight_layout()
 plt.show()
 """),
     md("""
-## National total light, indexed inside each window
+## National light, indexed inside each window
 
-Total light (`ntl_sum`) summed over the 343 units, indexed to the first year of each window = 100.
-The two series' levels are in different units and never shown together.
+The national population-weighted mean, Σ(`ntl_pw` × `pop_wp_2024`) / Σ `pop_wp_2024` over the 343 units, each series
+with its own weights, indexed to the first year of each window = 100. The two series' levels are in different
+units and are never drawn together.
 """),
     code("""
-nat = m.groupby("year")[["ntl_sum_v", "ntl_sum_d"]].sum()
-fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), sharey=False)
+def national(t, s):
+    return (t[f"ntl_pw_{s}"] * t[f"pop_wp_2024_{s}"]).sum() / t[f"pop_wp_2024_{s}"].sum()
+
+
+nat = m.groupby("year").apply(lambda t: pd.Series({"v": national(t, "v"), "d": national(t, "d")}), include_groups=False)
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
 for ax, (y0, y1) in zip(axes, [(1993, 2011), (2014, 2024)]):
     w = nat.loc[y0:y1]
-    ax.plot(w.index, 100 * w["ntl_sum_v"] / w["ntl_sum_v"].iloc[0], color="#d98a26", lw=2, label="VIIRS-like")
-    ax.plot(w.index, 100 * w["ntl_sum_d"] / w["ntl_sum_d"].iloc[0], color="#27aa9c", lw=2, ls="--", label="DMSP-like")
+    ax.plot(w.index, 100 * w["v"] / w["v"].iloc[0], color="#d98a26", lw=2, label="VIIRS-like")
+    ax.plot(w.index, 100 * w["d"] / w["d"].iloc[0], color="#27aa9c", lw=2, ls="--", label="DMSP-like")
     ax.set(title=f"{y0} = 100", ylabel="index")
     ax.spines[["top", "right"]].set_visible(False)
 axes[0].legend(frameon=False)
@@ -329,39 +408,43 @@ plt.tight_layout()
 plt.show()
 """),
     md("""
-The site's [Compare the two series](""" + SITE + """compare-series/) page carries the same analysis,
-and the two validation notebooks on the Data pages test both series against census and Atlas benchmarks.
+The website's [Compare the two series](@@SITE@@compare-series/) page carries the same analysis for every pair of
+datasets, and the [evaluation](@@EVALUATION@@) tests all eight against the census and the SDSN atlas.
 """),
 ]
 
 # --------------------------------------------------------------------------------------------- 04
 NB04_R = [
-    header("04_quickstart_r.ipynb", "Quick start in R: the VIIRS-like panel",
-           "Read the panel with readr, follow La Paz through 33 years with ggplot2, and rank 2024 with dplyr. "
-           "In Colab, choose Runtime → Change runtime type → R."),
-    code(f"""
-suppressPackageStartupMessages({{
+    header("04_quickstart_r.ipynb", "Quick start in R: viirs-like-original-mean",
+           "Read the panel with readr, follow La Paz through 33 years with ggplot2, rank 2024 and compute change "
+           "inside an era with dplyr. In Colab, choose Runtime → Change runtime type → R."),
+    code("""
+suppressPackageStartupMessages({
   library(readr)
   library(dplyr)
+  library(tidyr)
   library(ggplot2)
-}})
+})
 
 options(repr.plot.width = 9, repr.plot.height = 4.5)   # figure size in Jupyter and Colab
 
 # The website's data folder; set NTL4B_BASE to read a local build instead
-base <- Sys.getenv("NTL4B_BASE", "{BASE_DEFAULT}")
+base <- Sys.getenv("NTL4B_BASE", "@@BASE@@")
+panel <- function(dataset) {
+  read_csv(paste0(base, dataset, "/data/panel.csv"),
+           col_types = cols(geo_id = col_character(), ine_mun_id = col_character()),
+           guess_max = 20000, show_col_types = FALSE)
+}
 """),
     md("""
 ## The panel
 
-343 units × 33 years = 11,319 rows. Read `ine_mun_id` and `geo_id` as character, or the INE code
-loses its leading zero (`020101` is La Paz). `guess_max` makes readr look at every row before it picks
-a column's type: some columns (WorldPop per person) are empty before 2015.
+343 units × 33 years = 11,319 rows. Read `geo_id` and `ine_mun_id` as character, or the INE code loses its
+leading zero (`020101` is La Paz). `ntl_mean` is the plain mean of the light over the unit's land pixels, in
+nW/cm²/sr; 0 means dark.
 """),
-    code(f"""
-df <- read_csv(paste0(base, "{V_FULL}"),
-               col_types = cols(ine_mun_id = col_character(), geo_id = col_character()),
-               guess_max = 20000, show_col_types = FALSE)
+    code("""
+df <- panel("@@VM@@")
 stopifnot(nrow(df) == 11319, all(nchar(df$ine_mun_id) == 6), nrow(problems(df)) == 0)
 dim(df)
 """),
@@ -369,70 +452,87 @@ dim(df)
     code("""
 la_paz <- df |> filter(ine_mun_id == "020101")
 
-ggplot(la_paz, aes(year, ntl_pw_mean)) +
+ggplot(la_paz, aes(year, ntl_mean)) +
   annotate("rect", xmin = 1991.5, xmax = 2011.5, ymin = -Inf, ymax = Inf, fill = "grey93") +
   annotate("text", x = c(2001.5, 2018), y = Inf, vjust = 1.5, size = 3,
-           label = c("Reconstructed from DMSP", "VIIRS")) +
+           label = c("reconstructed from DMSP (era 1)", "VIIRS (era 2)")) +
   geom_vline(xintercept = 2011.5, colour = "grey35") +
   geom_vline(xintercept = 2016.5, colour = "grey50", linetype = "dotted") +
   geom_line(aes(group = era), colour = "#d98a26", linewidth = 0.9) +   # one line per era
   geom_point(aes(shape = factor(partial_year)), colour = "#d98a26", fill = "white", size = 2) +
   scale_shape_manual(values = c(`0` = 16, `1` = 21), labels = c("full year", "partial year"), name = NULL) +
-  labs(x = NULL, y = "nW/cm²/sr", title = "Brightness where people live, La Paz") +
+  labs(x = NULL, y = "nW/cm²/sr", title = "Mean light over land, Nuestra Señora de La Paz") +
   theme_minimal()
 """),
-    md("## The brightest municipalities in 2024"),
+    md("## The brightest units in 2024"),
     code("""
 df |>
   filter(year == 2024) |>
-  slice_max(ntl_pw_mean, n = 10) |>
-  select(ine_mun_id, mun_name, dept, ntl_pw_mean)
+  slice_max(ntl_mean, n = 10) |>
+  select(ine_mun_id, mun_name, dept, ntl_mean)
 """),
     md("""
-Compare levels and growth within one era only, never across 2011 → 2012. Before you use the panel,
-read [Quality and limitations](""" + SITE + """docs/viirs-like/quality/).
+## Change inside one era, 2013 → 2024
+
+Log points, ln(x₂₀₂₄ / x₂₀₁₃). A unit dark at either end has no log change and is left out. The largest changes
+belong to units that were almost dark in 2013: large rates on tiny bases.
+"""),
+    code("""
+change <- df |>
+  filter(year %in% c(2013, 2024)) |>
+  select(ine_mun_id, mun_name, dept, year, ntl_mean) |>
+  pivot_wider(names_from = year, values_from = ntl_mean, names_prefix = "y") |>
+  filter(y2013 > 0, y2024 > 0) |>
+  mutate(log_change = log(y2024 / y2013), pct = 100 * expm1(log_change))
+cat(nrow(change), "units lit at both ends; median change", round(median(change$log_change), 2), "log points\\n")
+change |> arrange(desc(log_change)) |> head(10)
+"""),
+    md("""
+In an original dataset, compare within one era only, never across 2011 → 2012; across the seam, use
+`@@VRM@@` and its 95 % interval. Before you use the panel, read
+[Quality and limitations](@@QUALITY@@) and [which dataset for what](@@EVALUATION@@).
 """),
 ]
 
 # --------------------------------------------------------------------------------------------- 05
-BOUNDARIES_GPKG = "shared/ntl_popw_bolivia343_annual_boundaries.gpkg"
-
 NB05 = [
-    header("05_zonal_statistics.ipynb", "Zonal statistics with rasterio: from night-light pixels to municipal values",
-           "Open the yearly VIIRS-like raster of Bolivia, map it with the national border, and compute zonal "
-           "statistics for the 343 municipalities in two ways: whole pixels with rasterio, and coverage-weighted "
-           "pixels with exactextract. Then check both against the published panel."),
+    header("05_zonal_statistics.ipynb", "Zonal statistics: from night-light pixels to the published panel",
+           "Open the yearly VIIRS-like raster of Bolivia, put the 343 units on its grid, and rebuild "
+           "`ntl_mean`, `n_px` and `ntl_pw` from the pixels with numpy: the same values as the published panels. "
+           "Then check a reharmonized raster, and the DMSP-like series."),
     md("""
 ## Setup
 
-rasterio reads and writes rasters; exactextract measures how much of each pixel lies inside a polygon.
-Neither is part of every Python install, so the next cell installs whichever is missing (in Colab,
-both: it takes about 20 seconds).
+rasterio reads and writes rasters. It is not part of every Python install, so the next cell installs it if it
+is missing (in Colab it takes a few seconds).
 """),
     code("""
 import importlib.util
 import subprocess
 import sys
 
-missing = [p for p in ("rasterio", "exactextract") if importlib.util.find_spec(p) is None]
-if missing:
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", *missing])
+if importlib.util.find_spec("rasterio") is None:
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "rasterio"])
 """),
     code(SETUP_PY + """
 import geopandas as gpd
 import rasterio
 from rasterio import features
-from rasterio.mask import mask
 from rasterio.plot import plotting_extent
 from matplotlib.colors import LinearSegmentedColormap, LogNorm
 
-YEAR = 2013  # a full VIIRS year, and the La Paz example of the documentation
+YEAR = 2013   # a full VIIRS year
+GRID = {"viirs-like": "15s", "dmsp-like": "30s"}
 
 
-def raster(year, series="viirs-like"):
-    \"\"\"Local path of one annual raster (downloaded once, ~1-2 MB).\"\"\"
-    tag = series.replace("-", "")
-    return fetch(f"{series}/rasters/ntl_{tag}_bolivia_{year}.tif")
+def source(year, series="viirs-like"):
+    \"\"\"One annual source raster, cropped to Bolivia (about 1-2 MB).\"\"\"
+    return fetch(f"sources/{series}/ntl_{series.replace('-', '')}_bolivia_{year}.tif")
+
+
+def aux(name, series="viirs-like"):
+    \"\"\"A shared raster on the series' light grid: units, units_ee, water, salt, pop2024.\"\"\"
+    return fetch(f"shared/rasters/{name}_{GRID[series]}.tif")
 
 
 # The website's colours for light at night: ember -> amber -> cream -> white
@@ -444,38 +544,31 @@ CITIES = [("La Paz", -68.13, -16.50), ("Cochabamba", -66.16, -17.39), ("Santa Cr
     md("""
 ## The raster
 
-One GeoTIFF per year, 1992–2024, cropped to the bounding box of Bolivia's 343 units on the source's
-own grid; the values are those of the source, unchanged. A pixel is 15″ of longitude and latitude
-(about 464 m) and holds the year's radiance in nW/cm²/sr. 0 means dark: there is no masked pixel
-and no nodata value. Each file is a Cloud-Optimized GeoTIFF whose tags record its source, licence
-(CC BY 4.0) and the Earth Engine image it came from.
+One GeoTIFF per year, 1992–2024, cropped to the bounding box of Bolivia's 343 units on the source's own grid,
+values unchanged. A pixel is 15″ of longitude and latitude (about 464 m) and holds the year's radiance in
+nW/cm²/sr; 0 means dark. The tags record the source and the Earth Engine image it came from.
 
-The municipal boundaries are the panel's own 343 units (municipalities and indigenous territories,
-TIOC), in the same coordinate system.
+The units are the panel's 343 (335 municipalities, 5 indigenous autonomies and 3 TIOC), in `units.csv` order
+(sorted by `geo_id`); the boundary file has the same order.
 """),
     code("""
-units = gpd.read_file(fetch(\"""" + BOUNDARIES_GPKG + """\"))
-assert len(units) == 343 and units["ine_mun_id"].str.len().eq(6).all()
+units = gpd.read_file(fetch("@@BOUNDARIES@@"))
+order = pd.read_csv(fetch("shared/units.csv"), dtype={"geo_id": str, "ine_mun_id": str})
+assert len(units) == 343 and (units["geo_id"].to_numpy() == order["geo_id"].to_numpy()).all()
 
-src = rasterio.open(raster(YEAR))
-rad = src.read(1)
+src = rasterio.open(source(YEAR))
+rad = src.read(1).astype("float64")
 assert units.crs.to_epsg() == src.crs.to_epsg() == 4326
-
 print("grid:", src.width, "x", src.height, "pixels of", round(src.res[0], 7), "degrees (~464 m)")
-print("values:", rad.dtype, "| nodata:", src.nodata, "|", src.tags()["units"])
+print("values:", src.dtypes[0], "|", src.tags()["units"])
 print("source:", src.tags()["source"])
-print(f"of the box: {(rad > 0).mean():.2%} of pixels have light, {(rad > 0.4).mean():.2%} are above "
-      f"0.4 nW (the panel's lit threshold); brightest pixel {rad.max():.1f} nW")
 """),
     md("""
 ## A map of the light
 
-Most pixels are dark or faint and a few city cores are hundreds of times brighter, so the colour
-follows a log scale. Pixels below 0.1 nW are left out, as on the website. The white line is the
-national border; the thin lines are the nine departments.
-
-The box also holds slivers of Peru, Brazil, Chile, Argentina and Paraguay. The file keeps them (it is
-a rectangle); the map draws Bolivia only, using a mask burned from the national outline.
+Most pixels are dark or faint and a few city cores are hundreds of times brighter, so the colour follows a log
+scale; pixels below 0.1 nW are left out. The white line is the national border, the thin lines the departments.
+The rectangle also holds slivers of the neighbouring countries: the map draws Bolivia only.
 """),
     code("""
 nation = units.dissolve()
@@ -492,10 +585,10 @@ depts.boundary.plot(ax=ax, color="white", linewidth=0.3, alpha=0.35)
 nation.boundary.plot(ax=ax, color="white", linewidth=1)
 for name, lon, lat in CITIES:
     ax.annotate(name, (lon, lat), xytext=(5, 3), textcoords="offset points", color="white", fontsize=8)
-ax.set_aspect(1 / np.cos(np.radians(16.3)))  # degrees of longitude are shorter at Bolivia's latitude
+ax.set_aspect(1 / np.cos(np.radians(16.3)))   # degrees of longitude are shorter at Bolivia's latitude
 cb = fig.colorbar(im, ax=ax, shrink=0.55, pad=0.02)
 cb.ax.minorticks_off()
-cb.set_ticks([0.1, 0.4, 2, 10, 50], labels=["0.1", "0.4 lit", "2", "10", "≥ 50"])
+cb.set_ticks([0.1, 0.4, 2, 10, 50], labels=["0.1", "0.4", "2", "10", "≥ 50"])
 cb.set_label("radiance, nW/cm²/sr (log scale)", color="white")
 cb.ax.tick_params(colors="white")
 ax.set_title(f"Bolivia at night, {YEAR}: the VIIRS-like annual composite", loc="left", color="white")
@@ -503,226 +596,182 @@ ax.set_axis_off()
 plt.show()
 """),
     md("""
-## Method A: whole pixels, with rasterio
+## The units on the light grid
 
-Each pixel goes to the municipality that holds its centre. `rasterio.features.rasterize` burns the
-343 polygons onto the raster's own grid, a label image (0 outside Bolivia, 1–343 inside), and
-`np.bincount` adds up the pixels of each label in one pass.
-
-The statistics, as the panel defines them (VIIRS-like data guide, §7):
-
-| statistic | definition |
-| --- | --- |
-| total light, `ntl_sum` | Σ radiance over pixels with radiance > 0 |
-| lit pixels, `n_px_lit` | pixels with radiance > 0.4 nW/cm²/sr |
-| lit share, `lit_share` | lit pixels ÷ all pixels of the unit |
-| mean radiance of lit land, `ntl_mean_lit` | Σ radiance over lit pixels ÷ lit pixels |
+A pixel belongs to the unit that holds its centre. `rasterio.features.rasterize` burns the 343 polygons onto the
+raster's grid as labels 1–343 (0 outside): the exact centre rule, which the project ships as
+`shared/rasters/units_15s.tif`. Earth Engine, which computed the panels, assigns a few border pixels
+differently; its labels are `units_ee_15s.tif`, and every panel value uses them. The exceptions are listed in
+`shared/membership/`.
 """),
     code("""
-LIT = 0.4  # nW/cm²/sr: the VIIRS-like panel's lit threshold
-
-
-def whole_pixel_stats(values, transform, units, lit=LIT):
-    \"\"\"Zonal statistics, each pixel to the unit that holds its centre.\"\"\"
-    labels = features.rasterize(((geom, i + 1) for i, geom in enumerate(units.geometry)),
-                                out_shape=values.shape, transform=transform, fill=0, dtype="int32")
-    lab, v, n = labels.ravel(), values.ravel().astype("float64"), len(units) + 1
-    is_lit = v > lit
-    out = pd.DataFrame({
-        "ine_mun_id": units["ine_mun_id"].to_numpy(),
-        "ntl_sum": np.bincount(lab, weights=np.where(v > 0, v, 0), minlength=n)[1:],
-        "n_px": np.bincount(lab, minlength=n)[1:],
-        "n_px_lit": np.bincount(lab, weights=is_lit, minlength=n)[1:],
-        "ntl_sum_lit": np.bincount(lab, weights=np.where(is_lit, v, 0), minlength=n)[1:],
-    })
-    out["lit_share"] = out["n_px_lit"] / out["n_px"]
-    out["ntl_mean_lit"] = out["ntl_sum_lit"] / out["n_px_lit"].where(out["n_px_lit"] > 0)
-    return out
-
-
-A = whole_pixel_stats(rad, src.transform, units)
-A = A.merge(units[["ine_mun_id", "name", "dept"]], on="ine_mun_id")
-print("pixels per unit: min", A["n_px"].min(), "| median", int(A["n_px"].median()))
-A.nlargest(10, "ntl_sum")[["ine_mun_id", "name", "dept", "ntl_sum", "lit_share", "ntl_mean_lit"]].round(3)
+mine = features.rasterize(((geom, i + 1) for i, geom in enumerate(units.geometry)),
+                          out_shape=rad.shape, transform=src.transform, fill=0, dtype="int32")
+exact = rasterio.open(aux("units")).read(1)
+lab = rasterio.open(aux("units_ee")).read(1).astype("int64")
+print("pixels where rasterio differs from units_15s:", int((mine != exact).sum()))
+print("pixels where Earth Engine differs from the exact rule:", int((lab != exact).sum()), "of", int((lab > 0).sum()))
 """),
     md("""
-## One municipality by hand: Nuestra Señora de La Paz
+## `ntl_mean` and `n_px`: the plain mean over land
 
-`rasterio.mask.mask` cuts the raster to one polygon. With `filled=False` it returns a masked array in
-which the pixels whose centre lies outside are masked: the same rule as Method A, for one unit.
+Land is every member pixel that is not permanent water in that year (`water_15s.tif`, one band per year,
+`w1992` … `w2024`) and not salt flat (`salt_15s.tif`: the share of the pixel meeting the salt-flat rule; a
+pixel with half or more is left out). `np.bincount` adds up each label's pixels in one pass.
 """),
     code("""
-lp = units[units["ine_mun_id"] == "020101"]
-img, tr = mask(src, lp.geometry, crop=True, filled=False)
-v = img[0].compressed().astype("float64")
-print(f"{lp['name'].iloc[0]}: {v.size:,} pixels, lit share {np.mean(v > LIT):.4f}, mean radiance of "
-      f"lit land {v[v > LIT].mean():.2f} nW, total light {v[v > 0].sum():,.1f}")
-assert v.size == A.loc[A["ine_mun_id"] == "020101", "n_px"].item()  # the same pixels as Method A
+def land(year, series="viirs-like"):
+    with rasterio.open(aux("water", series)) as w:
+        water = w.read(list(w.descriptions).index(f"w{year}") + 1)
+    salt = rasterio.open(aux("salt", series)).read(1)
+    return (water == 0) & (salt < 0.5)
 
+
+def plain_mean(x, lab, keep):
+    \"\"\"(mean, pixel count) per unit over the pixels in `keep`, in units.csv order.\"\"\"
+    k = keep & (lab > 0)
+    n = np.bincount(lab[k], minlength=344)[1:]
+    s = np.bincount(lab[k], weights=x[k], minlength=344)[1:]
+    return np.where(n > 0, s / np.maximum(n, 1), np.nan), n
+
+
+mean, n_px = plain_mean(rad, lab, land(YEAR))
+pm = panel("@@VM@@")
+p = pm[pm["year"] == YEAR].set_index("geo_id").loc[order["geo_id"]]
+print("n_px equal to the panel in every unit:", bool((n_px == p["n_px"].to_numpy()).all()))
+gap = np.abs(mean - p["ntl_mean"].to_numpy()) / np.maximum(p["ntl_mean"].to_numpy(), 1e-12)
+print(f"largest relative gap in ntl_mean: {gap.max():.1e}")
+assert (n_px == p["n_px"].to_numpy()).all() and gap.max() < 1e-8
+"""),
+    md("""
+The gap is rounding: Earth Engine adds in a different order. Every unit's mean light and land-pixel count is
+rebuilt from the pixels.
+
+## `ntl_pw`: the population-weighted mean
+
+Each member pixel (water and salt included) is weighted by its WorldPop 2024 residents (`pop2024_15s.tif`, people
+per light pixel). The weights are the same in every year.
+"""),
+    code("""
+pop = rasterio.open(aux("pop2024")).read(1).astype("float64")
+k = lab > 0
+pw = np.bincount(lab[k], weights=pop[k] * rad[k], minlength=344)[1:] / np.bincount(lab[k], weights=pop[k], minlength=344)[1:]
+pp = panel("@@VP@@")
+q = pp[pp["year"] == YEAR].set_index("geo_id").loc[order["geo_id"]]
+gap = np.abs(pw - q["ntl_pw"].to_numpy()) / np.maximum(q["ntl_pw"].to_numpy(), 1e-12)
+print(f"largest relative gap in ntl_pw: {gap.max():.1e}")
+print(f"residents on the grid: {pop[k].sum():,.0f}; in the panel: {q['pop_wp_2024'].sum():,.0f}")
+"""),
+    md("""
+## One unit by hand: Nuestra Señora de La Paz
+
+Its pixels are those with its label.
+"""),
+    code("""
+i = int(np.flatnonzero(order["ine_mun_id"] == "020101")[0]) + 1     # its label
+rows, cols = np.nonzero(lab == i)
+r0, r1, c0, c1 = rows.min(), rows.max() + 1, cols.min(), cols.max() + 1
+v = rad[lab == i]
+print(f"{units['mun_name'].iloc[i - 1]}: {v.size:,} pixels; mean over land {mean[i - 1]:.3f} nW; "
+      f"{(v > 0).mean():.0%} of its pixels have some light")
+
+win = np.where(lab[r0:r1, c0:c1] == i, rad[r0:r1, c0:c1], np.nan)
 fig, ax = plt.subplots(figsize=(5, 6.5), facecolor="#071417")
 ax.set_facecolor("#071417")
-ax.imshow(np.ma.masked_less(img[0], 0.1), cmap=NIGHT, norm=LogNorm(vmin=0.1, vmax=50),
-          extent=plotting_extent(img[0], tr), interpolation="nearest")
-lp.boundary.plot(ax=ax, color="white", linewidth=1)
+ax.imshow(np.ma.masked_less(win, 0.1), cmap=NIGHT, norm=LogNorm(vmin=0.1, vmax=50), interpolation="nearest")
 ax.set_aspect(1 / np.cos(np.radians(16.3)))
-ax.set_title("La Paz, " + str(YEAR) + ": the city in the south, dark valleys to the north", loc="left",
-             color="white", fontsize=10)
+ax.set_title(f"La Paz, {YEAR}: the city in the south, dark valleys to the north", loc="left", color="white", fontsize=10)
 ax.set_axis_off()
 plt.show()
 """),
     md("""
-## Method B: coverage-weighted pixels, with exactextract (as the panel does)
+## The reharmonized rasters
 
-The panel does not give a border pixel to one side. It splits each light pixel into WorldPop's 93 m
-cells and sends each cell's share of the light to the unit that holds it, so a border pixel's light
-is shared by the units it straddles. exactextract computes the exact fraction of each pixel inside
-each polygon (`coverage`), so the same sums weighted by that fraction come close to the panel.
-The pixel counts become pixel-equivalents: `n_px_lit_w`, `n_px_valid_w`.
+Each reharmonized dataset ships its pixels too (`<dataset>/rasters/`, one float64 Cloud-Optimized GeoTIFF per
+year; NaN outside every unit). Reduced with the same plain mean over land, a raster gives the dataset's panel
+value. In era 1, a reharmonized pixel is the source pixel times its unit's link, exp(`link_ln`).
 """),
     code("""
-from exactextract import exact_extract
+Y1 = 2005
+rh_path = fetch(f"@@VRM@@/rasters/ntl4bolivia_viirs_like_reharmonized_mean_{Y1}.tif")
+with rasterio.open(rh_path) as r:
+    print(r.tags()["meaning"])
+    rh = np.nan_to_num(r.read(1))
+rh_mean, _ = plain_mean(rh, lab, land(Y1))
+pr = panel("@@VRM@@")
+prh = pr[pr["year"] == Y1].set_index("geo_id").loc[order["geo_id"]]
+print(f"largest relative gap in ntl_mean_rh {Y1}: "
+      f"{np.nanmax(np.abs(rh_mean - prh['ntl_mean_rh'].to_numpy()) / np.maximum(prh['ntl_mean_rh'].to_numpy(), 1e-12)):.1e}")
 
-
-def coverage_stats(src, units, lit=LIT):
-    \"\"\"Zonal statistics with each pixel weighted by the share of it inside the unit.\"\"\"
-    res = exact_extract(src, units, ["coverage", "values"], include_cols=["ine_mun_id"], output="pandas")
-    rows = []
-    for _, r in res.iterrows():
-        c, v = np.asarray(r["coverage"], float), np.asarray(r["values"], float)
-        is_lit = v > lit
-        rows.append({"ine_mun_id": r["ine_mun_id"], "ntl_sum": (c * np.where(v > 0, v, 0)).sum(),
-                     "n_px_valid_w": c.sum(), "n_px_lit_w": c[is_lit].sum(), "ntl_sum_lit": (c * v)[is_lit].sum()})
-    out = pd.DataFrame(rows)
-    out["lit_share"] = out["n_px_lit_w"] / out["n_px_valid_w"]
-    out["ntl_mean_lit"] = out["ntl_sum_lit"] / out["n_px_lit_w"].where(out["n_px_lit_w"] > 0)
-    return out
-
-
-B = coverage_stats(src, units)
-B.merge(units[["ine_mun_id", "name"]], on="ine_mun_id").nlargest(5, "ntl_sum").round(3)
-"""),
-    md("""
-## Check against the published panel
-
-The panel was computed in Earth Engine from the same images. Both methods should land close to it,
-Method B closer.
-"""),
-    code("""
-panel = pd.read_csv(fetch(\"""" + V_FULL + """\"), dtype={"ine_mun_id": str, "geo_id": str}, low_memory=False)
-p = panel.loc[panel["year"] == YEAR, ["ine_mun_id", "ntl_sum", "lit_share", "ntl_mean_lit"]]
-
-
-def agreement(mine, label):
-    d = mine.merge(p, on="ine_mun_id", suffixes=("", "_panel"))
-    pos = d[d["ntl_sum_panel"] > 0]
-    gap = (pos["ntl_sum"] / pos["ntl_sum_panel"] - 1).abs()
-    return pd.Series({
-        "total light, Bolivia": d["ntl_sum"].sum(),
-        "total light, panel": d["ntl_sum_panel"].sum(),
-        "gap in the total, %": 100 * (d["ntl_sum"].sum() / d["ntl_sum_panel"].sum() - 1),
-        "median gap per unit, %": 100 * gap.median(),
-        "90th percentile gap per unit, %": 100 * gap.quantile(0.9),
-        "correlation of lit share": d["lit_share"].corr(d["lit_share_panel"]),
-    }, name=label)
-
-
-pd.concat([agreement(A, "A: whole pixels"), agreement(B, "B: coverage-weighted")], axis=1).round(4)
-"""),
-    code("""
-d = B.merge(p, on="ine_mun_id", suffixes=("", "_panel"))
-fig, axs = plt.subplots(1, 2, figsize=(10, 4.4))
-pos = d[(d["ntl_sum"] > 0) & (d["ntl_sum_panel"] > 0)]
-axs[0].scatter(pos["ntl_sum_panel"], pos["ntl_sum"], s=9, color="#d98a26", alpha=0.75)
-axs[0].set_xscale("log"); axs[0].set_yscale("log")
-axs[1].scatter(d["lit_share_panel"], d["lit_share"], s=9, color="#d98a26", alpha=0.75)
-for ax, col, title in [(axs[0], "ntl_sum", "Total light (log scale)"), (axs[1], "lit_share", "Lit share")]:
-    lo, hi = pos[[col, col + "_panel"]].min().min(), d[[col, col + "_panel"]].max().max()
-    ax.plot([lo, hi], [lo, hi], color="0.45", lw=1, ls="--")
-    ax.set_xlabel("published panel"); ax.set_ylabel("this notebook, Method B")
-    ax.set_title(title, loc="left"); ax.spines[["top", "right"]].set_visible(False)
-plt.tight_layout()
-plt.show()
-"""),
-    md("""
-The points sit on the line. What is left comes from small units and border pixels: the panel's
-93 m cells approximate the coverage that exactextract computes exactly, and Earth Engine measures the
-polygons on the sphere rather than in degrees.
-
-The population-weighted measures (`ntl_pw_mean`, brightness where people live) also need WorldPop's
-population grid, which these files do not include: take them from the panel.
+x = rasterio.open(source(Y1)).read(1).astype("float64")
+link = np.concatenate([[np.nan], np.exp(prh["link_ln"].to_numpy())])[lab]
+lit = (lab > 0) & (x > 0)
+print("reharmonized pixel = source pixel × exp(link_ln) of its unit:", bool(np.allclose(rh[lit], x[lit] * link[lit])))
 """),
     md("""
 ## Thirty-three years from the rasters
 
-Total light inside Bolivia, year by year, straight from the 33 rasters (about 35 MB in all), against
-the sum of the panel's municipal totals. The line breaks at the 2011 → 2012 seam: the reconstructed
-years and the VIIRS years are different instruments, and their levels are not comparable. 1992 and 2012
-are partial years (April–December), hollow markers. The dotted line marks the January 2017 change of
-VIIRS input.
+The national mean over land, year by year, straight from the 33 source rasters (about 35 MB in all), against the
+panel's Σ(`ntl_mean` × `n_px`) / Σ `n_px`. The line breaks at the 2011 → 2012 seam: in an original dataset the
+two eras are different instruments. 1992 and 2012 are partial years, hollow markers; the dotted line marks the
+January 2017 change of VIIRS input.
 """),
     code("""
-inside = None
 rows = []
 for year in range(1992, 2025):
-    with rasterio.open(raster(year)) as s:
-        r = s.read(1)
-        if inside is None:
-            inside = features.rasterize(((g, 1) for g in units.geometry), out_shape=r.shape,
-                                        transform=s.transform, fill=0, dtype="uint8").astype(bool)
-    rows.append({"year": year, "rasters": float(r[inside & (r > 0)].sum())})
-ts = pd.DataFrame(rows).merge(panel.groupby("year", as_index=False)["ntl_sum"].sum()
-                              .rename(columns={"ntl_sum": "panel"}), on="year")
+    x = rasterio.open(source(year)).read(1).astype("float64")
+    k = land(year) & (lab > 0)
+    py = pm[pm["year"] == year]
+    rows.append({"year": year, "rasters": x[k].mean(),
+                 "panel": (py["ntl_mean"] * py["n_px"]).sum() / py["n_px"].sum()})
+ts = pd.DataFrame(rows)
 ts["era"] = np.where(ts["year"] <= 2011, 1, 2)
+print(f"largest relative gap: {(ts['rasters'] / ts['panel'] - 1).abs().max():.1e}")
 
 fig, ax = plt.subplots(figsize=(9, 4))
 ax.axvspan(1991.5, 2011.5, color="0.93", zorder=0)
 for era, g in ts.groupby("era"):
-    ax.plot(g["year"], g["rasters"] / 1e3, color="#d98a26", lw=2, label="from the rasters" if era == 1 else None)
-    ax.plot(g["year"], g["panel"] / 1e3, color="0.25", lw=1, ls="--", label="the panel" if era == 1 else None)
+    ax.plot(g["year"], g["rasters"], color="#d98a26", lw=2, label="from the rasters" if era == 1 else None)
+    ax.plot(g["year"], g["panel"], color="0.25", lw=1, ls="--", label="from the panel" if era == 1 else None)
     full, part = g[~g["year"].isin([1992, 2012])], g[g["year"].isin([1992, 2012])]
-    ax.plot(full["year"], full["rasters"] / 1e3, "o", color="#d98a26", ms=4)
-    ax.plot(part["year"], part["rasters"] / 1e3, "o", mfc="white", mec="#d98a26", ms=6)
+    ax.plot(full["year"], full["rasters"], "o", color="#d98a26", ms=4)
+    ax.plot(part["year"], part["rasters"], "o", mfc="white", mec="#d98a26", ms=6)
 ax.axvline(2011.5, color="0.35", lw=1)
 ax.axvline(2016.5, color="0.5", lw=1, ls=":")
-top = ax.get_xaxis_transform()
-ax.text(2001.5, 0.97, "Reconstructed from DMSP", transform=top, ha="center", va="top", fontsize=9)
-ax.text(2018, 0.97, "VIIRS", transform=top, ha="center", va="top", fontsize=9)
-ax.set_ylabel("thousand nW/cm²/sr × pixels")
-ax.set_title("Total light in Bolivia", loc="left", pad=10)
-ax.legend(frameon=False, loc="center left")
+ax.set_ylabel("nW/cm²/sr")
+ax.set_title("National mean light over land, viirs-like-original-mean", loc="left", pad=10)
+ax.legend(frameon=False, loc="upper left")
 ax.spines[["top", "right"]].set_visible(False)
 plt.show()
-ts.assign(gap_pct=100 * (ts["rasters"] / ts["panel"] - 1)).round(2).tail()
 """),
     md("""
 ## The DMSP-like series works the same way
 
-Its rasters hold digital numbers (DN) on a 30″ grid (~928 m), and its panel counts a pixel as lit
-above DN 0. Values above DN 63 are modelled (top-code correction), and its seam is 2013 → 2014.
+Its rasters hold digital numbers (DN) on a 30″ grid (about 928 m), with their own shared rasters (`*_30s.tif`).
+Its seam is 2013 → 2014.
 """),
     code("""
-dsrc = rasterio.open(raster(YEAR, "dmsp-like"))
-dpanel = pd.read_csv(fetch(\"""" + D_FULL + """\"), dtype={"ine_mun_id": str, "geo_id": str}, low_memory=False)
-D = coverage_stats(dsrc, units, lit=0)
-dp = dpanel.loc[dpanel["year"] == YEAR, ["ine_mun_id", "ntl_sum", "lit_share"]]
-dd = D.merge(dp, on="ine_mun_id", suffixes=("", "_panel"))
-print(f"DMSP-like {YEAR}: total light {dd['ntl_sum'].sum():,.0f} DN × pixels from the rasters, "
-      f"{dd['ntl_sum_panel'].sum():,.0f} in the panel; correlation of lit share "
-      f"{dd['lit_share'].corr(dd['lit_share_panel']):.4f}")
+dsrc = rasterio.open(source(YEAR, "dmsp-like"))
+dlab = rasterio.open(aux("units_ee", "dmsp-like")).read(1).astype("int64")
+dmean, dn = plain_mean(dsrc.read(1).astype("float64"), dlab, land(YEAR, "dmsp-like"))
+dp = panel("@@DM@@")
+dq = dp[dp["year"] == YEAR].set_index("geo_id").loc[order["geo_id"]]
+print(dsrc.width, "x", dsrc.height, "pixels |", dsrc.tags()["units"])
+print("n_px equal:", bool((dn == dq["n_px"].to_numpy()).all()), "| largest relative gap in ntl_mean:",
+      f"{np.nanmax(np.abs(dmean - dq['ntl_mean'].to_numpy()) / np.maximum(dq['ntl_mean'].to_numpy(), 1e-12)):.1e}")
 """),
     md("""
 ## Try it
 
-1. Map the lit share of 2024 from Method B: merge `coverage_stats(...)` into `units` and call
-   `units.plot(column="lit_share")`.
-2. Raise the lit threshold to 1 nW (`lit=1`). Which municipalities lose most of their lit land?
-3. Compute the statistics for the nine departments: `coverage_stats(src, depts.reset_index())`.
-4. Growth of total light 2014 → 2024, per municipality. Both years are VIIRS years; never compute
-   growth across 2011 → 2012.
+1. Rebuild `ntl_mean` for 2024 and map it: `units.assign(m=plain_mean(...)[0]).plot(column="m")`.
+2. Leave the salt mask out (`keep = water == 0`). Which units change, and by how much?
+3. Compute the plain mean for the nine departments: label each pixel with its unit's department and use the same
+   `bincount`.
+4. Change 2014 → 2024 per unit from the rasters. Both years are VIIRS years; never compute a change across
+   2011 → 2012 in an original dataset.
 
-Before you use any of this, read [Quality and limitations](""" + SITE + """docs/viirs-like/quality/) and
-the [raster README](""" + BASE_DEFAULT + """viirs-like/rasters/README.md). Cite the source data sets
-(Cheng et al. 2026; Chiovelli et al. 2026) and NTL4Bolivia.
+Before you use any of this, read [Quality and limitations](@@QUALITY@@). Cite the source series (Cheng et al.
+2026; Chiovelli et al. 2026) and the NTL4Bolivia dataset you use.
 """),
 ]
 

@@ -1,0 +1,45 @@
+cff-version: 1.2.0
+message: "If you use this dataset, please cite it as below, and cite its sources (references.bib)."
+type: dataset
+title: "NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992-2024 ({{ d.id }})"
+version: "{{ VERSION }}"
+date-released: "{{ DATE }}"
+license: CC-BY-4.0
+authors:
+  - family-names: Mendez
+    given-names: Carlos
+    affiliation: Nagoya University
+keywords:
+  - nighttime lights
+  - Bolivia
+  - municipalities
+  - {{ s.label }}
+  - {{ 'population-weighted mean' if pw else 'plain mean' }}
+abstract: >-
+  {{ d.title }}: {{ 'the population-weighted mean' if pw else 'the plain mean over land pixels' }} of the {{ s.label }} night-light
+  series ({{ s.source }}) for Bolivia's 343 municipalities and indigenous territories, annual 1992-2024{% if rh %}, with the
+  satellite eras linked unit by unit and 95 % intervals for the linked era{% endif %}. One of the eight datasets of NTL4Bolivia {{ VERSION }}.
+references:
+  - type: article
+{% if viirs %}
+    title: "A temporally consistent global 500 m-resolution monthly VIIRS-like nighttime light dataset (1992-2024)"
+    authors:
+      - family-names: Cheng
+        given-names: Haodong
+    journal: "Earth System Science Data"
+    doi: "10.5194/essd-18-3449-2026"
+{% else %}
+    title: "Illuminating the Global South"
+    authors:
+      - family-names: Chiovelli
+        given-names: Giorgio
+      - family-names: Michalopoulos
+        given-names: Stelios
+      - family-names: Papaioannou
+        given-names: Elias
+      - family-names: Regan
+        given-names: Tanner
+    journal: "The Economic Journal"
+    doi: "10.1093/ej/ueaf134"
+{% endif %}
+    year: 2026

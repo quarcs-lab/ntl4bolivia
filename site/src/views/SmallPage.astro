@@ -1,50 +1,82 @@
 ---
+// The pages that are one view each. The analysis pages (client:only) also get a server-rendered summary
+// (<noscript> and the page head), so that a tool without JavaScript still sees what they hold.
 import Base from '../layouts/Base.astro';
-import { WhichMeasure, CiteView, Hub, AboutView } from '../components/SmallViews';
+import { WhichDataset, CiteView, Hub, AboutView } from '../components/SmallViews';
 import RankingsView from '../components/RankingsView';
 import CompareView from '../components/CompareView';
 import ValidationView from '../components/ValidationView';
 import AnomaliesView from '../components/AnomaliesView';
 import GlossaryView from '../components/GlossaryView';
-import MethodsView from '../components/MethodsView';
-import OriginalView from '../components/OriginalView';
+import MethodsView, { type LinkStats } from '../components/MethodsView';
+import EvaluationView from '../components/EvaluationView';
 import { getEntry } from 'astro:content';
 import { mergeGlossary, primerRows, ES_MEANING } from '../lib/glossary';
-import { meta, catalog, rhSummary } from '../server/load';
+import { meta, catalog, evaluation, core } from '../server/load';
+import { DATASETS, isRH, type DatasetId } from '../lib/eras';
 import type { Lang } from '../lib/format';
 const { lang, page } = Astro.props as { lang: Lang; page: string };
 const es = lang === 'es';
 const titles: Record<string, [string, string]> = {
-  which: ['Which measure should I use?', '¿Qué medida debo usar?'], glossary: ['Glossary', 'Glosario'], cite: ['How to cite', 'Cómo citar'], learn: ['Learn', 'Aprender'], docs: ['Documentation', 'Documentación'],
+  which: ['Which dataset should I use?', '¿Qué conjunto de datos debo usar?'], glossary: ['Glossary', 'Glosario'], cite: ['How to cite', 'Cómo citar'], learn: ['Learn', 'Aprender'], docs: ['Documentation', 'Documentación'],
   rankings: ['Rankings', 'Clasificaciones'], compare: ['Compare the two series', 'Comparar las dos series'], validation: ['Validation', 'Validación'], anomalies: ['Anomalies', 'Anomalías'], about: ['About', 'Acerca de'],
-  methods: ['Methods: how the panels were reharmonized', 'Métodos: cómo se rearmonizaron los paneles'], original: ['The original panels', 'Los paneles originales'],
+  methods: ['Methods', 'Métodos'], evaluation: ['Evaluation: which dataset for which purpose', 'Evaluación: qué conjunto para qué propósito'],
 };
-const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const rh = page === 'methods' || page === 'original' ? rhSummary() : null;
-const kitFile = page === 'methods' ? catalog().files.find((f: any) => f.ds === 'replication' && f.format === 'zip') : null;
-if (page === 'methods' && !kitFile) throw new Error('methods: the replication kit is missing from catalog.json');
+const descriptions: Record<string, [string, string]> = {
+  rankings: ['Rank Bolivia’s 343 municipalities and nine departments by night light in any year 1992–2024, in any of the eight datasets.', 'Ordene los 343 municipios y nueve departamentos de Bolivia por luz nocturna en cualquier año 1992–2024, en cualquiera de los ocho conjuntos.'],
+  compare: ['How far the VIIRS-like and DMSP-like series agree, municipality by municipality: rank correlations by year and change within each era.', 'Cuánto coinciden las series VIIRS-like y DMSP-like, municipio por municipio: correlaciones de rangos por año y cambio dentro de cada era.'],
+  validation: ['How each dataset’s light lines up with census population, electricity, household assets, the SDSN municipal Atlas and department GDP.', 'Cómo se alinea la luz de cada conjunto con la población censal, la electricidad, los bienes de los hogares, el Atlas municipal de SDSN y el PIB departamental.'],
+  anomalies: ['Spikes, dips, level shifts, trend changes and spatial outliers in each dataset, unit by unit: statistical leads, not events.', 'Picos, caídas, cambios de nivel, cambios de tendencia y atípicos espaciales en cada conjunto, unidad por unidad: pistas estadísticas, no eventos.'],
+  methods: ['How the eight NTL4Bolivia datasets are made: from satellite pixels to municipal values, and how the reharmonized datasets link two satellite eras.', 'Cómo se hacen los ocho conjuntos de NTL4Bolivia: de los píxeles satelitales a valores municipales, y cómo los rearmonizados enlazan dos eras satelitales.'],
+  evaluation: ['Which of the eight datasets to use for levels, growth within an era and growth across the seam, by ten criteria frozen before the run.', 'Cuál de los ocho conjuntos usar para niveles, crecimiento dentro de una era y crecimiento a través de la costura, según diez criterios congelados antes de ejecutar.'],
+};
+const M = meta();
+const dsTitles = Object.fromEntries(DATASETS.map((d) => [d, M.datasets[d].title[lang]])) as Record<DatasetId, string>;
+const ev = ['methods', 'evaluation', 'which'].includes(page) ? evaluation() : null;
+const kitFile = page === 'methods' ? catalog().files.find((f) => f.ds === 'replication' && f.format === 'zip') : null;
+if (page === 'methods' && !kitFile) throw new Error('catalog: the replication kit is missing (npm run data builds it)');
 const kit = kitFile ? { path: kitFile.path, bytes: kitFile.bytes, sha256: kitFile.sha256 } : null;
+let stats: Partial<Record<DatasetId, LinkStats>> = {};
+if (page === 'methods') {
+  for (const d of DATASETS.filter(isRH)) {
+    const L = (core(d) as any).link;
+    if (!L) throw new Error(`methods: ${d} has no link arrays in core.json`);
+    const sd = [...L.sd].filter((x: number | null) => x !== null).sort((a: number, b: number) => a - b);
+    stats[d] = { identified: L.id.filter((x: number) => x === 1).length, dark: L.dark.flat().filter((x: number) => x === 1).length, sdMedian: sd[Math.floor(sd.length / 2)] };
+  }
+}
 const active = (page === 'which' || page === 'glossary' ? 'learn' : page) as any;
 let glossary = null;
 if (page === 'glossary') {
   const body = async (ds: string) => (await getEntry('techdocs', `${ds}/primer`))?.body ?? '';
-  glossary = mergeGlossary({ 'viirs-like': primerRows(await body('viirs-like')), 'dmsp-like': primerRows(await body('dmsp-like')) });
-  if (glossary.length < 15) throw new Error('glossary: PRIMER §8 did not parse');
+  glossary = mergeGlossary({ 'viirs-like': primerRows(await body('viirs-like-original-pw')), 'dmsp-like': primerRows(await body('dmsp-like-original-pw')) });
+  if (glossary.length < 10) throw new Error('glossary: the PRIMER table "The words, in one table" did not parse');
   const stale = glossary.flatMap((e) => e.meanings).filter((m) => !ES_MEANING[m.md]);
-  if (es && stale.length) console.warn(`glossary: ${stale.length} PRIMER §8 meanings have no Spanish translation (shown in English):\n  ${stale.map((m) => m.md).join('\n  ')}`);
+  if (es && stale.length) console.warn(`glossary: ${stale.length} PRIMER meanings have no Spanish translation (shown in English):\n  ${stale.map((m) => m.md).join('\n  ')}`);
 }
-const wide = ['rankings', 'compare', 'validation', 'anomalies', 'methods', 'original'].includes(page);
+const wide = ['rankings', 'compare', 'validation', 'anomalies', 'methods', 'evaluation'].includes(page);
+const clientOnly = ['rankings', 'compare', 'validation', 'anomalies'].includes(page);
+const desc = descriptions[page]?.[es ? 1 : 0];
 ---
-<Base lang={lang} title={titles[page][es ? 1 : 0]} active={active} wide={wide}>
-  {page === 'which' && <WhichMeasure lang={lang} measures={meta().measures} />}
-  {page === 'cite' && <CiteView client:idle lang={lang} />}
-  {(page === 'learn' || page === 'docs') && <Hub lang={lang} kind={page as any} />}
+<Base lang={lang} title={titles[page][es ? 1 : 0]} description={desc} active={active} wide={wide}>
+  {clientOnly && (
+    <noscript>
+      <div class="pt-10 max-w-[860px]">
+        <h1 class="text-[32px] font-semibold">{titles[page][es ? 1 : 0]}</h1>
+        <p class="mt-3 text-ink-2">{desc}</p>
+        <p class="mt-3 text-ink-2">{es ? 'Esta página es interactiva y necesita JavaScript. Sus datos están en la API JSON y en las descargas.' : 'This page is interactive and needs JavaScript. Its data are in the JSON API and the downloads.'}</p>
+      </div>
+    </noscript>
+  )}
+  {page === 'which' && <WhichDataset lang={lang} measures={M.measures} ev={ev!} titles={dsTitles} />}
+  {page === 'cite' && <CiteView client:idle lang={lang} datasets={M.datasets} series={M.series} />}
+  {(page === 'learn' || page === 'docs') && <Hub lang={lang} kind={page as any} titles={dsTitles} />}
   {page === 'rankings' && <RankingsView client:only="preact" lang={lang} />}
   {page === 'compare' && <CompareView client:only="preact" lang={lang} />}
   {page === 'validation' && <ValidationView client:only="preact" lang={lang} />}
   {page === 'anomalies' && <AnomaliesView client:only="preact" lang={lang} />}
   {page === 'glossary' && <GlossaryView client:idle lang={lang} entries={glossary} />}
-  {page === 'about' && <AboutView lang={lang} built={catalog().built} />}
-  {page === 'methods' && <MethodsView client:load lang={lang} rh={rh!} kit={kit} dataBase={`${base}data/`} />}
-  {page === 'original' && <OriginalView client:load lang={lang} rh={rh!} />}
+  {page === 'about' && <AboutView lang={lang} built={catalog().built} version={M.version} />}
+  {page === 'methods' && <MethodsView lang={lang} ev={ev!} series={M.series} titles={dsTitles} measures={Object.fromEntries(DATASETS.map((d) => [d, M.datasets[d].measure])) as any} stats={stats} kit={kit} />}
+  {page === 'evaluation' && <EvaluationView client:visible lang={lang} ev={ev!} titles={dsTitles} />}
 </Base>

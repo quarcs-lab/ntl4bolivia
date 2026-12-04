@@ -1,4 +1,7 @@
 ---
-import Page from '../../../views/SmallPage.astro';
+import Notice from '../../../views/NoticePage.astro';
+import { link } from '../../../lib/links';
+const lang = 'es'; const es = lang === 'es';
+const to = link('which', lang);
 ---
-<Page lang="es" page="which" />
+<Notice lang={lang} title={es ? '¿Qué medida debo usar?' : 'Which measure should I use?'} to={to} links={[[to, es ? '¿Qué conjunto de datos debo usar?' : 'Which dataset should I use?']]} />

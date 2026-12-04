@@ -3,18 +3,19 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "NTL4Bolivia: population-weighted nighttime lights for Bolivia's 343 municipalities, 1992-2024 (dashboard site)",
+  "description": "NTL4Bolivia 1.0: night lights for Bolivia's 343 municipalities, 1992-2024, in eight datasets (website)",
   "scripts": {
-    "data": "node scripts/geo.mjs && uv run --project scripts scripts/build_data.py && node scripts/docs_sync.mjs && node scripts/geolibre.mjs",
+    "data": "node scripts/geo.mjs && uv run --project scripts scripts/build_data.py && node scripts/docs_sync.mjs && node scripts/geolibre.mjs && npm run mcp",
     "geo": "node scripts/geo.mjs",
     "docs": "node scripts/docs_sync.mjs",
     "dev": "astro dev",
-    "build": "astro build && pagefind --site dist",
+    "build": "astro build && pagefind --site dist && node scripts/postbuild.mjs",
     "preview": "astro preview",
-    "artifact": "vite build --config artifact/vite.config.mjs && node artifact/pack.mjs",
     "test": "node --test \"scripts/tests/*.test.mjs\"",
     "geolibre": "node scripts/geolibre.mjs",
-    "notebooks": "python3 scripts/make_notebooks.py"
+    "notebooks": "python3 scripts/make_notebooks.py",
+    "mcp": "rm -rf public/mcp && cd ../mcp && uv build --wheel -o ../site/public/mcp && uv run python -m ntl4bolivia_mcp.describe > ../site/public/mcp/tools.json && rm -f ../site/public/mcp/.gitignore",
+    "check:links": "node scripts/check_links.mjs dist"
   },
   "dependencies": {
     "@astrojs/mdx": "4.3.14",

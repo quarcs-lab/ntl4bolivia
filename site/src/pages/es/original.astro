@@ -1,4 +1,7 @@
 ---
-import Page from '../../views/SmallPage.astro';
+import Notice from '../../views/NoticePage.astro';
+import { link } from '../../lib/links';
+const lang = 'es'; const es = lang === 'es';
+const to = link('methods', lang);
 ---
-<Page lang="es" page="original" />
+<Notice lang={lang} title={es ? 'Los paneles originales' : 'The original panels'} to={to} links={[[to, es ? 'Métodos: los ocho conjuntos de datos' : 'Methods: the eight datasets'], [link('data', lang), es ? 'Los datos' : 'The data']]} />

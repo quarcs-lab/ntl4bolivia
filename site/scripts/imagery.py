@@ -50,7 +50,7 @@ from rasterio.warp import Resampling, calculate_default_transform, reproject, tr
 
 SITE = Path(__file__).resolve().parents[1]
 REPO = SITE.parent
-BOUNDARIES = REPO / "ntl-popweighted-bolivia-adm3-viirs-like/viirs-like-via-bolivia343-boundaries/ntl_popw_bolivia343_annual_boundaries.geojson"
+BOUNDARIES = REPO / "datasets/_shared/boundaries/bolivia343.geojson"
 
 # Per era: below floor -> transparent; log stretch floor..top; values above top clip to white.
 SERIES = {

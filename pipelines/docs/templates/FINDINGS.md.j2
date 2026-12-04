@@ -1,0 +1,49 @@
+# NTL4Bolivia {{ VERSION }}: main findings
+
+What the project found, in {{ findings | length }} findings: which dataset to use for which purpose, what the light shows,
+the problems found in the data, and the methods in brief. Every number below is computed from the published files
+and re-derived by independent code (`pipelines/docs/verify_claims.py`); the {{ claims | length }} numbers are listed at the
+end, with where each comes from. The same findings, structured, are in
+[`pipelines/docs/results/findings.json`](pipelines/docs/results/findings.json).
+
+Version {{ VERSION }}, {{ DATE }}. Licence CC BY 4.0. Cite the dataset you use ([README](README.md#license-and-citation)).
+
+**How to read change.** Both light series join two satellite eras. Change is reported within an era only: VIIRS-like
+1992–2011 and 2012–2024 (1992 and 2012 cover nine months, so 1993 and 2013 are the endpoints), DMSP-like 1992–2013 and
+2014–2024. Log points: a change of +0.69 is a doubling, +0.10 about +10 %.
+
+{% for t in topics %}
+- [{{ t.title }}](#{{ loop.index }}-{{ t.title | lower | replace(' ', '-') }})
+{% endfor %}
+
+{% for t in topics %}
+## {{ loop.index }}. {{ t.title }}
+
+{{ t.lead }}
+
+{% for x in findings if x.topic == t.id %}
+### {{ x.id }}. {{ x.title }}
+
+{{ x.statement }}
+
+{% for c in x.caveats %}
+- *Caveat.* {{ c }}
+{% endfor %}
+{% if x.caveats %}
+
+{% endif %}
+Sources: {% for s in x.sources %}[`{{ s }}`]({{ s }}){{ ', ' if not loop.last }}{% endfor %}.
+
+{% endfor %}
+{% endfor %}
+## The numbers
+
+Each number printed above, the finding that states it, and where it comes from: **computed** from a dataset's files
+by the key shown (grammar in `pipelines/docs/facts.py`), or **quoted** from a results file at the path shown. Run
+`cd pipelines && uv run python docs/verify_claims.py findings` to re-derive them all.
+
+| # | finding | kind | dataset | key or path | as printed |
+|---|---|---|---|---|---|
+{% for c in claims %}
+| {{ loop.index }} | {{ c.finding }} | {{ c.kind }} | {{ ('`' ~ c.dataset ~ '`') if c.dataset else ('`' ~ c.source ~ '`') }} | `{{ c.key }}` | {{ c.text }} |
+{% endfor %}

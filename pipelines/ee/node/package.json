@@ -1,0 +1,9 @@
+{
+  "name": "ntl4bolivia-ee-parity",
+  "private": true,
+  "description": "Runs the Code Editor twin (../ntl_bolivia343.js) under Node to check it against the Python pipeline",
+  "type": "commonjs",
+  "dependencies": {
+    "@google/earthengine": "^1.4.0"
+  }
+}

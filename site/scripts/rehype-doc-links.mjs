@@ -1,14 +1,14 @@
-// NTL4Bolivia — cross-links inside the rendered pipeline docs.
+// NTL4Bolivia: cross-links inside the rendered documents.
 //
-// scripts/docs_sync.mjs writes src/content/techdocs/_links.json: for each series, which document
-// defines each ID (QUALITY L-codes, DECISIONS D-codes, CLAIMS ids such as VAL-01) and where the
-// DATA_GUIDE dictionary defines each variable. This plugin then:
-//   - gives each defining table row an anchor (id="L03", id="var-ntl_pw_mean");
-//   - links every other mention of a known ID, with the row's headline as a tooltip;
-//   - links inline `code` that names a variable to its dictionary row.
-// Mentions in code blocks, headings, links and math are left alone. In one series' docs, an ID
-// written right after the other series' name ("VIIRS-like D29") links to that series' docs.
-// Links are root-relative (/docs/…); rehypeBaseLinks adds the base path afterwards.
+// scripts/docs_sync.mjs writes src/content/techdocs/_links.json: for each dataset, which document defines
+// each ID (QUALITY's L-codes, DECISIONS' D-codes) and where its DATA_GUIDE dictionary defines each
+// variable; and the evaluation's criteria C1-C10 (evaluation/CRITERIA.md §3). This plugin then:
+//   - gives each defining element an anchor: the QUALITY paragraph "**L03. ...**" (id="L03"), the
+//     DECISIONS row (id="D07"), the dictionary row (id="var-ntl_mean"), the CRITERIA row (id="C4");
+//   - links every other mention of a known ID, with its headline as a tooltip (C-codes go to the criteria);
+//   - links inline `code` that names one of the dataset's variables to its dictionary row.
+// Mentions in code blocks, headings, links and math are left alone. Links are root-relative (/docs/…);
+// rehypeBaseLinks adds the base path afterwards.
 import { readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -22,45 +22,30 @@ function registry() {
   return cache.reg;
 }
 
-const ID = /\b(L\d{2}|D\d{2}|[A-Z]{2,6}-\d{2}[a-z]?)\b/g;
-const NAME = { 'viirs-like': 'VIIRS-like', 'dmsp-like': 'DMSP-like' };
+const ID = /\b(L\d{2}|D\d{2}|C\d{1,2})\b/g;
 const SKIP = new Set(['a', 'code', 'pre', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'script', 'style', 'svg', 'math']);
 const text = (n) => (n.type === 'text' ? n.value : (n.children || []).map(text).join(''));
 const isKatex = (n) => [].concat(n.properties?.className || []).some((c) => String(c).startsWith('katex'));
+const elems = (n) => (n.children || []).filter((c) => c.type === 'element');
 
 export default function rehypeDocLinks() {
   return (tree, file) => {
     const fm = file.data?.astro?.frontmatter;
     const reg = registry();
-    // a reharmonized package's docs cite the published package they start from (its QUALITY L-codes,
-    // DECISIONS D-codes, variables): those mentions link to that package's docs
-    const ds = fm?.dataset?.replace(/-reharmonized$/, '');
-    if (!reg || !ds || !fm?.doc || !reg[ds]) return;
-    const rh = ds !== fm.dataset;
-    const other = ds === 'viirs-like' ? 'dmsp-like' : 'viirs-like';
-    const href = (d, doc, hash) => `/docs/${d}/${doc}/#${hash}`;
-
-    // which series does an ID at position i of this string belong to?
-    const seriesAt = (s, i) => {
-      const before = s.slice(Math.max(0, i - 60), i).split(/[.;]\s/).pop();
-      const o = before.lastIndexOf(NAME[other]), own = before.lastIndexOf(NAME[ds]);
-      return o >= 0 && o > own ? other : ds;
-    };
+    if (!reg || !fm?.dataset || !fm?.doc) return;
+    const own = reg[fm.dataset] ?? { ids: {}, vars: {} };   // a dataset's registry, or none (shared, evaluation, project)
+    const C = reg._criteria;
+    const lookup = (id) => (id[0] === 'C' ? (C[id] ? { href: `/docs/evaluation/criteria/#${id}`, title: C[id].title } : null)
+      : own.ids[id] ? { href: `/docs/${fm.dataset}/${own.ids[id].doc}/#${id}`, title: own.ids[id].title } : null);
 
     const linkText = (node) => {
-      const s = node.value;
-      const out = [];
+      const s = node.value, out = [];
       let last = 0;
       for (const m of s.matchAll(ID)) {
-        const d = seriesAt(s, m.index);
-        const hit = reg[d].ids[m[1]];
+        const hit = lookup(m[1]);
         if (!hit) continue;
         if (m.index > last) out.push({ type: 'text', value: s.slice(last, m.index) });
-        out.push({
-          type: 'element', tagName: 'a',
-          properties: { href: href(d, hit.doc, m[1]), className: ['doc-ref'], title: d === ds ? hit.title : `${NAME[d]}: ${hit.title}` },
-          children: [{ type: 'text', value: m[1] }],
-        });
+        out.push({ type: 'element', tagName: 'a', properties: { href: hit.href, className: ['doc-ref'], title: hit.title }, children: [{ type: 'text', value: m[1] }] });
         last = m.index + m[1].length;
       }
       if (!out.length) return null;
@@ -69,35 +54,44 @@ export default function rehypeDocLinks() {
     };
 
     const used = new Set();
-    let inDict = false; // inside DATA_GUIDE §7, the variable dictionary
-    const walk = (node, skipCell) => {
-      if (!node.children) return;
-      // a defining row: its first cell is an ID this document owns, or a dictionary variable
-      if (node.tagName === 'tr') {
-        const first = node.children.find((c) => c.type === 'element');
-        const t = first ? text(first).trim() : '';
-        const own = reg[ds].ids[t];
-        const names = first ? [...t.matchAll(/[a-z][a-z0-9_]*/g)].map((m) => m[0]) : [];
-        const v = inDict && names.length && reg[ds].vars[names[0]];
-        const anchor = rh ? null : own && own.doc === fm.doc ? t : v && v.anchor === `var-${names[0]}` && first.children?.some((c) => c.tagName === 'code') ? v.anchor : null;
-        if (anchor && !used.has(anchor)) { used.add(anchor); node.properties.id = anchor; skipCell = first; }
+    let inDict = false;   // inside DATA_GUIDE §7, the variable dictionary
+    const anchorOf = (node) => {
+      // QUALITY: a paragraph opening with **L03. …**
+      if (node.tagName === 'p' && fm.doc === 'quality') {
+        const first = elems(node)[0];
+        const m = first?.tagName === 'strong' && node.children[0] === first && text(first).match(/^(L\d{2})\./);
+        if (m && own.ids[m[1]]?.doc === 'quality') return [m[1], first];
       }
+      if (node.tagName !== 'tr') return null;
+      const tds = elems(node);
+      const t0 = tds[0] ? text(tds[0]).trim() : '';
+      if (fm.doc === 'decisions' && /^D\d{2}$/.test(t0) && own.ids[t0]?.doc === 'decisions') return [t0, tds[0]];
+      if (fm.dataset === 'evaluation' && fm.doc === 'criteria' && /^C\d{1,2}$/.test(t0) && C[t0]) return [t0, tds[0]];
+      if (inDict && tds[1]) {
+        const code = elems(tds[1])[0];
+        const name = code?.tagName === 'code' ? text(code).trim() : '';
+        if (own.vars[name]?.anchor === `var-${name}`) return [`var-${name}`, tds[1]];
+      }
+      return null;
+    };
+    const walk = (node, skip) => {
+      if (!node.children) return;
+      const a = anchorOf(node);
+      if (a && !used.has(a[0])) { used.add(a[0]); node.properties.id = a[0]; skip = a[1]; }
       const kids = [];
       for (const child of node.children) {
         if (child.tagName === 'h2' && fm.doc === 'data-guide') inDict = /^7\.\s*Variable dictionary/.test(text(child).trim());
-        if (child === skipCell) { kids.push(child); continue; }
+        if (child === skip) { kids.push(child); continue; }
         if (child.type === 'text') { const r = linkText(child); r ? kids.push(...r) : kids.push(child); continue; }
         if (child.type !== 'element') { kids.push(child); continue; }
-        // inline code naming a variable → its dictionary row
         if (child.tagName === 'code' && node.tagName !== 'pre' && !SKIP.has(node.tagName)) {
-          const name = text(child).trim();
-          const hit = reg[ds].vars[name];
+          const hit = own.vars[text(child).trim()];
           if (hit) {
-            kids.push({ type: 'element', tagName: 'a', properties: { href: href(ds, 'data-guide', hit.anchor), className: ['var-ref'], title: hit.title }, children: [child] });
+            kids.push({ type: 'element', tagName: 'a', properties: { href: `/docs/${fm.dataset}/data-guide/#${hit.anchor}`, className: ['var-ref'], title: hit.title }, children: [child] });
             continue;
           }
         }
-        if (!SKIP.has(child.tagName) && !isKatex(child)) walk(child, skipCell);
+        if (!SKIP.has(child.tagName) && !isKatex(child)) walk(child, skip);
         kids.push(child);
       }
       node.children = kids;

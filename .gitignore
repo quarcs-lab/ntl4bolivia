@@ -3,8 +3,21 @@
 **/inputs/ine/raw/
 
 # --- Never publish: full texts of third-party papers (the site shows summaries + DOI links)
-ntl-popweighted-bolivia-adm3-viirs-like/docs/cheng2026_mvnl_essd.md
-ntl-popweighted-bolivia-adm3-dmsp-like/docs/chiovelli2026.md
+/docs/
+legacy/*/docs/
+**/cheng2026_mvnl_essd.md
+**/chiovelli2026.md
+
+# --- Never commit: Stata batch logs print the licence serial number. The shipped codebook logs
+#     (written by `log using`, not by batch mode) are the only .log files the datasets carry.
+*.log
+!datasets/**/*_codebook.log
+!legacy/**/*_codebook.log
+
+# --- Pipeline scratch, caches and credentials
+**/work/
+.ee_cache/
+*.token
 
 # --- Python / notebooks / OS
 __pycache__/
@@ -20,6 +33,9 @@ site/dist/
 site/.astro/
 site/src/content/techdocs/
 site/public/data/
+site/public/api/
+site/public/mcp/
+site/public/evaluation/
 site/public/app-data/
 site/public/geolibre/
 site/artifact/dist/

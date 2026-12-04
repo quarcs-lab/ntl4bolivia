@@ -1,0 +1,3024 @@
+{
+ "assets": {
+  "dmsp-like-reharmonized-mean": {
+   "1992": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 2.739055838068424e-15,
+    "n": 343
+   },
+   "1993": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 1.3388172272895758e-14,
+    "n": 343
+   },
+   "1994": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 1.2861401108648524e-14,
+    "n": 343
+   },
+   "1995": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.975905576292113e-15,
+    "n": 343
+   },
+   "1996": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 9.186343651501026e-15,
+    "n": 343
+   },
+   "1997": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 8.292969374456907e-15,
+    "n": 343
+   },
+   "1998": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 9.940126541635055e-15,
+    "n": 343
+   },
+   "1999": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 9.719421724533363e-15,
+    "n": 343
+   },
+   "2000": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 7.401147045639187e-15,
+    "n": 343
+   },
+   "2001": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 7.369868201754556e-15,
+    "n": 343
+   },
+   "2002": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.264359178096155e-15,
+    "n": 343
+   },
+   "2003": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.421885528349877e-15,
+    "n": 343
+   },
+   "2004": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.511920859914368e-15,
+    "n": 343
+   },
+   "2005": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.816739792426978e-15,
+    "n": 343
+   },
+   "2006": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.7066661102416376e-15,
+    "n": 343
+   },
+   "2007": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 1.539319971754034e-14,
+    "n": 343
+   },
+   "2008": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.134129088299544e-15,
+    "n": 343
+   },
+   "2009": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.689607043902571e-15,
+    "n": 343
+   },
+   "2010": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 7.211962585451179e-15,
+    "n": 343
+   },
+   "2011": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 1.4048308824573393e-14,
+    "n": 343
+   },
+   "2012": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.6259210273382104e-15,
+    "n": 343
+   },
+   "2013": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 1.2508325223624775e-14,
+    "n": 343
+   },
+   "2014": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 2.9676993113834145e-15,
+    "n": 343
+   },
+   "2015": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 3.589174205060756e-15,
+    "n": 343
+   },
+   "2016": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.2536255642265216e-15,
+    "n": 343
+   },
+   "2017": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 1.3844664798830427e-14,
+    "n": 343
+   },
+   "2018": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 1.0098788614991984e-14,
+    "n": 343
+   },
+   "2019": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.1447204293449545e-15,
+    "n": 343
+   },
+   "2020": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.493846061286664e-15,
+    "n": 343
+   },
+   "2021": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 1.2916972832268364e-14,
+    "n": 343
+   },
+   "2022": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 9.321761019211362e-15,
+    "n": 343
+   },
+   "2023": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 9.518498660357468e-15,
+    "n": 343
+   },
+   "2024": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 9.932828139009055e-15,
+    "n": 343
+   }
+  },
+  "dmsp-like-reharmonized-pw": {
+   "1992": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.492086395521626e-15,
+    "n": 343
+   },
+   "1993": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 8.191813680074085e-15,
+    "n": 343
+   },
+   "1994": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.69111616685271e-15,
+    "n": 343
+   },
+   "1995": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 3.8912965211938185e-15,
+    "n": 343
+   },
+   "1996": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.690162660462409e-15,
+    "n": 343
+   },
+   "1997": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.2154259401705706e-15,
+    "n": 343
+   },
+   "1998": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.417492718883392e-15,
+    "n": 343
+   },
+   "1999": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.0223862904174606e-15,
+    "n": 343
+   },
+   "2000": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.043589066177672e-15,
+    "n": 343
+   },
+   "2001": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.940159241379972e-15,
+    "n": 343
+   },
+   "2002": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.8764622779722795e-15,
+    "n": 343
+   },
+   "2003": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.952580075902152e-15,
+    "n": 343
+   },
+   "2004": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.741849176529551e-15,
+    "n": 343
+   },
+   "2005": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.623067271184428e-15,
+    "n": 343
+   },
+   "2006": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.20674590711554e-15,
+    "n": 343
+   },
+   "2007": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.649971110801175e-15,
+    "n": 343
+   },
+   "2008": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.9445170387529275e-15,
+    "n": 343
+   },
+   "2009": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.432571339967878e-15,
+    "n": 343
+   },
+   "2010": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.6196789822670525e-15,
+    "n": 343
+   },
+   "2011": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.391224221218765e-15,
+    "n": 343
+   },
+   "2012": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.663722164924052e-15,
+    "n": 343
+   },
+   "2013": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.732595690916442e-15,
+    "n": 343
+   },
+   "2014": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.585202821760708e-15,
+    "n": 343
+   },
+   "2015": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.5912981854739364e-15,
+    "n": 343
+   },
+   "2016": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.585147658455567e-15,
+    "n": 343
+   },
+   "2017": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.9393286326050216e-15,
+    "n": 343
+   },
+   "2018": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.9242065278766696e-15,
+    "n": 343
+   },
+   "2019": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.510087443046196e-15,
+    "n": 343
+   },
+   "2020": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.777254624228581e-15,
+    "n": 343
+   },
+   "2021": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.969137539267138e-15,
+    "n": 343
+   },
+   "2022": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.719308334613713e-15,
+    "n": 343
+   },
+   "2023": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 7.108659396547557e-15,
+    "n": 343
+   },
+   "2024": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 7.020962600387422e-15,
+    "n": 343
+   }
+  },
+  "viirs-like-reharmonized-mean": {
+   "1992": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 1.876786191176942e-15,
+    "n": 343
+   },
+   "1993": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 2.7319645374102973e-15,
+    "n": 343
+   },
+   "1994": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.424746673652452e-15,
+    "n": 343
+   },
+   "1995": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.010102584149464e-15,
+    "n": 343
+   },
+   "1996": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.015635855551501e-15,
+    "n": 343
+   },
+   "1997": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 2.820063563121097e-15,
+    "n": 343
+   },
+   "1998": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.077956242475978e-15,
+    "n": 343
+   },
+   "1999": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 3.721748149012204e-15,
+    "n": 343
+   },
+   "2000": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 1.3832705861126603e-15,
+    "n": 343
+   },
+   "2001": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 3.980652987847825e-15,
+    "n": 343
+   },
+   "2002": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 3.5802525404454864e-15,
+    "n": 343
+   },
+   "2003": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.8157714268491794e-15,
+    "n": 343
+   },
+   "2004": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 3.805986001814814e-15,
+    "n": 343
+   },
+   "2005": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.115571692093149e-15,
+    "n": 343
+   },
+   "2006": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 3.661355386817583e-15,
+    "n": 343
+   },
+   "2007": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 3.616175716224933e-15,
+    "n": 343
+   },
+   "2008": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 2.9248965466896873e-15,
+    "n": 343
+   },
+   "2009": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 3.1086244689504383e-15,
+    "n": 343
+   },
+   "2010": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.061772429393731e-15,
+    "n": 343
+   },
+   "2011": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 3.010898164456806e-15,
+    "n": 343
+   },
+   "2012": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 3.686764243600795e-15,
+    "n": 343
+   },
+   "2013": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 2.61051496251513e-15,
+    "n": 343
+   },
+   "2014": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 2.9992690883426116e-15,
+    "n": 343
+   },
+   "2015": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 3.2248832798904294e-15,
+    "n": 343
+   },
+   "2016": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 2.1233597785539228e-15,
+    "n": 343
+   },
+   "2017": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.551914400963142e-15,
+    "n": 343
+   },
+   "2018": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 2.8976820942716586e-14,
+    "n": 343
+   },
+   "2019": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.2735593669694936e-14,
+    "n": 343
+   },
+   "2020": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.328271240363392e-14,
+    "n": 343
+   },
+   "2021": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 2.0761170560490427e-14,
+    "n": 343
+   },
+   "2022": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 2.1760371282653068e-14,
+    "n": 343
+   },
+   "2023": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.517808432387028e-14,
+    "n": 343
+   },
+   "2024": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.3759707233701184e-14,
+    "n": 343
+   }
+  },
+  "viirs-like-reharmonized-pw": {
+   "1992": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.63289533739951e-15,
+    "n": 343
+   },
+   "1993": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.881399897676624e-15,
+    "n": 343
+   },
+   "1994": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.58022544827662e-15,
+    "n": 343
+   },
+   "1995": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.374040455511374e-15,
+    "n": 343
+   },
+   "1996": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.676147824484752e-15,
+    "n": 343
+   },
+   "1997": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.438517907111027e-15,
+    "n": 343
+   },
+   "1998": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 7.60747163915728e-15,
+    "n": 343
+   },
+   "1999": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.63865660969995e-15,
+    "n": 343
+   },
+   "2000": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.2272639405731755e-15,
+    "n": 343
+   },
+   "2001": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.619426320648143e-15,
+    "n": 343
+   },
+   "2002": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.3322237353337366e-15,
+    "n": 343
+   },
+   "2003": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 9.105251949549242e-15,
+    "n": 343
+   },
+   "2004": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.8875576282390394e-15,
+    "n": 343
+   },
+   "2005": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.156201316621251e-15,
+    "n": 343
+   },
+   "2006": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.823024116061171e-15,
+    "n": 343
+   },
+   "2007": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 8.395246273172914e-15,
+    "n": 343
+   },
+   "2008": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.961448746304107e-15,
+    "n": 343
+   },
+   "2009": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.0876752479084154e-15,
+    "n": 343
+   },
+   "2010": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.523894996439266e-15,
+    "n": 343
+   },
+   "2011": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.038503821167473e-15,
+    "n": 343
+   },
+   "2012": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.1849879493841925e-15,
+    "n": 343
+   },
+   "2013": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.346297582621382e-15,
+    "n": 343
+   },
+   "2014": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.11948889338876e-15,
+    "n": 343
+   },
+   "2015": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.543259712063018e-15,
+    "n": 343
+   },
+   "2016": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.864108313414637e-15,
+    "n": 343
+   },
+   "2017": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 7.194150117613411e-15,
+    "n": 343
+   },
+   "2018": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.797174282968064e-15,
+    "n": 343
+   },
+   "2019": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 8.608397232264602e-15,
+    "n": 343
+   },
+   "2020": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.942736569980995e-15,
+    "n": 343
+   },
+   "2021": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.896871004386481e-15,
+    "n": 343
+   },
+   "2022": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.446524272446421e-15,
+    "n": 343
+   },
+   "2023": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 7.858093110110592e-15,
+    "n": 343
+   },
+   "2024": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.564344514192852e-15,
+    "n": 343
+   }
+  }
+ },
+ "assets_all_equal": true,
+ "assets_vs_cogs": {
+  "dmsp-like-reharmonized-mean": {
+   "1992": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "margin_not_masked": 0,
+    "nan_not_masked": 0,
+    "on_grid": true,
+    "pixels_differing": 0
+   },
+   "1993": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "1994": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "1995": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "1996": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "1997": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "1998": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "1999": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2000": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2001": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2002": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2003": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2004": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2005": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2006": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2007": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2008": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2009": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "margin_not_masked": 0,
+    "nan_not_masked": 0,
+    "on_grid": true,
+    "pixels_differing": 0
+   },
+   "2010": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2011": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "margin_not_masked": 0,
+    "nan_not_masked": 0,
+    "on_grid": true,
+    "pixels_differing": 0
+   },
+   "2012": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2013": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "margin_not_masked": 0,
+    "nan_not_masked": 0,
+    "on_grid": true,
+    "pixels_differing": 0
+   },
+   "2014": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "margin_not_masked": 0,
+    "nan_not_masked": 0,
+    "on_grid": true,
+    "pixels_differing": 0
+   },
+   "2015": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2016": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2017": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "margin_not_masked": 0,
+    "nan_not_masked": 0,
+    "on_grid": true,
+    "pixels_differing": 0
+   },
+   "2018": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2019": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2020": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2021": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2022": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2023": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2024": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "margin_not_masked": 0,
+    "nan_not_masked": 0,
+    "on_grid": true,
+    "pixels_differing": 0
+   }
+  },
+  "dmsp-like-reharmonized-pw": {
+   "1992": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "margin_not_masked": 0,
+    "nan_not_masked": 0,
+    "on_grid": true,
+    "pixels_differing": 0
+   },
+   "1993": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "1994": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "1995": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "1996": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "1997": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "1998": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "1999": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2000": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2001": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2002": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2003": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2004": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2005": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2006": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2007": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2008": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2009": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "margin_not_masked": 0,
+    "nan_not_masked": 0,
+    "on_grid": true,
+    "pixels_differing": 0
+   },
+   "2010": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2011": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "margin_not_masked": 0,
+    "nan_not_masked": 0,
+    "on_grid": true,
+    "pixels_differing": 0
+   },
+   "2012": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2013": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "margin_not_masked": 0,
+    "nan_not_masked": 0,
+    "on_grid": true,
+    "pixels_differing": 0
+   },
+   "2014": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "margin_not_masked": 0,
+    "nan_not_masked": 0,
+    "on_grid": true,
+    "pixels_differing": 0
+   },
+   "2015": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2016": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2017": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "margin_not_masked": 0,
+    "nan_not_masked": 0,
+    "on_grid": true,
+    "pixels_differing": 0
+   },
+   "2018": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2019": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2020": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2021": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2022": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2023": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2024": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 1,
+     "top": 0
+    },
+    "margin_not_masked": 0,
+    "nan_not_masked": 0,
+    "on_grid": true,
+    "pixels_differing": 0
+   }
+  },
+  "viirs-like-reharmonized-mean": {
+   "1992": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "margin_not_masked": 0,
+    "nan_not_masked": 0,
+    "on_grid": true,
+    "pixels_differing": 0
+   },
+   "1993": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "1994": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "1995": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "1996": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "1997": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "1998": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "1999": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2000": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2001": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2002": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2003": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2004": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2005": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2006": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2007": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2008": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2009": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "margin_not_masked": 0,
+    "nan_not_masked": 0,
+    "on_grid": true,
+    "pixels_differing": 0
+   },
+   "2010": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2011": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "margin_not_masked": 0,
+    "nan_not_masked": 0,
+    "on_grid": true,
+    "pixels_differing": 0
+   },
+   "2012": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2013": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 0,
+     "top": 0
+    },
+    "margin_not_masked": 0,
+    "nan_not_masked": 0,
+    "on_grid": true,
+    "pixels_differing": 0
+   },
+   "2014": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 0,
+     "top": 0
+    },
+    "margin_not_masked": 0,
+    "nan_not_masked": 0,
+    "on_grid": true,
+    "pixels_differing": 0
+   },
+   "2015": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2016": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2017": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "margin_not_masked": 0,
+    "nan_not_masked": 0,
+    "on_grid": true,
+    "pixels_differing": 0
+   },
+   "2018": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2019": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2020": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2021": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2022": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2023": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2024": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "margin_not_masked": 0,
+    "nan_not_masked": 0,
+    "on_grid": true,
+    "pixels_differing": 0
+   }
+  },
+  "viirs-like-reharmonized-pw": {
+   "1992": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "margin_not_masked": 0,
+    "nan_not_masked": 0,
+    "on_grid": true,
+    "pixels_differing": 0
+   },
+   "1993": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "1994": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "1995": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "1996": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "1997": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "1998": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "1999": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2000": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2001": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2002": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2003": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2004": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2005": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2006": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2007": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2008": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2009": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "margin_not_masked": 0,
+    "nan_not_masked": 0,
+    "on_grid": true,
+    "pixels_differing": 0
+   },
+   "2010": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2011": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "margin_not_masked": 0,
+    "nan_not_masked": 0,
+    "on_grid": true,
+    "pixels_differing": 0
+   },
+   "2012": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2013": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 0,
+     "top": 0
+    },
+    "margin_not_masked": 0,
+    "nan_not_masked": 0,
+    "on_grid": true,
+    "pixels_differing": 0
+   },
+   "2014": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 0,
+     "top": 0
+    },
+    "margin_not_masked": 0,
+    "nan_not_masked": 0,
+    "on_grid": true,
+    "pixels_differing": 0
+   },
+   "2015": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2016": {
+    "covers": true,
+    "margin": {
+     "bottom": 0,
+     "left": 1,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2017": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "margin_not_masked": 0,
+    "nan_not_masked": 0,
+    "on_grid": true,
+    "pixels_differing": 0
+   },
+   "2018": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2019": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2020": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2021": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2022": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2023": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "on_grid": true
+   },
+   "2024": {
+    "covers": true,
+    "margin": {
+     "bottom": 1,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "margin_not_masked": 0,
+    "nan_not_masked": 0,
+    "on_grid": true,
+    "pixels_differing": 0
+   }
+  }
+ },
+ "assets_vs_cogs_all_equal": true,
+ "images": {
+  "dmsp-like-reharmonized-mean": {
+   "1992": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 2.739055838068424e-15,
+    "n": 343
+   },
+   "1993": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 1.3388172272895758e-14,
+    "n": 343
+   },
+   "1994": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 1.2861401108648524e-14,
+    "n": 343
+   },
+   "1995": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.975905576292113e-15,
+    "n": 343
+   },
+   "1996": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 9.186343651501026e-15,
+    "n": 343
+   },
+   "1997": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 8.292969374456907e-15,
+    "n": 343
+   },
+   "1998": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 9.940126541635055e-15,
+    "n": 343
+   },
+   "1999": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 9.719421724533363e-15,
+    "n": 343
+   },
+   "2000": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 7.401147045639187e-15,
+    "n": 343
+   },
+   "2001": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 7.369868201754556e-15,
+    "n": 343
+   },
+   "2002": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.264359178096155e-15,
+    "n": 343
+   },
+   "2003": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.421885528349877e-15,
+    "n": 343
+   },
+   "2004": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.511920859914368e-15,
+    "n": 343
+   },
+   "2005": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.816739792426978e-15,
+    "n": 343
+   },
+   "2006": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.7066661102416376e-15,
+    "n": 343
+   },
+   "2007": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 1.539319971754034e-14,
+    "n": 343
+   },
+   "2008": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.134129088299544e-15,
+    "n": 343
+   },
+   "2009": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.689607043902571e-15,
+    "n": 343
+   },
+   "2010": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 7.211962585451179e-15,
+    "n": 343
+   },
+   "2011": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 1.4048308824573393e-14,
+    "n": 343
+   },
+   "2012": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.6259210273382104e-15,
+    "n": 343
+   },
+   "2013": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 1.2508325223624775e-14,
+    "n": 343
+   },
+   "2014": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 2.9676993113834145e-15,
+    "n": 343
+   },
+   "2015": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 3.589174205060756e-15,
+    "n": 343
+   },
+   "2016": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.2536255642265216e-15,
+    "n": 343
+   },
+   "2017": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 1.3844664798830427e-14,
+    "n": 343
+   },
+   "2018": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 1.0098788614991984e-14,
+    "n": 343
+   },
+   "2019": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.1447204293449545e-15,
+    "n": 343
+   },
+   "2020": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.493846061286664e-15,
+    "n": 343
+   },
+   "2021": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 1.2916972832268364e-14,
+    "n": 343
+   },
+   "2022": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 9.321761019211362e-15,
+    "n": 343
+   },
+   "2023": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 9.518498660357468e-15,
+    "n": 343
+   },
+   "2024": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 9.932828139009055e-15,
+    "n": 343
+   }
+  },
+  "dmsp-like-reharmonized-pw": {
+   "1992": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.492086395521626e-15,
+    "n": 343
+   },
+   "1993": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 8.191813680074085e-15,
+    "n": 343
+   },
+   "1994": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.944690013709614e-15,
+    "n": 343
+   },
+   "1995": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 3.8912965211938185e-15,
+    "n": 343
+   },
+   "1996": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.690162660462409e-15,
+    "n": 343
+   },
+   "1997": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.2154259401705706e-15,
+    "n": 343
+   },
+   "1998": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.417492718883392e-15,
+    "n": 343
+   },
+   "1999": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.0223862904174606e-15,
+    "n": 343
+   },
+   "2000": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.043589066177672e-15,
+    "n": 343
+   },
+   "2001": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.940159241379972e-15,
+    "n": 343
+   },
+   "2002": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.8764622779722795e-15,
+    "n": 343
+   },
+   "2003": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.952580075902152e-15,
+    "n": 343
+   },
+   "2004": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.741849176529551e-15,
+    "n": 343
+   },
+   "2005": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.452671293269748e-15,
+    "n": 343
+   },
+   "2006": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.20674590711554e-15,
+    "n": 343
+   },
+   "2007": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.649971110801175e-15,
+    "n": 343
+   },
+   "2008": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.9445170387529275e-15,
+    "n": 343
+   },
+   "2009": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.432571339967878e-15,
+    "n": 343
+   },
+   "2010": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.6196789822670525e-15,
+    "n": 343
+   },
+   "2011": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.391224221218765e-15,
+    "n": 343
+   },
+   "2012": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.663722164924052e-15,
+    "n": 343
+   },
+   "2013": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.732595690916442e-15,
+    "n": 343
+   },
+   "2014": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.585202821760708e-15,
+    "n": 343
+   },
+   "2015": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.5912981854739364e-15,
+    "n": 343
+   },
+   "2016": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.585147658455567e-15,
+    "n": 343
+   },
+   "2017": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.9393286326050216e-15,
+    "n": 343
+   },
+   "2018": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.047627497207433e-15,
+    "n": 343
+   },
+   "2019": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.510087443046196e-15,
+    "n": 343
+   },
+   "2020": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.777254624228581e-15,
+    "n": 343
+   },
+   "2021": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.969137539267138e-15,
+    "n": 343
+   },
+   "2022": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.719308334613713e-15,
+    "n": 343
+   },
+   "2023": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 7.108659396547557e-15,
+    "n": 343
+   },
+   "2024": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 7.020962600387422e-15,
+    "n": 343
+   }
+  },
+  "viirs-like-reharmonized-mean": {
+   "1992": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 1.876786191176942e-15,
+    "n": 343
+   },
+   "1993": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 2.7319645374102973e-15,
+    "n": 343
+   },
+   "1994": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.424746673652452e-15,
+    "n": 343
+   },
+   "1995": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.010102584149464e-15,
+    "n": 343
+   },
+   "1996": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.015635855551501e-15,
+    "n": 343
+   },
+   "1997": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 2.820063563121097e-15,
+    "n": 343
+   },
+   "1998": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.077956242475978e-15,
+    "n": 343
+   },
+   "1999": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 3.721748149012204e-15,
+    "n": 343
+   },
+   "2000": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 1.3832705861126603e-15,
+    "n": 343
+   },
+   "2001": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 3.980652987847825e-15,
+    "n": 343
+   },
+   "2002": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 3.5802525404454864e-15,
+    "n": 343
+   },
+   "2003": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.8157714268491794e-15,
+    "n": 343
+   },
+   "2004": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 3.805986001814814e-15,
+    "n": 343
+   },
+   "2005": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.115571692093149e-15,
+    "n": 343
+   },
+   "2006": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 3.661355386817583e-15,
+    "n": 343
+   },
+   "2007": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 3.616175716224933e-15,
+    "n": 343
+   },
+   "2008": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 2.9248965466896873e-15,
+    "n": 343
+   },
+   "2009": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 3.1086244689504383e-15,
+    "n": 343
+   },
+   "2010": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.061772429393731e-15,
+    "n": 343
+   },
+   "2011": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 3.010898164456806e-15,
+    "n": 343
+   },
+   "2012": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 3.686764243600795e-15,
+    "n": 343
+   },
+   "2013": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 2.61051496251513e-15,
+    "n": 343
+   },
+   "2014": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 2.9992690883426116e-15,
+    "n": 343
+   },
+   "2015": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 3.2248832798904294e-15,
+    "n": 343
+   },
+   "2016": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 2.1233597785539228e-15,
+    "n": 343
+   },
+   "2017": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.551914400963142e-15,
+    "n": 343
+   },
+   "2018": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 2.90878432451791e-14,
+    "n": 343
+   },
+   "2019": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.2735593669694936e-14,
+    "n": 343
+   },
+   "2020": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.328271240363392e-14,
+    "n": 343
+   },
+   "2021": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 2.0761170560490427e-14,
+    "n": 343
+   },
+   "2022": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 2.1871393585115584e-14,
+    "n": 343
+   },
+   "2023": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.517808432387028e-14,
+    "n": 343
+   },
+   "2024": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.3759707233701184e-14,
+    "n": 343
+   }
+  },
+  "viirs-like-reharmonized-pw": {
+   "1992": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.63289533739951e-15,
+    "n": 343
+   },
+   "1993": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.881399897676624e-15,
+    "n": 343
+   },
+   "1994": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.58022544827662e-15,
+    "n": 343
+   },
+   "1995": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.374040455511374e-15,
+    "n": 343
+   },
+   "1996": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.676147824484752e-15,
+    "n": 343
+   },
+   "1997": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.438517907111027e-15,
+    "n": 343
+   },
+   "1998": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 7.60747163915728e-15,
+    "n": 343
+   },
+   "1999": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.63865660969995e-15,
+    "n": 343
+   },
+   "2000": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.2272639405731755e-15,
+    "n": 343
+   },
+   "2001": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.391170240625794e-15,
+    "n": 343
+   },
+   "2002": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.3322237353337366e-15,
+    "n": 343
+   },
+   "2003": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 9.105251949549242e-15,
+    "n": 343
+   },
+   "2004": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.8875576282390394e-15,
+    "n": 343
+   },
+   "2005": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.156201316621251e-15,
+    "n": 343
+   },
+   "2006": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.935005349062347e-15,
+    "n": 343
+   },
+   "2007": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 8.395246273172914e-15,
+    "n": 343
+   },
+   "2008": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.961448746304107e-15,
+    "n": 343
+   },
+   "2009": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.0876752479084154e-15,
+    "n": 343
+   },
+   "2010": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.523894996439266e-15,
+    "n": 343
+   },
+   "2011": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.038503821167473e-15,
+    "n": 343
+   },
+   "2012": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.1849879493841925e-15,
+    "n": 343
+   },
+   "2013": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.2140830496501035e-15,
+    "n": 343
+   },
+   "2014": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.11948889338876e-15,
+    "n": 343
+   },
+   "2015": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.695428542576111e-15,
+    "n": 343
+   },
+   "2016": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.864108313414637e-15,
+    "n": 343
+   },
+   "2017": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 7.194150117613411e-15,
+    "n": 343
+   },
+   "2018": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.484308235013456e-15,
+    "n": 343
+   },
+   "2019": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 8.608397232264602e-15,
+    "n": 343
+   },
+   "2020": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.942736569980995e-15,
+    "n": 343
+   },
+   "2021": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.896871004386481e-15,
+    "n": 343
+   },
+   "2022": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.446524272446421e-15,
+    "n": 343
+   },
+   "2023": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 7.858093110110592e-15,
+    "n": 343
+   },
+   "2024": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.564344514192852e-15,
+    "n": 343
+   }
+  }
+ },
+ "images_all_equal": true,
+ "tolerance": 1e-09
+}

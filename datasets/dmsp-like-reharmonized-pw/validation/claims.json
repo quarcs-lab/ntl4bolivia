@@ -1,0 +1,2334 @@
+{
+ "dataset": "dmsp-like-reharmonized-pw",
+ "version": "1.0",
+ "claims": [
+  {
+   "document": "README.md",
+   "key": "rows",
+   "kind": "computed",
+   "spec": "int",
+   "text": "11,319",
+   "source": ""
+  },
+  {
+   "document": "README.md",
+   "key": "zero_share",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "44.5 %",
+   "source": ""
+  },
+  {
+   "document": "README.md",
+   "key": "zero_share:1",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "52.0 %",
+   "source": ""
+  },
+  {
+   "document": "README.md",
+   "key": "zero_share:2",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "29.5 %",
+   "source": ""
+  },
+  {
+   "document": "README.md",
+   "key": "C5/mean_rho",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.623",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "README.md",
+   "key": "C5/mean_ci/0",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.523",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "README.md",
+   "key": "C5/mean_ci/1",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.697",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "README.md",
+   "key": "C4/mean_rho",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.131",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "README.md",
+   "key": "C4/mean_ci/0",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.037",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "README.md",
+   "key": "C4/mean_ci/1",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.222",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "README.md",
+   "key": "C3/mean_rho",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.192",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "README.md",
+   "key": "C3/mean_ci/0",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.102",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "README.md",
+   "key": "C3/mean_ci/1",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.275",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "README.md",
+   "key": "C1/passes",
+   "kind": "quoted",
+   "spec": "pass",
+   "text": "passes",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "README.md",
+   "key": "C2/power/0.5",
+   "kind": "quoted",
+   "spec": ".2f",
+   "text": "0.10",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "README.md",
+   "key": "C7/overall",
+   "kind": "quoted",
+   "spec": "pct1",
+   "text": "44.5 %",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "README.md",
+   "key": "C8/median_abs_error",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.059",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "README.md",
+   "key": "C8/median_abs_error_persistence",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.098",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "README.md",
+   "key": "C9/coverage_by_fifth/4",
+   "kind": "quoted",
+   "spec": "pct1",
+   "text": "94.2 %",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "README.md",
+   "key": "prior_only",
+   "kind": "computed",
+   "spec": "",
+   "text": "152",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "rows",
+   "kind": "computed",
+   "spec": "int",
+   "text": "11,319",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "zero_share",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "44.5 %",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "zero_units:2024",
+   "kind": "computed",
+   "spec": "",
+   "text": "60",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "always_lit",
+   "kind": "computed",
+   "spec": "",
+   "text": "86",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "interval_factor_median:1",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "25.59",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "interval_factor_median:5",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.26",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "identified:1",
+   "kind": "computed",
+   "spec": "",
+   "text": "0",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "identified:2",
+   "kind": "computed",
+   "spec": "",
+   "text": "13",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "identified:3",
+   "kind": "computed",
+   "spec": "",
+   "text": "46",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "identified:4",
+   "kind": "computed",
+   "spec": "",
+   "text": "64",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "identified:5",
+   "kind": "computed",
+   "spec": "",
+   "text": "68",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "interval_factor_median:2",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "25.59",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "interval_factor_median:3",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "2.29",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "interval_factor_median:4",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.56",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "prior_only",
+   "kind": "computed",
+   "spec": "",
+   "text": "152",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "C1/passes",
+   "kind": "quoted",
+   "spec": "pass",
+   "text": "passes",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "C2/power/0.5",
+   "kind": "quoted",
+   "spec": ".2f",
+   "text": "0.10",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "zero_share:1",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "52.0 %",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "zero_share:2",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "29.5 %",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "dlog_n:2014:2024",
+   "kind": "computed",
+   "spec": "",
+   "text": "200",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "dlog_n:1992:2013",
+   "kind": "computed",
+   "spec": "",
+   "text": "92",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "dark_unit_years",
+   "kind": "computed",
+   "spec": "int",
+   "text": "3,921",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "dark_units",
+   "kind": "computed",
+   "spec": "",
+   "text": "256",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "adj_median:2017",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.957",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "adj_median:2024",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.939",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "adj_one_unit_years",
+   "kind": "computed",
+   "spec": "int",
+   "text": "594",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "adj_floor_unit_years",
+   "kind": "computed",
+   "spec": "int",
+   "text": "205",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "dmsp-like/min_pixels_unit_ee",
+   "kind": "quoted",
+   "spec": "",
+   "text": "14",
+   "source": "pipelines/ee/probes/results/p1_membership.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "30s/units_differing",
+   "kind": "quoted",
+   "spec": "",
+   "text": "49",
+   "source": "datasets/_shared/membership/summary.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "30s/pixels_total_ee",
+   "kind": "quoted",
+   "spec": "int",
+   "text": "1,305,436",
+   "source": "datasets/_shared/membership/summary.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "30s/pixels_total_exact",
+   "kind": "quoted",
+   "spec": "int",
+   "text": "1,305,440",
+   "source": "datasets/_shared/membership/summary.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "dmsp-like/min_pixels_unit_ee",
+   "kind": "quoted",
+   "spec": "",
+   "text": "14",
+   "source": "pipelines/ee/probes/results/p1_membership.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "series_years_compared",
+   "kind": "quoted",
+   "spec": "",
+   "text": "66",
+   "source": "pipelines/ee/probes/results/js_parity.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "max of by_series_year/*/max_rel_diff",
+   "kind": "quoted",
+   "spec": ".1e",
+   "text": "4.6e-16",
+   "source": "pipelines/ee/probes/results/js_parity.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/c0",
+   "kind": "quoted",
+   "spec": ".6f",
+   "text": "0.085191",
+   "source": "pipelines/reharmonize/results/dmsp_like.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/pw/set_to_one_unit_years",
+   "kind": "quoted",
+   "spec": "int",
+   "text": "594",
+   "source": "pipelines/reharmonize/results/r7_offset_transfer.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/pw/floored_unit_years",
+   "kind": "quoted",
+   "spec": "int",
+   "text": "205",
+   "source": "pipelines/reharmonize/results/r7_offset_transfer.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/pw/unit_years",
+   "kind": "quoted",
+   "spec": "int",
+   "text": "2,744",
+   "source": "pipelines/reharmonize/results/r7_offset_transfer.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like/pw/sd_idiosyncratic/1",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.366",
+   "source": "pipelines/reharmonize/results/r1_error_scales.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like/pw/sd_idiosyncratic/2",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.366",
+   "source": "pipelines/reharmonize/results/r1_error_scales.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like/pw/sd_idiosyncratic/3",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.230",
+   "source": "pipelines/reharmonize/results/r1_error_scales.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like/pw/sd_idiosyncratic/4",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.118",
+   "source": "pipelines/reharmonize/results/r1_error_scales.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like/pw/sd_idiosyncratic/5",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.088",
+   "source": "pipelines/reharmonize/results/r1_error_scales.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like/pw/common_sd/1",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.055",
+   "source": "pipelines/reharmonize/results/r1_error_scales.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like/pw/common_sd/2",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.055",
+   "source": "pipelines/reharmonize/results/r1_error_scales.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like/pw/common_sd/3",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.035",
+   "source": "pipelines/reharmonize/results/r1_error_scales.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like/pw/common_sd/4",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.030",
+   "source": "pipelines/reharmonize/results/r1_error_scales.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like/pw/common_sd/5",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.020",
+   "source": "pipelines/reharmonize/results/r1_error_scales.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like/pw/coverage_of_errors/1/inside",
+   "kind": "quoted",
+   "spec": "pct1",
+   "text": "95.1 %",
+   "source": "pipelines/reharmonize/results/r1_error_scales.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like/pw/coverage_of_errors/2/inside",
+   "kind": "quoted",
+   "spec": "pct1",
+   "text": "94.6 %",
+   "source": "pipelines/reharmonize/results/r1_error_scales.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like/pw/coverage_of_errors/3/inside",
+   "kind": "quoted",
+   "spec": "pct1",
+   "text": "94.9 %",
+   "source": "pipelines/reharmonize/results/r1_error_scales.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like/pw/coverage_of_errors/4/inside",
+   "kind": "quoted",
+   "spec": "pct1",
+   "text": "95.0 %",
+   "source": "pipelines/reharmonize/results/r1_error_scales.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like/pw/coverage_of_errors/5/inside",
+   "kind": "quoted",
+   "spec": "pct1",
+   "text": "95.1 %",
+   "source": "pipelines/reharmonize/results/r1_error_scales.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "identified",
+   "kind": "computed",
+   "spec": "",
+   "text": "191",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "identified:1",
+   "kind": "computed",
+   "spec": "",
+   "text": "0",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "identified:2",
+   "kind": "computed",
+   "spec": "",
+   "text": "13",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "identified:3",
+   "kind": "computed",
+   "spec": "",
+   "text": "46",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "identified:4",
+   "kind": "computed",
+   "spec": "",
+   "text": "64",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "identified:5",
+   "kind": "computed",
+   "spec": "",
+   "text": "68",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like/pw/identified_legacy_rule",
+   "kind": "quoted",
+   "spec": "",
+   "text": "194",
+   "source": "pipelines/reharmonize/results/r3_identification.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like/pw/corr_one_vs_multi",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.931",
+   "source": "pipelines/reharmonize/results/r4_anchor.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like/pw/df_correction",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "1.067",
+   "source": "pipelines/reharmonize/results/r2_shrinkage.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like/pw/tau2_primary/2",
+   "kind": "quoted",
+   "spec": ".4f",
+   "text": "1.2969",
+   "source": "pipelines/reharmonize/results/r2_shrinkage.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like/pw/tau2_primary/3",
+   "kind": "quoted",
+   "spec": ".4f",
+   "text": "0.4637",
+   "source": "pipelines/reharmonize/results/r2_shrinkage.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like/pw/tau2_primary/4",
+   "kind": "quoted",
+   "spec": ".4f",
+   "text": "0.0979",
+   "source": "pipelines/reharmonize/results/r2_shrinkage.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like/pw/tau2_primary/5",
+   "kind": "quoted",
+   "spec": ".4f",
+   "text": "0.0190",
+   "source": "pipelines/reharmonize/results/r2_shrinkage.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "link_sd_median:1",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "1.654",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "link_sd_median:2",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "1.654",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "link_sd_median:3",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.423",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "link_sd_median:4",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.228",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "link_sd_median:5",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.118",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "link_ratio_median:1",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.01",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "link_ratio_median:2",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.01",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "link_ratio_median:3",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.02",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "link_ratio_median:4",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.72",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "link_ratio_median:5",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.76",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "dark_unit_years",
+   "kind": "computed",
+   "spec": "int",
+   "text": "3,921",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like/pw/max_abs_diff_ln_L",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.461",
+   "source": "pipelines/reharmonize/results/r6_blur.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like/pw/median_abs_diff_raw",
+   "kind": "quoted",
+   "spec": ".4f",
+   "text": "0.0128",
+   "source": "pipelines/reharmonize/results/r6_blur.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like/pw/fire_sensitivity/units_masked",
+   "kind": "quoted",
+   "spec": "",
+   "text": "34",
+   "source": "pipelines/reharmonize/results/r3_identification.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like/pw/fire_sensitivity/median_abs_change_ln_L_other_units",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.008",
+   "source": "pipelines/reharmonize/results/r3_identification.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "dmsp-like/n_failures",
+   "kind": "quoted",
+   "spec": "",
+   "text": "0",
+   "source": "pipelines/originals/results/check_local.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "30s/fingerprints_reproduced",
+   "kind": "quoted",
+   "spec": "yn",
+   "text": "yes",
+   "source": "datasets/_shared/membership/summary.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like/passed",
+   "kind": "quoted",
+   "spec": "yn",
+   "text": "yes",
+   "source": "pipelines/reharmonize/results/gate.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "max of images/dmsp-like-reharmonized-pw/*/max_rel",
+   "kind": "quoted",
+   "spec": ".1e",
+   "text": "8.2e-15",
+   "source": "pipelines/ee/probes/results/ee_rh_check.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like-reharmonized-pw/max_rel_diff_vs_panel",
+   "kind": "quoted",
+   "spec": ".1e",
+   "text": "7.3e-15",
+   "source": "pipelines/reharmonize/results/rasters.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/dmsp-like-reharmonized-pw/megabytes",
+   "kind": "quoted",
+   "spec": ".1f",
+   "text": "6.0",
+   "source": "pipelines/reharmonize/results/rasters.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/mean_rho",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.623",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C4/mean_rho",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.131",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C1/passes",
+   "kind": "quoted",
+   "spec": "pass",
+   "text": "passes",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C2/power/0.5",
+   "kind": "quoted",
+   "spec": ".2f",
+   "text": "0.10",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C3/mean_rho",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.192",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "rows",
+   "kind": "computed",
+   "spec": "int",
+   "text": "11,319",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C7/overall",
+   "kind": "quoted",
+   "spec": "pct1",
+   "text": "44.5 %",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C7/by_era_fifth/era1/1",
+   "kind": "quoted",
+   "spec": "pct0",
+   "text": "99 %",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C7/by_era_fifth/era1/2",
+   "kind": "quoted",
+   "spec": "pct0",
+   "text": "86 %",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C7/by_era_fifth/era1/3",
+   "kind": "quoted",
+   "spec": "pct0",
+   "text": "55 %",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C7/by_era_fifth/era1/4",
+   "kind": "quoted",
+   "spec": "pct0",
+   "text": "17 %",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C7/by_era_fifth/era1/5",
+   "kind": "quoted",
+   "spec": "pct0",
+   "text": "2 %",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C7/by_era_fifth/era2/1",
+   "kind": "quoted",
+   "spec": "pct0",
+   "text": "88 %",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C7/by_era_fifth/era2/2",
+   "kind": "quoted",
+   "spec": "pct0",
+   "text": "43 %",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C7/by_era_fifth/era2/3",
+   "kind": "quoted",
+   "spec": "pct0",
+   "text": "12 %",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C7/by_era_fifth/era2/4",
+   "kind": "quoted",
+   "spec": "pct0",
+   "text": "3 %",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C7/by_era_fifth/era2/5",
+   "kind": "quoted",
+   "spec": "pct0",
+   "text": "0 %",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "dmsp-like/n_failures",
+   "kind": "quoted",
+   "spec": "",
+   "text": "0",
+   "source": "pipelines/originals/results/check_local.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "max of images/dmsp-like-reharmonized-pw/*/max_rel",
+   "kind": "quoted",
+   "spec": ".1e",
+   "text": "8.2e-15",
+   "source": "pipelines/ee/probes/results/ee_rh_check.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "30s/units_differing",
+   "kind": "quoted",
+   "spec": "",
+   "text": "49",
+   "source": "datasets/_shared/membership/summary.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/asset_index 2001/rho",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.736",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/asset_index 2001/ci/0",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.612",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/asset_index 2001/ci/1",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.820",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/asset_index 2001/n",
+   "kind": "quoted",
+   "spec": "",
+   "text": "160",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/asset_index 2012/rho",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.700",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/asset_index 2012/ci/0",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.565",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/asset_index 2012/ci/1",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.797",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/asset_index 2012/n",
+   "kind": "quoted",
+   "spec": "",
+   "text": "208",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/asset_index 2024/rho",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.751",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/asset_index 2024/ci/0",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.659",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/asset_index 2024/ci/1",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.820",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/asset_index 2024/n",
+   "kind": "quoted",
+   "spec": "",
+   "text": "283",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/elec_rate 2001/rho",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.661",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/elec_rate 2001/ci/0",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.517",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/elec_rate 2001/ci/1",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.761",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/elec_rate 2001/n",
+   "kind": "quoted",
+   "spec": "",
+   "text": "160",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/elec_rate 2012/rho",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.632",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/elec_rate 2012/ci/0",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.483",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/elec_rate 2012/ci/1",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.728",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/elec_rate 2012/n",
+   "kind": "quoted",
+   "spec": "",
+   "text": "208",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/elec_rate 2024/rho",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.572",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/elec_rate 2024/ci/0",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.446",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/elec_rate 2024/ci/1",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.670",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/elec_rate 2024/n",
+   "kind": "quoted",
+   "spec": "",
+   "text": "283",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/ids 2012/rho",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.554",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/ids 2012/ci/0",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.412",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/ids 2012/ci/1",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.672",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/ids 2012/n",
+   "kind": "quoted",
+   "spec": "",
+   "text": "208",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/ids 2024/rho",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.619",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/ids 2024/ci/0",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.511",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/ids 2024/ci/1",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.713",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/ids 2024/n",
+   "kind": "quoted",
+   "spec": "",
+   "text": "283",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/ln_pop_density 2001/rho",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.548",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/ln_pop_density 2001/ci/0",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.375",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/ln_pop_density 2001/ci/1",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.674",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/ln_pop_density 2001/n",
+   "kind": "quoted",
+   "spec": "",
+   "text": "160",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/ln_pop_density 2012/rho",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.551",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/ln_pop_density 2012/ci/0",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.419",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/ln_pop_density 2012/ci/1",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.658",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/ln_pop_density 2012/n",
+   "kind": "quoted",
+   "spec": "",
+   "text": "208",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/ln_pop_density 2024/rho",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.526",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/ln_pop_density 2024/ci/0",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.402",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/ln_pop_density 2024/ci/1",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.620",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C5/rho/ln_pop_density 2024/n",
+   "kind": "quoted",
+   "spec": "",
+   "text": "283",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C4/rho/asset_index 2001-2012/rho",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.186",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C4/rho/asset_index 2001-2012/ci/0",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.024",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C4/rho/asset_index 2001-2012/ci/1",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.334",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C4/rho/asset_index 2001-2012/n",
+   "kind": "quoted",
+   "spec": "",
+   "text": "158",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C4/rho/elec_rate 1992-2001/rho",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.317",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C4/rho/elec_rate 1992-2001/ci/0",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.088",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C4/rho/elec_rate 1992-2001/ci/1",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.514",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C4/rho/elec_rate 1992-2001/n",
+   "kind": "quoted",
+   "spec": "",
+   "text": "92",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C4/rho/elec_rate 2001-2012/rho",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.321",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C4/rho/elec_rate 2001-2012/ci/0",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.148",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C4/rho/elec_rate 2001-2012/ci/1",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.471",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C4/rho/elec_rate 2001-2012/n",
+   "kind": "quoted",
+   "spec": "",
+   "text": "158",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C4/rho/ln_pop_census 1992-2001/rho",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.029",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C4/rho/ln_pop_census 1992-2001/ci/0",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "−0.197",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C4/rho/ln_pop_census 1992-2001/ci/1",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.254",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C4/rho/ln_pop_census 1992-2001/n",
+   "kind": "quoted",
+   "spec": "",
+   "text": "92",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C4/rho/ln_pop_census 2001-2012/rho",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "−0.200",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C4/rho/ln_pop_census 2001-2012/ci/0",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "−0.351",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C4/rho/ln_pop_census 2001-2012/ci/1",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "−0.018",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C4/rho/ln_pop_census 2001-2012/n",
+   "kind": "quoted",
+   "spec": "",
+   "text": "158",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C3/rho/asset_index 2012-2024/rho",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.277",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C3/rho/asset_index 2012-2024/ci/0",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.110",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C3/rho/asset_index 2012-2024/ci/1",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.416",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C3/rho/asset_index 2012-2024/n",
+   "kind": "quoted",
+   "spec": "",
+   "text": "206",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C3/rho/elec_rate 2012-2024/rho",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.382",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C3/rho/elec_rate 2012-2024/ci/0",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.237",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C3/rho/elec_rate 2012-2024/ci/1",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.497",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C3/rho/elec_rate 2012-2024/n",
+   "kind": "quoted",
+   "spec": "",
+   "text": "206",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C3/rho/ln_pop_census 2012-2024/rho",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "−0.083",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C3/rho/ln_pop_census 2012-2024/ci/0",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "−0.219",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C3/rho/ln_pop_census 2012-2024/ci/1",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.069",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C3/rho/ln_pop_census 2012-2024/n",
+   "kind": "quoted",
+   "spec": "",
+   "text": "206",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C1/by_fifth/1/seam_median_change",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "n/a",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C1/by_fifth/2/seam_median_change",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.30",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C1/by_fifth/3/seam_median_change",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.28",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C1/by_fifth/4/seam_median_change",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.08",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C1/by_fifth/5/seam_median_change",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.09",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C1/by_fifth/1/z",
+   "kind": "quoted",
+   "spec": ".1f",
+   "text": "n/a",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C1/by_fifth/2/z",
+   "kind": "quoted",
+   "spec": ".1f",
+   "text": "1.0",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C1/by_fifth/3/z",
+   "kind": "quoted",
+   "spec": ".1f",
+   "text": "1.0",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C1/by_fifth/4/z",
+   "kind": "quoted",
+   "spec": ".1f",
+   "text": "0.1",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C1/by_fifth/5/z",
+   "kind": "quoted",
+   "spec": ".1f",
+   "text": "0.6",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C1/gradient/z",
+   "kind": "quoted",
+   "spec": ".1f",
+   "text": "n/a",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C1/by_fifth/1/rank_p",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "n/a",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C1/by_fifth/2/rank_p",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.419",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C1/by_fifth/3/rank_p",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.355",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C1/by_fifth/4/rank_p",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.903",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C1/by_fifth/5/rank_p",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.548",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C1/gradient/rank_p",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "n/a",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C2/power/0.25",
+   "kind": "quoted",
+   "spec": ".2f",
+   "text": "0.10",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C2/power/1.0",
+   "kind": "quoted",
+   "spec": ".2f",
+   "text": "0.27",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C1/ordinary_windows",
+   "kind": "quoted",
+   "spec": "",
+   "text": "30",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C6/by_window/1992-2011/rho",
+   "kind": "quoted",
+   "spec": ".2f",
+   "text": "0.46",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C6/by_window/1992-2024/rho",
+   "kind": "quoted",
+   "spec": ".2f",
+   "text": "0.51",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C6/by_window/2001-2024/rho",
+   "kind": "quoted",
+   "spec": ".2f",
+   "text": "0.44",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C6/by_window/2014-2024/rho",
+   "kind": "quoted",
+   "spec": ".2f",
+   "text": "0.72",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C8/median_abs_error",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.059",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C8/median_abs_error_persistence",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.098",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C9/coverage_by_fifth/1",
+   "kind": "quoted",
+   "spec": "pct1",
+   "text": "95.1 %",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C9/coverage_by_fifth/2",
+   "kind": "quoted",
+   "spec": "pct1",
+   "text": "94.9 %",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C9/coverage_by_fifth/3",
+   "kind": "quoted",
+   "spec": "pct1",
+   "text": "94.5 %",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C9/coverage_by_fifth/4",
+   "kind": "quoted",
+   "spec": "pct1",
+   "text": "94.2 %",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C9/coverage_by_fifth/5",
+   "kind": "quoted",
+   "spec": "pct1",
+   "text": "95.1 %",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "C10/pooled_within_fifth",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "−0.014",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "prior_only",
+   "kind": "computed",
+   "spec": "",
+   "text": "152",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "unidentified:1",
+   "kind": "computed",
+   "spec": "",
+   "text": "69",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "fifth_size:1",
+   "kind": "computed",
+   "spec": "",
+   "text": "69",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "zero_share",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "44.5 %",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "dmsp-like/min_pixels_unit_ee",
+   "kind": "quoted",
+   "spec": "",
+   "text": "14",
+   "source": "pipelines/ee/probes/results/p1_membership.json"
+  },
+  {
+   "document": "DECISIONS.md",
+   "key": "viirs-like/all_units/A_lit_px_2013",
+   "kind": "quoted",
+   "spec": "",
+   "text": "155",
+   "source": "pipelines/ee/probes/results/p4_salt.json"
+  },
+  {
+   "document": "DECISIONS.md",
+   "key": "viirs-like/all_units/B_lit_px_2013",
+   "kind": "quoted",
+   "spec": "",
+   "text": "4",
+   "source": "pipelines/ee/probes/results/p4_salt.json"
+  },
+  {
+   "document": "CHANGELOG.md",
+   "key": "results/dmsp-like/pw/corr_ln_L_new_legacy",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.668",
+   "source": "pipelines/reharmonize/results/compare_legacy.json"
+  },
+  {
+   "document": "CHANGELOG.md",
+   "key": "results/dmsp-like/pw/identified_in_both",
+   "kind": "quoted",
+   "spec": "",
+   "text": "191",
+   "source": "pipelines/reharmonize/results/compare_legacy.json"
+  },
+  {
+   "document": "CHANGELOG.md",
+   "key": "results/dmsp-like/pw/corr_raw_ln_L_hat_identified_in_both",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.987",
+   "source": "pipelines/reharmonize/results/compare_legacy.json"
+  },
+  {
+   "document": "CHANGELOG.md",
+   "key": "results/dmsp-like/pw/median_abs_diff_ln_L",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.172",
+   "source": "pipelines/reharmonize/results/compare_legacy.json"
+  },
+  {
+   "document": "CHANGELOG.md",
+   "key": "results/dmsp-like/pw/by_fifth/1/median_sd/new",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "1.654",
+   "source": "pipelines/reharmonize/results/compare_legacy.json"
+  },
+  {
+   "document": "CHANGELOG.md",
+   "key": "results/dmsp-like/pw/by_fifth/1/median_sd/legacy",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.997",
+   "source": "pipelines/reharmonize/results/compare_legacy.json"
+  },
+  {
+   "document": "REPLICATION.md",
+   "key": "max of by_series_year/*/max_rel_diff",
+   "kind": "quoted",
+   "spec": ".1e",
+   "text": "4.6e-16",
+   "source": "pipelines/ee/probes/results/js_parity.json"
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "rows",
+   "kind": "computed",
+   "spec": "int",
+   "text": "11,319",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "zero_share",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "44.5 %",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "always_lit",
+   "kind": "computed",
+   "spec": "",
+   "text": "86",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "zero_share:1",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "52.0 %",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "zero_share:2",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "29.5 %",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "max_unit:2024",
+   "kind": "computed",
+   "spec": "",
+   "text": "El Alto",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "max:2024",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "226.92",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "median:2024",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.745",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_n:2014:2024",
+   "kind": "computed",
+   "spec": "",
+   "text": "200",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2014:2024",
+   "kind": "computed",
+   "spec": "signed3",
+   "text": "+0.674",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2013:2014:1",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "–",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2013:2014:2",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "+0.30",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2013:2014:3",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "+0.28",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2013:2014:4",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "+0.08",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2013:2014:5",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "+0.09",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2016:2017:1",
+   "kind": "computed",
+   "spec": "signed3",
+   "text": "−0.087",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2016:2017:5",
+   "kind": "computed",
+   "spec": "signed3",
+   "text": "+0.025",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2015:2016:1",
+   "kind": "computed",
+   "spec": "signed3",
+   "text": "0.000",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2015:2016:5",
+   "kind": "computed",
+   "spec": "signed3",
+   "text": "+0.079",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "identified:1",
+   "kind": "computed",
+   "spec": "",
+   "text": "0",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "identified:2",
+   "kind": "computed",
+   "spec": "",
+   "text": "13",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "identified:3",
+   "kind": "computed",
+   "spec": "",
+   "text": "46",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "identified:4",
+   "kind": "computed",
+   "spec": "",
+   "text": "64",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "identified:5",
+   "kind": "computed",
+   "spec": "",
+   "text": "68",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "interval_factor_median:1",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "25.59",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "interval_factor_median:2",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "25.59",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "interval_factor_median:3",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "2.29",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "interval_factor_median:4",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.56",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "interval_factor_median:5",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.26",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "C5/rho/elec_rate 2012/rho",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.632",
+   "source": "evaluation/results/dmsp-like-reharmonized-pw.json"
+  },
+  {
+   "document": "AUDIT.md",
+   "key": "30s/fingerprints_reproduced",
+   "kind": "quoted",
+   "spec": "yn",
+   "text": "yes",
+   "source": "datasets/_shared/membership/summary.json"
+  },
+  {
+   "document": "AUDIT.md",
+   "key": "identical",
+   "kind": "quoted",
+   "spec": "pass",
+   "text": "passes",
+   "source": "pipelines/ee/probes/results/p3_worldpop.json"
+  },
+  {
+   "document": "AUDIT.md",
+   "key": "dmsp-like/n_failures",
+   "kind": "quoted",
+   "spec": "",
+   "text": "0",
+   "source": "pipelines/originals/results/check_local.json"
+  },
+  {
+   "document": "AUDIT.md",
+   "key": "all_equal",
+   "kind": "quoted",
+   "spec": "pass",
+   "text": "passes",
+   "source": "pipelines/ee/probes/results/js_parity.json"
+  },
+  {
+   "document": "AUDIT.md",
+   "key": "series_years_compared",
+   "kind": "quoted",
+   "spec": "",
+   "text": "66",
+   "source": "pipelines/ee/probes/results/js_parity.json"
+  },
+  {
+   "document": "AUDIT.md",
+   "key": "max of by_series_year/*/max_rel_diff",
+   "kind": "quoted",
+   "spec": ".1e",
+   "text": "4.6e-16",
+   "source": "pipelines/ee/probes/results/js_parity.json"
+  },
+  {
+   "document": "AUDIT.md",
+   "key": "results/dmsp-like/passed",
+   "kind": "quoted",
+   "spec": "pass",
+   "text": "passes",
+   "source": "pipelines/reharmonize/results/gate.json"
+  },
+  {
+   "document": "AUDIT.md",
+   "key": "max of images/dmsp-like-reharmonized-pw/*/max_rel",
+   "kind": "quoted",
+   "spec": ".1e",
+   "text": "8.2e-15",
+   "source": "pipelines/ee/probes/results/ee_rh_check.json"
+  },
+  {
+   "document": "AUDIT.md",
+   "key": "max of assets/dmsp-like-reharmonized-pw/*/max_rel",
+   "kind": "quoted",
+   "spec": ".1e",
+   "text": "8.2e-15",
+   "source": "pipelines/ee/probes/results/ee_rh_check.json"
+  },
+  {
+   "document": "AUDIT.md",
+   "key": "assets_vs_cogs_all_equal",
+   "kind": "quoted",
+   "spec": "pass",
+   "text": "passes",
+   "source": "pipelines/ee/probes/results/ee_rh_check.json"
+  },
+  {
+   "document": "AUDIT.md",
+   "key": "results/dmsp-like-reharmonized-pw/equal",
+   "kind": "quoted",
+   "spec": "pass",
+   "text": "passes",
+   "source": "pipelines/reharmonize/results/rasters.json"
+  },
+  {
+   "document": "AUDIT.md",
+   "key": "results/dmsp-like-reharmonized-pw/ok",
+   "kind": "quoted",
+   "spec": "pass",
+   "text": "passes",
+   "source": "pipelines/stata/results/check_panel_dta.json"
+  }
+ ]
+}

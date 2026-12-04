@@ -1,11 +1,11 @@
-// "Open in GeoLibre": a GeoLibre project (https://geolibre.app, the open-source GIS in the browser) per series
-// and headline measure, written to public/geolibre/<series>_<measure>.geolibre.json (and .es.geolibre.json).
+// "Open in GeoLibre": a GeoLibre project (https://geolibre.app, the open-source GIS in the browser) per dataset,
+// on the dataset's own measure, written to public/geolibre/<dataset id>.geolibre.json (and .es.geolibre.json).
 // The site opens one with https://web.geolibre.app/?url=<encoded project URL>&welcome=0.
 //
-// Each project loads the series' wide GeoJSON download (one feature per municipality, a property per variable
-// and year), fetched by GeoLibre from the website, as two layers of the same measure inside one era
+// Each project loads the dataset's wide GeoJSON download (maps/<stem>_wide.geojson: one feature per municipality,
+// a property per year), fetched by GeoLibre from the website, as two layers of the measure inside era 2
 // (VIIRS-like 2013 | 2024, DMSP-like 2014 | 2024) opened side by side with GeoLibre's swipe. Never across a
-// seam: that would compare two instruments.
+// seam: in the original datasets that would compare two instruments.
 //
 // The classes are the Explorer's (src/lib/scales.ts, seqScale at the municipal level): 9 classes equal in
 // t = ln(1 + x/ε) between p0.5 and p99.5 of all 33 years, the NIGHT palette, and 0 ("observed dark") in its
@@ -31,22 +31,18 @@ const SITE = slash(process.env.GEOLIBRE_SITE
   || `${(process.env.SITE_URL || 'https://quarcs-lab.github.io').replace(/\/$/, '')}${slash(process.env.SITE_BASE || '/ntl4bolivia/')}`);
 
 export const GEOLIBRE_APP = 'https://web.geolibre.app/';
-export const projectPath = (ds, v, lang = 'en') => `geolibre/${ds}_${v}${lang === 'en' ? '' : `.${lang}`}.geolibre.json`;
-export const openUrl = (site, ds, v, lang = 'en') => `${GEOLIBRE_APP}?url=${encodeURIComponent(slash(site) + projectPath(ds, v, lang))}&welcome=0`;
+export const projectPath = (ds, lang = 'en') => `geolibre/${ds}${lang === 'en' ? '' : `.${lang}`}.geolibre.json`;
+export const openUrl = (site, ds, lang = 'en') => `${GEOLIBRE_APP}?url=${encodeURIComponent(slash(site) + projectPath(ds, lang))}&welcome=0`;
 
 const PROJECT_VERSION = '0.2.0';
-const MEASURES = ['ntl_pw_mean', 'ntl_sum', 'ntl_pc_census', 'lit_share'];
-const SERIES = {
-  'viirs-like': { key: 'viirs', years: [2013, 2024], name: 'VIIRS-like', source: 'Cheng et al. (2026)' },
-  'dmsp-like': { key: 'dmsp', years: [2014, 2024], name: 'DMSP-like', source: 'Chiovelli et al. (2026)' },
-};
+const YEARS = { 'viirs-like': [2013, 2024], 'dmsp-like': [2014, 2024] };   // inside era 2
 const TEXT = {
   en: { dept: 'Department', id: 'INE code', abstract: (u, y0, y1) => `One feature per municipality and a property per variable and year (<variable>_<year>), units ${u}. Shown: ${y0} and ${y1}, one era, so the two years are comparable. Classes as on NTL4Bolivia: 9 classes equal in ln(1 + x/ε) between the 0.5th and 99.5th percentiles of all 33 years; 0 = observed dark. Restyle any column in the Style panel.` },
   es: { dept: 'Departamento', id: 'Código INE', abstract: (u, y0, y1) => `Una entidad por municipio y una propiedad por variable y año (<variable>_<año>), unidades ${u}. Se muestran ${y0} y ${y1}, de una misma era, comparables entre sí. Clases como en NTL4Bolivia: 9 clases iguales en ln(1 + x/ε) entre los percentiles 0,5 y 99,5 de los 33 años; 0 = oscuridad observada. Cambie el estilo de cualquier columna en el panel Estilo.` },
 };
 
 // ---------------------------------------------------------------- inputs
-const meta = read(resolve(PUB, 'app-data/v1/meta.json'));
+const meta = read(resolve(PUB, 'app-data/v2/meta.json'));
 const catalog = read(resolve(PUB, 'data/catalog.json'));
 const measuresJson = read(resolve(SITE_DIR, 'scripts/measures.json'));
 const measures = Array.isArray(measuresJson) ? measuresJson : measuresJson.measures;
@@ -85,8 +81,9 @@ const bboxOf = (features) => {
 const decimalsFor = (p995) => (p995 >= 1000 ? 0 : p995 >= 10 ? 1 : p995 >= 1 ? 2 : 4);
 
 // ---------------------------------------------------------------- one project
-function project({ ds, v, lang, geojson, dataUrl }) {
-  const S = SERIES[ds], vm = meta.datasets[S.key].vars[v];
+function project({ ds, lang, geojson, dataUrl }) {
+  const D = meta.datasets[ds], v = D.measure, ser = meta.series[D.series], vm = D.vars[v];
+  const S = { years: YEARS[D.series], name: `${ser.label}, ${D.kind}, ${D.weight === 'pw' ? 'PW' : 'plain'} mean`, source: ser.source };
   const m = measures.find((x) => x.id === v);
   if (!vm || !m) fail(`${ds}: ${v} is not in meta.json / measures.json`);
   if (m.scale !== 'log') fail(`${v}: only log measures are written (scale ${m.scale})`);
@@ -156,19 +153,16 @@ function project({ ds, v, lang, geojson, dataUrl }) {
 // ---------------------------------------------------------------- write
 mkdirSync(OUT, { recursive: true });
 let n = 0;
-for (const ds of Object.keys(SERIES)) {
-  const entry = catalog.files.find((f) => f.path === `${ds}/${ds === 'viirs-like' ? 'ntl_popw_bolivia343_annual' : 'ntl_popw_bolivia343_dmsplike_annual'}_mun_wide.geojson`);
+for (const ds of meta.order) {
+  const entry = catalog.files.find((f) => f.path === `${ds}/maps/${meta.datasets[ds].stem}_wide.geojson`);
   if (!entry) fail(`${ds}: no wide GeoJSON in catalog.json`);
   const geojson = read(resolve(PUB, 'data', entry.path));
   if (geojson.features.length !== 343) fail(`${entry.path}: ${geojson.features.length} features, expected 343`);
   if (!geojson.features.every((f) => typeof f.properties.ine_mun_id === 'string' && f.properties.ine_mun_id.length === 6)) fail(`${entry.path}: ine_mun_id is not 6-digit text`);
   const dataUrl = `${SITE}data/${entry.path}`;
-  for (const v of MEASURES) {
-    for (const lang of ['en', 'es']) {
-      const p = resolve(PUB, projectPath(ds, v, lang));
-      writeFileSync(p, `${JSON.stringify(project({ ds, v, lang, geojson, dataUrl }), null, 1)}\n`);
-      n += 1;
-    }
+  for (const lang of ['en', 'es']) {
+    writeFileSync(resolve(PUB, projectPath(ds, lang)), `${JSON.stringify(project({ ds, lang, geojson, dataUrl }), null, 1)}\n`);
+    n += 1;
   }
 }
 console.log(`geolibre: ${n} projects in public/geolibre/ (data from ${SITE}data/)`);

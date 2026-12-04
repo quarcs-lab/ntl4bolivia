@@ -1,11 +1,12 @@
 // Observable Plot charts, drawn the NTL4Bolivia way: era bands on every time axis, lines broken
 // at the seam (z includes the era), hollow markers for partial years, a dotted rule at the
 // January 2017 input step, hairline grid, text in text inks, a pointer tooltip on every chart.
-// In the reharmonized panels the eras are linked: lines run through the seam (marked as the place
-// where the link applies), the 2017 rule goes, and a series can carry its 95 % interval.
+// Lines break at the seam in every dataset: change is read within one era. In a reharmonized dataset
+// the seam rule is dashed (era 1 is linked to era 2's scale), the 2017 rule goes (the step is removed),
+// and a series can carry its 95 % interval.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import * as Plot from '@observablehq/plot';
-import { bridged, eraOf, isPartial, SEAM, STEP_2017, type DS } from '../lib/eras';
+import { eraBreak, eraOf, isPartial, isRH, STEP_2017, type DS } from '../lib/eras';
 import { ACCENT, INK } from '../lib/palette';
 import { fmt, type Lang } from '../lib/format';
 
@@ -35,8 +36,7 @@ const tipStyle = { fill: '#122b30', stroke: 'rgba(255,255,255,.18)', textPadding
 export type Series = { id: string; label: string; color: string; values: (number | null)[]; width?: number; dash?: string; dots?: boolean; label2?: string;
   /** 95 % bounds (reharmonized panels); drawn as a band where they differ from the value. */
   lo?: (number | null)[]; hi?: (number | null)[];
-  /** Draw this series broken at the seam even in a bridged chart (an original panel next to a reharmonized one). */
-  breakAtSeam?: boolean };
+};
 export type Band = { year: number; p10: number | null; p25: number | null; p50: number | null; p75: number | null; p90: number | null };
 
 /** Trajectories over 1992–2024 with the era system. */
@@ -47,8 +47,8 @@ export function trajectory(o: { ds: DS; lang: Lang; years: number[]; series: Ser
   /** names at the line ends (default on wide charts); off where a legend below the chart names the lines */
   endLabels?: boolean }) {
   const { ds, years, log } = o;
-  const br = bridged(ds);
-  const zOf = (y: number, s?: Series) => (br && !s?.breakAtSeam ? 1 : eraOf(ds, y));
+  const br = isRH(ds);
+  const zOf = (y: number, _s?: Series) => eraOf(ds, y);
   const ok = (v: number | null | undefined): v is number => v !== null && v !== undefined && Number.isFinite(v) && (!log || v > 0);
   const rows = o.series.flatMap((s) => s.values.map((v, j) => ({ id: s.id, label: s.label, color: s.color, year: years[j], v, era: zOf(years[j], s), partial: isPartial(ds, years[j]),
     lo: s.lo?.[j] ?? null, hi: s.hi?.[j] ?? null })))
@@ -64,7 +64,7 @@ export function trajectory(o: { ds: DS; lang: Lang; years: number[]; series: Ser
   const ends = o.endLabels !== false && !narrow;
   const mR = ends ? 110 : 14;
   const clampLo = (v: number | null) => (v === null ? null : log ? Math.max(v, lo) : v);
-  const [s0, s1] = SEAM[ds];
+  const [s0, s1] = eraBreak(ds);
   const fmtV = (v: number) => fmt(v, o.lang, o.unit);
   const last = o.series.map((s) => { const r = rows.filter((q) => q.id === s.id); return r[r.length - 1]; }).filter(Boolean);
   // On a narrow chart each era label wraps to its era's width (about 5.8 px a character at 10.5 px), and the top margin grows to fit.

@@ -1,0 +1,2655 @@
+{
+ "dataset": "dmsp-like-original-mean",
+ "title": "DMSP-like, original, plain mean",
+ "measure": "ntl_mean",
+ "validation": {
+  "params": {
+   "seed": 20261204,
+   "bootstrap_draws": 1999,
+   "moran_permutations": 999
+  },
+  "data": {
+   "n_units": 343,
+   "first_year": 1992,
+   "last_year": 2024,
+   "n_prov": 113,
+   "n_dept": 9,
+   "era1": [
+    1992,
+    2013
+   ],
+   "era2": [
+    2014,
+    2024
+   ],
+   "era_names": [
+    "DMSP-OLS",
+    "derived from VIIRS"
+   ],
+   "seam": [
+    2013,
+    2014
+   ],
+   "partial": [],
+   "unit": "DN",
+   "source": "Chiovelli et al. (2026)",
+   "label": "DMSP-like",
+   "kind": "original",
+   "weight": "mean",
+   "islands": [
+    "Coipasa"
+   ],
+   "zero_share": 0.44049827723297114,
+   "zero_share_era1": 0.5161675059634243,
+   "zero_share_era2": 0.2891598197720647,
+   "units_ever_zero": 255,
+   "units_always_zero": 51,
+   "units_lit": {
+    "1992": 94,
+    "1993": 127,
+    "1994": 126,
+    "1995": 149,
+    "1996": 153,
+    "1997": 153,
+    "1998": 160,
+    "1999": 159,
+    "2000": 167,
+    "2001": 159,
+    "2002": 162,
+    "2003": 164,
+    "2004": 165,
+    "2005": 165,
+    "2006": 184,
+    "2007": 190,
+    "2008": 179,
+    "2009": 188,
+    "2010": 188,
+    "2011": 204,
+    "2012": 212,
+    "2013": 203,
+    "2014": 204,
+    "2015": 210,
+    "2016": 223,
+    "2017": 236,
+    "2018": 241,
+    "2019": 243,
+    "2020": 242,
+    "2021": 247,
+    "2022": 269,
+    "2023": 282,
+    "2024": 285
+   },
+   "zero_share_by_fifth": {
+    "era 1": {
+     "1": 0.9894598155467721,
+     "2": 0.8583662714097496,
+     "3": 0.5421122994652406,
+     "4": 0.16600790513833993,
+     "5": 0.01804812834224599
+    },
+    "era 2": {
+     "1": 0.8748353096179183,
+     "2": 0.42555994729907776,
+     "3": 0.10695187165775401,
+     "4": 0.03162055335968379,
+     "5": 0.0
+    }
+   }
+  },
+  "A1": {
+   "rows": [
+    {
+     "census": 1992,
+     "light year": 1992,
+     "sensitivity": false,
+     "regressor": "ln census population",
+     "b": 1.4063818299487798,
+     "se_prov": 0.20902816497287144,
+     "p_prov": 1.7178301259348206e-11,
+     "R2": 0.28494069541112577,
+     "n": 94,
+     "se_conley50": 0.2073551910392686,
+     "se_conley100": 0.20465654373130457,
+     "se_conley200": 0.2004489284602469,
+     "spearman": 0.45203356585045806
+    },
+    {
+     "census": 1992,
+     "light year": 1992,
+     "sensitivity": false,
+     "regressor": "ln population density",
+     "b": 1.2114933667655707,
+     "se_prov": 0.08150904836218573,
+     "p_prov": 5.704534881536935e-50,
+     "R2": 0.6759515887686124,
+     "n": 94,
+     "se_conley50": 0.07621448510103579,
+     "se_conley100": 0.07038791730694847,
+     "se_conley200": 0.06279347875003768,
+     "spearman": 0.7894303363074812
+    },
+    {
+     "census": 2001,
+     "light year": 2001,
+     "sensitivity": false,
+     "regressor": "ln census population",
+     "b": 1.3016200543464707,
+     "se_prov": 0.1779277754816232,
+     "p_prov": 2.565384390574972e-13,
+     "R2": 0.2431530002332386,
+     "n": 159,
+     "se_conley50": 0.1849031332637884,
+     "se_conley100": 0.15923191281036303,
+     "se_conley200": 0.1477142883273002,
+     "spearman": 0.35165691425841894
+    },
+    {
+     "census": 2001,
+     "light year": 2001,
+     "sensitivity": false,
+     "regressor": "ln population density",
+     "b": 1.2590273479884997,
+     "se_prov": 0.07800230119889862,
+     "p_prov": 1.3160805877468691e-58,
+     "R2": 0.635797291626706,
+     "n": 159,
+     "se_conley50": 0.0804643492082037,
+     "se_conley100": 0.0885289606652237,
+     "se_conley200": 0.09438258319705868,
+     "spearman": 0.7474056603773586
+    },
+    {
+     "census": 2012,
+     "light year": 2012,
+     "sensitivity": false,
+     "regressor": "ln census population",
+     "b": 1.3698791329369566,
+     "se_prov": 0.15864549810861228,
+     "p_prov": 5.880721697129506e-18,
+     "R2": 0.29029425616674953,
+     "n": 212,
+     "se_conley50": 0.15950977484797685,
+     "se_conley100": 0.15024488412368994,
+     "se_conley200": 0.13687084873480065,
+     "spearman": 0.42787305925433805
+    },
+    {
+     "census": 2012,
+     "light year": 2012,
+     "sensitivity": false,
+     "regressor": "ln population density",
+     "b": 1.263383147312032,
+     "se_prov": 0.06783307861791568,
+     "p_prov": 2.0193347976014613e-77,
+     "R2": 0.6655305024335141,
+     "n": 212,
+     "se_conley50": 0.06978508329925395,
+     "se_conley100": 0.08017928683167995,
+     "se_conley200": 0.08972661173900164,
+     "spearman": 0.7698420420086082
+    },
+    {
+     "census": 2024,
+     "light year": 2024,
+     "sensitivity": false,
+     "regressor": "ln census population",
+     "b": 1.2569545335103613,
+     "se_prov": 0.13695977384503832,
+     "p_prov": 4.4102979786595914e-20,
+     "R2": 0.27707642068374305,
+     "n": 285,
+     "se_conley50": 0.1452246780675504,
+     "se_conley100": 0.12629323372693813,
+     "se_conley200": 0.10865272848309053,
+     "spearman": 0.4089596046176805
+    },
+    {
+     "census": 2024,
+     "light year": 2024,
+     "sensitivity": false,
+     "regressor": "ln population density",
+     "b": 1.2213872102671597,
+     "se_prov": 0.049492067345961024,
+     "p_prov": 1.8225700730026986e-134,
+     "R2": 0.6749913085712375,
+     "n": 285,
+     "se_conley50": 0.0560382133286165,
+     "se_conley100": 0.06158647475841474,
+     "se_conley200": 0.06354612058353387,
+     "spearman": 0.780206524387399
+    }
+   ],
+   "conley_ratio_min": 0.770386601387059,
+   "conley_ratio_max": 1.3227559999805694
+  },
+  "A2": {
+   "rows": [
+    {
+     "family": "census",
+     "benchmark": "electrification",
+     "year": 1992,
+     "light year": 1992,
+     "partial_r": 0.21112706148266017,
+     "ci_lo": -0.018971152815899003,
+     "ci_hi": 0.4480929779736445,
+     "boot_se": 0.12245549582616808,
+     "p": 0.10458158557544618,
+     "partial_rank_r": 0.3286105505363232,
+     "n": 94,
+     "clusters": 59,
+     "p_holm": 0.10458158557544618
+    },
+    {
+     "family": "census",
+     "benchmark": "electrification",
+     "year": 2001,
+     "light year": 2001,
+     "partial_r": 0.4417941642731936,
+     "ci_lo": 0.25751065422815383,
+     "ci_hi": 0.6005792172628237,
+     "boot_se": 0.08614903911017478,
+     "p": 1.2876245806507553e-06,
+     "partial_rank_r": 0.49049324672680517,
+     "n": 159,
+     "clusters": 82,
+     "p_holm": 2.5752491613015105e-06
+    },
+    {
+     "family": "census",
+     "benchmark": "asset index",
+     "year": 2001,
+     "light year": 2001,
+     "partial_r": 0.539531258559189,
+     "ci_lo": 0.414878082334505,
+     "ci_hi": 0.6529927453733155,
+     "boot_se": 0.062043675271234125,
+     "p": 2.5933615420520946e-11,
+     "partial_rank_r": 0.551632378774238,
+     "n": 159,
+     "clusters": 82,
+     "p_holm": 1.2644835229456976e-10
+    },
+    {
+     "family": "census",
+     "benchmark": "electrification",
+     "year": 2012,
+     "light year": 2012,
+     "partial_r": 0.44678550108223913,
+     "ci_lo": 0.2844606628462866,
+     "ci_hi": 0.5868778727616325,
+     "boot_se": 0.07731122611671834,
+     "p": 4.5821756151915123e-07,
+     "partial_rank_r": 0.48713036087463246,
+     "n": 212,
+     "clusters": 93,
+     "p_holm": 1.3746526845574536e-06
+    },
+    {
+     "family": "census",
+     "benchmark": "asset index",
+     "year": 2012,
+     "light year": 2012,
+     "partial_r": 0.5378535729760942,
+     "ci_lo": 0.4241457409978674,
+     "ci_hi": 0.6327051029533569,
+     "boot_se": 0.052789861847847966,
+     "p": 2.2990466448579266e-14,
+     "partial_rank_r": 0.5467996125658173,
+     "n": 212,
+     "clusters": 93,
+     "p_holm": 1.379427986914756e-13
+    },
+    {
+     "family": "census",
+     "benchmark": "electrification",
+     "year": 2024,
+     "light year": 2024,
+     "partial_r": 0.4279161145805256,
+     "ci_lo": 0.3077507657849439,
+     "ci_hi": 0.538754738059966,
+     "boot_se": 0.05899409072646838,
+     "p": 2.5289670458913953e-11,
+     "partial_rank_r": 0.4822634275338505,
+     "n": 285,
+     "clusters": 108,
+     "p_holm": 1.2644835229456976e-10
+    },
+    {
+     "family": "census",
+     "benchmark": "asset index",
+     "year": 2024,
+     "light year": 2024,
+     "partial_r": 0.5901441340832947,
+     "ci_lo": 0.48935416467215914,
+     "ci_hi": 0.6755998726485851,
+     "boot_se": 0.04701228458559182,
+     "p": 2.413457738909794e-22,
+     "partial_rank_r": 0.5951890136172828,
+     "n": 285,
+     "clusters": 108,
+     "p_holm": 1.6894204172368557e-21
+    },
+    {
+     "family": "IDS",
+     "benchmark": "IDS (SDSN Atlas)",
+     "year": 2012,
+     "light year": 2012,
+     "partial_r": 0.38588254838665087,
+     "ci_lo": 0.2586341993227426,
+     "ci_hi": 0.49978668456166503,
+     "boot_se": 0.06271060701342726,
+     "p": 5.761417594131882e-08,
+     "partial_rank_r": 0.4306265783890559,
+     "n": 212,
+     "clusters": 93,
+     "p_holm": 5.761417594131882e-08
+    },
+    {
+     "family": "IDS",
+     "benchmark": "IDS (SDSN Atlas)",
+     "year": 2024,
+     "light year": 2024,
+     "partial_r": 0.49774848650523845,
+     "ci_lo": 0.38750777543269616,
+     "ci_hi": 0.5988147033471545,
+     "boot_se": 0.054202867261334386,
+     "p": 5.167396073514472e-14,
+     "partial_rank_r": 0.531348709229419,
+     "n": 285,
+     "clusters": 108,
+     "p_holm": 1.0334792147028944e-13
+    }
+   ]
+  },
+  "A3": {
+   "rows": [
+    {
+     "census": 1992,
+     "light_year": 1992,
+     "variable": "ln measure",
+     "I": 0.39497356985734106,
+     "p_sim": 0.001,
+     "n": 84
+    },
+    {
+     "census": 1992,
+     "light_year": 1992,
+     "variable": "A1 residual",
+     "I": 0.3809890958618402,
+     "p_sim": 0.001,
+     "n": 84
+    },
+    {
+     "census": 2001,
+     "light_year": 2001,
+     "variable": "ln measure",
+     "I": 0.4218894332804365,
+     "p_sim": 0.001,
+     "n": 154
+    },
+    {
+     "census": 2001,
+     "light_year": 2001,
+     "variable": "A1 residual",
+     "I": 0.41028720829975884,
+     "p_sim": 0.001,
+     "n": 154
+    },
+    {
+     "census": 2012,
+     "light_year": 2012,
+     "variable": "ln measure",
+     "I": 0.4655455934420807,
+     "p_sim": 0.001,
+     "n": 211
+    },
+    {
+     "census": 2012,
+     "light_year": 2012,
+     "variable": "A1 residual",
+     "I": 0.46651794212835723,
+     "p_sim": 0.001,
+     "n": 211
+    },
+    {
+     "census": 2024,
+     "light_year": 2024,
+     "variable": "ln measure",
+     "I": 0.5030225941749993,
+     "p_sim": 0.001,
+     "n": 284
+    },
+    {
+     "census": 2024,
+     "light_year": 2024,
+     "variable": "A1 residual",
+     "I": 0.472335645139344,
+     "p_sim": 0.001,
+     "n": 284
+    }
+   ]
+  },
+  "B1": {
+   "windows": [
+    {
+     "c0": 1992,
+     "c1": 2001,
+     "a": 1992,
+     "b": 2001,
+     "kind": "within era 1"
+    },
+    {
+     "c0": 2001,
+     "c1": 2012,
+     "a": 2001,
+     "b": 2012,
+     "kind": "within era 1"
+    },
+    {
+     "c0": 2012,
+     "c1": 2024,
+     "a": 2012,
+     "b": 2024,
+     "kind": "crosses the seam"
+    },
+    {
+     "c0": 2012,
+     "c1": 2024,
+     "a": 2014,
+     "b": 2024,
+     "kind": "within era 2"
+    }
+   ],
+   "rows": [
+    {
+     "census": "1992->2001",
+     "light": "1992->2001",
+     "kind": "within era 1",
+     "spec": "own initial level",
+     "family": "census",
+     "benchmark": "change in electrification",
+     "partial_r": 0.1269694029771691,
+     "ci_lo": -0.1273370934677269,
+     "ci_hi": 0.36619751557567354,
+     "boot_se": 0.12425652191701432,
+     "p": 0.2142992586421979,
+     "partial_rank_r": 0.22713989584979694,
+     "n": 94,
+     "clusters": 59,
+     "p_holm": 0.2142992586421979
+    },
+    {
+     "census": "1992->2001",
+     "light": "1992->2001",
+     "kind": "within era 1",
+     "spec": "without it",
+     "family": "census",
+     "benchmark": "change in electrification",
+     "partial_r": 0.10387011633960376,
+     "ci_lo": -0.19291486006272754,
+     "ci_hi": 0.41941088429152057,
+     "boot_se": 0.16257379136260625,
+     "p": 0.49800763537541237,
+     "partial_rank_r": 0.21847393155054878,
+     "n": 94,
+     "clusters": 59,
+     "p_holm": 0.9960152707508247
+    },
+    {
+     "census": "1992->2001",
+     "light": "1992->2001",
+     "kind": "within era 1",
+     "spec": "own initial level",
+     "family": "census",
+     "benchmark": "change in ln population",
+     "partial_r": 0.35867809042632015,
+     "ci_lo": 0.23305407870005798,
+     "ci_hi": 0.503545745669034,
+     "boot_se": 0.06972861195046563,
+     "p": 2.1612352115593308e-05,
+     "partial_rank_r": 0.3872141341435272,
+     "n": 94,
+     "clusters": 59,
+     "p_holm": 4.3224704231186615e-05
+    },
+    {
+     "census": "1992->2001",
+     "light": "1992->2001",
+     "kind": "within era 1",
+     "spec": "without it",
+     "family": "census",
+     "benchmark": "change in ln population",
+     "partial_r": 0.01897578519428259,
+     "ci_lo": -0.18783077178967722,
+     "ci_hi": 0.282071728479545,
+     "boot_se": 0.12091541677864212,
+     "p": 0.8689215129892589,
+     "partial_rank_r": 0.09495192681563774,
+     "n": 94,
+     "clusters": 59,
+     "p_holm": 0.9960152707508247
+    },
+    {
+     "census": "2001->2012",
+     "light": "2001->2012",
+     "kind": "within era 1",
+     "spec": "own initial level",
+     "family": "census",
+     "benchmark": "change in electrification",
+     "partial_r": 0.20208430169302619,
+     "ci_lo": 0.04017799733129383,
+     "ci_hi": 0.3617654741991908,
+     "boot_se": 0.08294179768211325,
+     "p": 0.013731487107996954,
+     "partial_rank_r": 0.22430650464733692,
+     "n": 157,
+     "clusters": 80,
+     "p_holm": 0.041194461323990864
+    },
+    {
+     "census": "2001->2012",
+     "light": "2001->2012",
+     "kind": "within era 1",
+     "spec": "without it",
+     "family": "census",
+     "benchmark": "change in electrification",
+     "partial_r": 0.18170453928149996,
+     "ci_lo": 0.011860365679980866,
+     "ci_hi": 0.34110242973414323,
+     "boot_se": 0.0835265621207869,
+     "p": 0.02882833947898446,
+     "partial_rank_r": 0.22760326111311768,
+     "n": 157,
+     "clusters": 80,
+     "p_holm": 0.05765667895796892
+    },
+    {
+     "census": "2001->2012",
+     "light": "2001->2012",
+     "kind": "within era 1",
+     "spec": "own initial level",
+     "family": "census",
+     "benchmark": "change in asset index",
+     "partial_r": 0.19364884180781927,
+     "ci_lo": 0.03812885182696408,
+     "ci_hi": 0.3417781030792489,
+     "boot_se": 0.07800523997921395,
+     "p": 0.016237242964609787,
+     "partial_rank_r": 0.20128156265144515,
+     "n": 157,
+     "clusters": 80,
+     "p_holm": 0.041194461323990864
+    },
+    {
+     "census": "2001->2012",
+     "light": "2001->2012",
+     "kind": "within era 1",
+     "spec": "without it",
+     "family": "census",
+     "benchmark": "change in asset index",
+     "partial_r": 0.13590030263496652,
+     "ci_lo": -0.03483581968108141,
+     "ci_hi": 0.30164205140720685,
+     "boot_se": 0.08727207909828033,
+     "p": 0.12047930812472055,
+     "partial_rank_r": 0.1734911361498354,
+     "n": 157,
+     "clusters": 80,
+     "p_holm": 0.12047930812472055
+    },
+    {
+     "census": "2001->2012",
+     "light": "2001->2012",
+     "kind": "within era 1",
+     "spec": "own initial level",
+     "family": "census",
+     "benchmark": "change in ln population",
+     "partial_r": 0.08437039772434221,
+     "ci_lo": -0.09167637398806927,
+     "ci_hi": 0.26518224733749235,
+     "boot_se": 0.08839257663759509,
+     "p": 0.35391670501980976,
+     "partial_rank_r": -0.00024758579170258737,
+     "n": 157,
+     "clusters": 80,
+     "p_holm": 0.35391670501980976
+    },
+    {
+     "census": "2001->2012",
+     "light": "2001->2012",
+     "kind": "within era 1",
+     "spec": "without it",
+     "family": "census",
+     "benchmark": "change in ln population",
+     "partial_r": -0.13804470558013582,
+     "ci_lo": -0.24635634387381802,
+     "ci_hi": -0.030087064387816134,
+     "boot_se": 0.054381555706583075,
+     "p": 0.014042457976162477,
+     "partial_rank_r": -0.12469960955954,
+     "n": 157,
+     "clusters": 80,
+     "p_holm": 0.04212737392848743
+    },
+    {
+     "census": "2012->2024",
+     "light": "2012->2024",
+     "kind": "crosses the seam",
+     "spec": "own initial level",
+     "family": "census",
+     "benchmark": "change in electrification",
+     "partial_r": 0.03520086076466356,
+     "ci_lo": -0.13926252913541906,
+     "ci_hi": 0.20762871381034162,
+     "boot_se": 0.09049757075211581,
+     "p": 0.699115081062168,
+     "partial_rank_r": -0.0014239156205085265,
+     "n": 210,
+     "clusters": 93,
+     "p_holm": 0.699115081062168
+    },
+    {
+     "census": "2012->2024",
+     "light": "2012->2024",
+     "kind": "crosses the seam",
+     "spec": "without it",
+     "family": "census",
+     "benchmark": "change in electrification",
+     "partial_r": 0.014992182702440425,
+     "ci_lo": -0.14801367983034674,
+     "ci_hi": 0.17682343763014632,
+     "boot_se": 0.08289178903555054,
+     "p": 0.8569818128618691,
+     "partial_rank_r": -0.021923623110390103,
+     "n": 210,
+     "clusters": 93,
+     "p_holm": 1.0
+    },
+    {
+     "census": "2012->2024",
+     "light": "2012->2024",
+     "kind": "crosses the seam",
+     "spec": "own initial level",
+     "family": "census",
+     "benchmark": "change in asset index",
+     "partial_r": 0.15110558503481838,
+     "ci_lo": 0.003369165061483113,
+     "ci_hi": 0.31212571992749016,
+     "boot_se": 0.07679924795547272,
+     "p": 0.05210358090137431,
+     "partial_rank_r": 0.15627891317555143,
+     "n": 210,
+     "clusters": 93,
+     "p_holm": 0.15631074270412293
+    },
+    {
+     "census": "2012->2024",
+     "light": "2012->2024",
+     "kind": "crosses the seam",
+     "spec": "without it",
+     "family": "census",
+     "benchmark": "change in asset index",
+     "partial_r": 0.05822927120628689,
+     "ci_lo": -0.10247380990444686,
+     "ci_hi": 0.2299334649935617,
+     "boot_se": 0.08574212761330369,
+     "p": 0.4726816295214121,
+     "partial_rank_r": 0.09295129487869691,
+     "n": 210,
+     "clusters": 93,
+     "p_holm": 1.0
+    },
+    {
+     "census": "2012->2024",
+     "light": "2012->2024",
+     "kind": "crosses the seam",
+     "spec": "own initial level",
+     "family": "census",
+     "benchmark": "change in ln population",
+     "partial_r": 0.11063810423547428,
+     "ci_lo": -0.08985484295274063,
+     "ci_hi": 0.3110942642137233,
+     "boot_se": 0.10167690335195322,
+     "p": 0.26154601403114197,
+     "partial_rank_r": 0.07904995559351854,
+     "n": 210,
+     "clusters": 93,
+     "p_holm": 0.5230920280622839
+    },
+    {
+     "census": "2012->2024",
+     "light": "2012->2024",
+     "kind": "crosses the seam",
+     "spec": "without it",
+     "family": "census",
+     "benchmark": "change in ln population",
+     "partial_r": -0.04571464915144601,
+     "ci_lo": -0.2050145523390294,
+     "ci_hi": 0.1288610640196631,
+     "boot_se": 0.08471381775590887,
+     "p": 0.6103045056838692,
+     "partial_rank_r": 0.0025795381084062355,
+     "n": 210,
+     "clusters": 93,
+     "p_holm": 1.0
+    },
+    {
+     "census": "2012->2024",
+     "light": "2012->2024",
+     "kind": "crosses the seam",
+     "spec": "own initial level",
+     "family": "IDS",
+     "benchmark": "change in IDS",
+     "partial_r": 0.1722441385694879,
+     "ci_lo": 0.039197941149795794,
+     "ci_hi": 0.30386202263193907,
+     "boot_se": 0.06643976747236392,
+     "p": 0.016391198257564275,
+     "partial_rank_r": 0.19216507757968745,
+     "n": 210,
+     "clusters": 93,
+     "p_holm": 0.016391198257564275
+    },
+    {
+     "census": "2012->2024",
+     "light": "2012->2024",
+     "kind": "crosses the seam",
+     "spec": "without it",
+     "family": "IDS",
+     "benchmark": "change in IDS",
+     "partial_r": 0.06431726434645114,
+     "ci_lo": -0.08343021185461247,
+     "ci_hi": 0.1990014537154816,
+     "boot_se": 0.07078384332033359,
+     "p": 0.36322014784863077,
+     "partial_rank_r": 0.09050445814363658,
+     "n": 210,
+     "clusters": 93,
+     "p_holm": 0.36322014784863077
+    },
+    {
+     "census": "2012->2024",
+     "light": "2014->2024",
+     "kind": "within era 2",
+     "spec": "own initial level",
+     "family": "census",
+     "benchmark": "change in electrification",
+     "partial_r": -0.03407742948588369,
+     "ci_lo": -0.1568641702771426,
+     "ci_hi": 0.11635878857838301,
+     "boot_se": 0.07009781377798557,
+     "p": 0.6164671394359709,
+     "partial_rank_r": 0.012434813600629356,
+     "n": 203,
+     "clusters": 91,
+     "p_holm": 0.6164671394359709
+    },
+    {
+     "census": "2012->2024",
+     "light": "2014->2024",
+     "kind": "within era 2",
+     "spec": "without it",
+     "family": "census",
+     "benchmark": "change in electrification",
+     "partial_r": -0.03434051185433388,
+     "ci_lo": -0.18465959833140136,
+     "ci_hi": 0.11222538119045566,
+     "boot_se": 0.07769063761180656,
+     "p": 0.6656448300723317,
+     "partial_rank_r": -0.0064190727914877795,
+     "n": 203,
+     "clusters": 91,
+     "p_holm": 1.0
+    },
+    {
+     "census": "2012->2024",
+     "light": "2014->2024",
+     "kind": "within era 2",
+     "spec": "own initial level",
+     "family": "census",
+     "benchmark": "change in asset index",
+     "partial_r": 0.17694235264965738,
+     "ci_lo": 0.023092653737176633,
+     "ci_hi": 0.33118897411607084,
+     "boot_se": 0.08004589969409308,
+     "p": 0.04022726934871977,
+     "partial_rank_r": 0.17899584178766512,
+     "n": 203,
+     "clusters": 91,
+     "p_holm": 0.08045453869743954
+    },
+    {
+     "census": "2012->2024",
+     "light": "2014->2024",
+     "kind": "within era 2",
+     "spec": "without it",
+     "family": "census",
+     "benchmark": "change in asset index",
+     "partial_r": 0.044276853128179985,
+     "ci_lo": -0.11349538852999118,
+     "ci_hi": 0.2085988665079156,
+     "boot_se": 0.08266812624168576,
+     "p": 0.5840057232482858,
+     "partial_rank_r": 0.051585571098247573,
+     "n": 203,
+     "clusters": 91,
+     "p_holm": 1.0
+    },
+    {
+     "census": "2012->2024",
+     "light": "2014->2024",
+     "kind": "within era 2",
+     "spec": "own initial level",
+     "family": "census",
+     "benchmark": "change in ln population",
+     "partial_r": 0.19405166973246557,
+     "ci_lo": 0.022792613368272662,
+     "ci_hi": 0.3450196470035209,
+     "boot_se": 0.0826399728536969,
+     "p": 0.021924367007707,
+     "partial_rank_r": 0.09596197330606887,
+     "n": 203,
+     "clusters": 91,
+     "p_holm": 0.06577310102312099
+    },
+    {
+     "census": "2012->2024",
+     "light": "2014->2024",
+     "kind": "within era 2",
+     "spec": "without it",
+     "family": "census",
+     "benchmark": "change in ln population",
+     "partial_r": -0.03177416872438358,
+     "ci_lo": -0.19673573274989903,
+     "ci_hi": 0.13833921593700002,
+     "boot_se": 0.08233792903346829,
+     "p": 0.6980149385887824,
+     "partial_rank_r": -0.03973396736116221,
+     "n": 203,
+     "clusters": 91,
+     "p_holm": 1.0
+    },
+    {
+     "census": "2012->2024",
+     "light": "2014->2024",
+     "kind": "within era 2",
+     "spec": "own initial level",
+     "family": "IDS",
+     "benchmark": "change in IDS",
+     "partial_r": 0.07594747382839469,
+     "ci_lo": -0.06215067372699206,
+     "ci_hi": 0.2192205378501536,
+     "boot_se": 0.07147413392398877,
+     "p": 0.2850430428750259,
+     "partial_rank_r": 0.08563050868519069,
+     "n": 203,
+     "clusters": 91,
+     "p_holm": 0.2850430428750259
+    },
+    {
+     "census": "2012->2024",
+     "light": "2014->2024",
+     "kind": "within era 2",
+     "spec": "without it",
+     "family": "IDS",
+     "benchmark": "change in IDS",
+     "partial_r": -0.0935885904442704,
+     "ci_lo": -0.22616583807216945,
+     "ci_hi": 0.04723339358974475,
+     "boot_se": 0.06918041456518434,
+     "p": 0.1712303946014858,
+     "partial_rank_r": -0.06801819067333145,
+     "n": 203,
+     "clusters": 91,
+     "p_holm": 0.1712303946014858
+    }
+   ]
+  },
+  "B1b": {
+   "window": [
+    2014,
+    2024
+   ],
+   "units": 194,
+   "rows": [
+    {
+     "light": "trend 2014-2024",
+     "family": "census",
+     "benchmark": "change in electrification",
+     "partial_r": -0.01251076068735275,
+     "ci_lo": -0.2514364459310777,
+     "ci_hi": 0.23755806991837083,
+     "boot_se": 0.12536435844005364,
+     "p": 0.9209630416649621,
+     "partial_rank_r": 0.07787787218381184,
+     "n": 194,
+     "clusters": 87,
+     "p_holm": 1.0
+    },
+    {
+     "light": "trend 2014-2024",
+     "family": "census",
+     "benchmark": "change in asset index",
+     "partial_r": 0.0860627879771332,
+     "ci_lo": -0.06122265702256396,
+     "ci_hi": 0.2527886537572548,
+     "boot_se": 0.07844472054226803,
+     "p": 0.2879537943251609,
+     "partial_rank_r": 0.14479409658500775,
+     "n": 194,
+     "clusters": 87,
+     "p_holm": 0.8638613829754827
+    },
+    {
+     "light": "trend 2014-2024",
+     "family": "census",
+     "benchmark": "change in ln population",
+     "partial_r": -0.021050996276480483,
+     "ci_lo": -0.20599728938657064,
+     "ci_hi": 0.17231225714512255,
+     "boot_se": 0.09634014884348971,
+     "p": 0.824870394632002,
+     "partial_rank_r": -0.03181311675285459,
+     "n": 194,
+     "clusters": 87,
+     "p_holm": 1.0
+    },
+    {
+     "light": "trend 2014-2024",
+     "family": "IDS",
+     "benchmark": "change in IDS",
+     "partial_r": 0.019858027848133186,
+     "ci_lo": -0.0989343769667662,
+     "ci_hi": 0.14230145511022102,
+     "boot_se": 0.06270146804747159,
+     "p": 0.7461177414761107,
+     "partial_rank_r": 0.07344020053626273,
+     "n": 194,
+     "clusters": 87,
+     "p_holm": 0.7461177414761107
+    }
+   ]
+  },
+  "B2": {
+   "rows": [
+    {
+     "era": "era 1",
+     "years": "1992-2013",
+     "outcome": "GDP",
+     "elasticity": 0.32985616599285095,
+     "se_cr1": 0.1366328364160924,
+     "p_t": 0.042231896864573466,
+     "p_wild": 0.030515257628814407,
+     "clusters": 9,
+     "n": 198,
+     "draws": 1999
+    },
+    {
+     "era": "era 1",
+     "years": "1992-2013",
+     "outcome": "non-extractive GDP",
+     "elasticity": 0.15399572508113124,
+     "se_cr1": 0.07899240350785693,
+     "p_t": 0.08705935362239774,
+     "p_wild": 0.23711855927963982,
+     "clusters": 9,
+     "n": 198,
+     "draws": 1999
+    },
+    {
+     "era": "era 2",
+     "years": "2014-2024",
+     "outcome": "GDP",
+     "elasticity": 0.2586655960585631,
+     "se_cr1": 0.24366186799011166,
+     "p_t": 0.31942172630664495,
+     "p_wild": 0.5642821410705353,
+     "clusters": 9,
+     "n": 99,
+     "draws": 1999
+    },
+    {
+     "era": "era 2",
+     "years": "2014-2024",
+     "outcome": "non-extractive GDP",
+     "elasticity": 0.15470072905100096,
+     "se_cr1": 0.16826961839565982,
+     "p_t": 0.3847883214589001,
+     "p_wild": 0.8554277138569285,
+     "clusters": 9,
+     "n": 99,
+     "draws": 1999
+    }
+   ]
+  },
+  "B3": {
+   "rows": {
+    "era 1": {
+     "window": "1992-2013",
+     "T": 22,
+     "step_dummy": false,
+     "units": 89,
+     "rho_hat": 0.294518050203601,
+     "rho_bc": 0.4503798057449266,
+     "rho_bc_capped": false,
+     "expected_rho_hat_at": {
+      "0.0": -0.09885163504968235,
+      "0.5": 0.3365307083396049,
+      "0.8": 0.5699237829957047,
+      "0.99": 0.6555775624556359
+     },
+     "share_positive": 0.9213483146067416,
+     "share_sig_pw_naive": 0.8426966292134831,
+     "share_sig_pw_bc": 0.8426966292134831,
+     "share_sig_fixedb": 0.5617977528089888,
+     "crit_t": 2.085963447265864,
+     "crit_fixedb": 5.938222235046726,
+     "median_trend_to_sd": 0.18453162564824738,
+     "q25_trend_to_sd": 0.14248817442259257,
+     "q75_trend_to_sd": 0.31294566811680724,
+     "median_slope": 0.07684983345765192
+    },
+    "era 2": {
+     "window": "2014-2024",
+     "T": 11,
+     "step_dummy": true,
+     "units": 194,
+     "rho_hat": 0.008200974631722893,
+     "rho_bc": 0.691605889178796,
+     "rho_bc_capped": false,
+     "expected_rho_hat_at": {
+      "0.0": -0.284550622438832,
+      "0.5": -0.04746058850173514,
+      "0.8": 0.02838714297269914,
+      "0.99": 0.04399784184249265
+     },
+     "share_positive": 0.9432989690721649,
+     "share_sig_pw_naive": 0.7010309278350515,
+     "share_sig_pw_bc": 0.5257731958762887,
+     "share_sig_fixedb": 0.5051546391752577,
+     "crit_t": 2.306004135204166,
+     "crit_fixedb": 7.199955980620167,
+     "median_trend_to_sd": 0.5228192220860403,
+     "q25_trend_to_sd": 0.2895724331545455,
+     "q75_trend_to_sd": 0.7676368011576817,
+     "median_slope": 0.07762827840427375
+    }
+   }
+  },
+  "B4": {
+   "seam": [
+    {
+     "fifth": "Q1",
+     "units": 0,
+     "change": null,
+     "ordinary median": 0.11680742559075252,
+     "ordinary min": -0.0010850567734399519,
+     "ordinary max": 1.5626504080783956,
+     "change minus ordinary median": null,
+     "outside ordinary range": false
+    },
+    {
+     "fifth": "Q2",
+     "units": 13,
+     "change": 0.826678573259156,
+     "ordinary median": 0.042574155923763235,
+     "ordinary min": -0.9666928208023458,
+     "ordinary max": 1.3225451593618203,
+     "change minus ordinary median": 0.7841044173353927,
+     "outside ordinary range": false
+    },
+    {
+     "fifth": "Q3",
+     "units": 45,
+     "change": 0.4054651078936051,
+     "ordinary median": 0.08405498733470995,
+     "ordinary min": -0.9555114452295443,
+     "ordinary max": 1.0865635129631968,
+     "change minus ordinary median": 0.3214101205588952,
+     "outside ordinary range": false
+    },
+    {
+     "fifth": "Q4",
+     "units": 61,
+     "change": 0.058840500498568815,
+     "ordinary median": 0.07915876078526207,
+     "ordinary min": -0.3522205936537619,
+     "ordinary max": 1.6573525403403777,
+     "change minus ordinary median": -0.020318260286693257,
+     "outside ordinary range": false
+    },
+    {
+     "fifth": "Q5",
+     "units": 68,
+     "change": -0.10460997660535565,
+     "ordinary median": 0.042291185006739535,
+     "ordinary min": -0.10732902027725294,
+     "ordinary max": 0.6067896117788981,
+     "change minus ordinary median": -0.14690116161209518,
+     "outside ordinary range": false
+    },
+    {
+     "fifth": "all",
+     "units": 187,
+     "change": 0.006079046330861093,
+     "ordinary median": 0.044417060376908735,
+     "ordinary min": -0.15151879888625852,
+     "ordinary max": 0.7905571379817138,
+     "change minus ordinary median": -0.03833801404604764,
+     "outside ordinary range": false
+    }
+   ],
+   "seam_windows": 30,
+   "step": [
+    {
+     "fifth": "Q1",
+     "units": 2,
+     "change": 0.28044055739794205,
+     "ordinary median": 0.0,
+     "ordinary min": -0.0010850567734399519,
+     "ordinary max": 0.783439149154809,
+     "change minus ordinary median": 0.28044055739794205,
+     "outside ordinary range": false
+    },
+    {
+     "fifth": "Q2",
+     "units": 29,
+     "change": 0.31365755927589145,
+     "ordinary median": 0.009724549931590332,
+     "ordinary min": -0.03913435691907874,
+     "ordinary max": 0.48367295134219046,
+     "change minus ordinary median": 0.3039330093443011,
+     "outside ordinary range": false
+    },
+    {
+     "fifth": "Q3",
+     "units": 57,
+     "change": 0.4167011813296825,
+     "ordinary median": 0.06713930292651749,
+     "ordinary min": -0.01423511617042239,
+     "ordinary max": 0.3036824139722696,
+     "change minus ordinary median": 0.349561878403165,
+     "outside ordinary range": true
+    },
+    {
+     "fifth": "Q4",
+     "units": 66,
+     "change": 0.17012510032774575,
+     "ordinary median": 0.04640320367436834,
+     "ordinary min": -0.07304073581969062,
+     "ordinary max": 0.2243379715998428,
+     "change minus ordinary median": 0.1237218966533774,
+     "outside ordinary range": false
+    },
+    {
+     "fifth": "Q5",
+     "units": 68,
+     "change": 0.08573664947801335,
+     "ordinary median": 0.04473001387432385,
+     "ordinary min": -0.0393596342927971,
+     "ordinary max": 0.1436978748267217,
+     "change minus ordinary median": 0.0410066356036895,
+     "outside ordinary range": false
+    },
+    {
+     "fifth": "all",
+     "units": 222,
+     "change": 0.1750147666749493,
+     "ordinary median": 0.03929958331770833,
+     "ordinary min": -0.011494759182208047,
+     "ordinary max": 0.2363887780770373,
+     "change minus ordinary median": 0.13571518335724098,
+     "outside ordinary range": false
+    }
+   ],
+   "step_windows": 9
+  },
+  "D": {
+   "wp_total": 12317031.498252,
+   "census_total": 11365333.0,
+   "median_ratio": 0.9707424766355139,
+   "p05_ratio": 0.5223221291573211,
+   "p95_ratio": 1.8584765923889015,
+   "spearman": 0.9368459124301358,
+   "dept_min": [
+    "Pando",
+    -0.46978184994858196
+   ],
+   "dept_max": [
+    "Potosí",
+    0.4756457164678183
+   ],
+   "pw": false
+  }
+ },
+ "anomalies": {
+  "params": {
+   "seed": 20261204,
+   "z_spike": 5.0,
+   "z_spatial": 3.5,
+   "min_effect_pct": 25,
+   "slope_min": 0.08,
+   "break_pen": 6.0,
+   "min_seg": 3,
+   "low_signal_nlit": 25,
+   "alpha": 0.05,
+   "lisa_permutations": 9999,
+   "chance_shuffles": 10,
+   "moran_permutations": 999,
+   "windows": [
+    "1992-2024",
+    "1992-2013",
+    "2014-2024"
+   ],
+   "seam_years": [
+    2013,
+    2014,
+    2015
+   ],
+   "step_years": [
+    2016,
+    2017,
+    2018
+   ],
+   "sensor_2009_years": [
+    2008,
+    2009,
+    2010,
+    2011
+   ],
+   "partial": [],
+   "era1": [
+    1992,
+    2013
+   ],
+   "era2": [
+    2014,
+    2024
+   ],
+   "seam": [
+    2013,
+    2014
+   ],
+   "era_names": [
+    "DMSP-OLS",
+    "derived from VIIRS"
+   ],
+   "full1": [
+    1992,
+    2013
+   ],
+   "full2": [
+    2014,
+    2024
+   ],
+   "first_year": 1992,
+   "last_year": 2024,
+   "n_units": 343,
+   "unit": "DN",
+   "source": "Chiovelli et al. (2026)",
+   "label": "DMSP-like",
+   "kind": "original",
+   "weight": "mean"
+  },
+  "series": {
+   "eps": {
+    "ntl_mean": 0.005063291139,
+    "ntl_pc_census": 0.0007524391768,
+    "ntl_mean_lit": 0.225,
+    "share_lit": 0.002088167053
+   },
+   "table": {
+    "ntl_mean": {
+     "eps": 0.005063291139,
+     "zero or blank, era 1": 0.5161675059634243,
+     "zero or blank, era 2": 0.2891598197720647,
+     "below eps, era 1": 0.6260270341902995,
+     "below eps, era 2": 0.39040551285449243
+    },
+    "ntl_pc_census": {
+     "eps": 0.0007524391768,
+     "zero or blank, era 1": 0.5161675059634243,
+     "zero or blank, era 2": 0.2891598197720647,
+     "below eps, era 1": 0.5873310363106281,
+     "below eps, era 2": 0.3535648025443944
+    },
+    "ntl_mean_lit": {
+     "eps": 0.225,
+     "zero or blank, era 1": 0.5161675059634243,
+     "zero or blank, era 2": 0.2891598197720647,
+     "below eps, era 1": 0.0,
+     "below eps, era 2": 0.0
+    },
+    "share_lit": {
+     "eps": 0.002088167053,
+     "zero or blank, era 1": 0.5161675059634243,
+     "zero or blank, era 2": 0.2891598197720647,
+     "below eps, era 1": 0.5987278028094355,
+     "below eps, era 2": 0.3472038165915717
+    }
+   },
+   "dcorr": {
+    "ntl_pc_census": 0.8012288020951108,
+    "ntl_mean_lit": 0.5718470136111579,
+    "share_lit": 0.9355126242842615
+   },
+   "aux_source_scale": false
+  },
+  "transitions": {
+   "n": 32,
+   "key_years": [
+    2009,
+    2010,
+    2014,
+    2017
+   ],
+   "seam_years": [
+    2014
+   ],
+   "rows": {
+    "ntl_mean": {
+     "2009": {
+      "median unit change": -0.0061759960736251784,
+      "units": 173.0,
+      "robust z": -0.5311888173706675,
+      "rank of |change|": 28.0
+     },
+     "2010": {
+      "median unit change": 0.2854336827915227,
+      "units": 175.0,
+      "robust z": 3.120376719136366,
+      "rank of |change|": 2.0
+     },
+     "2014": {
+      "median unit change": 0.00581127572824558,
+      "units": 187.0,
+      "robust z": -0.3810830020945706,
+      "rank of |change|": 29.0
+     },
+     "2017": {
+      "median unit change": 0.14644976067268733,
+      "units": 222.0,
+      "robust z": 1.3800061590343145,
+      "rank of |change|": 7.0
+     }
+    },
+    "ntl_pc_census": {
+     "2009": {
+      "median unit change": -0.02161755552685296,
+      "units": 173.0,
+      "robust z": -0.4916331621747008,
+      "rank of |change|": 25.0
+     },
+     "2010": {
+      "median unit change": 0.29879363573867534,
+      "units": 175.0,
+      "robust z": 2.6041284630472146,
+      "rank of |change|": 2.0
+     },
+     "2014": {
+      "median unit change": 0.001392988110468174,
+      "units": 187.0,
+      "robust z": -0.26930897403833914,
+      "rank of |change|": 31.0
+     },
+     "2017": {
+      "median unit change": 0.15179236595477885,
+      "units": 222.0,
+      "robust z": 1.1838257324888737,
+      "rank of |change|": 6.0
+     }
+    },
+    "ntl_mean_lit": {
+     "2009": {
+      "median unit change": 0.0,
+      "units": 173.0,
+      "robust z": -0.23780958197128424,
+      "rank of |change|": 26.0
+     },
+     "2010": {
+      "median unit change": 0.13133600206108692,
+      "units": 175.0,
+      "robust z": 6.9770216841050345,
+      "rank of |change|": 3.0
+     },
+     "2014": {
+      "median unit change": -0.24836710112383753,
+      "units": 187.0,
+      "robust z": -13.881644467546238,
+      "rank of |change|": 1.0
+     },
+     "2017": {
+      "median unit change": 0.002769555709492555,
+      "units": 222.0,
+      "robust z": -0.08566640102769872,
+      "rank of |change|": 24.0
+     }
+    },
+    "share_lit": {
+     "2009": {
+      "median unit change": 0.0,
+      "units": 173.0,
+      "robust z": -0.6744907594765952,
+      "rank of |change|": 28.0
+     },
+     "2010": {
+      "median unit change": 0.1689621166956785,
+      "units": 175.0,
+      "robust z": 2.136171545939774,
+      "rank of |change|": 4.0
+     },
+     "2014": {
+      "median unit change": 0.260296690210299,
+      "units": 187.0,
+      "robust z": 3.6555100105566174,
+      "rank of |change|": 2.0
+     },
+     "2017": {
+      "median unit change": 0.1452180854522377,
+      "units": 222.0,
+      "robust z": 1.7411927489188523,
+      "rank of |change|": 6.0
+     }
+    }
+   },
+   "top_own": [
+    {
+     "year": 1993,
+     "median unit change": 0.5024573280927496,
+     "units": 92.0,
+     "robust z": 5.837968490689188,
+     "rank of |change|": 1.0
+    },
+    {
+     "year": 2010,
+     "median unit change": 0.2854336827915227,
+     "units": 175.0,
+     "robust z": 3.120376719136366,
+     "rank of |change|": 2.0
+    },
+    {
+     "year": 1995,
+     "median unit change": 0.2628108362220669,
+     "units": 126.0,
+     "robust z": 2.837091173909615,
+     "rank of |change|": 3.0
+    }
+   ]
+  },
+  "maps": {
+   "years": [
+    1992,
+    2001,
+    2013,
+    2014,
+    2017,
+    2024
+   ]
+  },
+  "moran": {
+   "ntl_mean": {
+    "I_min": 0.3769108444552782,
+    "I_max": 0.5394846708191047,
+    "p_max": 0.001,
+    "year_min": 1992,
+    "year_max": 2020,
+    "I_first": 0.3769108444552782,
+    "I_last": 0.5242805551582962
+   },
+   "ntl_pc_census": {
+    "I_min": 0.3312129171937485,
+    "I_max": 0.47669389528413436,
+    "p_max": 0.001,
+    "year_min": 1992,
+    "year_max": 2011,
+    "I_first": 0.3312129171937485,
+    "I_last": 0.3942086703112874
+   },
+   "ntl_mean_lit": {
+    "I_min": 0.2979256389459756,
+    "I_max": 0.4053676502197956,
+    "p_max": 0.001,
+    "year_min": 1994,
+    "year_max": 2015,
+    "I_first": 0.3001058270006038,
+    "I_last": 0.35321823299452976
+   },
+   "share_lit": {
+    "I_min": 0.40329589338914534,
+    "I_max": 0.5402173631465395,
+    "p_max": 0.001,
+    "year_min": 1992,
+    "year_max": 2015,
+    "I_first": 0.40329589338914534,
+    "I_last": 0.5123899434067208
+   }
+  },
+  "lisa": {
+   "rows": {
+    "level 2024": {
+     "HH+LL folded": 93.0,
+     "HL+LH folded": 8.0,
+     "chance HL+LH folded": 15.2,
+     "chance HL+LH folded max": 25.0,
+     "HL+LH two-sided": 5.0,
+     "chance HL+LH two-sided": 7.6,
+     "HH+LL FDR": 20.0,
+     "HL+LH FDR": 0.0,
+     "chance HL+LH FDR": 0.0,
+     "chance HL+LH FDR max": 0.0,
+     "any folded": 101.0,
+     "chance any folded": 32.6
+    },
+    "change 1992→2013": {
+     "HH+LL folded": 79.0,
+     "HL+LH folded": 9.0,
+     "chance HL+LH folded": 18.7,
+     "chance HL+LH folded max": 27.0,
+     "HL+LH two-sided": 4.0,
+     "chance HL+LH two-sided": 5.6,
+     "HH+LL FDR": 0.0,
+     "HL+LH FDR": 0.0,
+     "chance HL+LH FDR": 0.0,
+     "chance HL+LH FDR max": 0.0,
+     "any folded": 88.0,
+     "chance any folded": 36.7
+    },
+    "change 2014→2024": {
+     "HH+LL folded": 28.0,
+     "HL+LH folded": 13.0,
+     "chance HL+LH folded": 17.9,
+     "chance HL+LH folded max": 23.0,
+     "HL+LH two-sided": 5.0,
+     "chance HL+LH two-sided": 9.7,
+     "HH+LL FDR": 0.0,
+     "HL+LH FDR": 0.0,
+     "chance HL+LH FDR": 0.0,
+     "chance HL+LH FDR max": 0.0,
+     "any folded": 41.0,
+     "chance any folded": 35.9
+    }
+   }
+  },
+  "conv": {
+   "sd": [
+    {
+     "series": "ntl_mean",
+     "transform": "log(x + eps)",
+     "slope /yr, era 1": 0.025726968009081256,
+     "slope /yr, era 2": 0.006570670898251992,
+     "1992": 1.5078664217146267,
+     "change within era 1 (1992→2013)": 0.7299537561151985,
+     "change at the seam (2013→2014)": 0.03604836914563059,
+     "change within era 2 (2014→2024)": 0.07693523458858298,
+     "2024": 2.350803781564039
+    },
+    {
+     "series": "ntl_mean",
+     "transform": "pure log",
+     "slope /yr, era 1": -0.0049807009640664085,
+     "slope /yr, era 2": -0.021284535439488442,
+     "1992": 2.983920132016824,
+     "change within era 1 (1992→2013)": -0.26900917351868925,
+     "change at the seam (2013→2014)": 0.026389235522291887,
+     "change within era 2 (2014→2024)": -0.21761325701154588,
+     "2024": 2.523686937008881
+    },
+    {
+     "series": "ntl_pc_census",
+     "transform": "log(x + eps)",
+     "slope /yr, era 1": 0.01676707490202195,
+     "slope /yr, era 2": -0.0004190535506430728,
+     "1992": 0.9557743420994067,
+     "change within era 1 (1992→2013)": 0.5299097055127295,
+     "change at the seam (2013→2014)": 0.024515005156511727,
+     "change within era 2 (2014→2024)": 0.005720319388759831,
+     "2024": 1.5159193721574078
+    },
+    {
+     "series": "ntl_pc_census",
+     "transform": "pure log",
+     "slope /yr, era 1": -0.0031211986705029803,
+     "slope /yr, era 2": -0.014071627249009691,
+     "1992": 1.7529362072365324,
+     "change within era 1 (1992→2013)": -0.1404054856774266,
+     "change at the seam (2013→2014)": 0.07691588867304544,
+     "change within era 2 (2014→2024)": -0.20048824365442286,
+     "2024": 1.4889583665777284
+    },
+    {
+     "series": "ntl_mean_lit",
+     "transform": "log(x + eps)",
+     "slope /yr, era 1": 0.002859104791943727,
+     "slope /yr, era 2": -0.003861204237590217,
+     "1992": 0.9017522544449579,
+     "change within era 1 (1992→2013)": 0.051719113229690694,
+     "change at the seam (2013→2014)": -0.04949675855679625,
+     "change within era 2 (2014→2024)": -0.03265312126616715,
+     "2024": 0.8713214878516852
+    },
+    {
+     "series": "ntl_mean_lit",
+     "transform": "pure log",
+     "slope /yr, era 1": 0.0025984024581616003,
+     "slope /yr, era 2": -0.004134361101419923,
+     "1992": 0.9690040075328318,
+     "change within era 1 (1992→2013)": 0.04503327492182485,
+     "change at the seam (2013→2014)": -0.04901956455367351,
+     "change within era 2 (2014→2024)": -0.03575951969073832,
+     "2024": 0.9292581982102448
+    },
+    {
+     "series": "share_lit",
+     "transform": "log(x + eps)",
+     "slope /yr, era 1": 0.016973299296858757,
+     "slope /yr, era 2": 0.0019366383687320085,
+     "1992": 1.1959176794401045,
+     "change within era 1 (1992→2013)": 0.5496124665630009,
+     "change at the seam (2013→2014)": 0.13533316043798194,
+     "change within era 2 (2014→2024)": 0.022702585760774108,
+     "2024": 1.9035658922018615
+    },
+    {
+     "series": "share_lit",
+     "transform": "pure log",
+     "slope /yr, era 1": -0.007427388265772195,
+     "slope /yr, era 2": -0.016208060387561212,
+     "1992": 2.252668780921124,
+     "change within era 1 (1992→2013)": -0.27314495097527947,
+     "change at the seam (2013→2014)": 0.06029223210875734,
+     "change within era 2 (2014→2024)": -0.15885271065039408,
+     "2024": 1.880963351404208
+    }
+   ],
+   "beta": [
+    {
+     "series": "ntl_mean",
+     "window": "1992-2013",
+     "beta, log(x + eps)": 0.01045279067202456,
+     "beta, pure log": -0.010081401452043264,
+     "median growth /yr, log(x + eps)": 0.021119073593858926,
+     "median growth /yr, pure log": 0.10535524238257178,
+     "units, pure log": 94.0
+    },
+    {
+     "series": "ntl_mean",
+     "window": "2014-2024",
+     "beta, log(x + eps)": -0.004370281683761907,
+     "beta, pure log": -0.019995081915537834,
+     "median growth /yr, log(x + eps)": 0.0781700577585986,
+     "median growth /yr, pure log": 0.10724982545464443,
+     "units, pure log": 203.0
+    },
+    {
+     "series": "ntl_pc_census",
+     "window": "1992-2013",
+     "beta, log(x + eps)": 0.004230952977911761,
+     "beta, pure log": -0.031752242790473964,
+     "median growth /yr, log(x + eps)": 0.025037683546353304,
+     "median growth /yr, pure log": 0.08846856459229974,
+     "units, pure log": 94.0
+    },
+    {
+     "series": "ntl_pc_census",
+     "window": "2014-2024",
+     "beta, log(x + eps)": -0.013883780713413195,
+     "beta, pure log": -0.04771752725319705,
+     "median growth /yr, log(x + eps)": 0.078870865287938,
+     "median growth /yr, pure log": 0.09473800351253683,
+     "units, pure log": 203.0
+    },
+    {
+     "series": "ntl_mean_lit",
+     "window": "1992-2013",
+     "beta, log(x + eps)": -0.010447744839908015,
+     "beta, pure log": -0.012012859080918783,
+     "median growth /yr, log(x + eps)": 0.039884753325230116,
+     "median growth /yr, pure log": 0.04242198607421088,
+     "units, pure log": 94.0
+    },
+    {
+     "series": "ntl_mean_lit",
+     "window": "2014-2024",
+     "beta, log(x + eps)": -0.008617489204155322,
+     "beta, pure log": -0.010208018567020095,
+     "median growth /yr, log(x + eps)": 0.018033182740272526,
+     "median growth /yr, pure log": 0.019562003658535148,
+     "units, pure log": 203.0
+    },
+    {
+     "series": "share_lit",
+     "window": "1992-2013",
+     "beta, log(x + eps)": 0.004098018070299615,
+     "beta, pure log": -0.009777607231880422,
+     "median growth /yr, log(x + eps)": 0.021083225799928645,
+     "median growth /yr, pure log": 0.0677084563905806,
+     "units, pure log": 94.0
+    },
+    {
+     "series": "share_lit",
+     "window": "2014-2024",
+     "beta, log(x + eps)": -0.013359230156000162,
+     "beta, pure log": -0.022821818217471677,
+     "median growth /yr, log(x + eps)": 0.06975512981615309,
+     "median growth /yr, pure log": 0.08209805521842543,
+     "units, pure log": 203.0
+    }
+   ],
+   "tau": {
+    "ntl_mean": {
+     "era 1 ends (1992, 2013)": 0.6032217419175998,
+     "era 2 ends (2014, 2024)": 0.7550546417399769,
+     "across the seam (2013, 2014)": 0.8513760671387346,
+     "lowest consecutive, inside an era": 0.7999408481762779,
+     "its year": 1993.0,
+     "median consecutive, inside an era": 0.8977722894786933
+    },
+    "ntl_pc_census": {
+     "era 1 ends (1992, 2013)": 0.6300774114997568,
+     "era 2 ends (2014, 2024)": 0.7423093481305015,
+     "across the seam (2013, 2014)": 0.8282296438898237,
+     "lowest consecutive, inside an era": 0.798602088388925,
+     "its year": 1993.0,
+     "median consecutive, inside an era": 0.8870502653211039
+    },
+    "ntl_mean_lit": {
+     "era 1 ends (1992, 2013)": 0.5562977322325502,
+     "era 2 ends (2014, 2024)": 0.7165048283395258,
+     "across the seam (2013, 2014)": 0.7943906232755515,
+     "lowest consecutive, inside an era": 0.7126720786611815,
+     "its year": 1993.0,
+     "median consecutive, inside an era": 0.8563410463230782
+    },
+    "share_lit": {
+     "era 1 ends (1992, 2013)": 0.5539920095895032,
+     "era 2 ends (2014, 2024)": 0.7098528620444081,
+     "across the seam (2013, 2014)": 0.8446371643641142,
+     "lowest consecutive, inside an era": 0.7843219839904962,
+     "its year": 1993.0,
+     "median consecutive, inside an era": 0.8858221715845106
+    }
+   }
+  },
+  "tags": {
+   "small_cut_km2": 208.45784041408098,
+   "small_units": 35,
+   "low_signal": {
+    "1992-2024": 232,
+    "1992-2013": 251,
+    "2014-2024": 164
+   }
+  },
+  "flags": {
+   "rows": 1291,
+   "units": 276,
+   "by_type": {
+    "level shift": 842,
+    "trend change": 213,
+    "spike": 128,
+    "dip": 93,
+    "change out of line with neighbours": 15
+   },
+   "by_window_type": {
+    "1992-2013 | change out of line with neighbours": 2,
+    "1992-2013 | level shift": 216,
+    "1992-2013 | trend change": 66,
+    "1992-2024 | level shift": 500,
+    "1992-2024 | trend change": 101,
+    "2014-2024 | change out of line with neighbours": 13,
+    "2014-2024 | level shift": 126,
+    "2014-2024 | trend change": 46,
+    "all years | dip": 93,
+    "all years | spike": 128
+   },
+   "tags": {
+    "seam": 126,
+    "partial-year": 0,
+    "system-step": 156,
+    "sensor-2009": 207,
+    "dark/zero": 458,
+    "low-signal": 860,
+    "small-unit": 207,
+    "window-edge": 255
+   },
+   "candidates": 192,
+   "candidate_units": 95,
+   "candidate_corroboration": {
+    "1": 17,
+    "2": 71,
+    "3": 82,
+    "4": 22
+   },
+   "candidates_by_era": {
+    "era 1": 163,
+    "era 2": 29
+   },
+   "shortlist": [
+    {
+     "geo_id": "BO-04-14-03",
+     "mun_name": "Laja",
+     "dept": "La Paz",
+     "flags": 6,
+     "best_corroboration": 4,
+     "eras": "era 1, era 2",
+     "types": "dip, level shift, spike",
+     "years": "2000, 2001, 2002, 2003, 2004, 2020"
+    },
+    {
+     "geo_id": "BO-02-16-01",
+     "mun_name": "Shinahota",
+     "dept": "Cochabamba",
+     "flags": 3,
+     "best_corroboration": 4,
+     "eras": "era 1",
+     "types": "level shift, trend change",
+     "years": "1998, 2006"
+    },
+    {
+     "geo_id": "BO-03-02-03",
+     "mun_name": "San Borja",
+     "dept": "Beni",
+     "flags": 3,
+     "best_corroboration": 4,
+     "eras": "era 1, era 2",
+     "types": "level shift, trend change",
+     "years": "2001, 2020"
+    },
+    {
+     "geo_id": "BO-04-17-02",
+     "mun_name": "El Alto",
+     "dept": "La Paz",
+     "flags": 3,
+     "best_corroboration": 4,
+     "eras": "era 1, era 2",
+     "types": "level shift, trend change",
+     "years": "1999, 2003, 2021"
+    },
+    {
+     "geo_id": "BO-02-07-01",
+     "mun_name": "Chimoré",
+     "dept": "Cochabamba",
+     "flags": 2,
+     "best_corroboration": 4,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "1999, 2003"
+    },
+    {
+     "geo_id": "BO-02-09-03",
+     "mun_name": "Villa Tunari",
+     "dept": "Cochabamba",
+     "flags": 2,
+     "best_corroboration": 4,
+     "eras": "era 1, era 2",
+     "types": "level shift",
+     "years": "2005, 2020"
+    },
+    {
+     "geo_id": "BO-04-06-02",
+     "mun_name": "Caranavi",
+     "dept": "La Paz",
+     "flags": 2,
+     "best_corroboration": 4,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "1997"
+    },
+    {
+     "geo_id": "BO-05-09-03",
+     "mun_name": "Poopó",
+     "dept": "Oruro",
+     "flags": 2,
+     "best_corroboration": 4,
+     "eras": "era 1",
+     "types": "dip, level shift",
+     "years": "2005, 2007"
+    },
+    {
+     "geo_id": "BO-07-02-03",
+     "mun_name": "Uyuni",
+     "dept": "Potosí",
+     "flags": 2,
+     "best_corroboration": 4,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "1996"
+    },
+    {
+     "geo_id": "BO-07-05-01",
+     "mun_name": "Betanzos",
+     "dept": "Potosí",
+     "flags": 2,
+     "best_corroboration": 4,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "1997, 2007"
+    },
+    {
+     "geo_id": "BO-08-08-01",
+     "mun_name": "Buena Vista",
+     "dept": "Santa Cruz",
+     "flags": 2,
+     "best_corroboration": 4,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "1996"
+    },
+    {
+     "geo_id": "BO-01-04-01",
+     "mun_name": "Huacaya (Autonomía Guaraní Chaqueño de Huacaya)",
+     "dept": "Chuquisaca",
+     "flags": 1,
+     "best_corroboration": 4,
+     "eras": "era 2",
+     "types": "level shift",
+     "years": "2021"
+    },
+    {
+     "geo_id": "BO-01-04-03",
+     "mun_name": "Villa Vaca Guzmán",
+     "dept": "Chuquisaca",
+     "flags": 1,
+     "best_corroboration": 4,
+     "eras": "era 2",
+     "types": "level shift",
+     "years": "2021"
+    },
+    {
+     "geo_id": "BO-05-10-03",
+     "mun_name": "Sabaya",
+     "dept": "Oruro",
+     "flags": 1,
+     "best_corroboration": 4,
+     "eras": "era 2",
+     "types": "trend change",
+     "years": "2019"
+    },
+    {
+     "geo_id": "BO-08-10-04",
+     "mun_name": "San Javier",
+     "dept": "Santa Cruz",
+     "flags": 1,
+     "best_corroboration": 4,
+     "eras": "era 2",
+     "types": "level shift",
+     "years": "2021"
+    },
+    {
+     "geo_id": "BO-09-04-02",
+     "mun_name": "Villa Montes",
+     "dept": "Tarija",
+     "flags": 1,
+     "best_corroboration": 4,
+     "eras": "era 1",
+     "types": "spike",
+     "years": "1994"
+    },
+    {
+     "geo_id": "BO-09-06-01",
+     "mun_name": "Entre Ríos",
+     "dept": "Tarija",
+     "flags": 1,
+     "best_corroboration": 4,
+     "eras": "era 2",
+     "types": "level shift",
+     "years": "2021"
+    },
+    {
+     "geo_id": "BO-08-10-06",
+     "mun_name": "San Ramón",
+     "dept": "Santa Cruz",
+     "flags": 6,
+     "best_corroboration": 3,
+     "eras": "era 1, era 2",
+     "types": "level shift, spike, trend change",
+     "years": "1996, 2000, 2004, 2021"
+    },
+    {
+     "geo_id": "BO-02-14-03",
+     "mun_name": "Sipesipe",
+     "dept": "Cochabamba",
+     "flags": 5,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "1996, 2001, 2004"
+    },
+    {
+     "geo_id": "BO-01-03-02",
+     "mun_name": "Monteagudo",
+     "dept": "Chuquisaca",
+     "flags": 4,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "dip, level shift, spike",
+     "years": "1997, 1999, 2000"
+    },
+    {
+     "geo_id": "BO-02-09-01",
+     "mun_name": "Colomi",
+     "dept": "Cochabamba",
+     "flags": 4,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "1996, 2006"
+    },
+    {
+     "geo_id": "BO-02-10-04",
+     "mun_name": "Tarata",
+     "dept": "Cochabamba",
+     "flags": 4,
+     "best_corroboration": 3,
+     "eras": "era 1, era 2",
+     "types": "level shift",
+     "years": "1998, 2001, 2005, 2020"
+    },
+    {
+     "geo_id": "BO-02-14-05",
+     "mun_name": "Vinto",
+     "dept": "Cochabamba",
+     "flags": 4,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift, trend change",
+     "years": "1998, 2000, 2001, 2005"
+    },
+    {
+     "geo_id": "BO-03-01-02",
+     "mun_name": "Trinidad",
+     "dept": "Beni",
+     "flags": 4,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "1996, 2004, 2007"
+    },
+    {
+     "geo_id": "BO-04-17-05",
+     "mun_name": "Palca",
+     "dept": "La Paz",
+     "flags": 4,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "dip, level shift, spike",
+     "years": "1999, 2003, 2004, 2005"
+    },
+    {
+     "geo_id": "BO-08-12-03",
+     "mun_name": "Santa Rosa del Sara",
+     "dept": "Santa Cruz",
+     "flags": 4,
+     "best_corroboration": 3,
+     "eras": "era 1, era 2",
+     "types": "level shift, trend change",
+     "years": "1998, 2000, 2005, 2020"
+    },
+    {
+     "geo_id": "BO-02-06-02",
+     "mun_name": "Santiváñez",
+     "dept": "Cochabamba",
+     "flags": 3,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "2004, 2007"
+    },
+    {
+     "geo_id": "BO-02-09-02",
+     "mun_name": "Sacaba",
+     "dept": "Cochabamba",
+     "flags": 3,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift, trend change",
+     "years": "1997, 1999, 2004"
+    },
+    {
+     "geo_id": "BO-03-07-01",
+     "mun_name": "Guayaramerín",
+     "dept": "Beni",
+     "flags": 3,
+     "best_corroboration": 3,
+     "eras": "era 1, era 2",
+     "types": "dip, level shift",
+     "years": "2003, 2021"
+    },
+    {
+     "geo_id": "BO-04-03-06",
+     "mun_name": "Sicasica",
+     "dept": "La Paz",
+     "flags": 3,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "dip, level shift",
+     "years": "2003, 2005, 2006"
+    },
+    {
+     "geo_id": "BO-04-17-03",
+     "mun_name": "Mecapaca",
+     "dept": "La Paz",
+     "flags": 3,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "dip, level shift",
+     "years": "1999, 2003"
+    },
+    {
+     "geo_id": "BO-08-11-02",
+     "mun_name": "General Saavedra",
+     "dept": "Santa Cruz",
+     "flags": 3,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift, spike",
+     "years": "1993, 2003"
+    },
+    {
+     "geo_id": "BO-09-05-02",
+     "mun_name": "San Lorenzo",
+     "dept": "Tarija",
+     "flags": 3,
+     "best_corroboration": 3,
+     "eras": "era 1, era 2",
+     "types": "level shift",
+     "years": "1998, 2001, 2020"
+    },
+    {
+     "geo_id": "BO-01-06-02",
+     "mun_name": "Sucre",
+     "dept": "Chuquisaca",
+     "flags": 2,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "trend change",
+     "years": "1996"
+    },
+    {
+     "geo_id": "BO-02-08-01",
+     "mun_name": "Cochabamba",
+     "dept": "Cochabamba",
+     "flags": 2,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "1999, 2003"
+    },
+    {
+     "geo_id": "BO-02-14-02",
+     "mun_name": "Quillacollo",
+     "dept": "Cochabamba",
+     "flags": 2,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "trend change",
+     "years": "1997"
+    },
+    {
+     "geo_id": "BO-02-16-02",
+     "mun_name": "Tiraque",
+     "dept": "Cochabamba",
+     "flags": 2,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "1998, 2000"
+    },
+    {
+     "geo_id": "BO-03-07-02",
+     "mun_name": "Riberalta",
+     "dept": "Beni",
+     "flags": 2,
+     "best_corroboration": 3,
+     "eras": "era 1, era 2",
+     "types": "level shift",
+     "years": "1997, 2021"
+    },
+    {
+     "geo_id": "BO-04-17-04",
+     "mun_name": "Nuestra Señora de La Paz",
+     "dept": "La Paz",
+     "flags": 2,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "1998"
+    },
+    {
+     "geo_id": "BO-04-19-01",
+     "mun_name": "Achacachi",
+     "dept": "La Paz",
+     "flags": 2,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "1999"
+    },
+    {
+     "geo_id": "BO-05-01-01",
+     "mun_name": "Challapata",
+     "dept": "Oruro",
+     "flags": 2,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "1998, 2001"
+    },
+    {
+     "geo_id": "BO-05-16-01",
+     "mun_name": "Eucaliptus",
+     "dept": "Oruro",
+     "flags": 2,
+     "best_corroboration": 3,
+     "eras": "era 2",
+     "types": "change out of line with neighbours (2014→2024), level shift",
+     "years": "2019, 2024"
+    },
+    {
+     "geo_id": "BO-07-02-01",
+     "mun_name": "Porco",
+     "dept": "Potosí",
+     "flags": 2,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "2006"
+    },
+    {
+     "geo_id": "BO-07-10-01",
+     "mun_name": "Villazón",
+     "dept": "Potosí",
+     "flags": 2,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift, trend change",
+     "years": "2005, 2012"
+    },
+    {
+     "geo_id": "BO-08-01-05",
+     "mun_name": "Santa Cruz de la Sierra",
+     "dept": "Santa Cruz",
+     "flags": 2,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "2001"
+    },
+    {
+     "geo_id": "BO-08-04-02",
+     "mun_name": "Cabezas",
+     "dept": "Santa Cruz",
+     "flags": 2,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "2006, 2007"
+    },
+    {
+     "geo_id": "BO-08-08-03",
+     "mun_name": "San Juan",
+     "dept": "Santa Cruz",
+     "flags": 2,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "1999, 2000"
+    },
+    {
+     "geo_id": "BO-08-08-04",
+     "mun_name": "Yapacaní",
+     "dept": "Santa Cruz",
+     "flags": 2,
+     "best_corroboration": 3,
+     "eras": "era 2",
+     "types": "trend change",
+     "years": "2019"
+    },
+    {
+     "geo_id": "BO-08-10-02",
+     "mun_name": "Cuatro Cañadas",
+     "dept": "Santa Cruz",
+     "flags": 2,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "2000"
+    },
+    {
+     "geo_id": "BO-08-15-01",
+     "mun_name": "Okinawa Uno",
+     "dept": "Santa Cruz",
+     "flags": 2,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "1998"
+    },
+    {
+     "geo_id": "BO-09-01-01",
+     "mun_name": "Bermejo",
+     "dept": "Tarija",
+     "flags": 2,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "2001, 2012"
+    },
+    {
+     "geo_id": "BO-01-10-04",
+     "mun_name": "Zudáñez",
+     "dept": "Chuquisaca",
+     "flags": 1,
+     "best_corroboration": 3,
+     "eras": "era 2",
+     "types": "level shift",
+     "years": "2020"
+    },
+    {
+     "geo_id": "BO-03-02-02",
+     "mun_name": "Reyes",
+     "dept": "Beni",
+     "flags": 1,
+     "best_corroboration": 3,
+     "eras": "era 2",
+     "types": "level shift",
+     "years": "2021"
+    },
+    {
+     "geo_id": "BO-03-06-01",
+     "mun_name": "San Ignacio",
+     "dept": "Beni",
+     "flags": 1,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "2003"
+    },
+    {
+     "geo_id": "BO-03-08-02",
+     "mun_name": "Santa Ana",
+     "dept": "Beni",
+     "flags": 1,
+     "best_corroboration": 3,
+     "eras": "era 2",
+     "types": "spike",
+     "years": "2023"
+    },
+    {
+     "geo_id": "BO-04-03-05",
+     "mun_name": "Patacamaya",
+     "dept": "La Paz",
+     "flags": 1,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "2007"
+    },
+    {
+     "geo_id": "BO-04-14-04",
+     "mun_name": "Pucarani",
+     "dept": "La Paz",
+     "flags": 1,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "1999"
+    },
+    {
+     "geo_id": "BO-05-03-03",
+     "mun_name": "Oruro",
+     "dept": "Oruro",
+     "flags": 1,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "1996"
+    },
+    {
+     "geo_id": "BO-08-01-03",
+     "mun_name": "La Guardia",
+     "dept": "Santa Cruz",
+     "flags": 1,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "1997"
+    },
+    {
+     "geo_id": "BO-08-05-04",
+     "mun_name": "Samaipata",
+     "dept": "Santa Cruz",
+     "flags": 1,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "1996"
+    },
+    {
+     "geo_id": "BO-08-06-03",
+     "mun_name": "Puerto Suárez",
+     "dept": "Santa Cruz",
+     "flags": 1,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "2003"
+    },
+    {
+     "geo_id": "BO-08-11-01",
+     "mun_name": "Fernández Alonso",
+     "dept": "Santa Cruz",
+     "flags": 1,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "1996"
+    },
+    {
+     "geo_id": "BO-08-14-02",
+     "mun_name": "San Miguel de Velasco",
+     "dept": "Santa Cruz",
+     "flags": 1,
+     "best_corroboration": 3,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "2006"
+    }
+   ],
+   "top": [
+    {
+     "geo_id": "BO-04-14-03",
+     "mun_name": "Laja",
+     "dept": "La Paz",
+     "flags": 6,
+     "best_corroboration": 4,
+     "eras": "era 1, era 2",
+     "types": "dip, level shift, spike",
+     "years": "2000, 2001, 2002, 2003, 2004, 2020"
+    },
+    {
+     "geo_id": "BO-02-16-01",
+     "mun_name": "Shinahota",
+     "dept": "Cochabamba",
+     "flags": 3,
+     "best_corroboration": 4,
+     "eras": "era 1",
+     "types": "level shift, trend change",
+     "years": "1998, 2006"
+    },
+    {
+     "geo_id": "BO-03-02-03",
+     "mun_name": "San Borja",
+     "dept": "Beni",
+     "flags": 3,
+     "best_corroboration": 4,
+     "eras": "era 1, era 2",
+     "types": "level shift, trend change",
+     "years": "2001, 2020"
+    },
+    {
+     "geo_id": "BO-04-17-02",
+     "mun_name": "El Alto",
+     "dept": "La Paz",
+     "flags": 3,
+     "best_corroboration": 4,
+     "eras": "era 1, era 2",
+     "types": "level shift, trend change",
+     "years": "1999, 2003, 2021"
+    },
+    {
+     "geo_id": "BO-02-07-01",
+     "mun_name": "Chimoré",
+     "dept": "Cochabamba",
+     "flags": 2,
+     "best_corroboration": 4,
+     "eras": "era 1",
+     "types": "level shift",
+     "years": "1999, 2003"
+    }
+   ],
+   "spike_scale": {
+    "ntl_mean": {
+     "era 1": 0.19677531716899835,
+     "era 2": 0.08350482852140013
+    },
+    "ntl_pc_census": {
+     "era 1": 0.21121598942233588,
+     "era 2": 0.0849886295438669
+    },
+    "ntl_mean_lit": {
+     "era 1": 0.14325248020099526,
+     "era 2": 0.06265367259726667
+    },
+    "share_lit": {
+     "era 1": 0.16884450783876112,
+     "era 2": 0.05976034983435021
+    }
+   },
+   "all_series": {
+    "ntl_mean": 1291,
+    "ntl_pc_census": 1313,
+    "ntl_mean_lit": 413,
+    "share_lit": 1458
+   },
+   "seam_level_shift_units": {
+    "ntl_mean": 76,
+    "ntl_pc_census": 80,
+    "ntl_mean_lit": 63,
+    "share_lit": 91
+   },
+   "seam_level_shift_share_by_fifth": {
+    "ntl_mean": {
+     "fifth 1": 0.014492753623188406,
+     "fifth 2": 0.2028985507246377,
+     "fifth 3": 0.47058823529411764,
+     "fifth 4": 0.2608695652173913,
+     "fifth 5": 0.16176470588235295
+    },
+    "ntl_pc_census": {
+     "fifth 1": 0.028985507246376812,
+     "fifth 2": 0.21739130434782608,
+     "fifth 3": 0.45588235294117646,
+     "fifth 4": 0.2898550724637681,
+     "fifth 5": 0.17647058823529413
+    },
+    "ntl_mean_lit": {
+     "fifth 1": 0.0,
+     "fifth 2": 0.028985507246376812,
+     "fifth 3": 0.16176470588235295,
+     "fifth 4": 0.3333333333333333,
+     "fifth 5": 0.39705882352941174
+    },
+    "share_lit": {
+     "fifth 1": 0.014492753623188406,
+     "fifth 2": 0.2608695652173913,
+     "fifth 3": 0.4852941176470588,
+     "fifth 4": 0.3188405797101449,
+     "fifth 5": 0.25
+    }
+   },
+   "breaks": {
+    "ntl_mean | 1992-2024": {
+     "units with a break": 263,
+     "breaks": 601,
+     "in the seam years": 83,
+     "in 2016-2018": 69
+    },
+    "ntl_mean | 1992-2013": {
+     "units with a break": 164,
+     "breaks": 282,
+     "in the seam years": 0,
+     "in 2016-2018": 0
+    },
+    "ntl_mean | 2014-2024": {
+     "units with a break": 153,
+     "breaks": 172,
+     "in the seam years": 0,
+     "in 2016-2018": 67
+    },
+    "ntl_pc_census | 1992-2024": {
+     "units with a break": 276,
+     "breaks": 643,
+     "in the seam years": 89,
+     "in 2016-2018": 74
+    },
+    "ntl_pc_census | 1992-2013": {
+     "units with a break": 173,
+     "breaks": 289,
+     "in the seam years": 0,
+     "in 2016-2018": 0
+    },
+    "ntl_pc_census | 2014-2024": {
+     "units with a break": 150,
+     "breaks": 165,
+     "in the seam years": 0,
+     "in 2016-2018": 64
+    },
+    "ntl_mean_lit | 1992-2024": {
+     "units with a break": 155,
+     "breaks": 232,
+     "in the seam years": 66,
+     "in 2016-2018": 14
+    },
+    "ntl_mean_lit | 1992-2013": {
+     "units with a break": 65,
+     "breaks": 68,
+     "in the seam years": 0,
+     "in 2016-2018": 0
+    },
+    "ntl_mean_lit | 2014-2024": {
+     "units with a break": 61,
+     "breaks": 68,
+     "in the seam years": 0,
+     "in 2016-2018": 32
+    },
+    "share_lit | 1992-2024": {
+     "units with a break": 261,
+     "breaks": 639,
+     "in the seam years": 106,
+     "in 2016-2018": 64
+    },
+    "share_lit | 1992-2013": {
+     "units with a break": 163,
+     "breaks": 275,
+     "in the seam years": 0,
+     "in 2016-2018": 0
+    },
+    "share_lit | 2014-2024": {
+     "units with a break": 158,
+     "breaks": 176,
+     "in the seam years": 0,
+     "in 2016-2018": 73
+    }
+   },
+   "spatial_own": 15,
+   "distinct": 1064,
+   "distinct_candidates": 159,
+   "spikes_by_era": {
+    "era 1 | candidate": 14,
+    "era 1 | tagged": 95,
+    "era 2 | candidate": 2,
+    "era 2 | tagged": 110
+   }
+  }
+ }
+}

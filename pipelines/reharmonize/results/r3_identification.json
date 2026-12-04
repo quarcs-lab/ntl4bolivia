@@ -1,0 +1,171 @@
+{
+ "meta": {
+  "step": "r3_identification",
+  "written_utc": "2026-12-04T10:36:15Z",
+  "python": "3.14.4",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scipy": "1.18.1",
+  "scikit_learn": "1.9.1",
+  "rasterio": "1.5.2"
+ },
+ "results": {
+  "viirs-like": {
+   "mean": {
+    "identified": 309,
+    "identified_legacy_rule": 317,
+    "by_fifth": {
+     "1": {
+      "new": 35,
+      "legacy_rule": 46
+     },
+     "2": {
+      "new": 69,
+      "legacy_rule": 67
+     },
+     "3": {
+      "new": 68,
+      "legacy_rule": 67
+     },
+     "4": {
+      "new": 69,
+      "legacy_rule": 69
+     },
+     "5": {
+      "new": 68,
+      "legacy_rule": 68
+     }
+    },
+    "identified_only_under_legacy_rule": 12,
+    "identified_only_under_new_bar": 4,
+    "dark_2013_linked_through_2014_2016": 6,
+    "viirs_year_used": {
+     "2013": 303,
+     "2014": 4,
+     "2015": 2,
+     "2016": 0
+    }
+   },
+   "pw": {
+    "identified": 297,
+    "identified_legacy_rule": 308,
+    "by_fifth": {
+     "1": {
+      "new": 23,
+      "legacy_rule": 38
+     },
+     "2": {
+      "new": 69,
+      "legacy_rule": 67
+     },
+     "3": {
+      "new": 68,
+      "legacy_rule": 66
+     },
+     "4": {
+      "new": 69,
+      "legacy_rule": 69
+     },
+     "5": {
+      "new": 68,
+      "legacy_rule": 68
+     }
+    },
+    "identified_only_under_legacy_rule": 15,
+    "identified_only_under_new_bar": 4,
+    "dark_2013_linked_through_2014_2016": 4,
+    "viirs_year_used": {
+     "2013": 293,
+     "2014": 3,
+     "2015": 1,
+     "2016": 0
+    }
+   }
+  },
+  "dmsp-like": {
+   "mean": {
+    "identified": 188,
+    "identified_legacy_rule": 197,
+    "by_fifth": {
+     "1": {
+      "new": 0,
+      "legacy_rule": 0
+     },
+     "2": {
+      "new": 12,
+      "legacy_rule": 15
+     },
+     "3": {
+      "new": 45,
+      "legacy_rule": 48
+     },
+     "4": {
+      "new": 63,
+      "legacy_rule": 66
+     },
+     "5": {
+      "new": 68,
+      "legacy_rule": 68
+     }
+    },
+    "identified_only_under_legacy_rule": 9,
+    "identified_only_under_new_bar": 0,
+    "fire_sensitivity": {
+     "units_masked": 34,
+     "threshold": 0.0152436965097467,
+     "tau2": {
+      "2": 0.29047769182278993,
+      "3": 0.1924042394101835,
+      "4": 0.1362048533532767,
+      "5": 0.03002425029854641
+     },
+     "median_abs_change_ln_L_other_units": 0.04144715087710364,
+     "max_abs_change_ln_L_other_units": 0.3837051355530252,
+     "extreme_links_in_fire_top_tenth": 2
+    }
+   },
+   "pw": {
+    "identified": 191,
+    "identified_legacy_rule": 194,
+    "by_fifth": {
+     "1": {
+      "new": 0,
+      "legacy_rule": 0
+     },
+     "2": {
+      "new": 13,
+      "legacy_rule": 14
+     },
+     "3": {
+      "new": 46,
+      "legacy_rule": 47
+     },
+     "4": {
+      "new": 64,
+      "legacy_rule": 65
+     },
+     "5": {
+      "new": 68,
+      "legacy_rule": 68
+     }
+    },
+    "identified_only_under_legacy_rule": 3,
+    "identified_only_under_new_bar": 0,
+    "fire_sensitivity": {
+     "units_masked": 34,
+     "threshold": 0.0152436965097467,
+     "tau2": {
+      "2": 0.9665533369889757,
+      "3": 0.46818561909144213,
+      "4": 0.09340549841364089,
+      "5": 0.02086988972586659
+     },
+     "median_abs_change_ln_L_other_units": 0.00782349378488112,
+     "max_abs_change_ln_L_other_units": 0.221233944858434,
+     "extreme_links_in_fire_top_tenth": 1
+    }
+   }
+  },
+  "bar": "m x N >= 1 unit.px and >= 2 lit pixels on both sides in 2013 (VIIRS-like side: or its first such year of 2014-2016)"
+ }
+}

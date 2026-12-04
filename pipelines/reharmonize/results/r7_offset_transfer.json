@@ -1,0 +1,63 @@
+{
+ "meta": {
+  "step": "r7_offset_transfer",
+  "written_utc": "2026-12-04T10:36:16Z",
+  "python": "3.14.4",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scipy": "1.18.1",
+  "scikit_learn": "1.9.1",
+  "rasterio": "1.5.2"
+ },
+ "results": {
+  "mean": {
+   "floored_unit_years": 108,
+   "set_to_one_unit_years": 728,
+   "median_adj_by_year": {
+    "2017": 0.9477620360965977,
+    "2018": 0.9471709038613221,
+    "2019": 0.9489245626704282,
+    "2020": 0.9478019850002208,
+    "2021": 0.9293790572294349,
+    "2022": 0.9322003693370422,
+    "2023": 0.9205187979949275,
+    "2024": 0.9189033279034104
+   },
+   "unit_years": 2744,
+   "raw_factor_where_set_to_one": {
+    "min": 0.0,
+    "median": 1.0
+   },
+   "raw_factor_where_floored": {
+    "min": 0.07390418783,
+    "n": 108
+   },
+   "units_with_any_change": 131
+  },
+  "pw": {
+   "floored_unit_years": 205,
+   "set_to_one_unit_years": 594,
+   "median_adj_by_year": {
+    "2017": 0.9571022089170776,
+    "2018": 0.9499782271868892,
+    "2019": 0.9576424292213025,
+    "2020": 0.9573537843736066,
+    "2021": 0.9519651772865454,
+    "2022": 0.951013725675763,
+    "2023": 0.9404159440935457,
+    "2024": 0.9391328631800743
+   },
+   "unit_years": 2744,
+   "raw_factor_where_set_to_one": {
+    "min": 0.0,
+    "median": 1.0
+   },
+   "raw_factor_where_floored": {
+    "min": 0.0,
+    "n": 205
+   },
+   "units_with_any_change": 128
+  },
+  "rule": "adj = 1 where the emulated total m_g(V_t) x N < 1 DN.px; elsewhere max(m_g(V_t - c0) / m_g(V_t), 0.5)"
+ }
+}

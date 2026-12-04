@@ -1,110 +1,99 @@
-# NTL4Bolivia: replication kit for the reharmonized night-light panels
+# NTL4Bolivia 1.0: replication kit
 
-This kit rebuilds the two reharmonized municipal panels of NTL4Bolivia from the original data, with
-one command. It then compares what you get with the published results.
+This kit rebuilds the eight NTL4Bolivia 1.0 datasets and their common evaluation with one command, and compares
+every output with the published one. It ends with **REPRODUCED** or **NOT REPRODUCED**.
 
-- **VIIRS-like, reharmonized (v1.1.1):** `ntl-reharmonized-bolivia-adm3-viirs-like/`
-- **DMSP-like, reharmonized (v1.0.1):** `ntl-reharmonized-bolivia-adm3-dmsp-like/`
+The eight datasets are `{viirs-like,dmsp-like}-{original,reharmonized}-{mean,pw}`: night light for Bolivia's 343
+municipalities and indigenous territories, 1992–2024 (https://quarcs-lab.github.io/ntl4bolivia/).
 
-Both put the two eras of their source series on one scale, so that municipal night light can be
-compared from 1992 to 2024. Each package's `METHODS.md` explains how, step by step.
+## What it rebuilds, and from what
+
+The Earth Engine step (zonal reductions of the source rasters over the 343 units) is not rerun: its results are
+cached in `datasets/_shared/ee_exports/`, with the pixel rasters it used (`datasets/_shared/rasters/`). Everything
+after it is rebuilt: the census and atlas benchmarks, the four original datasets (with a local twin of every Earth
+Engine reduction), the reharmonization of both series (links, sensitivities, the pixel rasters), the evaluation
+against its frozen criteria, the dictionaries, the Stata files (if Stata is installed), the executed notebooks,
+every document, the check of every number in the documents, and the checksums.
 
 ## What is inside
 
-The folders mirror the NTL4Bolivia repository, so every script finds its inputs where it expects
-them.
+The folders mirror the NTL4Bolivia repository, so every script finds its inputs where it expects them.
 
 | folder | content |
 |---|---|
-| `rasters/` | **the original data:** 66 annual night-light GeoTIFFs of Bolivia, 1992–2024. The VIIRS-like series is from Cheng et al. (2026) and the DMSP-like series from Chiovelli et al. (2026). Each is cropped on its source's own grid, with values unchanged, and `SHA256SUMS` lists their checksums |
-| `ntl-popweighted-bolivia-adm3-viirs-like/viirs-like-via-bolivia343-boundaries/` | the files the pipelines read from the published VIIRS-like panel v3.1.1: the panel, the boundaries of the 343 units, the census tables, and the folder's `SHA256SUMS` |
-| `ntl-popweighted-bolivia-adm3-dmsp-like/dmsp-like-via-bolivia343-boundaries/` | the same for the published DMSP-like panel v1.0 |
-| `ntl-reharmonized-bolivia-adm3-viirs-like/` | the VIIRS-like package: code (`harmonize/`), documentation, its downloaded inputs (`inputs/`: WorldPop 2024 and six monthly crops of Cheng et al.'s reconstruction) and its published outputs |
-| `ntl-reharmonized-bolivia-adm3-dmsp-like/` | the DMSP-like package: code, documentation and published outputs |
-| `replicate.sh` | runs both packages, then the comparison |
+| `rasters/` | **the original data:** 66 annual night-light GeoTIFFs of Bolivia, 1992–2024: VIIRS-like (Cheng et al. 2026) and DMSP-like (Chiovelli et al. 2026), cropped on the source's own grid, values unchanged |
+| `datasets/_shared/` | the cached Earth Engine reductions (`ee_exports/`), the shared rasters (unit labels, water, salt, WorldPop 2024 on the light grids), the membership exceptions; and the published shared tables |
+| `datasets/<id>/` | the eight datasets as published (the run rebuilds them). The reharmonized pixel rasters (`rasters/`, about 100 MB) are left out: the run rebuilds them and the comparison checks each against its published SHA-256 |
+| `evaluation/` | the frozen criteria (`CRITERIA.md`, `criteria.yaml`, `criteria.lock`), the code and the published results |
+| `pipelines/` | the code (`run_all.sh`), its locked environment (`uv.lock`), the inputs of the benchmarks (INE tables, SDSN atlas, boundaries) and the recorded results of the Earth Engine checks |
+| `legacy/` | the six files of the legacy packages that the comparisons read |
+| `replicate.sh` | runs the pipeline, then the comparison |
 | `compare_outputs.py` | compares the new outputs with the published ones |
-
-The corrected VIIRS images V\* (`outputs/rasters/` of the VIIRS-like package) are left out, because
-they would push the kit over the website's 95 MB file limit. The run rebuilds them, and the
-comparison checks each one against the published `outputs/SHA256SUMS`.
+| `LICENSE` | the legal code of CC BY 4.0, the licence of everything in the kit |
 
 ## Requirements
 
-- **System:** macOS or Linux (on Windows, use WSL), with `bash` and `shasum`.
-- **uv** (https://docs.astral.sh/uv/). It installs Python 3.14 and the exact package versions locked
-  in each package's `uv.lock`. It needs the network once.
-- **Resources:** about 8 GB of memory and 3 GB of free disk.
-- **Time:** about 13 minutes on a recent laptop.
+- **System:** macOS or Linux (on Windows, use WSL), with `bash`.
+- **uv** (https://docs.astral.sh/uv/). It installs Python and the exact package versions locked in
+  `pipelines/uv.lock`; it needs the network once.
+- **Stata 14 or later** (optional), for `panel.dta` and `codebook.pdf`: set `STATA` to the `stata-se` or `stata-mp`
+  binary if it is not found. Without Stata the published `.dta` files are kept and reported as such.
+- **Resources:** about 8 GB of memory and 1.5 GB of free disk; about half an hour (last section).
 
 ## Run
 
 ```sh
-unzip ntl4bolivia_reharmonization_kit.zip
-cd ntl4bolivia_reharmonization_kit
-./replicate.sh
+unzip ntl4bolivia-1.0-replication-kit.zip
+cd ntl4bolivia-1.0-replication-kit
+bash replicate.sh
 ```
 
-`replicate.sh` runs four steps:
-
-1. **It keeps a copy of the published outputs** in `published/`.
-2. **It rebuilds the VIIRS-like package** with its `run_all.sh`, in about 6 minutes with a peak
-   memory of about 7 GB. Its first step checks every input against its SHA-256 and stops on any
-   mismatch.
-3. **It rebuilds the DMSP-like package,** in about 4 minutes. This package reads two results of the
-   VIIRS-like package: its January 2017 offset and its corrected images.
-4. **It compares** every new output with the published one, file by file.
-
-**Running a package alone.** Run the VIIRS-like package first:
-`cd ntl-reharmonized-bolivia-adm3-viirs-like && ./run_all.sh`. Then run the DMSP-like package the
-same way. Each package's `REPLICATION.md` lists its steps and what each one reads and writes. It
-also says which numbers in `METHODS.md` come from which output file.
+`replicate.sh` first keeps a copy of the published outputs in `published/`, then runs
+`pipelines/run_all.sh --downstream`, renders the documents and dictionaries once more with `--check`, and runs
+`compare_outputs.py`.
 
 ## What to expect
 
-- **Panels, links and the corrected images** are reproduced byte for byte with the locked versions
-  on macOS (Apple silicon), where they were built.
-- **JSON result files differ in their run time and versions** (`meta`). Their `results` agree:
-  - in the DMSP-like package, the tree emulator adds its trees' predictions across threads in
-    whichever order they finish, so a few results move in their last digits (about 1e-13);
-  - the comparison accepts relative differences up to 1e-6.
-- **Figures** can differ in their bytes with fonts and library versions. The comparison reports them
-  but does not count them as failures.
-- **On another platform,** floating-point sums and the emulator's trees can change the last digits.
-  The comparison prints the largest relative difference it finds in each file.
+Every file listed in a dataset's `SHA256SUMS`, the evaluation's results and `FINDINGS.md` is compared:
 
-The comparison ends with `REPRODUCED` when every panel, link table and JSON result agrees within the
-tolerance, and with `NOT REPRODUCED` otherwise.
+- **byte-identical:** the panels, dictionaries, documents, notebooks, evaluation results and the reharmonized pixel
+  rasters;
+- **time stamps only:** `panel.dta` and `codebook.pdf` carry the time they were written; the pipeline checks the
+  `.dta`'s values against the CSV (`check_panel_dta.py`);
+- **re-rendered, unchanged:** the documents, dictionaries and claims files. The renderers write only the files whose
+  text changes, so a document rendered again from the rebuilt results, and identical, keeps its time stamp; every
+  number in the documents is also re-derived (`docs/verify_claims.py`);
+- **inputs:** `_shared/ee_exports`, `_shared/rasters`, `_shared/membership` and `_shared/boundaries` are read, not
+  rebuilt; they are compared with their published checksums.
 
-**Tested on 2026-12-03.** The kit was unzipped into an empty folder on macOS (Apple silicon) and
-`./replicate.sh` was run. It took 12.8 minutes, with a peak memory of 7.3 GB, and ended with
-`REPRODUCED`:
+The legacy pixel arrays (117 MB) are not in the kit, so the regression gate (`reharmonize/gate.py`, which shows that
+the ported code with the legacy options gives the legacy links) prints `skipped` and keeps its recorded result.
 
-- all 31 outputs that are not JSON (panels, dictionaries, link tables, figures, the 13 corrected
-  images) were byte-identical to the published ones;
-- the `results` of 17 of the 19 JSON files were identical, and those of the other two differed by at
-  most 2e-16 relative.
+## Rerunning Earth Engine
 
-## Where the original data come from
+To rerun the reductions themselves (`run_all.sh --ee`), clone the repository (https://github.com/quarcs-lab/ntl4bolivia);
+it needs an Earth Engine account and WorldPop's 2024 raster (`pipelines/inputs/worldpop/`). Each dataset's
+`REPLICATION.md` describes the levels R0–R3.
 
-- **The annual rasters:** `rasters/README.md` explains how they were read from the source
-  collections, on each source's own grid, and `rasters/SHA256SUMS` lists their checksums.
-- **The published panels:** they are built by Earth Engine scripts. The full repository,
-  https://github.com/quarcs-lab/ntl4bolivia, holds their code and each panel's REPLICATION.md.
-- **WorldPop and the monthly crops:** `ntl-reharmonized-bolivia-adm3-viirs-like/inputs/README.md`
-  gives their sources, licences, sizes and checksums, and how to fetch them again.
+## Resources and time
 
-## Licence and citation
+Measured on 2026-12-04 from an empty folder, on a Mac (Intel, 20 threads) with Stata installed: **28 minutes**,
+peak memory **6.9 GB**, and 1.1 GB of disk once run (most of it the Python environment). The reharmonization takes
+most of the time. The result:
 
-Everything here is released under CC BY 4.0, and the sources keep their own terms (CC BY 4.0
-throughout).
+```
+== 717 published files compared
+    217  byte-identical, rebuilt by the run
+    131  re-rendered by the run and unchanged (documents, dictionaries, claims)
+      0  equal in values (CSV/JSON, 1e-9)
+     24  time stamps only (panel.dta, codebook.pdf and their SHA256SUMS lines)
+    345  inputs, not rebuilt, equal to the published files (and the Stata files without Stata)
+      0  NOT REBUILT
+      0  DIFFERENT
+      0  MISSING
 
-Cite the reharmonized panel you use, the published panel it starts from, and their sources:
+REPRODUCED
+```
 
-- **The sources:** Cheng et al. (2026), *Earth System Science Data*,
-  https://doi.org/10.5194/essd-18-3449-2026, and Chiovelli et al. (2026), *The Economic Journal*,
-  https://doi.org/10.1093/ej/ueaf134.
-- **The population weights:** WorldPop (2025), https://doi.org/10.5258/SOTON/WP00839.
-
-Each package's README gives the full list.
-
-Website: https://quarcs-lab.github.io/ntl4bolivia/
+Licence: CC BY 4.0 for everything in the kit, data, documents and code (`LICENSE`). Cite the dataset you use (see
+each dataset's `CITATION.cff`).

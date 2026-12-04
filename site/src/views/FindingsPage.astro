@@ -1,0 +1,42 @@
+---
+// /findings/: the main findings (FINDINGS.md at the repository root, rendered by pipelines/docs/render.py from
+// findings.yaml; every number re-derived by verify_claims.py). English only; the Spanish route says so.
+import Base from '../layouts/Base.astro';
+import { getEntry, render } from 'astro:content';
+import { link } from '../lib/links';
+import type { Lang } from '../lib/format';
+import 'katex/dist/katex.min.css';
+const { lang } = Astro.props as { lang: Lang };
+const es = lang === 'es';
+const entry = await getEntry('techdocs', 'project/findings');
+if (!entry) throw new Error('findings: FINDINGS.md was not synced (run pipelines/docs/render.py, then docs_sync)');
+const { Content, headings } = await render(entry);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const btn = 'inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-[13px] text-ink-2 hover:text-ink hover:border-white/30';
+---
+<Base lang={lang} title={es ? 'Hallazgos principales' : 'Main findings'} active="learn" wide
+  description="What NTL4Bolivia found: which of the eight night-light datasets to use for what, what the light shows within each satellite era, the problems found in the data, and the methods in brief. Every number re-derived by independent code.">
+  <link slot="head" rel="alternate" type="application/json" href={`${base}api/v1/findings.json`} />
+  <div class="pt-6 grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_230px]">
+    <article class="min-w-0 max-w-[860px]">
+      <div class="eyebrow">NTL4Bolivia · {es ? 'hallazgos' : 'findings'}</div>
+      {es && <p class="mt-3 chip !text-sand !border-sand/40">Los hallazgos están disponibles solo en inglés, como la documentación técnica.</p>}
+      <div class="mt-4 flex flex-wrap gap-2" data-pagefind-ignore>
+        <a class={btn} href={`${base}api/v1/findings.json`}>findings.json</a>
+        <a class={btn} href={`${base}findings/index.md`}>Markdown</a>
+        <a class={btn} href={entry.data.source_url}>{es ? 'En GitHub' : 'On GitHub'}</a>
+        <a class={btn} href={link('evaluation', lang)}>{es ? 'La evaluación' : 'The evaluation'} →</a>
+        <a class={btn} href={link('ai', 'en')}>{es ? 'Para herramientas de IA' : 'For AI tools'} →</a>
+      </div>
+      <div class="prose-doc mt-6" lang="en" id="doc-body"><Content /></div>
+      {es && <script is:inline define:vars={{ docs: `${base}docs/`, esDocs: `${base}es/docs/` }}>
+        document.querySelectorAll('#doc-body a[href]').forEach((a) => { const h = a.getAttribute('href'); if (h && h.startsWith(docs)) a.setAttribute('href', esDocs + h.slice(docs.length)); });
+      </script>}
+    </article>
+    <aside class="hidden xl:block sticky top-[76px] max-h-[calc(100vh-90px)] overflow-auto text-[12.5px]" data-pagefind-ignore>
+      <div class="eyebrow mb-2">{es ? 'En esta página' : 'On this page'}</div>
+      {toc.map((h) => <a href={`#${h.slug}`} class={`block py-1 text-ink-3 hover:text-ink ${h.depth === 3 ? 'pl-3' : ''}`}>{h.text}</a>)}
+    </aside>
+  </div>
+</Base>

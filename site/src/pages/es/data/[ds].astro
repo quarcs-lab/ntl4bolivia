@@ -1,5 +1,18 @@
 ---
 import Page from '../../../views/DataPage.astro';
-export function getStaticPaths() { return ['viirs-like-reharmonized', 'dmsp-like-reharmonized', 'replication', 'viirs-like', 'dmsp-like', 'shared'].map((ds) => ({ params: { ds } })); }
+import Notice from '../../../views/NoticePage.astro';
+import { DATASETS } from '../../../lib/eras';
+import { OLD_DATA, replacements } from '../../../lib/legacy';
+import { link } from '../../../lib/links';
+import { meta } from '../../../server/load';
+export function getStaticPaths() {
+  return [...[...DATASETS, 'shared', 'replication'].map((ds) => ({ params: { ds }, props: { old: false } })),
+    ...Object.keys(OLD_DATA).map((ds) => ({ params: { ds }, props: { old: true } }))];
+}
+const { ds } = Astro.params; const lang = 'es';
+const es = lang === 'es';
+const links = Astro.props.old ? replacements(ds!).map((d) => [link('data', lang, d), meta().datasets[d].title[lang]] as [string, string]).concat([[link('data', lang), es ? 'Todos los datos' : 'All the data']]) : [];
 ---
-<Page lang="es" ds={Astro.params.ds as any} />
+{Astro.props.old
+  ? <Notice lang={lang} title={es ? 'Datos: esta dirección se movió' : 'Data: this address has moved'} links={links} pkg={OLD_DATA[ds!].pkg} />
+  : <Page lang={lang} page={ds as any} />}

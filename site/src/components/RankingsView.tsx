@@ -1,21 +1,20 @@
-// Rankings and distributions: every municipality ranked for a series, measure and year; the "343 lives"
+// Rankings and distributions: every municipality ranked for a dataset, measure and year; the "343 lives"
 // chart (every trajectory, with the middle 80% and 50% bands); dots by department; department and
-// national figures. Levels are ranked within a year. In the reharmonized panels (default) change may
-// span 1992-2024; in the original ones (a tab) it is computed within one era only.
+// national figures. Levels are ranked within a year; growth is computed within one era, in every dataset.
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import * as Plot from '@observablehq/plot';
 import { PlotBox, deptStrip } from './charts';
-import { useFiles, useMeta, tr, SeriesSwitch, MeasureSelect, YearSelect, DeptSelect, Card, PageHead, Loading, growthExact, Th, EditionTabs, EditionNote, urlEdition, syncEdition } from './analysis';
-import { bridged, isRH, seriesOf, editionOf, dsOf, type Edition } from '../lib/eras';
+import { useFiles, useMeta, tr, DatasetSwitch, DatasetNote, MeasureSelect, YearSelect, DeptSelect, Card, PageHead, Loading, growthExact, Th, useDS, keepMeasure } from './analysis';
+import { isRH, seriesOf, eraBreak, type DatasetId } from '../lib/eras';
 import { t as ui } from '../i18n/ui';
-import { defaultWindow, eraOf, SEAM, STEP_2017, YEARS, type DS } from '../lib/eras';
+import { defaultWindow, eraOf, STEP_2017, YEARS, type DS } from '../lib/eras';
 import { INK, SERIES, ACCENT } from '../lib/palette';
 import { fmt, signedPct, type Lang } from '../lib/format';
 import { link } from '../lib/links';
 import { ranks } from '../lib/stats';
-import type { Core, Agg, Measure } from '../lib/data';
+import { normAgg, panelOf, unitUnits, type Core, type Measure } from '../lib/data';
 
-type Files = { core: Core; agg: Agg; bands: Record<string, any[]> };
+type Files = { core: Core; agg: any; bands: Record<string, any[]>; sagg: any };
 type SortKey = 'rank' | 'name' | 'growth';
 
 function lives(o: { ds: DS; lang: Lang; cube: (number | null)[][]; ids: string[]; names: string[]; hi: Set<number>; nat: (number | null)[];
@@ -23,14 +22,14 @@ function lives(o: { ds: DS; lang: Lang; cube: (number | null)[][]; ids: string[]
   const rows: any[] = [];
   o.cube.forEach((vals, i) => vals.forEach((v, j) => {
     if (v === null || !Number.isFinite(v) || (o.log && v <= 0)) return;  // the log floor below drops the darkest tail
-    rows.push({ i, id: o.ids[i], name: o.names[i], year: YEARS[j], v, era: bridged(o.ds) ? 1 : eraOf(o.ds, YEARS[j]), hi: o.hi.has(i) });
+    rows.push({ i, id: o.ids[i], name: o.names[i], year: YEARS[j], v, era: eraOf(o.ds, YEARS[j]), hi: o.hi.has(i) });
   }));
   if (!rows.length) return null;
   const vs = rows.map((r) => r.v).sort((a, b) => a - b);
   const hiV = vs[Math.floor(vs.length * 0.999)];
   const lo = o.log ? Math.max(vs[0], hiV / 3000) : Math.min(0, vs[0]);
-  const [s0, s1] = SEAM[o.ds];
-  const zEra = (y: number) => (bridged(o.ds) ? 1 : eraOf(o.ds, y));
+  const [s0, s1] = eraBreak(o.ds);
+  const zEra = (y: number) => eraOf(o.ds, y);
   const band = (o.bands || []).map((b) => ({ ...b, era: zEra(b.year) }));
   const nat = o.nat.map((v, j) => ({ year: YEARS[j], v, era: zEra(YEARS[j]) })).filter((r) => r.v !== null && (!o.log || (r.v as number) > 0));
   const clamp = (v: number | null) => (v === null ? null : o.log ? Math.max(v, lo) : v);
@@ -45,8 +44,8 @@ function lives(o: { ds: DS; lang: Lang; cube: (number | null)[][]; ids: string[]
     marks: [
       Plot.rect([{ x1: 1991.5, x2: s0 + 0.5 }], { x1: 'x1', x2: 'x2', fill: 'rgba(255,255,255,0.035)' }),
       Plot.text([{ x: (1991.5 + s0 + 0.5) / 2, t: o.eraLabels[0] }, { x: (s1 - 0.5 + 2024.5) / 2, t: o.eraLabels[1] }], { x: 'x', text: 't', frameAnchor: 'top', dy: -16, fill: INK[3], fontSize: 10.5 }),
-      Plot.ruleX([s0 + 0.5], { stroke: 'rgba(242,247,246,.32)', ...(bridged(o.ds) ? { strokeDasharray: '5,3' } : {}) }),
-      ...(bridged(o.ds) ? [] : [Plot.ruleX([STEP_2017 - 0.5], { stroke: 'rgba(242,247,246,.32)', strokeDasharray: '1.5,3' })]),
+      Plot.ruleX([s0 + 0.5], { stroke: 'rgba(242,247,246,.32)', ...(isRH(o.ds) ? { strokeDasharray: '5,3' } : {}) }),
+      ...(isRH(o.ds) ? [] : [Plot.ruleX([STEP_2017 - 0.5], { stroke: 'rgba(242,247,246,.32)', strokeDasharray: '1.5,3' })]),
       Plot.areaY(band, { x: 'year', y1: (d: any) => clamp(d.p10), y2: (d: any) => clamp(d.p90), z: 'era', fill: o.color, fillOpacity: 0.12 }),
       Plot.areaY(band, { x: 'year', y1: (d: any) => clamp(d.p25), y2: (d: any) => clamp(d.p75), z: 'era', fill: o.color, fillOpacity: 0.16 }),
       Plot.lineY(faint, { x: 'year', y: 'v', z: (d: any) => `${d.i}|${d.era}`, stroke: o.color, strokeOpacity: strong.length ? 0.05 : 0.09, strokeWidth: 0.7 }),
@@ -62,19 +61,21 @@ function lives(o: { ds: DS; lang: Lang; cube: (number | null)[][]; ids: string[]
 export default function RankingsView({ lang }: { lang: Lang }) {
   const t = tr(lang);
   const meta = useMeta();
-  const [ds, setDs] = useState<DS>(() => dsOf('viirs', urlEdition()));
-  useEffect(() => syncEdition(editionOf(ds)), [ds]);
-  const [v, setV] = useState('ntl_pw_mean');
+  const [ds, setDs] = useDS();
+  const [vSel, setV] = useState('');
   const [year, setYear] = useState(2024);
   const [dept, setDept] = useState(0);
   const [sort, setSort] = useState<SortKey>('rank');
   const [sel, setSel] = useState<number | null>(null);
   const [q, setQ] = useState('');
-  const { data } = useFiles<Files>({ core: `${ds}/core.json`, agg: `${ds}/agg.json`, bands: `${ds}/bands.json` }, [ds]);
+  const v = vSel || meta?.datasets[ds].measure || '';
+  const pk: DS = meta ? panelOf(meta, ds, v) : ds;
+  const sk = seriesOf(ds);
+  const { data } = useFiles<Files>({ core: `ds/${pk}/core.json`, agg: `ds/${pk}/agg.json`, bands: `ds/${pk}/bands.json`, sagg: `ds/${sk}/agg.json` }, [pk, sk]);
 
   const m: Measure | undefined = meta?.measures.find((x) => x.id === v);
-  const changeDs = (d: DS) => { setDs(d); if (!meta?.measures.find((x) => x.id === v)?.datasets.includes(d)) setV('ntl_pw_mean'); };
-  const unit = meta && m ? (m.unit === 'share' || m.unit === 'persons' ? '' : meta.units_text[ds][m.unit === 'bright' ? 'bright_short' : m.unit] || '') : '';
+  const changeDs = (d: DatasetId) => { setDs(d); if (meta && vSel) { const k = keepMeasure(meta, d, vSel); setV(k === meta.datasets[d].measure ? '' : k); } };
+  const unit = meta && m ? unitUnits(meta, ds, m) : '';
   const isShare = m?.unit === 'share';
   const fv = (x: number | null) => (x === null ? '—' : isShare ? `${fmt(x * 100, lang)}%` : fmt(x, lang, unit));
   const [w0, w1] = defaultWindow(ds, year);
@@ -94,26 +95,23 @@ export default function RankingsView({ lang }: { lang: Lang }) {
   const shown = table.filter((r) => (!dept || r.u.d === dept) && (!q || r.u.n.toLowerCase().includes(q.toLowerCase())))
     .sort((a, b) => sort === 'name' ? a.u.n.localeCompare(b.u.n, lang) : sort === 'growth' ? ((b.g ?? -Infinity) - (a.g ?? -Infinity)) : ((a.rank ?? 1e9) - (b.rank ?? 1e9)));
   const hi = new Set(dept ? table.filter((r) => r.u.d === dept).map((r) => r.i) : []);
-  const eraLabels = ui(lang).era[ds] as unknown as [string, string];
-  const A = data?.agg;
-  const deptRows = A ? [...meta.depts.map((d) => ({ name: d.name, n: d.n, s: A.dept[String(d.code)] })), { name: 'Bolivia', n: 343, s: A.nat }] : [];
-  const extra = ds === 'viirs' ? ['ntl_sum', 'ntl_sum_res'] : ['ntl_sum'];
-  const setEd = (e: Edition) => changeDs(dsOf(seriesOf(ds), e));
+  const eraLabels = (isRH(pk) ? ui(lang).eraRH : ui(lang).era)[sk] as unknown as [string, string];
+  const A = data ? normAgg(data.agg) : null, SA = data ? normAgg(data.sagg) : null;
+  const deptRows = A && SA ? [...meta.depts.map((d) => ({ name: d.name, n: d.n, s: A.dept[String(d.code)], a: SA.dept[String(d.code)] })), { name: 'Bolivia', n: 343, s: A.nat, a: SA.nat }] : [];
+  const extra = ['ntl_sum', 'share_lit'].filter((x) => x !== v);
+  const color = SERIES[sk];
 
   return (
     <div>
       <PageHead eyebrow={t('Analyze', 'Analizar')} title={t('Rankings and distributions', 'Clasificaciones y distribuciones')}
-        lead={isRH(ds)
-          ? t('Every municipality ranked for one series, measure and year, and how the whole distribution moved. Each reharmonized series is on one scale, so growth may run from 1993 (or 1992) to any year.',
-            'Todos los municipios clasificados para una serie, medida y año, y cómo se movió toda la distribución. Cada serie rearmonizada está en una sola escala, así que el crecimiento puede ir de 1993 (o 1992) a cualquier año.')
-          : t('Every municipality ranked for one series, measure and year, and how the whole distribution moved. Ranks compare places within a year; growth is computed only within one era.',
-            'Todos los municipios clasificados para una serie, medida y año, y cómo se movió toda la distribución. Los puestos comparan lugares dentro de un año; el crecimiento se calcula solo dentro de una era.')}>
-        <SeriesSwitch ds={ds} set={changeDs} lang={lang} />
-        <MeasureSelect measures={meta.measures} ds={ds} v={v} set={setV} lang={lang} />
+        lead={t('Every municipality ranked for one dataset, measure and year, and how the whole distribution moved. Ranks compare places within a year; growth is computed within one era, in every dataset.',
+            'Todos los municipios clasificados para un conjunto de datos, medida y año, y cómo se movió toda la distribución. Los puestos comparan lugares dentro de un año; el crecimiento se calcula dentro de una era, en todos los conjuntos.')}>
+        <DatasetSwitch ds={ds} set={changeDs} lang={lang} />
+        <MeasureSelect meta={meta} ds={ds} v={v} set={(x) => setV(x === meta.datasets[ds].measure ? '' : x)} lang={lang} />
         <YearSelect years={YEARS} y={year} set={setYear} lang={lang} />
         <DeptSelect meta={meta} d={dept} set={setDept} lang={lang} />
       </PageHead>
-      <div class="mb-4 flex flex-wrap items-end gap-x-4 gap-y-1.5"><EditionTabs ed={editionOf(ds)} set={setEd} lang={lang} /><EditionNote ed={editionOf(ds)} lang={lang} /></div>
+      <div class="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1.5"><a href={link('data', lang, ds)} class="chip !text-[12px] font-mono hover:!text-ink">{ds}</a><DatasetNote ds={ds} lang={lang} /></div>
       {!data ? <Loading lang={lang} /> : (
         <div class="grid gap-4">
           <Card title={t('343 lives', '343 vidas')} sub={`${m?.[lang].name} · ${t('every municipality, 1992–2024', 'todos los municipios, 1992–2024')}`}>
@@ -121,7 +119,7 @@ export default function RankingsView({ lang }: { lang: Lang }) {
               {dept ? t(`Highlighted: ${dn[dept]}.`, `Resaltado: ${dn[dept]}.`) : t('Pick a department to highlight its municipalities.', 'Elija un departamento para resaltar sus municipios.')}</p>
             <PlotBox label={t('All municipal trajectories', 'Todas las trayectorias municipales')} height={420} deps={[ds, v, dept, sel, lang, data]}
               build={(w) => data.core.data[v] ? lives({ ds, lang, cube: data.core.data[v], ids: meta.units.map((u) => u.i), names: meta.units.map((u) => u.n), hi, nat: A!.nat[v] ?? [],
-                bands: data.bands[v], log: m?.scale === 'log', width: w, color: SERIES[ds], eraLabels, unit, sel }) : null} />
+                bands: data.bands[v], log: m?.scale === 'log', width: w, color, eraLabels, unit, sel }) : null} />
           </Card>
 
           <div class="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start">
@@ -148,12 +146,12 @@ export default function RankingsView({ lang }: { lang: Lang }) {
                     </tr>))}</tbody>
                 </table>
               </div>
-              <p class="mt-2 text-[12px] text-ink-3">{t(isRH(ds) ? 'Click a row to trace it in the charts. Growth runs from the first full year of the series to the selected year.' : 'Click a row to trace it in the charts. Growth is the change within the era of the selected year, from its first full year.', isRH(ds) ? 'Haga clic en una fila para verla en los gráficos. El crecimiento va del primer año completo de la serie al año elegido.' : 'Haga clic en una fila para verla en los gráficos. El crecimiento es el cambio dentro de la era del año elegido, desde su primer año completo.')}</p>
+              <p class="mt-2 text-[12px] text-ink-3">{t('Click a row to trace it in the charts. Growth is the change within the era of the selected year, from its first full year; a unit dark at the start has none.', 'Haga clic en una fila para verla en los gráficos. El crecimiento es el cambio dentro de la era del año elegido, desde su primer año completo; una unidad oscura al inicio no lo tiene.')}</p>
             </Card>
             <Card title={t('By department', 'Por departamento')} sub={`${year} · ${t('one dot per municipality, tick = median', 'un punto por municipio, marca = mediana')}`}>
               <PlotBox label={t('Municipalities by department', 'Municipios por departamento')} height={330} deps={[ds, v, year, sel, lang, data]}
                 build={(w) => data.core.data[v] ? deptStrip({ rows: meta.units.map((u, i) => ({ id: String(i), name: u.n, dept: dn[u.d], v: data.core.data[v][i][j] })),
-                  depts, color: SERIES[ds], log: m?.scale === 'log', width: w, lang, unit, selected: sel === null ? null : String(sel), onPick: (id) => setSel(+id) }) : null} />
+                  depts, color, log: m?.scale === 'log', width: w, lang, unit, selected: sel === null ? null : String(sel), onPick: (id) => setSel(+id) }) : null} />
             </Card>
           </div>
 
@@ -161,18 +159,19 @@ export default function RankingsView({ lang }: { lang: Lang }) {
             <div class="mt-3 overflow-x-auto">
               <table class="w-full text-[13.5px] min-w-[620px]">
                 <thead><tr><Th>{t('Department', 'Departamento')}</Th><Th right>{t('Units', 'Unidades')}</Th><Th right>{m?.[lang].short ?? v}</Th><Th right>{w0}→{w1}</Th>
-                  {extra.map((x) => <Th right>{meta.measures.find((mm) => mm.id === x)?.[lang].short ?? x}</Th>)}</tr></thead>
+                  {extra.map((x) => <Th right>{meta.measures.find((mm) => mm.id === x)?.[lang].short ?? x}</Th>)}{isRH(ds) && v === meta.datasets[ds].measure && <Th right>{t('Envelope', 'Envolvente')}</Th>}</tr></thead>
                 <tbody>{deptRows.map((r) => (
                   <tr class={`border-t border-white/[.05] ${r.name === 'Bolivia' ? 'font-semibold' : ''}`}>
                     <td class="py-1.5 px-2">{r.name}</td><td class="py-1.5 px-2 text-right num text-ink-3">{r.n}</td>
                     <td class="py-1.5 px-2 text-right num">{fv(r.s[v]?.[j] ?? null)}</td>
                     <td class="py-1.5 px-2 text-right num text-ink-2">{signedPct(growthExact(r.s[v]?.[w0 - 1992], r.s[v]?.[w1 - 1992]), lang)}</td>
-                    {extra.map((x) => <td class="py-1.5 px-2 text-right num text-ink-2">{fmt(r.s[x]?.[j] ?? null, lang)}</td>)}
+                    {extra.map((x) => <td class="py-1.5 px-2 text-right num text-ink-2">{x === 'share_lit' ? (r.a[x]?.[j] === null || r.a[x]?.[j] === undefined ? '—' : `${fmt(r.a[x][j]! * 100, lang)}%`) : fmt(r.a[x]?.[j] ?? null, lang)}</td>)}
+                    {isRH(ds) && v === meta.datasets[ds].measure && <td class="py-1.5 px-2 text-right num text-ink-3">{r.s.lo?.[j] !== null && r.s.lo?.[j] !== undefined && r.s.lo[j] !== r.s[v]?.[j] ? `${fmt(r.s.lo[j], lang)} – ${fmt(r.s.hi?.[j] ?? null, lang)}` : ''}</td>}
                   </tr>))}</tbody>
               </table>
             </div>
-            <p class="mt-2 text-[12px] text-ink-3">{t('Totals are sums; brightness where people live is weighted by 2024 population; shares are re-computed from pixel counts. The formulas are on the methods page.',
-              'Los totales son sumas; el brillo donde vive la gente se pondera por la población de 2024; las proporciones se recalculan con los conteos de píxeles. Las fórmulas están en la página de métodos.')}</p>
+            <p class="mt-2 text-[12px] text-ink-3">{t('Plain means are weighted by land pixels and PW means by the 2024 population (WorldPop); total light is a sum and the lit share is re-computed from pixel counts, on the series’ original scale. A reharmonized envelope puts every unit at the end of its 95 % interval: it is wider than a 95 % interval of the aggregate. The formulas are on the methods page.',
+              'Las medias simples se ponderan por los píxeles de tierra y las ponderadas por la población de 2024 (WorldPop); la luz total es una suma y la proporción iluminada se recalcula con los conteos de píxeles, en la escala original de la serie. Una envolvente rearmonizada pone cada unidad en el extremo de su intervalo del 95 %: es más ancha que un intervalo del 95 % del agregado. Las fórmulas están en la página de métodos.')}</p>
           </Card>
         </div>
       )}

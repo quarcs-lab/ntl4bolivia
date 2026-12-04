@@ -1,0 +1,93 @@
+{% import '_macros.j2' as m %}
+# Exercises: {{ d.title }} (NTL4Bolivia {{ VERSION }})
+
+{{ m.nav(d, 'EXERCISES') }}
+
+Short exercises on this dataset, in Python (pandas); each gives the answer the shipped files produce, so you can check
+your work. Start from the dataset's folder:
+
+```python
+import numpy as np, pandas as pd
+P = pd.read_csv('data/panel.csv', dtype={'geo_id': str, 'ine_mun_id': str})
+U = pd.read_csv('../_shared/units.csv', dtype={'geo_id': str})
+W = P.pivot(index='geo_id', columns='year', values='{{ d.measure }}')
+fifth = U.set_index('geo_id').fifth.reindex(W.index)
+```
+
+## E1. How much of the panel is dark?
+
+Count the unit-years and the share whose `{{ d.measure }}` is 0. Then count the units that are above 0 in every year.
+
+*Answer:* {{ f('rows', 'int') }} unit-years; {{ f('zero_share', 'pct1') }} are 0; {{ f('always_lit') }} units are above 0 in every year.
+Now compare the share of zeros in the two eras: {{ f('zero_share:1', 'pct1') }} in era 1, {{ f('zero_share:2', 'pct1') }} in era 2. What does the
+difference tell you about growth rates computed in logs across the seam?
+
+## E2. The brightest unit
+
+Which unit has the largest `{{ d.measure }}` in 2024, and what is the median over all units?
+
+*Answer:* {{ f('max_unit:2024') }}, {{ f('max:2024', '.2f') }} {{ s.unit }}; median {{ f('median:2024', '.3f') }}.
+
+## E3. Growth within an era
+
+Compute ln `{{ d.measure }}`(2024) − ln `{{ d.measure }}`({{ b2 }}) for the units above 0 in both years. How many units, and the
+median?
+
+```python
+ok = (W[{{ b2 }}] > 0) & (W[2024] > 0)
+g = np.log(W.loc[ok, 2024]) - np.log(W.loc[ok, {{ b2 }}])
+```
+
+*Answer:* {{ f('dlog_n:' ~ b2 ~ ':2024') }} units, median {{ f('dlog_median:' ~ b2 ~ ':2024', 'signed3') }}.{% if b2 != s.era2[0] %} Why {{ b2 }} and not {{ s.era2[0] }}? ({{ s.era2[0] }} is a nine-month year.){% endif +%}
+
+## E4. The seam, by fifth
+
+Compute the median change of ln `{{ d.measure }}` from {{ s.seam[0] }} to {{ s.seam[1] }} within each fifth of brightness.
+
+```python
+d = np.log(W[{{ s.seam[1] }}].where(W[{{ s.seam[1] }}] > 0)) - np.log(W[{{ s.seam[0] }}].where(W[{{ s.seam[0] }}] > 0))
+d.groupby(fifth).median()
+```
+
+*Answer:* fifths 1 to 5: {% for q_ in range(1, 6) %}{{ f('dlog_median:' ~ s.seam[0] ~ ':' ~ s.seam[1] ~ ':' ~ q_, 'signed2') }}{{ ', ' if not loop.last }}{% endfor %}{% set empty = [] %}{% for q_ in range(1, 6) %}{% if raw('dlog_n:' ~ s.seam[0] ~ ':' ~ s.seam[1] ~ ':' ~ q_) == 0 %}{% set _ = empty.append(q_) %}{% endif %}{% endfor %}{% if empty %} (– : no unit of fifth {{ empty | join(', ') }} is above 0 in both years){% endif %}.
+{% if rh %}Do the same with the original dataset [`{{ twin.id }}`](../{{ twin.id }}/EXERCISES.md#e4-the-seam-by-fifth) and compare: the link should remove the pattern by fifth.{% else %}A change of one year should be close to 0 in every fifth; is it? Repeat with the reharmonized [`{{ twin.id }}`](../{{ twin.id }}/EXERCISES.md#e4-the-seam-by-fifth).{% endif +%}
+
+## E5. The January 2017 step
+
+Compare the median change from 2016 to 2017 with that from 2015 to 2016, in the darkest and the brightest fifth.
+
+*Answer:* 2016→2017: {{ f('dlog_median:2016:2017:1', 'signed3') }} (fifth 1), {{ f('dlog_median:2016:2017:5', 'signed3') }} (fifth 5); 2015→2016: {{ f('dlog_median:2015:2016:1', 'signed3') }}, {{ f('dlog_median:2015:2016:5', 'signed3') }}.
+{% if rh %}This dataset corrects the step; is anything left?{% else %}What would a regression with year effects but no unit-specific 2017 term do with this?{% endif +%}
+
+{% if rh %}
+## E6. The link and its interval
+
+How many units are identified (`link_identified` = 1) in each fifth, and what is the median factor exp(1.96 ×
+`link_sd`) that the era-1 interval spans on each side?
+
+*Answer:* identified {% for q_ in range(1, 6) %}{{ f('identified:' ~ q_) }}{{ ', ' if not loop.last }}{% endfor %}; median factor {% for q_ in range(1, 6) %}{{ f('interval_factor_median:' ~ q_, '.2f') }}{{ ', ' if not loop.last }}{% endfor %}.
+For a unit in the darkest fifth, what does the interval of its 2005 value say about its growth 2005–2020?
+{% elif pw %}
+## E6. The fixed weight
+
+Compare `ntl_pw` with `ntl_pw_tv` (the same year's WorldPop) in 2020: the median absolute difference of their logs.
+
+*Answer:* {{ f('tv_mad:2020', '.3f') }}. Where would you expect the two to differ most?
+{% else %}
+## E6. The moving mask
+
+How many unit-years have `flag_mask_change` = 1, in how many units?
+
+*Answer:* {{ f('mask_flag_unit_years') }} unit-years in {{ f('mask_flag_units') }} units. Look at one of them: does `ntl_mean` jump in the flagged years?
+{% endif %}
+
+## E7. Light and electricity
+
+Correlate ln `{{ d.measure }}` in 2012 with the census share of households with electricity in 2012
+(`../_shared/bolivia343_census_benchmarks.csv`), by ranks, within departments. The evaluation's value is
+{{ ev('C5/rho/elec_rate 2012/rho', '.3f') }} (C5). Why within departments?
+
+## E8. A map
+
+Merge 2024 with the boundaries (`../_shared/boundaries/bolivia343.geojson`, key `geo_id`) and map ln `{{ d.measure }}`. Which
+units are dark, and where are they?

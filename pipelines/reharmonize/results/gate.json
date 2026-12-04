@@ -1,0 +1,130 @@
+{
+ "meta": {
+  "step": "gate",
+  "written_utc": "2026-12-04T10:36:04Z",
+  "python": "3.14.4",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scipy": "1.18.1",
+  "scikit_learn": "1.9.1",
+  "rasterio": "1.5.2"
+ },
+ "results": {
+  "viirs-like": {
+   "c0": 0.08524880930781359,
+   "c0_legacy": 0.08524880930781359,
+   "c0_diff": 0.0,
+   "F": 0.18,
+   "F_legacy": 0.18,
+   "links": {
+    "ln_L_hat": {
+     "max_diff": 4.627120769157723e-10,
+     "missing_equal": true,
+     "passed": true
+    },
+    "sigma2": {
+     "max_diff": 2.7904067945172528e-11,
+     "missing_equal": true,
+     "passed": true
+    },
+    "ln_L": {
+     "max_diff": 4.3088719476964324e-10,
+     "missing_equal": true,
+     "passed": true
+    },
+    "sd": {
+     "max_diff": 4.516409468635629e-11,
+     "missing_equal": true,
+     "passed": true
+    },
+    "weight": {
+     "max_diff": 4.405320552791636e-11,
+     "missing_equal": true,
+     "passed": true
+    },
+    "pw_ln_L_hat": {
+     "max_diff": 4.3776773477638234e-10,
+     "missing_equal": true,
+     "passed": true
+    },
+    "pw_sigma2": {
+     "max_diff": 3.2668923122258775e-11,
+     "missing_equal": true,
+     "passed": true
+    },
+    "pw_ln_L": {
+     "max_diff": 4.6388576467108243e-10,
+     "missing_equal": true,
+     "passed": true
+    },
+    "pw_sd": {
+     "max_diff": 4.190110503347939e-10,
+     "missing_equal": true,
+     "passed": true
+    },
+    "pw_weight": {
+     "max_diff": 4.8441473055049755e-11,
+     "missing_equal": true,
+     "passed": true
+    }
+   },
+   "passed": true
+  },
+  "dmsp-like": {
+   "links": {
+    "S_ln_L_hat": {
+     "max_diff": 4.1388047873448634e-10,
+     "missing_equal": true,
+     "passed": true
+    },
+    "S_sigma2": {
+     "max_diff": 4.551031773658565e-11,
+     "missing_equal": true,
+     "passed": true
+    },
+    "S_ln_L": {
+     "max_diff": 3.8122905224933946e-10,
+     "missing_equal": true,
+     "passed": true
+    },
+    "S_sd": {
+     "max_diff": 4.600557684727327e-10,
+     "missing_equal": true,
+     "passed": true
+    },
+    "S_weight": {
+     "max_diff": 3.075850685263504e-11,
+     "missing_equal": true,
+     "passed": true
+    },
+    "PW_ln_L_hat": {
+     "max_diff": 4.741824793807363e-10,
+     "missing_equal": true,
+     "passed": true
+    },
+    "PW_sigma2": {
+     "max_diff": 2.9926894296039563e-11,
+     "missing_equal": true,
+     "passed": true
+    },
+    "PW_ln_L": {
+     "max_diff": 3.2236384784451585e-10,
+     "missing_equal": true,
+     "passed": true
+    },
+    "PW_sd": {
+     "max_diff": 2.2871338140640796e-10,
+     "missing_equal": true,
+     "passed": true
+    },
+    "PW_weight": {
+     "max_diff": 1.8754331421177994e-11,
+     "missing_equal": true,
+     "passed": true
+    }
+   },
+   "passed": true
+  },
+  "passed": true
+ }
+}

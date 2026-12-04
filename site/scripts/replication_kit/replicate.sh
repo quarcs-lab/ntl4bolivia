@@ -1,26 +1,29 @@
 #!/usr/bin/env bash
-# Rebuild both reharmonized NTL4Bolivia panels from the original data, then compare them with the
-# published outputs. About 13 minutes; peak memory about 7 GB. See README.md.
+# Rebuild the eight NTL4Bolivia 1.0 datasets and the evaluation from the cached Earth Engine results, then compare
+# every output with the published one. Ends with REPRODUCED or NOT REPRODUCED. See README.md.
 set -euo pipefail
 cd "$(dirname "$0")"
-V=ntl-reharmonized-bolivia-adm3-viirs-like
-D=ntl-reharmonized-bolivia-adm3-dmsp-like
-
+unset VIRTUAL_ENV
 command -v uv >/dev/null || { echo "uv is needed: https://docs.astral.sh/uv/getting-started/installation/"; exit 1; }
+[ -d rasters ] && [ -d datasets/_shared/ee_exports ] || { echo "the inputs are missing: unzip the -inputs.zip file here too"; exit 1; }
 
 # 1. keep the published outputs aside, once (a second run must not take rebuilt files for published ones)
 if [ ! -d published ]; then
   echo "== keeping a copy of the published outputs in published/"
   mkdir -p published
-  cp -R "$V/outputs" "published/$V"
-  cp -R "$D/outputs" "published/$D"
+  cp -R datasets published/datasets
+  cp -R evaluation published/evaluation
+  cp FINDINGS.md published/FINDINGS.md
 fi
 
-# 2-3. the VIIRS-like package first: the DMSP-like package reads its 2017 offset and corrected images
+# 2. the pipeline downstream of Earth Engine (the reharmonization takes most of the time)
+touch .run_started
 start=$(date +%s)
-(cd "$V" && ./run_all.sh)
-(cd "$D" && ./run_all.sh)
-echo "== both packages rebuilt in $(( ($(date +%s) - start) / 60 )) min"
+(cd pipelines && bash run_all.sh --downstream)
+echo "== rebuilt in $(( ($(date +%s) - start) / 60 )) min"
 
-# 4. the comparison, in the VIIRS-like package's locked environment (numpy and rasterio are there)
-uv run --project "$V" --frozen python -I compare_outputs.py published .
+# 3. the renderers write only files that change: render every document and dictionary again and check them
+(cd pipelines && uv run --frozen python docs/variables.py --check && uv run --frozen python docs/render.py --check)
+
+# 4. the comparison, in the pipeline's locked environment
+uv run --project pipelines --frozen python -I compare_outputs.py published . .run_started

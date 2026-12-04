@@ -1,36 +1,67 @@
 ---
-// Page shell shared by every route (EN at /, ES at /es/).
+// Page shell shared by every route (EN at /, ES at /es/). The head carries what machines read: canonical and
+// hreflang links, Open Graph, JSON-LD (passed by the page), and on English pages a Markdown copy of the page
+// (<page>/index.md, advertised with rel="alternate" type="text/markdown"; see src/pages/[...md].md.ts).
 import '../styles/global.css';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import { swapLang, type Route } from '../lib/links';
 import type { Lang } from '../lib/format';
-interface Props { lang: Lang; title: string; description?: string; active?: Route; wide?: boolean; noFooter?: boolean }
-const { lang, title, description, active, wide, noFooter } = Astro.props;
+import { meta } from '../server/load';
+interface Props { lang: Lang; title: string; description?: string; active?: Route; wide?: boolean; noFooter?: boolean;
+  /** a notice or error page: not indexed, no Markdown copy */
+  noindex?: boolean;
+  /** a page that exists in English only (the AI page): no Spanish alternate */
+  enOnly?: boolean;
+  /** an English page without a Markdown copy */
+  noMarkdown?: boolean;
+  jsonld?: object | object[] }
+const { lang, title, description, active, wide, noFooter, noindex, enOnly, noMarkdown, jsonld } = Astro.props;
 const other: Lang = lang === 'en' ? 'es' : 'en';
-const langHref = swapLang(Astro.url.pathname, other);
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const site = (Astro.site?.href ?? 'https://quarcs-lab.github.io/').replace(/\/$/, '');
+const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const canonical = site + path;
+const langHref = enOnly ? `${base}es/` : swapLang(path, other);
+const enPath = lang === 'en' ? path : swapLang(path, 'en'), esPath = lang === 'es' ? path : swapLang(path, 'es');
 const desc = description ?? (lang === 'es'
-  ? 'Luces nocturnas ponderadas por población para los 343 municipios de Bolivia, 1992–2024: mapas, perfiles, documentación y descargas.'
-  : 'Population-weighted nighttime lights for Bolivia’s 343 municipalities, 1992–2024: maps, profiles, documentation and downloads.');
+  ? 'Luces nocturnas de los 343 municipios de Bolivia, 1992–2024, en ocho conjuntos de datos evaluados con criterios comunes: mapas, fichas, documentación, descargas y una capa para herramientas de IA.'
+  : 'Night lights for Bolivia’s 343 municipalities, 1992–2024, in eight datasets evaluated on common criteria: maps, profiles, documentation, downloads and a layer for AI tools.');
+const fullTitle = title === 'NTL4Bolivia' ? title : `${title} · NTL4Bolivia`;
+const version = meta().version;
+const ld = jsonld ? (Array.isArray(jsonld) ? jsonld : [jsonld]) : [];
 ---
 <!doctype html>
 <html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title === 'NTL4Bolivia' ? title : `${title} · NTL4Bolivia`}</title>
+    <title>{fullTitle}</title>
     <meta name="description" content={desc} />
     <meta name="theme-color" content="#071417" />
-    <link rel="alternate" hreflang={other} href={langHref} />
-    <link rel="icon" href={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}favicon.svg`} type="image/svg+xml" />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {!noindex && <link rel="alternate" hreflang="en" href={site + enPath} />}
+    {!noindex && !enOnly && <link rel="alternate" hreflang="es" href={site + esPath} />}
+    {!noindex && <link rel="alternate" hreflang="x-default" href={site + enPath} />}
+    {!noindex && lang === 'en' && !noMarkdown && <link rel="alternate" type="text/markdown" href={`${path}index.md`} title="This page as Markdown" />}
+    <link rel="help" href={`${base}llms.txt`} type="text/plain" title="NTL4Bolivia for AI tools (llms.txt)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="NTL4Bolivia" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === 'es' ? 'es_BO' : 'en_US'} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    {ld.map((x) => <script type="application/ld+json" set:html={JSON.stringify(x)} />)}
     <slot name="head" />
   </head>
   <body class="min-h-screen sky">
-    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-3 focus:bg-surface-2">Skip to content</a>
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-3 focus:bg-surface-2">{lang === 'es' ? 'Ir al contenido' : 'Skip to content'}</a>
     <Header client:load lang={lang} active={active} langHref={langHref} />
-    <main id="main" class={wide ? 'mx-auto max-w-[1400px] px-4' : 'mx-auto max-w-[1200px] px-4'} data-pagefind-body>
+    <main id="main" class={wide ? 'mx-auto max-w-[1440px] px-4' : 'mx-auto max-w-[1200px] px-4'} data-pagefind-body={noindex ? undefined : ''}>
       <slot />
     </main>
-    {!noFooter && <Footer lang={lang} />}
+    {!noFooter && <Footer lang={lang} version={version} />}
   </body>
 </html>

@@ -23,10 +23,12 @@ ROOT = Path(os.environ.get('AUDIT_ROOT', HERE.parents[1])).resolve()
 OUT = Path(os.environ.get('AUDIT_OUT', HERE / 'results')).resolve()
 OUT.mkdir(parents=True, exist_ok=True)
 
-VL = ROOT / 'ntl-reharmonized-bolivia-adm3-viirs-like'      # reharmonized VIIRS-like
-DL = ROOT / 'ntl-reharmonized-bolivia-adm3-dmsp-like'       # reharmonized DMSP-like
-OVL = ROOT / 'ntl-popweighted-bolivia-adm3-viirs-like' / 'viirs-like-via-bolivia343-boundaries'
-ODL = ROOT / 'ntl-popweighted-bolivia-adm3-dmsp-like' / 'dmsp-like-via-bolivia343-boundaries'
+# The audited packages sat at the repository root until NTL4Bolivia 2.0 moved them, unchanged, to legacy/.
+PKG = ROOT / 'legacy' if (ROOT / 'legacy' / 'ntl-reharmonized-bolivia-adm3-viirs-like').is_dir() else ROOT
+VL = PKG / 'ntl-reharmonized-bolivia-adm3-viirs-like'       # reharmonized VIIRS-like
+DL = PKG / 'ntl-reharmonized-bolivia-adm3-dmsp-like'        # reharmonized DMSP-like
+OVL = PKG / 'ntl-popweighted-bolivia-adm3-viirs-like' / 'viirs-like-via-bolivia343-boundaries'
+ODL = PKG / 'ntl-popweighted-bolivia-adm3-dmsp-like' / 'dmsp-like-via-bolivia343-boundaries'
 RASTERS = ROOT / 'rasters'
 SEED = 20261202
 

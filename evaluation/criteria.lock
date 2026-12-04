@@ -1,0 +1,4 @@
+# SHA-256 of the frozen evaluation criteria (owner, checkpoint 3, 2026-12-04). evaluation/run.py
+# refuses to run if a file differs.
+6dea4b1c9292d295d228b32ebca6bbc04aa61bb4a42926f09e2714ed2e432736  evaluation/CRITERIA.md
+9e2277168de425e616393a22808b942864b8757f5988449572452f80298302a4  evaluation/criteria.yaml

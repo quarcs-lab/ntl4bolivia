@@ -1,0 +1,379 @@
+# The main findings of NTL4Bolivia, rendered by render.py into FINDINGS.md (repository root) and
+# pipelines/docs/results/findings.json. Each statement and caveat is a Jinja template: every number in it comes
+# from facts.py through
+#   f(dataset, key, spec)     a computed fact of one dataset (key grammar: facts.py)
+#   ev(dataset, path, spec)   a value of evaluation/results/<dataset>.json
+#   q(file, path, spec)       a value of any results file
+# and is logged as a claim of the finding, which verify_claims.py re-derives independently.
+# Aliases: VO VP VRM VRP (viirs-like original/reharmonized, mean/pw), DO DP DRM DRP (dmsp-like).
+# Sources are repository paths (links in FINDINGS.md; the website maps them to its pages).
+
+topics:
+  - id: evaluation
+    title: Which dataset for which purpose
+    lead: >-
+      All eight datasets were scored on ten criteria written and frozen before the evaluation was run. The
+      recommendation follows from fixed decision rules, one purpose at a time.
+  - id: light
+    title: What the light shows
+    lead: >-
+      Levels in 2024 and growth within each satellite era, from the recommended datasets. Change is reported within an
+      era only; the last finding of this section says why there is no 1992–2024 figure.
+  - id: problems
+    title: Problems found in the data
+    lead: >-
+      What the checks and the evaluation found in the source series and in the datasets, and what to do about it.
+  - id: methods
+    title: Methods in brief
+    lead: >-
+      How the eight datasets differ, and how they were built and evaluated.
+
+findings:
+  # ------------------------------------------------------------------------------------------------ evaluation
+  - id: E1
+    topic: evaluation
+    title: For levels, all eight track the census about equally; the default is viirs-like-original-mean
+    statement: >-
+      In a cross-section, all eight datasets rank the municipalities of a department in broadly the same order as the
+      census and the SDSN atlas. For `viirs-like-original-mean` the mean within-department rank correlation with the benchmarks
+      (electrification, an asset index, population density and the SDSN index IDS, in 2001, 2012 and 2024) is
+      {{ ev(VO, 'C5/mean_rho', '.2f') }} (95 % CI {{ ev(VO, 'C5/mean_ci/0', '.2f') }} to {{ ev(VO, 'C5/mean_ci/1', '.2f') }}); for
+      `dmsp-like-original-mean` it is {{ ev(DO, 'C5/mean_rho', '.2f') }}. None of the eight is significantly better than the
+      others on this criterion (Holm-adjusted bootstrap intervals), so the frozen tie-breaker decides: the share of unit-years at
+      zero or missing, {{ ev(VO, 'C7/overall', 'pct1') }} in `viirs-like-original-mean` against {{ ev(DO, 'C7/overall', 'pct1') }}
+      in `dmsp-like-original-mean`. `viirs-like-original-mean` is therefore the recommended dataset for levels among all
+      eight, and the website's default.
+    datasets: [viirs-like-original-mean, dmsp-like-original-mean]
+    sources: [evaluation/RECOMMENDATION.md, evaluation/scorecard.md, evaluation/CRITERIA.md]
+    caveats:
+      - >-
+        The correlations are within departments and rank-based: they say that brighter units tend to be the more
+        electrified and better-off ones, not that light measures income.
+
+  - id: E2
+    topic: evaluation
+    title: For growth within an era, the original plain means; but light growth tracks the census only weakly
+    statement: >-
+      Within each series the four datasets are tied on growth within an era, and the tie-breakers pick
+      `viirs-like-original-mean` and `dmsp-like-original-mean`. The evidence behind growth is much weaker than behind
+      levels: the within-department correlation of a unit's change in light with its census change (C4) is
+      {{ ev(VO, 'C4/mean_rho', '.2f') }} for `viirs-like-original-mean` (95 % CI {{ ev(VO, 'C4/mean_ci/0', '.2f') }} to
+      {{ ev(VO, 'C4/mean_ci/1', '.2f') }}) and {{ ev(DO, 'C4/mean_rho', '.2f') }} for `dmsp-like-original-mean`
+      ({{ ev(DO, 'C4/mean_ci/0', '.2f') }} to {{ ev(DO, 'C4/mean_ci/1', '.2f') }}).
+    datasets: [viirs-like-original-mean, dmsp-like-original-mean]
+    sources: [evaluation/RECOMMENDATION.md, evaluation/scorecard.md]
+    caveats:
+      - >-
+        The census windows inside an era are 1992–2001 (both series) and 2001–2012 (DMSP-like only); for VIIRS-like the
+        test covers the reconstructed era only.
+      - >-
+        A weak correlation with census change does not make light growth wrong: the census measures other things
+        (electrification, population, assets) over long intervals.
+
+  - id: E3
+    topic: evaluation
+    title: For growth across the seam, no dataset is recommended in version 1.0
+    statement: >-
+      A dataset qualifies for change across the seam only if it passes the continuity test in every fifth of
+      brightness (C1) and that test has the power to detect a seam of 0.5 log points (C2 power at least 0.80). In
+      VIIRS-like, `viirs-like-original-mean` and `viirs-like-original-pw` fail C1; `viirs-like-reharmonized-pw` fails C1 in the darkest
+      fifth; `viirs-like-reharmonized-mean` passes C1, but the test's power is {{ ev(VRM, 'C2/power/0.5', '.2f') }}. In DMSP-like all four
+      pass C1, but with {{ ev(DO, 'C1/ordinary_windows') }} ordinary windows and few lit units in the dark fifths the power is
+      {{ ev(DO, 'C2/power/0.5', '.2f') }}: the test cannot tell a seam from noise, so a pass means little.
+    datasets: [viirs-like-original-mean, viirs-like-original-pw, viirs-like-reharmonized-mean, viirs-like-reharmonized-pw,
+               dmsp-like-original-mean, dmsp-like-reharmonized-mean]
+    sources: [evaluation/RECOMMENDATION.md, evaluation/results/recommendation.json, evaluation/CRITERIA.md]
+    caveats:
+      - >-
+        If a change across the seam is needed anyway, use a reharmonized dataset and report its 95 % interval, and say
+        that the common evaluation does not validate that use.
+
+  - id: E4
+    topic: evaluation
+    title: The reharmonization link passes its own tests
+    statement: >-
+      The four reharmonized datasets were also tested on placebo seams: years inside one era where the truth is known,
+      treated as if they were a seam. There the link's median absolute error is
+      {{ ev(VRM, 'C8/median_abs_error', '.2f') }} log points in `viirs-like-reharmonized-mean`, against
+      {{ ev(VRM, 'C8/median_abs_error_persistence', '.2f') }} for carrying the base year's level forward (C8). The emulation-error
+      part of its 95 % intervals, re-estimated leaving each task out, covers {{ ev(VRM, 'C9/overall', 'pct0') }} of the placebo
+      truths ({{ ev(DRM, 'C9/overall', 'pct0') }} in `dmsp-like-reharmonized-mean`), and at least 90 % in every fifth (C9). All four
+      reharmonized datasets beat persistence and meet the coverage threshold.
+    datasets: [viirs-like-reharmonized-mean, dmsp-like-reharmonized-mean]
+    sources: [evaluation/scorecard.md, evaluation/CRITERIA.md]
+    caveats:
+      - >-
+        Placebo seams are inside one era, where nothing changes satellite; they show how well the method predicts
+        across a gap, not that it removes the real seam (that is C1).
+
+  # ------------------------------------------------------------------------------------------------ light
+  - id: L1
+    topic: light
+    title: Light is concentrated in a few cities
+    statement: >-
+      In 2024 the brightest unit by mean radiance over its land is {{ f(VO, 'rank_unit:2024:1') }},
+      {{ f(VO, 'rank_value:2024:1', '.1f') }} nW/cm²/sr, followed by {{ f(VO, 'rank_unit:2024:2') }},
+      {{ f(VO, 'rank_unit:2024:3') }}, {{ f(VO, 'rank_unit:2024:4') }} and {{ f(VO, 'rank_unit:2024:5') }}. The median unit's mean is
+      {{ f(VO, 'median:2024', '.3f') }}. The ten units with the most light (mean times land area) hold
+      {{ f(VO, 'top_share:2024:10', 'pct0') }} of the country's light. DMSP-like puts the same unit first,
+      {{ f(DO, 'rank_unit:2024:1') }}, and its ten brightest hold {{ f(DO, 'top_share:2024:10', 'pct0') }}.
+    datasets: [viirs-like-original-mean, dmsp-like-original-mean]
+    sources: [datasets/viirs-like-original-mean/DATA_GUIDE.md]
+    caveats:
+      - >-
+        A plain mean over land favours small urban units; a large rural unit with a bright town has a low mean.
+
+  - id: L2
+    topic: light
+    title: Departments differ widely in light per unit of land
+    statement: >-
+      Aggregated over land (each unit weighted by its land pixels), {{ f(VO, 'dept_rank:2024:1') }} is the brightest department
+      in 2024 ({{ f(VO, 'dept_value:2024:1', '.3f') }} nW/cm²/sr), then {{ f(VO, 'dept_rank:2024:2') }} and
+      {{ f(VO, 'dept_rank:2024:3') }}; {{ f(VO, 'dept_rank:2024:-1') }} is the dimmest ({{ f(VO, 'dept_value:2024:-1', '.3f') }}). Weighted by where
+      people live instead (`viirs-like-original-pw`), {{ f(VP, 'dept_rank:2024:1') }} comes first: the light around its residents is the
+      brightest.
+    datasets: [viirs-like-original-mean, viirs-like-original-pw]
+    sources: [datasets/viirs-like-original-mean/DATA_GUIDE.md, datasets/viirs-like-original-pw/DATA_GUIDE.md]
+    caveats:
+      - >-
+        Light near residents also comes from mines, industry and roads close to where people live (QUALITY, "Light
+        without residents").
+
+  - id: L3
+    topic: light
+    title: 'VIIRS-like, 2013–2024: light grew most in the dimmest units'
+    statement: >-
+      Over the VIIRS era, from 2013 to 2024, the country's light (the land-weighted mean of `viirs-like-original-mean`) rose by
+      {{ f(VO, 'national_dlog:2013:2024', 'signed2') }} log points. The median unit rose by {{ f(VO, 'dlog_median:2013:2024', 'signed2') }}
+      ({{ f(VO, 'dlog_n:2013:2024') }} units lit in both years): {{ f(VO, 'dlog_median:2013:2024:1', 'signed2') }} in the dimmest fifth and
+      {{ f(VO, 'dlog_median:2013:2024:5', 'signed2') }} in the brightest. By department, light grew most in {{ f(VO, 'dept_dlog_rank:2013:2024:1') }}
+      ({{ f(VO, 'dept_dlog_value:2013:2024:1', 'signed2') }}) and least in {{ f(VO, 'dept_dlog_rank:2013:2024:-1') }}
+      ({{ f(VO, 'dept_dlog_value:2013:2024:-1', 'signed2') }}).
+    datasets: [viirs-like-original-mean]
+    sources: [datasets/viirs-like-original-mean/DATA_GUIDE.md, datasets/viirs-like-original-mean/QUALITY.md]
+    caveats:
+      - >-
+        Part of the growth of dim units is the January 2017 step of the source (finding P3); a window that ends before
+        2017 or a dummy for 2017–2024 separates it.
+      - >-
+        2012 covers April–December only, so 2013 is the first full year of the era.
+
+  - id: L4
+    topic: light
+    title: 'DMSP-like, 2014–2024: national growth of a similar size'
+    statement: >-
+      In the DMSP-like VIIRS-derived era, from 2014 to 2024, the country's light rose by
+      {{ f(DO, 'national_dlog:2014:2024', 'signed2') }} log points and the median lit unit by
+      {{ f(DO, 'dlog_median:2014:2024', 'signed2') }} ({{ f(DO, 'dlog_n:2014:2024') }} units lit in both years). Light grew most in
+      {{ f(DO, 'dept_dlog_rank:2014:2024:1') }} and least in {{ f(DO, 'dept_dlog_rank:2014:2024:-1') }}.
+    datasets: [dmsp-like-original-mean]
+    sources: [datasets/dmsp-like-original-mean/DATA_GUIDE.md]
+    caveats:
+      - >-
+        DMSP-like leaves dim places at zero; growth rates use only units lit at both ends, so they describe the lit part
+        of the country.
+
+  - id: L5
+    topic: light
+    title: In the first era the two series disagree on how fast light grew
+    statement: >-
+      Over the same years, 1993 to 2011, the country's light rose by {{ f(VO, 'national_dlog:1993:2011', 'signed2') }} log points in
+      `viirs-like-original-mean` and by {{ f(DO, 'national_dlog:1993:2011', 'signed2') }} in `dmsp-like-original-mean`. Over its whole
+      first era, 1992–2013, DMSP-like rises by {{ f(DO, 'national_dlog:1992:2013', 'signed2') }}, and the median of its
+      {{ f(DO, 'dlog_n:1992:2013') }} units lit at both ends by {{ f(DO, 'dlog_median:1992:2013', 'signed2') }}.
+    datasets: [viirs-like-original-mean, dmsp-like-original-mean]
+    sources: [datasets/viirs-like-original-mean/QUALITY.md, datasets/dmsp-like-original-mean/QUALITY.md]
+    caveats:
+      - >-
+        VIIRS-like 1992–2011 is reconstructed by a model from DMSP and land cover (QUALITY L05); DMSP-OLS itself drifts
+        between satellites. Neither is a direct measurement on the VIIRS scale, and the evaluation cannot say which
+        growth rate is closer to the truth.
+
+  - id: L6
+    topic: light
+    title: There is no 1992–2024 growth figure, on purpose
+    statement: >-
+      Both series join two satellite eras: VIIRS-like at 2011/2013 and DMSP-like at 2013/2014. A change that spans the
+      seam mixes growth with the change of satellite, and the seam is not the same at all brightness levels (findings
+      P1 and P2). The project therefore reports growth within an era only. The reharmonized datasets estimate such a
+      change with a 95 % interval, but no dataset passes the evaluation for that use (finding E3).
+    datasets: [viirs-like-original-mean, dmsp-like-original-mean, viirs-like-reharmonized-mean, dmsp-like-reharmonized-mean]
+    sources: [evaluation/RECOMMENDATION.md, datasets/viirs-like-original-mean/QUALITY.md]
+    caveats:
+      - >-
+        A unit fixed effect does not remove a seam that depends on brightness.
+
+  - id: L7
+    topic: light
+    title: Brighter units are the more electrified ones
+    statement: >-
+      Within departments, the rank correlation of `viirs-like-original-mean` with the census electrification rate is
+      {{ ev(VO, 'C5/rho/elec_rate 2012/rho', '.2f') }} in 2012 ({{ ev(VO, 'C5/rho/elec_rate 2012/n') }} units), with the census asset index
+      {{ ev(VO, 'C5/rho/asset_index 2012/rho', '.2f') }}, and with the SDSN index of sustainable development (IDS)
+      {{ ev(VO, 'C5/rho/ids 2012/rho', '.2f') }}. In 2024 the correlation with electrification is
+      {{ ev(VO, 'C5/rho/elec_rate 2024/rho', '.2f') }}.
+    datasets: [viirs-like-original-mean]
+    sources: [evaluation/results/viirs-like-original-mean.json, datasets/_shared/README.md]
+    caveats:
+      - >-
+        These are rank correlations within departments, computed on the units with census data; they do not say how
+        much light one more electrified household adds.
+
+  # ------------------------------------------------------------------------------------------------ problems
+  - id: P1
+    topic: problems
+    title: The VIIRS-like seam lifts the darkest units
+    statement: >-
+      From 2011 to 2013, where VIIRS-like switches from reconstructed to observed light, the median log light of the
+      darkest fifth changes by {{ ev(VO, 'C1/by_fifth/1/seam_median_change', 'signed2') }} log points in `viirs-like-original-mean`.
+      Set against the ordinary two-year changes of that fifth inside one era, the seam is {{ ev(VO, 'C1/by_fifth/1/z', '.1f') }} times
+      their median absolute deviation away from their median. The brightest fifth changes by
+      {{ ev(VO, 'C1/by_fifth/5/seam_median_change', 'signed2') }}. The country's light changes by an ordinary
+      {{ f(VO, 'national_dlog:2011:2013', 'signed2') }}: the seam is invisible in national totals and large in dark municipalities.
+    datasets: [viirs-like-original-mean]
+    sources: [datasets/viirs-like-original-mean/QUALITY.md, evaluation/results/viirs-like-original-mean.json]
+    caveats:
+      - >-
+        The source series was validated globally and in ten countries, not in Bolivia; the break is specific to dim
+        places, which are a large share of Bolivia's municipalities.
+
+  - id: P2
+    topic: problems
+    title: The DMSP-like seam is uneven too, but the test has little power
+    statement: >-
+      From 2013 to 2014, where DMSP-like switches from DMSP to values derived from VIIRS, the median log light of the
+      second-dimmest fifth changes by {{ ev(DO, 'C1/by_fifth/2/seam_median_change', 'signed2') }} log points in
+      `dmsp-like-original-mean` and that of the brightest fifth by {{ ev(DO, 'C1/by_fifth/5/seam_median_change', 'signed2') }}, while the
+      country's light changes by {{ f(DO, 'national_dlog:2013:2014', 'signed3') }}. The continuity test passes, but its power to
+      detect a seam of 0.5 log points is {{ ev(DO, 'C2/power/0.5', '.2f') }}.
+    datasets: [dmsp-like-original-mean]
+    sources: [datasets/dmsp-like-original-mean/QUALITY.md, evaluation/results/dmsp-like-original-mean.json]
+    caveats:
+      - >-
+        Many dim units are zero in DMSP years (finding P4), so the fifths have few lit units and the test is weak.
+
+  - id: P3
+    topic: problems
+    title: A step in January 2017
+    statement: >-
+      The VIIRS input of both series changed in January 2017. In `viirs-like-original-mean` the median unit of the darkest fifth
+      rises by {{ f(VO, 'dlog_median:2016:2017:1', 'signed2') }} log points from 2016 to 2017, against
+      {{ f(VO, 'dlog_median:2015:2016:1', 'signed2') }} the year before and {{ f(VO, 'dlog_median:2017:2018:1', 'signed2') }} the year after;
+      the brightest fifth rises by {{ f(VO, 'dlog_median:2016:2017:5', 'signed2') }}.
+    datasets: [viirs-like-original-mean]
+    sources: [datasets/viirs-like-original-mean/QUALITY.md]
+    caveats:
+      - >-
+        The original datasets do not correct it: use a dummy for 2017–2024 or windows that do not cross 2017. The
+        reharmonized datasets correct it (a per-pixel offset in VIIRS-like, a unit factor `adj_2017` in DMSP-like).
+
+  - id: P4
+    topic: problems
+    title: DMSP-like leaves many units dark
+    statement: >-
+      {{ ev(DO, 'C7/overall', 'pct0') }} of the unit-years of `dmsp-like-original-mean` are zero or missing, against
+      {{ ev(VO, 'C7/overall', 'pct1') }} in `viirs-like-original-mean`. In 1992, {{ f(DO, 'zero_units:1992') }} of the 343 units are dark in
+      DMSP-like; in 2013, {{ f(DO, 'zero_units:2013') }}; in 2024, {{ f(DO, 'zero_units:2024') }}. In VIIRS-like {{ f(VO, 'zero_units:2024') }} units
+      are dark in 2024.
+    datasets: [dmsp-like-original-mean, viirs-like-original-mean]
+    sources: [datasets/dmsp-like-original-mean/QUALITY.md, evaluation/scorecard.md]
+    caveats:
+      - >-
+        A log drops the zeros, so a log growth rate uses a selected sample; adding a constant before the log makes the
+        result depend on the constant.
+
+  - id: P5
+    topic: problems
+    title: Two VIIRS-like years cover nine months
+    statement: >-
+      1992 and 2012 average April–December only, because the monthly series starts in April 1992 and the VIIRS months in
+      April 2012. The country's light in `viirs-like-original-mean` rises by {{ f(VO, 'national_dlog:1992:1993', 'signed2') }} log
+      points from 1992 to 1993.
+    datasets: [viirs-like-original-mean]
+    sources: [datasets/viirs-like-original-mean/QUALITY.md]
+    caveats:
+      - >-
+        Use 1993 and 2013 as endpoints, or the `partial_year` flag.
+
+  - id: P6
+    topic: problems
+    title: Water and salt flats are masked
+    statement: >-
+      The plain means average over land: permanent water of each year (JRC) and the salt flats are left out, so a
+      salar does not dilute a unit's light. Where lakes and reservoirs change, the averaged area changes:
+      {{ f(VO, 'mask_flag_units') }} units of `viirs-like-original-mean` carry `flag_mask_change` in at least one year.
+    datasets: [viirs-like-original-mean]
+    sources: [datasets/viirs-like-original-mean/QUALITY.md, datasets/viirs-like-original-mean/METHODS.md]
+    caveats:
+      - >-
+        The JRC water series ends in 2021; the 2021 mask is carried to 2022–2024.
+
+  - id: P7
+    topic: problems
+    title: A residual seam in viirs-like-reharmonized-pw
+    statement: >-
+      After reharmonization, the darkest fifth of `viirs-like-reharmonized-pw` still steps by
+      {{ ev(VRP, 'C1/by_fifth/1/seam_median_change', 'signed2') }} log points across the seam, and the dataset fails C1. In
+      `viirs-like-reharmonized-mean` the same fifth changes by {{ ev(VRM, 'C1/by_fifth/1/seam_median_change', 'signed2') }}.
+    datasets: [viirs-like-reharmonized-pw, viirs-like-reharmonized-mean]
+    sources: [datasets/viirs-like-reharmonized-pw/QUALITY.md, evaluation/results/viirs-like-reharmonized-pw.json]
+    caveats:
+      - >-
+        A known limitation of version 1.0 (QUALITY L01 of that dataset).
+
+  # ------------------------------------------------------------------------------------------------ methods
+  - id: M1
+    topic: methods
+    title: 'Eight datasets: two series, original or reharmonized, plain or population-weighted mean'
+    statement: >-
+      Each dataset gives one value per unit and year for Bolivia's 343 municipalities and indigenous territories,
+      1992–2024 ({{ f(VO, 'rows', 'int') }} unit-years). The series is VIIRS-like (Cheng et al. 2026, 15″ pixels, nW/cm²/sr)
+      or DMSP-like (Chiovelli et al. 2026, 30″ pixels, digital numbers 0–63 and above). A pixel belongs to the unit
+      that contains its centre.
+    datasets: [viirs-like-original-mean]
+    sources: [datasets/viirs-like-original-mean/METHODS.md, datasets/_shared/README.md]
+    caveats: []
+
+  - id: M2
+    topic: methods
+    title: Plain mean or population-weighted mean
+    statement: >-
+      The plain mean averages light over the unit's land, a dark pixel counting as zero: it measures how lit the
+      territory is. The population-weighted mean weights each pixel by the WorldPop 2024 population inside it, the same
+      weight in every year: it measures the light around where people live. In 2024 the country's plain mean is
+      {{ f(VO, 'national:2024', '.3f') }} nW/cm²/sr and its population-weighted mean {{ f(VP, 'national:2024', '.1f') }}: most land is dark,
+      most people live under light.
+    datasets: [viirs-like-original-mean, viirs-like-original-pw]
+    sources: [datasets/viirs-like-original-mean/METHODS.md, datasets/viirs-like-original-pw/METHODS.md]
+    caveats:
+      - >-
+        Because the weight is fixed at 2024, the population-weighted mean moves only with light, never with migration.
+
+  - id: M3
+    topic: methods
+    title: Original or reharmonized
+    statement: >-
+      An original dataset aggregates the source as it is, with its two eras. A reharmonized dataset rescales era 1, unit
+      by unit, by a link estimated where the eras meet, and gives each era-1 value a 95 % interval. The link is measured
+      from the unit's own data for {{ f(VRM, 'identified') }} of the 343 units in `viirs-like-reharmonized-mean` and
+      {{ f(DRM, 'identified') }} in `dmsp-like-reharmonized-mean`; the others get a prior predicted from similar units. The median
+      95 % interval spans a factor of {{ f(VRM, 'interval_factor_median:1', '.1f') }} either way in the darkest fifth of
+      `viirs-like-reharmonized-mean` and {{ f(VRM, 'interval_factor_median:5', '.2f') }} in the brightest.
+    datasets: [viirs-like-reharmonized-mean, dmsp-like-reharmonized-mean]
+    sources: [datasets/viirs-like-reharmonized-mean/METHODS.md, datasets/dmsp-like-reharmonized-mean/METHODS.md]
+    caveats:
+      - >-
+        For an aggregate across units, add `link_common_sd` in full: the shared part of the link error does not average
+        out.
+
+  - id: M4
+    topic: methods
+    title: Common fifths of brightness and a frozen evaluation
+    statement: >-
+      All eight datasets share one grouping of units into fifths of brightness (quintiles of `viirs-like-original-pw`, 2009–2011),
+      used for the seam tests, the link's error scales and the evaluation. The evaluation's ten criteria, decision rules
+      and random seed were written and frozen before it ran; `evaluation/run.py` refuses to run if they differ from their
+      checksums in `evaluation/criteria.lock`.
+    datasets: [viirs-like-original-pw]
+    sources: [datasets/_shared/README.md, evaluation/CRITERIA.md]
+    caveats: []

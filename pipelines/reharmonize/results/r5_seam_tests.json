@@ -1,0 +1,16 @@
+{
+ "meta": {
+  "step": "r5_seam_tests",
+  "written_utc": "2026-12-04T10:36:15Z",
+  "python": "3.14.4",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scipy": "1.18.1",
+  "scikit_learn": "1.9.1",
+  "rasterio": "1.5.2"
+ },
+ "results": {
+  "moved_to": "evaluation/CRITERIA.md",
+  "note": "Seam tests that persistence must fail, their power against an injected seam, and windows that do not cross January 2017 are criteria of the common evaluation (phase 3), applied to all eight datasets alike."
+ }
+}

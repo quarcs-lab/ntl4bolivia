@@ -1,0 +1,340 @@
+code_1992,name_1992,pop_total
+010101,"Sucre",153153
+010102,"Yotala",9486
+010103,"Poroma",13659
+010201,"Azurduy",10818
+010202,"Tarvita",12674
+010301,"Zudáñez",7150
+010302,"Presto",7874
+010303,"Mojocoya",7890
+010304,"Icla",8068
+010401,"Padilla",13086
+010402,"Tomina",7551
+010403,"Sopachuy",6121
+010404,"Villa Alcalá",3660
+010405,"El Villar",5025
+010501,"Monteagudo",25240
+010502,"Huacareta",10015
+010601,"Tarabuco",19607
+010602,"Yamparáez",11656
+010701,"Camargo",13749
+010702,"San Lucas",31808
+010703,"Incahuasi",8837
+010704,"Villa Charcas",11472
+010801,"Villa Serrano",12617
+010901,"Villa Abecia",3160
+010902,"Culpina",18793
+010903,"Las Carreras",3336
+011001,"Muyupampa",9611
+011002,"Huacaya",1986
+011003,"Macharetí",5654
+020101,"La Paz",715900
+020102,"Palca",12360
+020103,"Mecapaca",9566
+020104,"Achocalla",13105
+020105,"El Alto",405492
+020201,"Achacachi",38246
+020202,"Ancoraimes",13653
+020203,"Chua Cocani",4340
+020204,"Huarina",7982
+020205,"Santiago de Huata",6921
+020206,"Huatajata",2561
+020301,"Corocoro",10490
+020302,"Caquiaviri",10207
+020303,"Calacoto",7330
+020304,"Comanche",4196
+020305,"Charaña",2473
+020306,"Waldo Ballivián",1336
+020307,"Nazacara de Pacajes",135
+020308,"Callapa",7184
+020401,"Puerto Acosta",14832
+020402,"Mocomoco",13516
+020403,"Puerto Carabuco",13006
+020404,"Humanata",6179
+020405,"Escoma",5954
+020501,"Chuma",8605
+020502,"Ayata",5140
+020503,"Aucapata",4075
+020601,"Sorata",15630
+020602,"Guanay",10230
+020603,"Tacacoma",6881
+020604,"Quiabaya",2212
+020605,"Combaya",2569
+020606,"Tipuani",13708
+020607,"Mapiri",9471
+020608,"Teoponte",8061
+020701,"Apolo",12877
+020702,"Pelechuco",4742
+020801,"Viacha",37412
+020802,"Guaqui",5810
+020803,"Tiahuanacu",9563
+020804,"Desaguadero",4337
+020805,"San Andrés de Machaca",5384
+020806,"Jesús de Machaca",11965
+020807,"Taraco",3588
+020901,"Luribay",9144
+020902,"Sapahaqui",8318
+020903,"Yaco",6420
+020904,"Malla",2274
+020905,"Cairoma",9653
+021001,"Inquisivi",15195
+021002,"Quime",7395
+021003,"Cajuata",8681
+021004,"Colquiri",17052
+021005,"Ichoca",6685
+021006,"Villa Libertad Licoma",2337
+021101,"Chulumani",11101
+021102,"Irupana",11929
+021103,"Yanacachi",4059
+021104,"Palos Blancos",12643
+021105,"La Asunta",12198
+021201,"Pucarani",22799
+021202,"Laja",14653
+021203,"Batallas",17147
+021204,"Puerto Pérez",7586
+021301,"Sica Sica",19582
+021302,"Umala",6605
+021303,"Ayo Ayo",6407
+021304,"Calamarca",9716
+021305,"Patacamaya",15546
+021306,"Colquencha",5850
+021307,"Collana",2024
+021401,"Coroico",10157
+021402,"Coripata",10276
+021501,"Ixiamas",3618
+021502,"San Buenaventura",4608
+021601,"Charazani",8406
+021602,"Curva",1589
+021701,"Copacabana",13573
+021702,"San Pedro de Tiquina",5490
+021703,"Tito Yupanqui",1491
+021801,"San Pedro de Curahuara",5447
+021802,"Papel Pampa",5039
+021803,"Chacarilla",1199
+021901,"Santiago de Machaca",3735
+021902,"Catacora",842
+022001,"Caranavi",34310
+022002,"Alto Beni",8783
+030101,"Cochabamba",414307
+030201,"Aiquile",20795
+030202,"Pasorapa",4612
+030203,"Omereque",4951
+030301,"Independencia",28548
+030302,"Morochata",16394
+030303,"Cocapata",9655
+030401,"Tarata",8406
+030402,"Anzaldo",9717
+030403,"Arbieto",7816
+030404,"Sacabamba",3778
+030501,"Arani",13159
+030502,"Vacas",10172
+030601,"Arque",8978
+030602,"Tacopaya",9271
+030701,"Capinota",15721
+030702,"Santiváñez",6332
+030703,"Sicaya",2391
+030801,"Cliza",17509
+030802,"Toco",6380
+030803,"Tolata",3616
+030901,"Quillacollo",69027
+030902,"Sipesipe",20007
+030903,"Tiquipaya",13371
+030904,"Vinto",20573
+030905,"Colcapirhua",22219
+031001,"Sacaba",69610
+031002,"Colomi",13640
+031003,"Villa Tunari",48477
+031101,"Tapacarí",19202
+031201,"Totora",13995
+031202,"Pojo",6178
+031203,"Pocona",12799
+031204,"Chimoré",8472
+031205,"Puerto Villarroel",24720
+031206,"Entre Ríos",11650
+031301,"Mizque",20176
+031302,"Vila Vila",4170
+031303,"Alalay",3613
+031401,"Punata",27154
+031402,"Villa Rivero",5949
+031403,"San Benito",12156
+031404,"Tacachi",422
+031405,"Cuchumuela",1721
+031501,"Bolívar",7081
+031601,"Tiraque",22893
+031602,"Shinahota",8422
+040101,"Oruro",185752
+040102,"Caracollo",14849
+040103,"El Choro",2881
+040104,"Pari - Paria - Soracachi",10273
+040201,"Challapata",20882
+040202,"Quillacas",2265
+040301,"Corque",6184
+040302,"Choque Cota",1746
+040401,"Curahuara de Carangas",4092
+040402,"Turco",3799
+040501,"Huachacalla",983
+040502,"Escara",446
+040503,"Cruz de Machacamarca",190
+040504,"Yunguyo de Litoral",92
+040505,"Esmeralda",376
+040601,"Poopó",5886
+040602,"Pazña",8068
+040603,"Antequera",3483
+040701,"Huanuni",19674
+040702,"Machacamarca",5218
+040801,"Salinas de Garci Mendoza",5761
+040802,"Pampa Aullagas",1602
+040901,"Sabaya",2074
+040902,"Coipasa",406
+040903,"Chipaya",1087
+041001,"Toledo",5569
+041101,"Eucaliptus",5045
+041201,"Santiago de Andamarca",3005
+041202,"Belén de Andamarca",1023
+041301,"San Pedro de Totora",4040
+041401,"Huari",7712
+041501,"La Rivera",221
+041502,"Todos Santos",366
+041503,"Carangas",164
+041601,"Huayllamarca",4900
+050101,"Potosí",123381
+050102,"Tinguipaya",14569
+050103,"Yocalla",7640
+050104,"Urmiri",1521
+050201,"Uncía",19094
+050202,"Chayanta",12922
+050203,"Llallagua",39890
+050204,"Chuquihuta",5660
+050301,"Betanzos",31862
+050302,"Chaquí",9070
+050303,"Tacobamba",11727
+050401,"Colquechaca",23650
+050402,"Ravelo",18131
+050403,"Pocoata",16993
+050404,"Ocurí",14354
+050501,"San Pedro de Buena Vista",22005
+050502,"Toro Toro",9228
+050601,"Cotagaita",24494
+050602,"Vitichi",13756
+050701,"Villa de Sacaca",15285
+050702,"Caripuyo",8227
+050801,"Tupiza",40092
+050802,"Atocha",12216
+050901,"Colcha "K"",7733
+050902,"San Pedro de Quemes",587
+051001,"San Pablo de Lípez",2412
+051002,"Mojinete",637
+051003,"San Antonio de Esmoruco",1109
+051101,"Puna",25778
+051102,"Caiza "D"",9875
+051103,"Ckochas",16882
+051201,"Uyuni",19639
+051202,"Tomave",12008
+051203,"Porco",5737
+051301,"Arampampa",4228
+051302,"Acasio",5817
+051401,"Llica",3133
+051402,"Tahua",1497
+051501,"Villazón",31737
+051601,"San Agustín",1313
+060101,"Tarija",108241
+060201,"Padcaya",17341
+060202,"Bermejo",27372
+060301,"Yacuiba",47228
+060302,"Caraparí",7816
+060303,"Villamontes",19568
+060401,"Uriondo",11174
+060402,"Yunchará",5036
+060501,"Villa San Lorenzo",18568
+060502,"El Puente",11300
+060601,"Entre Ríos",17763
+070101,"Santa Cruz de la Sierra",709584
+070102,"Cotoca",21252
+070103,"Porongo",8272
+070104,"La Guardia",22250
+070105,"El Torno",23320
+070201,"Warnes",30962
+070202,"Okinawa Uno",7323
+070301,"San Ignacio de Velasco",31594
+070302,"San Miguel de Velasco",8429
+070303,"San Rafael",2906
+070401,"Buena Vista",10784
+070402,"San Carlos",12934
+070403,"Yapacaní",20353
+070404,"San Juan de Yapacaní",5413
+070501,"San José de Chiquitos",14318
+070502,"Pailón",12955
+070503,"Roboré",15246
+070601,"Portachuelo",18606
+070602,"Santa Rosa del Sara",9248
+070603,"Colpa Bélgica",1753
+070701,"Lagunillas",4250
+070702,"Charagua",18769
+070703,"Cabezas",16808
+070704,"Cuevo",3135
+070705,"Gutiérrez",9833
+070706,"Camiri",32092
+070707,"Boyuibe",3741
+070801,"Vallegrande",16621
+070802,"Trigal",1843
+070803,"Moro Moro",3863
+070804,"Postrer Valle",1846
+070805,"Pucará",2571
+070901,"Samaipata",9142
+070902,"Pampa Grande",5761
+070903,"Mairana",6340
+070904,"Quirusillas",1507
+071001,"Montero",58569
+071002,"Gral. Saavedra",11639
+071003,"Mineros",17593
+071004,"Fernández Alonso",7343
+071005,"San Pedro",9516
+071101,"Concepción",9710
+071102,"San Javier",8039
+071103,"San Ramón",2173
+071104,"San Julián",28564
+071105,"San Antonio de Lomerío",5098
+071106,"Cuatro Cañadas",7424
+071201,"San Matías",10695
+071301,"Comarapa",11846
+071302,"Saipina",4228
+071401,"Puerto Suárez",13765
+071402,"Puerto Quijarro",7932
+071403,"Carmen Rivero Tórrez",3729
+071501,"Ascensión de Guarayos",11137
+071502,"Urubichá",4731
+071503,"El Puente",5034
+080101,"Trinidad",60953
+080102,"San Javier",2175
+080201,"Riberalta",52378
+080202,"Guayaramerín",32273
+080301,"Reyes",6892
+080302,"San Borja",24251
+080303,"Santa Rosa",7212
+080304,"Rurrenabaque",9065
+080401,"Santa Ana de Yacuma",21101
+080402,"Exaltación",3967
+080501,"San Ignacio",17602
+080601,"Loreto",3679
+080602,"San Andrés",8271
+080701,"San Joaquín",4195
+080702,"San Ramón",4803
+080703,"Puerto Siles",1057
+080801,"Magdalena",7812
+080802,"Baures",5133
+080803,"Huacaraje",3355
+090101,"Cobija",11375
+090102,"Porvenir",3109
+090103,"Bolpebra",1129
+090104,"Bella Flor",2834
+090201,"Puerto Rico",3640
+090202,"San Pedro",1347
+090203,"Filadelfia",2373
+090301,"Puerto Gonzalo Moreno",2837
+090302,"San Lorenzo",3067
+090303,"Sena",2193
+090401,"Santa Rosa",1575
+090402,"Ingavi",1077
+090501,"Nueva Esperanza",472
+090502,"Villa Nueva (Loma Alta)",809
+090503,"Santos Mercado",235

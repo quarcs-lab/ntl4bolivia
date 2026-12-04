@@ -1,11 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
 import StoryView from '../components/StoryView';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { story } from '../server/load';
 import type { Lang } from '../lib/format';
 const { lang } = Astro.props as { lang: Lang };
-const n = JSON.parse(readFileSync(resolve(process.cwd(), 'public/app-data/v1/story.json'), 'utf8'));
+const n = story();
 ---
 <Base lang={lang} title={lang === 'es' ? 'Del píxel al panel' : 'From pixel to panel'} active="learn" wide>
   <StoryView client:load lang={lang} n={n} />

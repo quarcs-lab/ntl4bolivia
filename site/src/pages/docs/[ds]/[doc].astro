@@ -1,8 +1,18 @@
 ---
 import Page from '../../../views/DocPage.astro';
+import Notice from '../../../views/NoticePage.astro';
 import { getCollection } from 'astro:content';
+import { OLD_DATA, OLD_DOCS, replacements, newDoc } from '../../../lib/legacy';
+import { link } from '../../../lib/links';
+import { meta } from '../../../server/load';
 export async function getStaticPaths() {
-  return (await getCollection('techdocs')).map((entry) => ({ params: { ds: entry.data.dataset, doc: entry.data.doc }, props: { entry } }));
+  const docs = (await getCollection('techdocs')).filter((e) => e.data.dataset !== 'project').map((entry) => ({ params: { ds: entry.data.dataset, doc: entry.data.doc }, props: { entry, old: false } }));
+  return [...docs, ...OLD_DOCS.map(([ds, doc]) => ({ params: { ds, doc }, props: { entry: null, old: true } }))];
 }
+const lang = 'en'; const es = lang === 'es';
+const { ds, doc } = Astro.params;
+const links = Astro.props.old ? replacements(ds!).map((d) => [link('docs', lang, newDoc(d, doc!)), `${meta().datasets[d].title[lang]} · ${doc}`] as [string, string]).concat([[link('docs', lang), es ? 'Toda la documentación' : 'All the documentation']]) : [];
 ---
-<Page lang="en" entry={Astro.props.entry} />
+{Astro.props.old
+  ? <Notice lang={lang} title={es ? 'Documentación: esta dirección se movió' : 'Documentation: this address has moved'} links={links} pkg={OLD_DATA[ds!].pkg} />
+  : <Page lang={lang} entry={Astro.props.entry} />}

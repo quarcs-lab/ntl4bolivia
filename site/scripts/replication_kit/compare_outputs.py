@@ -1,19 +1,24 @@
-"""Compare rebuilt outputs with the published ones (run by replicate.sh).
+"""Compare the rebuilt NTL4Bolivia outputs with the published ones (run by replicate.sh).
 
-usage: python compare_outputs.py PUBLISHED_DIR KIT_DIR
+usage: python compare_outputs.py PUBLISHED_DIR KIT_DIR STARTED_FILE
 
-For each package, every file listed in the published outputs/SHA256SUMS is checked:
+The published outputs are every file listed in each dataset's SHA256SUMS (datasets/<id>/ and datasets/_shared/),
+the evaluation's results, scorecard and recommendation, and FINDINGS.md. Each one is:
 
-  - byte-identical to the published file: reproduced;
-  - a panel, dictionary or link table (CSV): same columns and rows, text cells equal and numbers equal
-    within a relative difference of 1e-6;
-  - a step's JSON: its `results` block equal within the same tolerance (`meta` holds the run time and
-    versions, and is not compared);
-  - a figure (PNG): reported, not counted (fonts and library versions change the bytes);
-  - a corrected image V* (GeoTIFF, not in the kit): compared with its published checksum; a mismatch
-    is reported, not counted. Download the published images from the website to compare values.
+  - reproduced: rebuilt by the run (written after STARTED_FILE) and byte-identical to the published file;
+  - equal in values: a CSV with the same columns and rows, text cells equal and numbers within a relative 1e-9;
+    a JSON equal within the same tolerance;
+  - time stamps only: panel.dta and codebook.pdf, which carry the time they were written (Stata's check of the
+    .dta's values, check_panel_dta.py, runs inside the pipeline); and a SHA256SUMS whose only differing lines
+    are theirs;
+  - re-rendered, unchanged: a document, dictionary or claims file the run rendered again from the rebuilt results and
+    found identical. docs/render.py and docs/variables.py write only the files whose text changes, so these keep their
+    time stamps; replicate.sh runs both again with --check before this comparison;
+  - kept: an input the run reads and does not rebuild (_shared/ee_exports, _shared/rasters, _shared/membership,
+    _shared/boundaries) and, without Stata, panel.dta and codebook.pdf; compared with the published checksum;
+  - not rebuilt, different or missing: the run did not reproduce it.
 
-It ends with REPRODUCED (exit code 0) or NOT REPRODUCED (exit code 1).
+It ends with REPRODUCED (exit code 0) when nothing is not rebuilt, different or missing, else NOT REPRODUCED (exit 1).
 """
 from __future__ import annotations
 
@@ -24,8 +29,11 @@ import math
 import sys
 from pathlib import Path
 
-TOL = 1e-6
-PACKAGES = ["ntl-reharmonized-bolivia-adm3-viirs-like", "ntl-reharmonized-bolivia-adm3-dmsp-like"]
+TOL = 1e-9
+STAMPED = ("data/panel.dta", "data/codebook.pdf")
+INPUTS = ("ee_exports/", "rasters/", "membership/", "boundaries/")
+RENDERED = (".md", ".cff", ".bib", "variables.csv", "validation/claims.json")
+EVAL = ["RECOMMENDATION.md", "scorecard.csv", "scorecard.md", "results/recommendation.json"]
 
 
 def sha(p: Path) -> str:
@@ -36,139 +44,121 @@ def sha(p: Path) -> str:
     return h.hexdigest()
 
 
-class Diff:
-    """The largest relative difference between numbers, and the first mismatch that is not numeric."""
-
-    def __init__(self):
-        self.worst, self.where, self.mismatch = 0.0, "", None
-
-    def num(self, a: float, b: float, where: str):
-        if math.isnan(a) and math.isnan(b) or a == b:
-            return
-        if math.isnan(a) or math.isnan(b) or math.isinf(a) or math.isinf(b):
-            self.bad(f"{where}: {a} against {b}")
-            return
-        d = abs(a - b)
-        if d <= 1e-12:  # both essentially zero
-            return
-        rel = d / max(abs(a), abs(b))
-        if rel > self.worst:
-            self.worst, self.where = rel, where
-
-    def bad(self, msg: str):
-        if self.mismatch is None:
-            self.mismatch = msg
-
-    @property
-    def ok(self) -> bool:
-        return self.mismatch is None and self.worst <= TOL
-
-
-def cmp_json(a, b, d: Diff, where="results"):
-    if isinstance(a, bool) or isinstance(b, bool) or a is None or b is None or isinstance(a, str) or isinstance(b, str):
-        if a != b:
-            d.bad(f"{where}: {a!r} against {b!r}")
-    elif isinstance(a, (int, float)) and isinstance(b, (int, float)):
-        d.num(float(a), float(b), where)
-    elif isinstance(a, dict) and isinstance(b, dict):
-        if set(a) != set(b):
-            d.bad(f"{where}: keys differ: {sorted(set(a) ^ set(b))[:5]}")
-        for k in set(a) & set(b):
-            cmp_json(a[k], b[k], d, f"{where}.{k}")
-    elif isinstance(a, list) and isinstance(b, list):
+def close(a, b, where="") -> str | None:
+    """None if equal within TOL, else where they first differ."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        if a.keys() != b.keys():
+            return f"{where}: keys {sorted(set(a) ^ set(b))[:3]}"
+        return next((r for k in a if (r := close(a[k], b[k], f"{where}.{k}"))), None)
+    if isinstance(a, list) and isinstance(b, list):
         if len(a) != len(b):
-            d.bad(f"{where}: {len(a)} items against {len(b)}")
-        for i, (x, y) in enumerate(zip(a, b)):
-            cmp_json(x, y, d, f"{where}[{i}]")
-    else:
-        d.bad(f"{where}: {type(a).__name__} against {type(b).__name__}")
+            return f"{where}: length {len(a)} against {len(b)}"
+        return next((r for i, (x, y) in enumerate(zip(a, b)) if (r := close(x, y, f"{where}[{i}]"))), None)
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)) and not isinstance(a, bool):
+        if a == b or (math.isnan(a) and math.isnan(b)) or abs(a - b) <= TOL * max(abs(a), abs(b), 1e-300):
+            return None
+        return f"{where}: {a} against {b}"
+    return None if a == b else f"{where}: {str(a)[:40]} against {str(b)[:40]}"
 
 
-def to_float(s: str):
+def num(s: str):
     try:
         return float(s)
     except ValueError:
-        return None
+        return s
 
 
-def cmp_csv(p: Path, q: Path, d: Diff):
-    with p.open(newline="", encoding="utf-8") as f, q.open(newline="", encoding="utf-8") as g:
-        ra, rb = csv.reader(f), csv.reader(g)
-        ha, hb = next(ra), next(rb)
-        if ha != hb:
-            d.bad(f"columns differ: {sorted(set(ha) ^ set(hb))[:5] or 'order'}")
-            return
-        n = 0
-        for n, (x, y) in enumerate(zip(ra, rb, strict=False), start=1):
-            for col, s, t in zip(ha, x, y):
-                if s == t:
-                    continue
-                fs, ft = to_float(s), to_float(t)
-                if fs is None or ft is None:
-                    d.bad(f"row {n}, {col}: {s!r} against {t!r}")
-                else:
-                    d.num(fs, ft, f"row {n}, {col}")
-        if next(ra, None) is not None or next(rb, None) is not None:
-            d.bad(f"row counts differ (after {n} rows)")
+def compare_csv(a: Path, b: Path) -> str | None:
+    with a.open(newline="", encoding="utf-8") as f, b.open(newline="", encoding="utf-8") as g:
+        ra, rb = list(csv.reader(f)), list(csv.reader(g))
+    if not ra or not rb or ra[0] != rb[0]:
+        return "columns differ"
+    if len(ra) != len(rb):
+        return f"{len(ra) - 1} rows against {len(rb) - 1}"
+    for i, (x, y) in enumerate(zip(ra[1:], rb[1:]), start=2):
+        r = close([num(v) for v in x], [num(v) for v in y], f"row {i}")
+        if r:
+            return r
+    return None
 
 
-def main(published: Path, kit: Path) -> int:
-    counted_fail, notes = 0, 0
-    for pkg in PACKAGES:
-        pub, new = published / pkg, kit / pkg / "outputs"
-        listed = [l.split(None, 1) for l in (pub / "SHA256SUMS").read_text().splitlines() if l.strip()]
-        print(f"\n== {pkg}: {len(listed)} published outputs")
-        stats = {"identical": 0, "within tolerance": 0, "FAILED": 0, "noted": 0}
-        for digest, rel in listed:
-            rel = rel.strip()
-            q = new / rel
-            if not q.exists():
-                print(f"  FAILED   {rel}: not rebuilt")
-                stats["FAILED"] += 1
-                continue
-            if sha(q) == digest:
-                stats["identical"] += 1
-                continue
-            p = pub / rel
-            if q.suffix == ".png":
-                print(f"  noted    {rel}: the figure's bytes differ (not counted)")
-                stats["noted"] += 1
-            elif q.suffix == ".tif":
-                print(f"  noted    {rel}: differs from the published checksum (the published image is not in "
-                      "the kit; download it from the website to compare values)")
-                stats["noted"] += 1
-            elif q.suffix in (".json", ".csv") and p.exists():
-                d = Diff()
-                if q.suffix == ".json":
-                    cmp_json(json.loads(p.read_text())["results"], json.loads(q.read_text())["results"], d)
-                    what = "results"
-                else:
-                    cmp_csv(p, q, d)
-                    what = "values"
-                if d.ok:
-                    if q.suffix == ".csv" or d.worst > 0:
-                        print(f"  ok       {rel}: {what} within tolerance (largest relative difference "
-                              f"{d.worst:.1e}{', at ' + d.where if d.worst else ''})")
-                    stats["within tolerance"] += 1
-                else:
-                    why = d.mismatch or f"largest relative difference {d.worst:.1e} at {d.where}"
-                    print(f"  FAILED   {rel}: {why}")
-                    stats["FAILED"] += 1
+def expected(pub: Path) -> dict[str, str | None]:
+    """Published path (kit-relative) -> its published SHA-256 (None: compare with the published copy)."""
+    out: dict[str, str | None] = {}
+    for sums in sorted(pub.glob("datasets/*/SHA256SUMS")):
+        folder = sums.parent.relative_to(pub).as_posix()
+        out[f"{folder}/SHA256SUMS"] = None
+        for line in sums.read_text().splitlines():
+            h, _, rel = line.partition("  ")
+            out[f"{folder}/{rel}"] = h
+    for rel in EVAL + sorted(p.relative_to(pub / "evaluation").as_posix() for p in (pub / "evaluation" / "results").glob("*.json")):
+        out[f"evaluation/{rel}"] = None
+    out["FINDINGS.md"] = None
+    return out
+
+
+def main() -> int:
+    pub, kit, started = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]).stat().st_mtime
+    groups: dict[str, list[str]] = {k: [] for k in ("reproduced", "rendered", "values", "stamps", "kept", "not rebuilt", "different", "missing")}
+    notes: dict[str, str] = {}
+    exp = expected(pub)
+    for rel, h in exp.items():
+        new, old = kit / rel, pub / rel
+        if not new.is_file():
+            groups["missing"].append(rel)
+            continue
+        same = sha(new) == h if h else (old.is_file() and sha(new) == sha(old))
+        if new.stat().st_mtime < started:
+            if not same:
+                groups["different"].append(rel)
+                notes[rel] = "not rewritten by the run, yet not the published file"
+            elif rel.split("/", 2)[-1].startswith(INPUTS) or rel.endswith(STAMPED):
+                groups["kept"].append(rel)
+            elif rel.endswith(RENDERED):
+                groups["rendered"].append(rel)
             else:
-                print(f"  FAILED   {rel}: differs")
-                stats["FAILED"] += 1
-        extra = sorted(str(f.relative_to(new)) for f in new.rglob("*") if f.is_file() and f.name not in ("SHA256SUMS", ".DS_Store")
-                       and str(f.relative_to(new)) not in {r.strip() for _, r in listed})
-        if extra:
-            print(f"  noted    {len(extra)} new files not in the published list, e.g. {extra[:3]}")
-        print("  " + "; ".join(f"{k} {v}" for k, v in stats.items()) + " (JSON files always differ in their run time)")
-        counted_fail += stats["FAILED"]
-        notes += stats["noted"]
-    print("\nREPRODUCED" if not counted_fail else f"\nNOT REPRODUCED: {counted_fail} files differ beyond the tolerance")
-    return 0 if not counted_fail else 1
+                groups["not rebuilt"].append(rel)
+            continue
+        if same:
+            groups["reproduced"].append(rel)
+        elif rel.endswith(STAMPED):
+            groups["stamps"].append(rel)
+        elif rel.endswith("SHA256SUMS") and old.is_file():
+            a, b = set(old.read_text().splitlines()), set(new.read_text().splitlines())
+            if all(line.endswith(STAMPED) for line in a ^ b):
+                groups["stamps"].append(rel)
+            else:
+                groups["different"].append(rel)
+                notes[rel] = f"lines differ: {sorted(x.split('  ')[-1] for x in a ^ b if not x.endswith(STAMPED))[:4]}"
+        elif old.is_file() and rel.endswith(".csv"):
+            r = compare_csv(old, new)
+            (groups["values"] if r is None else groups["different"]).append(rel)
+            if r:
+                notes[rel] = r
+        elif old.is_file() and rel.endswith(".json"):
+            r = close(json.loads(old.read_text()), json.loads(new.read_text()))
+            (groups["values"] if r is None else groups["different"]).append(rel)
+            if r:
+                notes[rel] = r
+        else:
+            groups["different"].append(rel)
+            notes[rel] = "bytes differ" + ("" if old.is_file() else " from the published SHA-256")
+    print(f"\n== {len(exp)} published files compared")
+    labels = {"reproduced": "byte-identical, rebuilt by the run",
+              "rendered": "re-rendered by the run and unchanged (documents, dictionaries, claims)",
+              "values": "equal in values (CSV/JSON, 1e-9)",
+              "stamps": "time stamps only (panel.dta, codebook.pdf and their SHA256SUMS lines)",
+              "kept": "inputs, not rebuilt, equal to the published files (and the Stata files without Stata)",
+              "not rebuilt": "NOT REBUILT", "different": "DIFFERENT", "missing": "MISSING"}
+    for k, label in labels.items():
+        print(f"  {len(groups[k]):5d}  {label}")
+    for k in ("not rebuilt", "different", "missing"):
+        for r in groups[k][:40]:
+            print(f"  {k}: {r}" + (f" ({notes[r]})" if r in notes else ""))
+    ok = not groups["not rebuilt"] and not groups["different"] and not groups["missing"]
+    print("\nREPRODUCED" if ok else "\nNOT REPRODUCED")
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
-        sys.exit(__doc__)
-    sys.exit(main(Path(sys.argv[1]), Path(sys.argv[2])))
+    sys.exit(main())

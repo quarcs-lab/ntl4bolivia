@@ -38,12 +38,13 @@ cd audit/2026-12
 uv sync
 ```
 
-Most checks read intermediate files from each package's `work/` folder, which is not in the
-repository. Rebuild both packages first, VIIRS-like then DMSP-like (about 13 minutes in all):
+The audited packages now sit, unchanged, in `legacy/` (NTL4Bolivia 2.0); `lib.py` finds them
+there or, for an older checkout, at the root. Most checks read intermediate files from each package's
+`work/` folder, which is not in the repository. Rebuild both packages first, VIIRS-like then DMSP-like (about 13 minutes in all):
 
 ```sh
-(cd ../../ntl-reharmonized-bolivia-adm3-viirs-like && ./run_all.sh)
-(cd ../../ntl-reharmonized-bolivia-adm3-dmsp-like && ./run_all.sh)
+(cd ../../legacy/ntl-reharmonized-bolivia-adm3-viirs-like && ./run_all.sh)
+(cd ../../legacy/ntl-reharmonized-bolivia-adm3-dmsp-like && ./run_all.sh)
 ```
 
 Then, from this folder:

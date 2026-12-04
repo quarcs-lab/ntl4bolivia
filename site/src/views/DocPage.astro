@@ -1,75 +1,74 @@
 ---
+// One document: a dataset's (/docs/<dataset id>/<doc>/), the shared files' (/docs/shared/readme/) or the evaluation's
+// (/docs/evaluation/<doc>/). The side menu switches series, kind and weight while keeping the document.
 import Base from '../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
 import { link } from '../lib/links';
 import { SOURCES } from '../lib/sources';
+import { DATASETS, SERIES_KEYS, dsOf, isDataset, isRH, kindOf, seriesOf, weightOf, type DatasetId } from '../lib/eras';
+import { meta } from '../server/load';
+import { t as ui } from '../i18n/ui';
 import type { Lang } from '../lib/format';
 import 'katex/dist/katex.min.css';
 const { lang, entry } = Astro.props as { lang: Lang; entry: any };
 const es = lang === 'es';
+const s = ui(lang);
 const { Content, headings } = await render(entry);
-type DSlug = 'viirs-like' | 'dmsp-like' | 'viirs-like-reharmonized' | 'dmsp-like-reharmonized';
-const ds = entry.data.dataset as DSlug;
-const rh = ds.endsWith('-reharmonized');
-const series = ds.startsWith('viirs') ? 'viirs-like' : 'dmsp-like';
+const ds = entry.data.dataset as string;
+const isDs = isDataset(ds);
+const M = meta();
 const everything = await getCollection('techdocs');
 const all = everything.filter((e) => e.data.dataset === ds).sort((a, b) => a.data.order - b.data.order);
-const groups = rh ? [
-  ['core', es ? 'La rearmonización' : 'The reharmonization'],
-  ['audit', es ? 'Auditoría' : 'Audit trail'],
-] as const : [
+const project = everything.filter((e) => ['shared', 'evaluation'].includes(e.data.dataset)).sort((a, b) => a.data.dataset.localeCompare(b.data.dataset) || a.data.order - b.data.order);
+const groups = [
   ['core', es ? 'Guía y métodos' : 'Guide and methods'],
   ['teaching', es ? 'Docencia' : 'Teaching'],
   ['audit', es ? 'Auditoría' : 'Audit trail'],
 ] as const;
-// the same document in another series or edition, or that one's first document
-const target = (d: DSlug) => {
-  const docs = everything.filter((e) => e.data.dataset === d).sort((a, b) => (a.data.group === b.data.group ? a.data.order - b.data.order : a.data.group === 'core' ? -1 : 1));
-  return `${d}/${(docs.find((e) => e.data.doc === entry.data.doc) ?? docs[0]).data.doc}`;
-};
-const NAME: Record<DSlug, string> = { 'viirs-like': 'VIIRS-like', 'dmsp-like': 'DMSP-like', 'viirs-like-reharmonized': 'VIIRS-like', 'dmsp-like-reharmonized': 'DMSP-like' };
-const VERSION: Record<DSlug, string> = {
-  'viirs-like-reharmonized': es ? 'VIIRS-like rearmonizado v1.1.1' : 'VIIRS-like reharmonized v1.1.1', 'dmsp-like-reharmonized': es ? 'DMSP-like rearmonizado v1.0.1' : 'DMSP-like reharmonized v1.0.1',
-  'viirs-like': es ? 'VIIRS-like original v3.1.1' : 'VIIRS-like original v3.1.1', 'dmsp-like': es ? 'DMSP-like original v1.0' : 'DMSP-like original v1.0' };
-const pick = (s: 'viirs-like' | 'dmsp-like', r: boolean) => (r ? `${s}-reharmonized` : s) as DSlug;
+/** the same document in another dataset */
+const target = (d: DatasetId) => `${d}/${entry.data.doc}`;
+const label = isDs ? `${M.datasets[ds as DatasetId].title[lang]} · v${M.datasets[ds as DatasetId].version}` : ds === 'shared' ? (es ? 'Archivos compartidos' : 'Shared files') : (es ? 'La evaluación' : 'The evaluation');
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const title = es ? entry.data.title_es : entry.data.title;
+const sw = (on: boolean) => (on ? 'background:#1b3c42;color:#f2f7f6' : 'color:#a9bebb');
 ---
-<Base lang={lang} title={`${title} · ${VERSION[ds]}`} active="docs" wide>
-  <div class="pt-6 grid gap-8 lg:grid-cols-[230px_minmax(0,1fr)] xl:grid-cols-[230px_minmax(0,1fr)_230px]">
+<Base lang={lang} title={`${title} · ${isDs ? ds : label}`} active="docs" wide>
+  <div class="pt-6 grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_230px]">
     <nav class="lg:sticky lg:top-[76px] lg:max-h-[calc(100vh-90px)] lg:overflow-auto text-[13.5px]" aria-label={es ? 'Documentación' : 'Documentation'} data-pagefind-ignore>
-      <div class="seg w-full">
-        {[true, false].map((r) => (
-          <a href={link('docs', lang, target(pick(series, r)))} class="flex-1 text-center px-2 py-1.5 rounded-lg text-[12.5px]" style={r === rh ? 'background:#1b3c42;color:#f2f7f6' : 'color:#a9bebb'}>{r ? (es ? 'Rearmonizado' : 'Reharmonized') : (es ? 'Original' : 'Original')}</a>
-        ))}
-      </div>
-      <div class="seg w-full mt-1.5">
-        {(['viirs-like', 'dmsp-like'] as const).map((d) => (
-          <a href={link('docs', lang, target(pick(d, rh)))} class="flex-1 text-center px-2 py-1.5 rounded-lg text-[12.5px]" style={d === series ? 'background:#1b3c42;color:#f2f7f6' : 'color:#a9bebb'}>{NAME[d]}</a>
-        ))}
-      </div>
-      {rh
-        ? <a href={link('methods', lang)} class="mt-4 block card p-3 hover:border-white/25"><span class="eyebrow">{es ? 'Empiece aquí' : 'Start here'}</span><span class="block mt-1 text-ink">{es ? 'La rearmonización en una página' : 'The reharmonization on one page'} →</span></a>
-        : <a href={link('story', lang)} class="mt-4 block card p-3 hover:border-white/25"><span class="eyebrow">{es ? 'Empiece aquí' : 'Start here'}</span><span class="block mt-1 text-ink">{es ? 'Del píxel al panel' : 'From pixel to panel'} →</span></a>}
-      {groups.map(([g, label]) => (
+      {isDs && (() => {
+        const d = ds as DatasetId, sk = seriesOf(d), k = kindOf(d), w = weightOf(d);
+        return <>
+          <div class="seg w-full">{SERIES_KEYS.map((x) => <a href={link('docs', lang, target(dsOf(x, k, w)))} class="flex-1 text-center px-2 py-1.5 rounded-lg text-[12.5px]" style={sw(x === sk)}>{s.ds[x]}</a>)}</div>
+          <div class="seg w-full mt-1.5">{(['original', 'reharmonized'] as const).map((x) => <a href={link('docs', lang, target(dsOf(sk, x, w)))} class="flex-1 text-center px-2 py-1.5 rounded-lg text-[12.5px]" style={sw(x === k)}>{s.kind[x]}</a>)}</div>
+          <div class="seg w-full mt-1.5">{(['mean', 'pw'] as const).map((x) => <a href={link('docs', lang, target(dsOf(sk, k, x)))} class="flex-1 text-center px-2 py-1.5 rounded-lg text-[12.5px]" style={sw(x === w)}>{s.weight[x]}</a>)}</div>
+          <a href={link('data', lang, d)} class="mt-2 block text-[12px] font-mono text-ink-3 hover:text-ink px-1">{d} ↓</a>
+        </>;
+      })()}
+      <a href={isDs && isRH(ds as DatasetId) ? link('methods', lang) : link('story', lang)} class="mt-4 block card p-3 hover:border-white/25"><span class="eyebrow">{es ? 'Empiece aquí' : 'Start here'}</span>
+        <span class="block mt-1 text-ink">{isDs && isRH(ds as DatasetId) ? (es ? 'El método en una página' : 'The method on one page') : (es ? 'Del píxel al panel' : 'From pixel to panel')} →</span></a>
+      {isDs && groups.map(([g, glabel]) => (
         <div class="mt-5">
-          <div class="eyebrow mb-1.5">{label}</div>
+          <div class="eyebrow mb-1.5">{glabel}</div>
           {all.filter((e) => e.data.group === g).map((e) => (
             <a href={link('docs', lang, `${ds}/${e.data.doc}`)} class={`block px-2.5 py-1.5 rounded-lg ${e.id === entry.id ? 'bg-surface-2 text-ink' : 'text-ink-2 hover:text-ink hover:bg-surface-1'}`}>{es ? e.data.title_es : e.data.title}</a>
           ))}
         </div>
       ))}
       <div class="mt-5">
+        <div class="eyebrow mb-1.5">{es ? 'El proyecto' : 'The project'}</div>
+        <a class="block px-2.5 py-1.5 rounded-lg text-ink-2 hover:text-ink hover:bg-surface-1" href={link('findings', lang)}>{es ? 'Hallazgos principales' : 'Main findings'}</a>
+        {project.map((e) => <a href={link('docs', lang, `${e.data.dataset}/${e.data.doc}`)} class={`block px-2.5 py-1.5 rounded-lg ${e.id === entry.id ? 'bg-surface-2 text-ink' : 'text-ink-2 hover:text-ink hover:bg-surface-1'}`}>{es ? e.data.title_es : e.data.title}</a>)}
+      </div>
+      <div class="mt-5">
         <div class="eyebrow mb-1.5">{es ? 'Fuentes' : 'Sources'}</div>
         {SOURCES.map((x) => <a class="block px-2.5 py-1.5 rounded-lg text-ink-2 hover:text-ink hover:bg-surface-1" href={link('docs', lang, `sources/${x.slug}`)}>{x.short}</a>)}
       </div>
     </nav>
     <article class="min-w-0">
-      <div class="eyebrow">{VERSION[ds]} · {groups.find(([g]) => g === entry.data.group)?.[1]}</div>
-      {!rh && <p class="mt-3 text-[12.5px] text-sand">{es ? 'Panel original: sus dos eras no coinciden. El sitio presenta ahora los paneles rearmonizados.' : 'Original panel: its two eras do not match. The site now features the reharmonized panels.'} <a class="underline" href={link('docs', lang, target(pick(series, true)))}>{es ? 'Ver la documentación rearmonizada' : 'See the reharmonized documentation'}</a></p>}
+      <div class="eyebrow">{label}{isDs ? ` · ${groups.find(([g]) => g === entry.data.group)?.[1]}` : ''}</div>
       {es && <p class="mt-3 chip !text-sand !border-sand/40">Esta documentación técnica está disponible solo en inglés.</p>}
       <p class="mt-3 text-[12px] text-ink-3" data-pagefind-ignore>
-        {es ? 'Generado a partir de' : 'Rendered from'} <a class="underline decoration-white/20 hover:text-ink" href={entry.data.source_url}>{entry.data.source}</a> · sha256 <span class="num">{entry.data.sha256.slice(0, 12)}…</span> · {es ? 'el pipeline es la fuente única' : 'the pipeline is the single source of truth'}
+        {es ? 'Generado a partir de' : 'Rendered from'} <a class="underline decoration-white/20 hover:text-ink" href={entry.data.source_url}>{entry.data.source}</a> · sha256 <span class="num">{entry.data.sha256.slice(0, 12)}…</span> · {es ? 'el repositorio es la fuente única' : 'the repository is the single source of truth'}
       </p>
       <div class="prose-doc mt-6" lang="en" id="doc-body"><Content /></div>
       {es && <script is:inline define:vars={{ docs: `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}docs/`, esDocs: `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}es/docs/` }}>

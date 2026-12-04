@@ -1,9 +1,9 @@
 // Year timeline with the era rail. The same marks as the charts: the seam is a gap between the two
-// era segments, partial years are hollow, the January 2017 input step is a dotted tick. In the
-// reharmonized panels the rail runs through the seam (a dashed joint marks the link) and the 2017
-// tick goes: the step is removed there.
+// era segments, partial years are hollow, the January 2017 input step is a dotted tick. In a
+// reharmonized dataset a dashed joint marks the link across the gap and the 2017 tick goes: the step
+// is removed there.
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { SEAM, YEARS, isPartial, STEP_2017, eraOf, bridged, seriesOf, type DS } from '../lib/eras';
+import { YEARS, isPartial, STEP_2017, eraOf, eraBreak, isRH, seriesOf, type DS } from '../lib/eras';
 import { t } from '../i18n/ui';
 import type { Lang } from '../lib/format';
 
@@ -22,9 +22,9 @@ export default function Timeline({ ds, lang, year, onYear, from, onFrom, mode, k
   const setPlaying = (v: boolean) => (p.onPlaying ? p.onPlaying(v) : setOwn(v));
   const [banner, setBanner] = useState(false);
   const yr = useRef(year); yr.current = year;
-  const [s0, s1] = SEAM[ds];
-  const br = bridged(ds);
-  const viirs = seriesOf(ds) === 'viirs';
+  const [s0, s1] = eraBreak(ds);
+  const br = isRH(ds);
+  const viirs = seriesOf(ds) === 'viirs-like';
 
   useEffect(() => {
     if (!playing) return;
@@ -58,7 +58,7 @@ export default function Timeline({ ds, lang, year, onYear, from, onFrom, mode, k
   }, [playing, keyboard]);
 
   const toggle = () => { if (!playing && year >= 2024) onYear(1992); setPlaying(!playing); };
-  const eraNames = s.era[ds];
+  const eraNames = (br ? s.eraRH : s.era)[seriesOf(ds)];
   const pos = (y: number) => ((y - 1992) + (y > s0 ? 0.6 : 0)) / (32.6) * 100; // a small gap at the seam
   const banner_ = br ? s.rh.linkBanner : s.seamBanner;
   return (
@@ -100,7 +100,7 @@ export default function Timeline({ ds, lang, year, onYear, from, onFrom, mode, k
         <div class="absolute top-[36px] text-[10.5px] text-ink-3" style={{ left: `${pos(1992) - 0.8}%` }}>1992 · {eraNames[0]}</div>
         <div class="absolute top-[36px] text-[10.5px] text-ink-3 text-right" style={{ right: `${100 - pos(2024) - 0.8}%` }}>{eraNames[1]} · 2024</div>
       </div>
-      {mode !== 'level' && <p class="text-[11px] text-ink-3 mt-1">{lang === 'es' ? `Clic = año final · Mayús+clic = año inicial${br ? '' : ' (dentro de la misma era)'}` : `Click = end year · Shift+click = start year${br ? '' : ' (within one era)'}`}</p>}
+      {mode !== 'level' && <p class="text-[11px] text-ink-3 mt-1">{lang === 'es' ? 'Clic = año final · Mayús+clic = año inicial (dentro de la misma era)' : 'Click = end year · Shift+click = start year (within one era)'}</p>}
       <span class="sr-only">{eraOf(ds, year) === 1 ? eraNames[0] : eraNames[1]}</span>
     </div>
   );

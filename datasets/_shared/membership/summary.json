@@ -1,0 +1,24 @@
+{
+ "15s": {
+  "units_differing": 91,
+  "pixels_added": 55,
+  "pixels_dropped": 59,
+  "pixels_total_ee": 5222026,
+  "pixels_total_exact": 5222030,
+  "pixels_in_two_units_ee": 0,
+  "pixels_in_no_unit_ee": 8,
+  "pixels_moved_to_another_unit": 51,
+  "fingerprints_reproduced": true
+ },
+ "30s": {
+  "units_differing": 49,
+  "pixels_added": 24,
+  "pixels_dropped": 28,
+  "pixels_total_ee": 1305436,
+  "pixels_total_exact": 1305440,
+  "pixels_in_two_units_ee": 0,
+  "pixels_in_no_unit_ee": 6,
+  "pixels_moved_to_another_unit": 22,
+  "fingerprints_reproduced": true
+ }
+}

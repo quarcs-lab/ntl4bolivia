@@ -1,0 +1,187 @@
+---
+// /ai/: NTL4Bolivia for AI tools (English only; the Spanish menu links here). What the project found, how to give it
+// to a chat AI (llms.txt), the local MCP server (its tool list read from the server itself: public/mcp/tools.json),
+// the JSON API, example prompts by audience, the machine-readable index, and how to cite.
+import { readFileSync, existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import Base from '../layouts/Base.astro';
+import { link } from '../lib/links';
+import { SITE, RULES, recTable, api } from '../server/ai';
+import { installs, PROMPTS, SESSION, apiExamples, WHEEL } from '../lib/aiContent';
+import { meta } from '../server/load';
+
+const toolsFile = resolve(process.cwd(), 'public/mcp/tools.json');
+if (!existsSync(toolsFile)) throw new Error('public/mcp/tools.json is missing: run "npm run mcp"');
+const T = JSON.parse(readFileSync(toolsFile, 'utf8'));
+const F = api('findings.json');
+const ix = api('index.json');
+const ex = apiExamples(SITE);
+const M = meta();
+const topics = F.topics as { id: string; title: string }[];
+const recRows = recTable().split('\n').slice(2).map((l) => l.split('|').slice(1, -1).map((c) => c.trim().replace(/`/g, '')));
+const H2 = 'text-[24px] font-semibold tracking-tight';
+const code = 'mt-2 rounded-xl bg-black/40 border border-white/10 p-4 text-[12.5px] leading-relaxed overflow-x-auto font-mono text-ink-2 whitespace-pre';
+const btn = 'inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-[13px] text-ink-2 hover:text-ink hover:border-white/30';
+const copyBtn = 'shrink-0 rounded-md border border-white/15 px-2 py-1 text-[12px] text-ink-3 hover:text-ink hover:border-white/30';
+const sections = [['found', 'What the project found'], ['chat', 'Use it with a chat AI'], ['mcp', 'The MCP server'], ['api', 'The JSON API'],
+  ['prompts', 'Example prompts'], ['index', 'Machine-readable index'], ['cite', 'Citation and licence']];
+---
+<Base lang="en" title="AI & LLMs" active="ai" enOnly wide
+  description="NTL4Bolivia for AI tools: llms.txt, a JSON API, Markdown copies of every page, and a local MCP server so that AI assistants can read the findings and analyse the eight night-light datasets.">
+  <div class="pt-8 grid grid-cols-1 gap-10 xl:grid-cols-[minmax(0,1fr)_220px]">
+    <article class="min-w-0 max-w-[920px]">
+      <div class="eyebrow">NTL4Bolivia {M.version} · for AI tools</div>
+      <h1 class="mt-2 text-[38px] leading-tight font-semibold tracking-tight">AI &amp; LLMs</h1>
+      <p class="mt-3 text-[16px] text-ink-2 max-w-[760px]">Everything on this site can be read by an AI assistant: the findings, the documents, the
+        eight datasets and the evaluation. Give a chat assistant one file, connect an agent to the local MCP server, or call
+        the JSON API. Every route follows the same rules, so that an answer names its dataset, keeps change within one
+        satellite era, and cites its source.</p>
+      <div class="mt-5 flex flex-wrap gap-2">
+        <a class={btn} href={`${SITE}llms.txt`}>llms.txt</a>
+        <a class={btn} href={`${SITE}llms-full.txt`}>llms-full.txt</a>
+        <a class={btn} href={`${SITE}api/v1/index.json`}>API index</a>
+        <a class={btn} href={`${SITE}api/v1/openapi.json`}>OpenAPI</a>
+        <a class={btn} href={`${SITE}mcp/${WHEEL}`}>MCP server (wheel)</a>
+        <a class={btn} href={link('findings', 'en')}>Main findings →</a>
+      </div>
+      {/* ---------------------------------------------------------------- found */}
+      <section id="found" class="scroll-mt-24 mt-12">
+        <h2 class={H2}>1. What the project found</h2>
+        <p class="mt-2 text-[15px] text-ink-2">{F.findings.length} findings in four topics; every number in them is re-derived by independent code.
+          The full text: <a class="text-sand hover:underline" href={link('findings', 'en')}>Main findings</a> (also as <a class="text-sand hover:underline" href={`${SITE}findings/index.md`}>Markdown</a> and <a class="text-sand hover:underline" href={`${SITE}api/v1/findings.json`}>JSON</a>).</p>
+        <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+          {topics.map((t) => (
+            <div class="card p-5">
+              <div class="eyebrow">{t.title}</div>
+              <ul class="mt-2 grid grid-cols-1 gap-1.5 text-[14px] text-ink-2">
+                {F.findings.filter((f: any) => f.topic === t.id).map((f: any) => <li><span class="font-mono text-[12px] text-ink-3 mr-1.5">{f.id}</span>{f.title}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <h3 class="mt-6 text-[16px] font-semibold">Which dataset for what</h3>
+        <div class="mt-2 overflow-x-auto"><table class="w-full text-[13.5px]">
+          <thead><tr class="text-left text-ink-3"><th class="py-2 pr-4 font-medium">purpose</th><th class="py-2 pr-4 font-medium">VIIRS-like</th><th class="py-2 pr-4 font-medium">DMSP-like</th><th class="py-2 font-medium">among all eight</th></tr></thead>
+          <tbody>{recRows.map((r) => <tr class="border-t border-white/10">{r.map((c, i) => <td class={`py-2 pr-4 ${i ? 'font-mono text-[12.5px]' : ''}`}>{c}</td>)}</tr>)}</tbody>
+        </table></div>
+      </section>
+      {/* ---------------------------------------------------------------- chat */}
+      <section id="chat" class="scroll-mt-24 mt-12">
+        <h2 class={H2}>2. Use it with a chat AI</h2>
+        <p class="mt-2 text-[15px] text-ink-2">Paste a link, or upload the file, in ChatGPT, Claude, Gemini or any assistant that reads the web or files:</p>
+        <ul class="mt-3 grid grid-cols-1 gap-2 text-[14.5px]">
+          <li class="card p-4 flex items-center justify-between gap-3"><span><a class="font-mono text-sand hover:underline" href={`${SITE}llms.txt`}>{SITE}llms.txt</a><span class="block text-ink-3 text-[13px]">A short map: what the project is, the rules, links to everything (llmstxt.org format).</span></span><button class={copyBtn} data-copy={`${SITE}llms.txt`}>Copy</button></li>
+          <li class="card p-4 flex items-center justify-between gap-3"><span><a class="font-mono text-sand hover:underline" href={`${SITE}llms-full.txt`}>{SITE}llms-full.txt</a><span class="block text-ink-3 text-[13px]">Everything in one file: findings, recommendation, scorecard, each dataset’s README and caveats.</span></span><button class={copyBtn} data-copy={`${SITE}llms-full.txt`}>Copy</button></li>
+        </ul>
+        <p class="mt-3 text-[14px] text-ink-3">Every English page also has a Markdown copy at its address plus <span class="font-mono">index.md</span>, e.g. <a class="font-mono text-sand hover:underline" href={`${SITE}municipality/020105/index.md`}>municipality/020105/index.md</a> (El Alto across the eight datasets).</p>
+        <h3 class="mt-6 text-[16px] font-semibold">The rules an AI must follow with this data</h3>
+        <ol class="mt-2 grid grid-cols-1 gap-1.5 list-decimal pl-5 text-[14.5px] text-ink-2">{RULES.map((r) => <li set:html={r.replace(/`([^`]+)`/g, '<code class="font-mono text-[13px]">$1</code>')} />)}</ol>
+      </section>
+      {/* ---------------------------------------------------------------- mcp */}
+      <section id="mcp" class="scroll-mt-24 mt-12">
+        <h2 class={H2}>3. The MCP server</h2>
+        <p class="mt-2 text-[15px] text-ink-2">A <a class="text-sand hover:underline" href="https://modelcontextprotocol.io">Model Context Protocol</a> server that runs on your computer and gives an
+          AI assistant {T.groups.reduce((a: number, g: any) => a + g.tools.length, 0)} read-only tools over the eight datasets, the findings and the documents. On first use it downloads
+          about 30 MB from this site (the API and the panel CSVs), checks each file against its published SHA-256, and caches it
+          in <span class="font-mono text-[13px]">~/.cache/ntl4bolivia/</span>. It sends nothing anywhere else. Needs <a class="text-sand hover:underline" href="https://docs.astral.sh/uv/">uv</a>.</p>
+        <div class="mt-4 grid grid-cols-1 gap-4">
+          {installs(SITE).map((x) => (
+            <div>
+              <div class="flex items-baseline justify-between gap-3"><h3 class="text-[15px] font-semibold">{x.client}{x.where && <span class="ml-2 font-normal text-[13px] text-ink-3">{x.where}</span>}</h3><button class={copyBtn} data-copy={x.code}>Copy</button></div>
+              <pre class={code}>{x.code}</pre>
+            </div>
+          ))}
+        </div>
+        <p class="mt-3 text-[14px] text-ink-3">ChatGPT and other chat apps cannot start a local server: use <a class="text-sand hover:underline" href="#chat">llms.txt</a> and the <a class="text-sand hover:underline" href="#api">API</a> there.</p>
+        <h3 class="mt-6 text-[16px] font-semibold">Tools</h3>
+        <p class="mt-1 text-[13.5px] text-ink-3">Read from the server itself (version {T.version}).</p>
+        <div class="mt-3 grid grid-cols-1 gap-4">
+          {T.groups.map((g: any) => (
+            <div class="card p-5">
+              <div class="eyebrow">{g.group}</div>
+              <dl class="mt-2 grid grid-cols-1 gap-2.5">
+                {g.tools.map((t: any) => (
+                  <div><dt class="font-mono text-[13px] text-ink">{t.name}(<span class="text-ink-3">{Object.keys(t.parameters).map((k) => (t.required.includes(k) ? k : `${k}?`)).join(', ')}</span>)</dt>
+                    <dd class="text-[13.5px] text-ink-2">{t.description}</dd></div>
+                ))}
+              </dl>
+            </div>
+          ))}
+        </div>
+        <p class="mt-3 text-[13.5px] text-ink-2">Resources: {T.resources.map((r: any, i: number) => <>{i > 0 && ', '}<span class="font-mono text-[12.5px]">{r.uri}</span></>)}. Prompts: {T.prompts.map((p: any, i: number) => <>{i > 0 && ', '}<span class="font-mono text-[12.5px]">{p.name}</span></>)}.</p>
+        <div class="mt-4 card p-5 text-[14px] text-ink-2">
+          <div class="eyebrow">The seam policy</div>
+          <p class="mt-2">When a span crosses a seam (VIIRS-like 2011→2013, DMSP-like 2013→2014), <span class="font-mono text-[13px]">growth</span> and <span class="font-mono text-[13px]">compare_units</span> never use an
+            original dataset: they switch to the reharmonized dataset of the same series and weight, return the change with its 95 % interval
+            (for one unit, the interval of its era-1 value; for an aggregate, the link’s common error of each fifth added in full plus the units’ own
+            errors), and say that no dataset is validated for that use in version {M.version}.</p>
+        </div>
+        <h3 class="mt-6 text-[16px] font-semibold">An example session</h3>
+        <div class="mt-2 grid grid-cols-1 gap-2">
+          {SESSION.map(([who, what]) => <div class="card p-3.5 text-[13.5px]"><div class="font-mono text-[12px] text-ink-3">{who}</div><div class="mt-1 text-ink-2" set:html={what.replace(/`([^`]+)`/g, '<code class="font-mono text-[12.5px]">$1</code>')} /></div>)}
+        </div>
+      </section>
+      {/* ---------------------------------------------------------------- api */}
+      <section id="api" class="scroll-mt-24 mt-12">
+        <h2 class={H2}>4. The JSON API</h2>
+        <p class="mt-2 text-[15px] text-ink-2">Static JSON files at <span class="font-mono text-[13px]">{SITE}api/v1/</span>: plain GET requests, no key, open to any origin (CORS).
+          Described in <a class="text-sand hover:underline" href={`${SITE}api/v1/openapi.json`}>OpenAPI 3.1</a>. The full panels are the CSV files of each dataset (see <a class="text-sand hover:underline" href={link('data', 'en')}>Data</a>).</p>
+        <div class="mt-3 overflow-x-auto"><table class="w-full text-[13.5px]">
+          <thead><tr class="text-left text-ink-3"><th class="py-2 pr-4 font-medium">path</th><th class="py-2 font-medium">what</th></tr></thead>
+          <tbody>{ix.endpoints.map((e: any) => <tr class="border-t border-white/10"><td class="py-2 pr-4 font-mono text-[12.5px] whitespace-nowrap">{e.path.includes('{') ? e.path : <a class="text-sand hover:underline" href={e.url}>{e.path}</a>}</td><td class="py-2 text-ink-2">{e.description}</td></tr>)}</tbody>
+        </table></div>
+        {([['curl', ex.curl], ['Python', ex.python], ['R', ex.r], ['JavaScript', ex.js]] as [string, string][]).map(([l, c]) => (
+          <div class="mt-4"><div class="flex items-baseline justify-between"><h3 class="text-[15px] font-semibold">{l}</h3><button class={copyBtn} data-copy={c}>Copy</button></div><pre class={code}>{c}</pre></div>
+        ))}
+      </section>
+      {/* ---------------------------------------------------------------- prompts */}
+      <section id="prompts" class="scroll-mt-24 mt-12">
+        <h2 class={H2}>5. Example prompts</h2>
+        <p class="mt-2 text-[15px] text-ink-2">Copy one into your assistant. Those marked <span class="chip">MCP</span> need the MCP server; the others work in any assistant that can read a web page.</p>
+        {PROMPTS.map((a) => (
+          <div class="mt-6">
+            <h3 class="text-[17px] font-semibold">{a.audience}</h3>
+            <p class="text-[13.5px] text-ink-3">{a.lead}</p>
+            <div class="mt-2 grid grid-cols-1 gap-2">
+              {a.prompts.map((p) => (
+                <div class="card p-4">
+                  <div class="flex items-baseline justify-between gap-3"><div class="text-[14.5px] font-medium">{p.title} {p.needs === 'mcp' && <span class="chip ml-1">MCP</span>}</div><button class={copyBtn} data-copy={p.text}>Copy</button></div>
+                  <p class="mt-1.5 text-[13.5px] text-ink-2">{p.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </section>
+      {/* ---------------------------------------------------------------- index */}
+      <section id="index" class="scroll-mt-24 mt-12">
+        <h2 class={H2}>6. Machine-readable index</h2>
+        <ul class="mt-3 grid grid-cols-1 gap-1.5 text-[14.5px] text-ink-2 list-disc pl-5">
+          <li><a class="text-sand hover:underline" href={`${SITE}llms.txt`}>llms.txt</a> and <a class="text-sand hover:underline" href={`${SITE}llms-full.txt`}>llms-full.txt</a></li>
+          <li>Markdown copies: every English page at <span class="font-mono text-[13px]">&lt;page&gt;/index.md</span>, linked from its head with <span class="font-mono text-[13px]">rel="alternate" type="text/markdown"</span></li>
+          <li><a class="text-sand hover:underline" href={`${SITE}api/v1/index.json`}>The JSON API</a> and its <a class="text-sand hover:underline" href={`${SITE}api/v1/openapi.json`}>OpenAPI</a> description</li>
+          <li><a class="text-sand hover:underline" href={`${SITE}data/catalog.json`}>The download catalogue</a>: every file with its size and SHA-256</li>
+          <li><a class="text-sand hover:underline" href={`${SITE}sitemap.xml`}>sitemap.xml</a> and <a class="text-sand hover:underline" href={`${SITE}robots.txt`}>robots.txt</a> (all crawlers welcome, AI crawlers included)</li>
+          <li>schema.org JSON-LD: <span class="font-mono text-[13px]">Dataset</span> on each dataset page, <span class="font-mono text-[13px]">DataCatalog</span> on Data, <span class="font-mono text-[13px]">WebSite</span> on Home</li>
+        </ul>
+      </section>
+      {/* ---------------------------------------------------------------- cite */}
+      <section id="cite" class="scroll-mt-24 mt-12 mb-8">
+        <h2 class={H2}>7. Citation and licence</h2>
+        <p class="mt-2 text-[15px] text-ink-2">Everything here (data, documents and code) is CC BY 4.0. An AI answer that uses a number from NTL4Bolivia should name the dataset and version and
+          cite the dataset and its source series. For the default dataset:</p>
+        <div class="mt-2 flex items-start justify-between gap-3 card p-4"><p class="text-[14px] text-ink-2">{M.datasets['viirs-like-original-mean'].cite}</p><button class={copyBtn} data-copy={M.datasets['viirs-like-original-mean'].cite}>Copy</button></div>
+        <p class="mt-2 text-[14px] text-ink-3">Every dataset’s citation, with BibTeX: <a class="text-sand hover:underline" href={link('cite', 'en')}>Cite</a>. Source series: Cheng et al. (2026), doi:10.5194/essd-18-3449-2026 (VIIRS-like); Chiovelli et al. (2026), doi:10.1093/ej/ueaf134 (DMSP-like).</p>
+      </section>
+    </article>
+    <aside class="hidden xl:block sticky top-[76px] self-start text-[13px]" data-pagefind-ignore>
+      <div class="eyebrow mb-2">On this page</div>
+      {sections.map(([id, t]) => <a href={`#${id}`} class="block py-1 text-ink-3 hover:text-ink">{t}</a>)}
+    </aside>
+  </div>
+  <script is:inline>
+    document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(b.getAttribute('data-copy')); const t = b.textContent; b.textContent = 'Copied'; setTimeout(() => { b.textContent = t; }, 1400); } catch { b.textContent = 'Select and copy'; }
+    }));
+  </script>
+</Base>

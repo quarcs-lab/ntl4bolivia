@@ -1,0 +1,48 @@
+{% import '_macros.j2' as m %}
+{% set RG = 'pipelines/originals/results/regression_vs_legacy.json' %}
+{% set CL = 'pipelines/reharmonize/results/compare_legacy.json' %}
+# Changelog: {{ d.title }} (NTL4Bolivia)
+
+{{ m.nav(d, 'CHANGELOG') }}
+
+## {{ VERSION }} ({{ DATE }}): first release
+
+The first version of `{{ d.id }}`, one of the eight datasets of NTL4Bolivia {{ VERSION }}.
+
+### Relation to the earlier packages (now in `legacy/`)
+
+{% if not rh and pw %}
+The closest earlier measure is the population-weighted mean (`ntl_pw_mean`) of the {{ 'VIIRS-like panel v3.1.1' if viirs else 'DMSP-like panel v1.0' }}.
+Two rules changed: membership (a pixel now counts fully if its centre is in the unit; before, each light pixel was
+integrated by its share inside the unit on a 3″ sub-grid) and the weights (people are now summed into each light pixel;
+before, light was read at each 3″ WorldPop cell). Unit by unit and year by year, ln `ntl_pw` − ln `ntl_pw_mean` has a
+median absolute value of {{ q(RG, s.key ~ '/pw/median_abs', '.4f') }}; {{ q(RG, s.key ~ '/pw/share_abs_gt_0.10', 'pct1') }} of the
+{{ q(RG, s.key ~ '/pw/n', 'int') }} unit-years with both above 0 differ by more than 0.10{% if rawq(RG, s.key ~ '/pw_above_p25/share_abs_gt_0.10') < 0.5 * rawq(RG, s.key ~ '/pw/share_abs_gt_0.10') %}, mostly very dim ones (above the 25th
+percentile of light, {{ q(RG, s.key ~ '/pw_above_p25/share_abs_gt_0.10', 'pct1') }}){% endif %}.
+{% elif not rh %}
+The earlier panels had no plain mean; their total light `ntl_sum` corresponds to `ntl_mean` × `n_px` here (shipped as
+`ntl_sum` in `datasets/_shared/{{ s.key }}_auxiliaries.csv`). Two rules changed: membership (a pixel counts fully if its
+centre is in the unit, instead of by its share on a 3″ sub-grid) and the land mask (permanent water by year and salt
+flats left out). Against the legacy `ntl_sum` ({{ 'VIIRS-like v3.1.1' if viirs else 'DMSP-like v1.0' }}), the log total differs by a median absolute
+{{ q(RG, s.key ~ '/total/median_abs', '.4f') }}; {{ q(RG, s.key ~ '/total/share_abs_gt_0.10', 'pct1') }} of unit-years differ by more than 0.10. Of that, membership alone gives
+a median absolute {{ q(RG, s.key ~ '/boundary/median_abs', '.4f') }} and the mask {{ q(RG, s.key ~ '/mask/median_abs', '.1e') }} (the mask matters in the
+{{ q(RG, s.key ~ '/units_with_masked_pixels_2013') }} units with masked pixels in 2013).
+{% else %}
+The earlier reharmonized package ({{ 'VIIRS-like v1.1.1' if viirs else 'DMSP-like v1.0.1' }}, now in `legacy/`) linked the legacy measures with the same
+method family. This version links this dataset's own measure, with the audit's recommendations R1–R7 (METHODS.md §4)
+and the owner's choices of checkpoint 2 (DECISIONS.md D10–D13). Against the legacy links of the corresponding measure:
+correlation of the posterior links {{ q(CL, 'results/' ~ s.key ~ '/' ~ d.weight ~ '/corr_ln_L_new_legacy', '.3f') }}, of the raw links of the
+{{ q(CL, 'results/' ~ s.key ~ '/' ~ d.weight ~ '/identified_in_both') }} units identified in both {{ q(CL, 'results/' ~ s.key ~ '/' ~ d.weight ~ '/corr_raw_ln_L_hat_identified_in_both', '.3f') }}; median absolute
+difference of the posterior links {{ q(CL, 'results/' ~ s.key ~ '/' ~ d.weight ~ '/median_abs_diff_ln_L', '.3f') }}. The intervals are wider in the dark fifths
+(median `link_sd` in the darkest fifth {{ q(CL, 'results/' ~ s.key ~ '/' ~ d.weight ~ '/by_fifth/1/median_sd/new', '.3f') }}, legacy
+{{ q(CL, 'results/' ~ s.key ~ '/' ~ d.weight ~ '/by_fifth/1/median_sd/legacy', '.3f') }}), as the audit asked.
+{% endif %}
+
+### What else is new
+
+- One Earth Engine pipeline for the eight datasets, with a local twin and a JavaScript twin (METHODS.md §3.4).
+- The common fifths of brightness and the common evaluation (`evaluation/`).
+- The audit's patches to the documentation and notebooks (DECISIONS.md D16): unit-trend tests with a small-sample
+  correction (F10), LISA outliers with a false-discovery-rate control and the chance count (F33), partial correlations
+  with a province bootstrap (F34), σ-convergence within eras (F59), the population of per-capita light named (F60),
+  PW growth tests controlled for their own level (F61), and corrected statements about the sources (F31, F57, F58).

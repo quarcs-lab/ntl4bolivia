@@ -1,4 +1,4 @@
-// The glossary: PRIMER §8 of both series (merged) and the words this site uses.
+// The glossary: the PRIMER table of both series (merged) and the words this site uses.
 import { useState } from 'preact/hooks';
 import type { Lang } from '../lib/format';
 import { link } from '../lib/links';
@@ -14,6 +14,7 @@ function Md({ s }: { s: string }) {
         : p.startsWith('*') && p.length > 2 ? <em>{p.slice(1, -1)}</em> : p)}</>;
 }
 
+const refName = (ds: string) => ds;
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export default function GlossaryView({ lang, entries }: { lang: Lang; entries: GEntry[] }) {
@@ -39,9 +40,9 @@ export default function GlossaryView({ lang, entries }: { lang: Lang; entries: G
 
       <section class="mt-8">
         <h2 class="text-[20px] font-semibold">{es ? 'Teledetección' : 'Remote sensing'}</h2>
-        <p class="mt-1 text-[13px] text-ink-3">{es ? 'De la introducción (PRIMER §8) de ' : 'From the primer (PRIMER §8) of '}
-          <a class="underline decoration-white/25 hover:decoration-sand" href={link('docs', lang, 'viirs-like/primer') + '#8-the-words-in-one-table'}>VIIRS-like</a>{es ? ' y ' : ' and '}
-          <a class="underline decoration-white/25 hover:decoration-sand" href={link('docs', lang, 'dmsp-like/primer') + '#8-the-words-in-one-table'}>DMSP-like</a>.</p>
+        <p class="mt-1 text-[13px] text-ink-3">{es ? 'De la introducción (PRIMER) de ' : 'From the primer (PRIMER) of '}
+          <a class="underline decoration-white/25 hover:decoration-sand" href={link('docs', lang, 'viirs-like-original-pw/primer') + '#6-the-words-in-one-table'}>VIIRS-like</a>{es ? ' y ' : ' and '}
+          <a class="underline decoration-white/25 hover:decoration-sand" href={link('docs', lang, 'dmsp-like-original-pw/primer') + '#6-the-words-in-one-table'}>DMSP-like</a>.</p>
         <dl class="mt-4 card divide-y divide-white/[.06]">
           {primer.map((e) => (
             <div class="grid sm:grid-cols-[220px_1fr] gap-x-6 gap-y-1 px-5 py-3.5">
@@ -71,7 +72,7 @@ export default function GlossaryView({ lang, entries }: { lang: Lang; entries: G
               <dd class="text-[14.5px] text-ink-2">
                 <Md s={es ? t.md[1] : t.md[0]} />
                 {t.refs && <span class="ml-1.5 text-[13px] text-ink-3">{es ? 'Ver ' : 'See '}{t.refs.map(([ds, doc, id], i) => (
-                  <>{i > 0 && ', '}<a class="text-sand underline decoration-sand/30 hover:decoration-sand" href={`${link('docs', lang, `${ds}/${doc}`)}#${id}`}>{NAME[ds]} {id.replace(/^var-/, '')}</a></>
+                  <>{i > 0 && ', '}<a class="text-sand underline decoration-sand/30 hover:decoration-sand" href={`${link('docs', lang, `${ds}/${doc}`)}#${id}`}>{refName(ds)} {/^[LD]\d/.test(id) ? id : id.startsWith('var-') ? id.slice(4) : doc}</a></>
                 ))}.</span>}
               </dd>
             </div>
