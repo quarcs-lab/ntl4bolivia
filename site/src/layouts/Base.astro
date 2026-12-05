@@ -28,6 +28,11 @@ const desc = description ?? (lang === 'es'
   ? 'Luces nocturnas de los 343 municipios de Bolivia, 1992–2024, en cuatro conjuntos de datos con muchos estadísticos zonales, evaluados con criterios comunes: mapas, fichas, documentación, descargas y una capa para herramientas de IA.'
   : 'Night lights for Bolivia’s 343 municipalities, 1992–2024, in four datasets with many zonal statistics, evaluated on common criteria: maps, profiles, documentation, downloads and a layer for AI tools.');
 const fullTitle = title === 'NTL4Bolivia' ? title : `${title} · NTL4Bolivia`;
+// The link-preview card, one per language (scripts/og_image.py); absolute, as Open Graph requires.
+const ogImage = `${site}${base}og/ntl4bolivia-${lang}.png`;
+const ogAlt = lang === 'es'
+  ? 'NTL4Bolivia: mapa de las luces nocturnas de Bolivia en 2024, con los límites de departamentos y municipios.'
+  : 'NTL4Bolivia: map of Bolivia’s night lights in 2024, with department and municipality lines.';
 const version = meta().version;
 const ld = jsonld ? (Array.isArray(jsonld) ? jsonld : [jsonld]) : [];
 ---
@@ -51,7 +56,13 @@ const ld = jsonld ? (Array.isArray(jsonld) ? jsonld : [jsonld]) : [];
     <meta property="og:description" content={desc} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={lang === 'es' ? 'es_BO' : 'en_US'} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image:alt" content={ogAlt} />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
     {ld.map((x) => <script type="application/ld+json" set:html={JSON.stringify(x)} />)}
     <slot name="head" />

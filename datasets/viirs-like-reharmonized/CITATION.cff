@@ -28,7 +28,27 @@ references:
     title: "A temporally consistent global 500 m-resolution monthly VIIRS-like nighttime light dataset (1992-2024)"
     authors:
       - family-names: Cheng
-        given-names: Haodong
+        given-names: Hongquan
+      - family-names: Geng
+        given-names: Mengqing
+      - family-names: Li
+        given-names: Xuecao
+      - family-names: Li
+        given-names: Shijie
+      - family-names: Zhao
+        given-names: Min
+      - family-names: Lin
+        given-names: Chen
+      - family-names: Wang
+        given-names: Jie
+      - family-names: Gong
+        given-names: Peng
+      - family-names: Zhou
+        given-names: Yuyu
     journal: "Earth System Science Data"
+    volume: 18
+    issue: 5
+    start: 3449
+    end: 3479
     doi: "10.5194/essd-18-3449-2026"
     year: 2026

@@ -57,7 +57,7 @@ export const SOURCES: Source[] = [
     slug: 'chiovelli2026', series: 'dmsp-like', short: 'Chiovelli et al. (2026)',
     title: 'Illuminating the Global South',
     authors: 'Giorgio Chiovelli, Stelios Michalopoulos, Elias Papaioannou and Tanner Regan',
-    venue: 'The Economic Journal (2026)', doi: '10.1093/ej/ueaf134',
+    venue: 'The Economic Journal, 136, 2822 (2026)', doi: '10.1093/ej/ueaf134',
     data: [['Harmonized Nighttime Lights, 1992–2025 (Zenodo, CC BY 4.0)', '10.5281/zenodo.20558766']],
     lead: ['A comparable annual series of night light at 30 arc-seconds (about 1 km at the equator), built to measure local development in low-income places. DMSP is corrected first; VIIRS is then converted into DMSP-like values so that the series continues after 2013.',
       'Una serie anual comparable de luz nocturna a 30 segundos de arco (alrededor de 1 km en el ecuador), construida para medir el desarrollo local en lugares de bajos ingresos. Primero se corrige DMSP; luego VIIRS se convierte en valores tipo DMSP para que la serie continúe después de 2013.'],

@@ -1,0 +1,73 @@
+cff-version: 1.2.0
+message: "If you use NTL4Bolivia, please cite it as below, name the dataset and the statistic you use, and cite the dataset's light source (its CITATION.cff and references.bib)."
+type: dataset
+title: "NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992-2024"
+version: "2.0"
+date-released: "2026-12-05"
+license: CC-BY-4.0
+url: "https://quarcs-lab.github.io/ntl4bolivia/"
+repository-code: "https://github.com/quarcs-lab/ntl4bolivia"
+authors:
+  - family-names: Mendez
+    given-names: Carlos
+    affiliation: Nagoya University
+keywords:
+  - nighttime lights
+  - Bolivia
+  - municipalities
+  - VIIRS-like
+  - DMSP-like
+  - zonal statistics
+abstract: >-
+  Four municipal night-light datasets for Bolivia's 343 municipalities and indigenous territories, every year
+  1992-2024, with many zonal statistics of the light for every municipality, every department and the country: the
+  VIIRS-like (Cheng et al., 2026) and DMSP-like (Chiovelli et al., 2026) series, each as an original dataset and a
+  reharmonized one that links the satellite eras unit by unit with 95 % intervals. The plain mean and the
+  population-weighted mean of the four datasets were evaluated on criteria frozen before the evaluation ran.
+references:
+  - type: article
+    title: "A temporally consistent global 500 m-resolution monthly VIIRS-like nighttime light dataset (1992-2024)"
+    authors:
+      - family-names: Cheng
+        given-names: Hongquan
+      - family-names: Geng
+        given-names: Mengqing
+      - family-names: Li
+        given-names: Xuecao
+      - family-names: Li
+        given-names: Shijie
+      - family-names: Zhao
+        given-names: Min
+      - family-names: Lin
+        given-names: Chen
+      - family-names: Wang
+        given-names: Jie
+      - family-names: Gong
+        given-names: Peng
+      - family-names: Zhou
+        given-names: Yuyu
+    journal: "Earth System Science Data"
+    volume: 18
+    issue: 5
+    start: 3449
+    end: 3479
+    doi: "10.5194/essd-18-3449-2026"
+    year: 2026
+  - type: article
+    title: "Illuminating the Global South"
+    authors:
+      - family-names: Chiovelli
+        given-names: Giorgio
+      - family-names: Michalopoulos
+        given-names: Stelios
+      - family-names: Papaioannou
+        given-names: Elias
+      - family-names: Regan
+        given-names: Tanner
+    journal: "The Economic Journal"
+    volume: 136
+    issue: 680
+    start: 2822
+    end: 2853
+    doi: "10.1093/ej/ueaf134"
+    year: 2026

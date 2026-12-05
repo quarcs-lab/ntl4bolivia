@@ -31,7 +31,7 @@ before running a regression. How the numbers were computed is in [METHODS.md](ME
 
 and name the statistic (the column) you use. **Cite the sources it is built from** (full entries in
 [`references.bib`](references.bib)):
-- **Lights.** Chiovelli, Michalopoulos, Papaioannou and Regan (2026), *The Economic Journal*,
+- **Lights.** Chiovelli, Michalopoulos, Papaioannou and Regan (2026), *The Economic Journal* 136(680), 2822–2853,
   <https://doi.org/10.1093/ej/ueaf134>. Data: <https://doi.org/10.5281/zenodo.20558766> (the `bloomtopcode_fix` series).
 - **Population (the people weight).** Bondarenko et al. (2025), WorldPop R2025A, 100 m constrained, v1, <https://doi.org/10.5258/SOTON/WP00839>.
 - **The land mask (area statistics).** Pekel et al. (2016), JRC Global Surface Water, Yearly Water Classification History v1.4; MODIS

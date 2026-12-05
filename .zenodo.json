@@ -1,0 +1,62 @@
+{
+  "title": "NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992-2024",
+  "upload_type": "dataset",
+  "description": "<p>Four municipal night-light datasets for Bolivia's 343 municipalities and indigenous territories (SDSN Bolivia 2025 limits; 335 municipalities, 5 indigenous autonomies and 3 TIOC), every year 1992-2024, with many zonal statistics of the light (the plain mean, the population-weighted mean, the total, the percentiles, the brightest pixel, the spread, the share of people in lit pixels, ...) for every municipality, every department and the country.</p><p>The two global night-light series available for this period are taken as their authors built them and reharmonized for Bolivia's municipalities: VIIRS-like (Cheng et al., 2026) and DMSP-like (Chiovelli et al., 2026), each as an original and a reharmonized dataset. The reharmonized datasets link, unit by unit, the older satellite era to the newer one where they meet, with a 95 % interval for the link. The plain mean and the population-weighted mean of the four datasets were evaluated on ten criteria written and frozen before the evaluation ran.</p><p>This archive is the complete repository: the four datasets (panels in CSV and Stata, department and national aggregates, dictionaries, codebooks and documents), the pipeline that builds them, the evaluation, the source rasters, the website, the Earth Engine apps, the MCP server and the earlier packages. Read a dataset's README and DATA_GUIDE before using it, cite the dataset and its light source, and name the statistic you use. Website: <a href=\"https://quarcs-lab.github.io/ntl4bolivia/\">https://quarcs-lab.github.io/ntl4bolivia/</a>.</p>",
+  "creators": [
+    {
+      "name": "Mendez, Carlos",
+      "affiliation": "Nagoya University"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "language": "eng",
+  "keywords": [
+    "nighttime lights",
+    "night lights",
+    "Bolivia",
+    "municipalities",
+    "VIIRS-like",
+    "DMSP-like",
+    "zonal statistics",
+    "population-weighted",
+    "panel data",
+    "regional development"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://quarcs-lab.github.io/ntl4bolivia/",
+      "relation": "isDocumentedBy",
+      "resource_type": "other"
+    },
+    {
+      "identifier": "https://github.com/quarcs-lab/ntl4bolivia",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "10.25442/hku.31321315.v2",
+      "relation": "isDerivedFrom",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "10.5281/zenodo.20558766",
+      "relation": "isDerivedFrom",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "10.5258/SOTON/WP00839",
+      "relation": "isDerivedFrom",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "10.5194/essd-18-3449-2026",
+      "relation": "references",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "10.1093/ej/ueaf134",
+      "relation": "references",
+      "resource_type": "publication-article"
+    }
+  ]
+}
