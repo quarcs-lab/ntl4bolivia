@@ -5,7 +5,7 @@ import { useState } from 'preact/hooks';
 import { bytes, int, type Lang } from '../lib/format';
 import { asset, link } from '../lib/links';
 import { SERIES } from '../lib/palette';
-import { DATASETS, DEFAULT_DS, SERIES_KEYS, dsOf, isRH, seriesOf, type DatasetId } from '../lib/eras';
+import { DATASETS, DEFAULT_DS, KINDS, SERIES_KEYS, dsOf, isRH, seriesOf, type DatasetId } from '../lib/eras';
 import type { DatasetMeta } from '../lib/data';
 import { t } from '../i18n/ui';
 import { REPO } from './Footer';
@@ -18,17 +18,16 @@ type Props = { lang: Lang; page: DataPageId; files: Entry[]; siteUrl: string; me
   counts?: Record<string, { n: number; bytes: number }>; total?: number };
 
 const DS_GROUPS: [string, Bi, Bi][] = [
-  ['data', { en: 'The panel', es: 'El panel' }, { en: 'One row per municipality and year (343 × 33 = 11,319 rows), as CSV and as a labelled Stata file, with its variable dictionary and codebook.', es: 'Una fila por municipio y año (343 × 33 = 11.319 filas), en CSV y en un archivo de Stata con etiquetas, con su diccionario de variables y su libro de códigos.' }],
-  ['maps', { en: 'Wide, ready to map', es: 'Ancho, listo para mapear' }, { en: 'One row per municipality, one column per year of the measure, joined to the boundaries. Open it in QGIS, ArcGIS or geopandas and colour by any year.', es: 'Una fila por municipio, una columna por año de la medida, unida a los límites. Ábralo en QGIS, ArcGIS o geopandas y coloree por cualquier año.' }],
-  ['rasters', { en: 'Reharmonized rasters', es: 'Ráster rearmonizados' }, { en: 'The reharmonized pixel values of each year, on the source’s grid (float64 Cloud-Optimized GeoTIFF, NaN outside the units). Reduced over the units they give the panel exactly.', es: 'Los valores rearmonizados por píxel de cada año, en la grilla de la fuente (GeoTIFF optimizado para la nube, float64, NaN fuera de las unidades). Agregados por unidad dan el panel exactamente.' }],
-  ['notebooks', { en: 'Executed notebooks', es: 'Cuadernos ejecutados' }, { en: 'Validation (census, Atlas, GDP, the seam by fifth) and the space-time anomaly screen, as run for this release.', es: 'Validación (censo, Atlas, PIB, la costura por quinto) y la búsqueda de anomalías espacio-temporales, tal como se ejecutaron para esta versión.' }],
+  ['data', { en: 'The panel', es: 'El panel' }, { en: 'One row per municipality and year (343 × 33 = 11,319 rows) with one column per statistic, as CSV and as a labelled Stata file; the same statistics for the nine departments and Bolivia (aggregates.csv); the variable dictionary and codebook.', es: 'Una fila por municipio y año (343 × 33 = 11.319 filas) con una columna por estadístico, en CSV y en un archivo de Stata con etiquetas; los mismos estadísticos para los nueve departamentos y Bolivia (aggregates.csv); el diccionario de variables y el libro de códigos.' }],
+  ['maps', { en: 'Wide, ready to map', es: 'Ancho, listo para mapear' }, { en: 'One row per municipality, one column per year of the two evaluated statistics (the mean and the PW mean), joined to the boundaries. Open it in QGIS, ArcGIS or geopandas and colour by any year; the panel has every other statistic.', es: 'Una fila por municipio, una columna por año de los dos estadísticos evaluados (la media y la media ponderada), unida a los límites. Ábralo en QGIS, ArcGIS o geopandas y coloree por cualquier año; el panel tiene todos los demás estadísticos.' }],
+  ['rasters', { en: 'Reharmonized rasters', es: 'Ráster rearmonizados' }, { en: 'The reharmonized pixel values of each year, on the source’s grid (float64 Cloud-Optimized GeoTIFF, NaN outside the units), as two images: era 1 linked by the plain mean’s link (the area statistics) and by the PW mean’s link (the people statistics). Reduced over the units they give the panel exactly.', es: 'Los valores rearmonizados por píxel de cada año, en la grilla de la fuente (GeoTIFF optimizado para la nube, float64, NaN fuera de las unidades), en dos imágenes: la era 1 enlazada con el enlace de la media simple (los estadísticos de área) y con el de la media ponderada (los de población). Agregados por unidad dan el panel exactamente.' }],
+  ['notebooks', { en: 'Executed notebooks', es: 'Cuadernos ejecutados' }, { en: 'For each evaluated statistic, the validation (census, Atlas, GDP, the seam by fifth) and the space-time anomaly screen; and an overview of every statistic. As run for this release.', es: 'Para cada estadístico evaluado, la validación (censo, Atlas, PIB, la costura por quinto) y la búsqueda de anomalías espacio-temporales; y un panorama de todos los estadísticos. Tal como se ejecutaron para esta versión.' }],
   ['validation', { en: 'Validation files', es: 'Archivos de validación' }, { en: 'The anomaly flags, the notebook results as JSON, and every number of the documents, machine-readable.', es: 'Las señales de anomalía, los resultados de los cuadernos en JSON y cada cifra de los documentos, legible por máquina.' }],
   ['docs', { en: 'Documentation (Markdown)', es: 'Documentación (Markdown)' }, { en: 'The dataset’s documents as in the repository. They are also rendered under Docs.', es: 'Los documentos del conjunto tal como están en el repositorio. También se muestran en Documentación.' }],
   ['license', { en: 'Licence, citation and checksums', es: 'Licencia, cita y sumas de verificación' }, { en: 'CC BY 4.0. SHA256SUMS lists every file of the dataset.', es: 'CC BY 4.0. SHA256SUMS lista cada archivo del conjunto.' }],
 ];
 const SHARED_GROUPS: [string, string, Bi, Bi][] = [
   ['shared', 'units', { en: 'Units and fifths', es: 'Unidades y quintos' }, { en: 'The 343 units with their keys, department, area and brightness fifth; the shared variable dictionary.', es: 'Las 343 unidades con sus claves, departamento, área y quinto de brillo; el diccionario de variables común.' }],
-  ['shared', 'auxiliaries', { en: 'Series auxiliaries', es: 'Auxiliares de las series' }, { en: 'Total light, lit counts and shares, lit-area brightness, light per census person: one file per series, on the source’s own scale.', es: 'Luz total, conteos y proporciones iluminadas, brillo de las zonas iluminadas, luz por persona censada: un archivo por serie, en la escala propia de la fuente.' }],
   ['shared', 'benchmarks', { en: 'Benchmarks', es: 'Referencias' }, { en: 'Census (population, electricity, assets), the SDSN municipal Atlas and department GDP, keyed by the same identifiers.', es: 'Censo (población, electricidad, bienes), el Atlas municipal de SDSN y el PIB departamental, con los mismos identificadores.' }],
   ['shared', 'maps', { en: 'Boundaries', es: 'Límites' }, { en: 'The 343 units (SDSN Bolivia 2025) as GeoPackage, GeoJSON and Shapefile.', es: 'Las 343 unidades (SDSN Bolivia 2025) en GeoPackage, GeoJSON y Shapefile.' }],
   ['shared', 'rasters', { en: 'Shared rasters', es: 'Ráster comunes' }, { en: 'On each series’ grid: the unit labels (Earth Engine’s assignment and the exact one), the water and salt shares, and the people per light pixel (WorldPop 2024).', es: 'En la grilla de cada serie: las etiquetas de unidad (la asignación de Earth Engine y la exacta), las proporciones de agua y salar, y las personas por píxel de luz (WorldPop 2024).' }],
@@ -57,7 +56,7 @@ function FileRow({ f, lang }: { f: Entry; lang: Lang }) {
     <li class="flex items-center gap-3 py-1.5 border-t border-white/[.05] min-w-0">
       <a class="text-[13.5px] text-ink hover:text-sand truncate" href={asset(`data/${f.path}`)} title={f.title[lang]}>{name(f)}</a>
       <span class="hidden sm:inline text-[12px] text-ink-3 truncate">{f.title[lang] !== name(f) ? f.title[lang] : ''}</span>
-      <span class="ml-auto text-[12px] text-ink-3 num whitespace-nowrap" title={`sha256 ${f.sha256}`}>{f.rows ? `${int(f.rows, lang)} × ${f.cols} · ` : ''}{bytes(f.bytes, lang)}</span>
+      <span class="ml-auto text-[12px] text-ink-3 num whitespace-nowrap" title={`sha256 ${f.sha256}`}>{f.rows ? `${int(f.rows, lang)}${f.cols ? ` × ${f.cols}` : ` ${lang === 'es' ? 'filas' : 'rows'}`} · ` : ''}{bytes(f.bytes, lang)}</span>
     </li>
   );
 }
@@ -77,8 +76,9 @@ function Nav({ lang, page, titles }: { lang: Lang; page: DataPageId; titles: Rec
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
       <a class="eyebrow hover:text-ink" href={link('data', lang, 'index')}>{s.nav.data}</a>
       {SERIES_KEYS.map((sk) => (
-        <div class="seg flex-wrap">
-          {DATASETS.filter((d) => seriesOf(d) === sk).map((d) => pill(link('data', lang, d), <>{dot(d)}{s.kind[isRH(d) ? 'reharmonized' : 'original']} · {d.endsWith('pw') ? 'PW' : es ? 'media' : 'mean'}</>, page === d, titles[d]))}
+        <div class="seg flex-wrap" role="group" aria-label={s.ds[sk]}>
+          <span class="px-2 text-[12px] text-ink-3 inline-flex items-center gap-1.5">{dot(dsOf(sk, 'original'))}{s.ds[sk]}</span>
+          {DATASETS.filter((d) => seriesOf(d) === sk).map((d) => pill(link('data', lang, d), s.kind[isRH(d) ? 'reharmonized' : 'original'], page === d, titles[d]))}
         </div>
       ))}
       <div class="seg">{pill(link('data', lang, 'shared'), es ? 'Archivos comunes' : 'Shared files', page === 'shared')}{pill(link('data', lang, 'replication'), es ? 'Replicación' : 'Replication', page === 'replication')}</div>
@@ -103,21 +103,21 @@ function IndexView({ lang, counts = {}, total = 0, titles }: Props) {
   return (
     <>
       <h1 class="mt-4 text-[34px] font-semibold tracking-tight">{L('Download the data', 'Descargar los datos')}</h1>
-      <p class="mt-2 text-ink-2 max-w-[80ch]">{L(`Eight datasets of Bolivia’s 343 municipalities, 1992–2024, their shared files and the evaluation: ${int(total, lang)} files, each with its SHA-256 checksum, all CC BY 4.0. Not sure which dataset? `, `Ocho conjuntos de datos de los 343 municipios de Bolivia, 1992–2024, sus archivos comunes y la evaluación: ${int(total, lang)} archivos, cada uno con su suma SHA-256, todos CC BY 4.0. ¿No sabe qué conjunto? `)}
+      <p class="mt-2 text-ink-2 max-w-[80ch]">{L(`Four datasets of Bolivia’s 343 municipalities, 1992–2024, each with many zonal statistics, their shared files and the evaluation: ${int(total, lang)} files, each with its SHA-256 checksum, all CC BY 4.0. Not sure which dataset? `, `Cuatro conjuntos de datos de los 343 municipios de Bolivia, 1992–2024, cada uno con muchos estadísticos zonales, sus archivos comunes y la evaluación: ${int(total, lang)} archivos, cada uno con su suma SHA-256, todos CC BY 4.0. ¿No sabe qué conjunto? `)}
         <a class="text-sand hover:underline" href={link('which', lang)}>{s.which}</a></p>
       <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
         {SERIES_KEYS.map((sk) => (
           <div class="card p-5">
             <h2 class="text-[18px] font-semibold flex items-center gap-2"><span class="w-3 h-3 rounded-full" style={{ background: SERIES[sk] }} />{s.dsLong[sk]}</h2>
             <ul class="mt-3 grid gap-2">
-              {(['original', 'reharmonized'] as const).flatMap((k) => (['mean', 'pw'] as const).map((w) => {
-                const d = dsOf(sk, k, w);
+              {KINDS.map((k) => {
+                const d = dsOf(sk, k);
                 return (
                   <li><a href={link('data', lang, d)} class="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-surface-2">
                     {dot(d)}<span class="min-w-0"><span class="block text-[14.5px]">{titles[d]}</span><span class="block font-mono text-[11.5px] text-ink-3">{d}</span></span>
                     <span class="ml-auto text-[12px] text-ink-3 num whitespace-nowrap">{counts[d]?.n ?? 0} {L('files', 'archivos')} · {bytes(size(d), lang)}</span></a></li>
                 );
-              }))}
+              })}
             </ul>
           </div>
         ))}
@@ -126,7 +126,7 @@ function IndexView({ lang, counts = {}, total = 0, titles }: Props) {
         <a class="card p-5 hover:border-white/25" href={link('data', lang, 'shared')}><h2 class="text-[16px] font-semibold">{L('Shared files', 'Archivos comunes')}</h2>
           <p class="mt-1 text-[13.5px] text-ink-2">{L('Units, fifths, boundaries, benchmarks, the source rasters and the evaluation.', 'Unidades, quintos, límites, referencias, los ráster de las fuentes y la evaluación.')}</p></a>
         <a class="card p-5 hover:border-white/25" href={link('data', lang, 'replication')}><h2 class="text-[16px] font-semibold">{L('Replication', 'Replicación')}</h2>
-          <p class="mt-1 text-[13.5px] text-ink-2">{L('Rebuild all eight datasets and compare every output with the published checksums.', 'Reconstruya los ocho conjuntos y compare cada salida con las sumas publicadas.')}</p></a>
+          <p class="mt-1 text-[13.5px] text-ink-2">{L('Rebuild all four datasets and compare every output with the published checksums.', 'Reconstruya los cuatro conjuntos y compare cada salida con las sumas publicadas.')}</p></a>
         <a class="card p-5 hover:border-white/25" href={link('ai', lang)} hreflang={es ? 'en' : undefined}><h2 class="text-[16px] font-semibold">{L('JSON API and MCP server', 'API JSON y servidor MCP')}</h2>
           <p class="mt-1 text-[13.5px] text-ink-2">{L('The same data for programs and AI tools.', 'Los mismos datos para programas y herramientas de IA.')}</p></a>
       </div>
@@ -142,27 +142,30 @@ function DatasetView({ lang, page, files, siteUrl, meta, recs }: Props) {
   const mine = files.filter((f) => f.ds === ds);
   const total = mine.reduce((a, f) => a + f.bytes, 0);
   const U = `${siteUrl.replace(/\/?$/, '/')}data/${ds}`;
-  const v = m.measure;
-  const quick = ['data/panel.csv', 'data/panel.dta', 'data/variables.csv', ...(rh ? ['data/links.csv'] : [])].map((p) => mine.find((f) => f.path === `${ds}/${p}`)).filter(Boolean) as Entry[];
+  // the two evaluated statistics' columns (reharmonized ones carry _rh), for the code snippets
+  const v = m.vars.ntl_mean?.col ?? 'ntl_mean', vp = m.vars.ntl_pw?.col ?? 'ntl_pw';
+  const quick = ['data/panel.csv', 'data/panel.dta', 'data/aggregates.csv', 'data/variables.csv', ...(rh ? ['data/links.csv'] : [])].map((p) => mine.find((f) => f.path === `${ds}/${p}`)).filter(Boolean) as Entry[];
   const [tab, setTab] = useState<'py' | 'r' | 'stata' | 'geo' | 'rio'>('py');
   const code: Record<string, string> = {
-    py: `import pandas as pd\n\nurl = "${U}/data/panel.csv"\ndf = pd.read_csv(url, dtype={"geo_id": str, "ine_mun_id": str})\n# 343 units x 33 years = 11,319 rows; ine_mun_id keeps its leading zero\nla_paz = df[df.ine_mun_id == "020101"][["year", "era", "${v}"${rh ? `, "${v}_lo", "${v}_hi"` : ''}]]`,
-    r: `library(readr)\n\ndf <- read_csv("${U}/data/panel.csv",\n  col_types = cols(geo_id = col_character(), ine_mun_id = col_character()))\nsubset(df, ine_mun_id == "020101", select = c(year, era, ${v}))`,
-    stata: `use "${U}/data/panel.dta", clear\nsummarize ${v} if year == 2024\n* change is read within one era: era == 1 or era == 2`,
+    py: `import pandas as pd\n\nurl = "${U}/data/panel.csv"\ndf = pd.read_csv(url, dtype={"geo_id": str, "ine_mun_id": str})\n# 343 units x 33 years = 11,319 rows, one column per statistic;\n# ine_mun_id keeps its leading zero (data/variables.csv lists every column)\nla_paz = df[df.ine_mun_id == "020101"][["year", "era", "${v}", "${vp}"${rh ? `, "${v}_lo", "${v}_hi"` : ''}]]`,
+    r: `library(readr)\n\ndf <- read_csv("${U}/data/panel.csv",\n  col_types = cols(geo_id = col_character(), ine_mun_id = col_character()))\nsubset(df, ine_mun_id == "020101", select = c(year, era, ${v}, ${vp}))`,
+    stata: `use "${U}/data/panel.dta", clear\nsummarize ${v} ${vp} if year == 2024\n* change is read within one era: era == 1 or era == 2`,
     geo: `import geopandas as gpd\n\ng = gpd.read_file("${U}/maps/${m.stem}_wide.gpkg")\ng.plot(column="${v}_2024", scheme="quantiles", k=7, legend=True)`,
-    rio: `import rasterio\n\nurl = "${U}/rasters/${m.stem}_2024.tif"\nwith rasterio.open(url) as src:  # Cloud-Optimized GeoTIFF, read over HTTP\n    x = src.read(1)               # NaN outside the 343 units\nprint(src.crs, src.res)`,
+    rio: `import rasterio\n\n# two images: mean/ (area statistics) and pw/ (people statistics)\nurl = "${U}/rasters/mean/${m.stem}_mean_2024.tif"\nwith rasterio.open(url) as src:  # Cloud-Optimized GeoTIFF, read over HTTP\n    x = src.read(1)               # NaN outside the 343 units\nprint(src.crs, src.res)`,
   };
   const tabs = (rh ? ['py', 'r', 'stata', 'geo', 'rio'] : ['py', 'r', 'stata', 'geo']) as ('py' | 'r' | 'stata' | 'geo' | 'rio')[];
   const tabName: Record<string, string> = { py: 'Python', r: 'R', stata: 'Stata', geo: 'geopandas', rio: 'rasterio' };
-  const geolibre = `https://web.geolibre.app/?url=${encodeURIComponent(`${siteUrl.replace(/\/?$/, '/')}geolibre/${ds}${es ? '.es' : ''}.geolibre.json`)}&welcome=0`;
+  // one GeoLibre project per evaluated statistic (scripts/geolibre.mjs): era 2's first full year and 2024, side by side
+  const geolibre = (fam: 'mean' | 'pw') => `https://web.geolibre.app/?url=${encodeURIComponent(`${siteUrl.replace(/\/?$/, '/')}geolibre/${ds}.${fam}${es ? '.es' : ''}.geolibre.json`)}&welcome=0`;
+  const y0 = seriesOf(ds) === 'viirs-like' ? 2013 : 2014;
   return (
     <>
       <div class="mt-5 flex items-center gap-2">{dot(ds)}<span class="font-mono text-[13px] text-ink-3">{ds}</span></div>
       <h1 class="mt-1 text-[34px] font-semibold tracking-tight">{m.title[lang]}</h1>
-      <p class="mt-2 text-ink-2 max-w-[85ch]">{L('Version', 'Versión')} {m.version} · CC BY 4.0 · {L('measure', 'medida')} <code class="text-ink">{v}</code> · {mine.length} {L('files', 'archivos')}, {bytes(total, lang)}. {L('Every file carries its SHA-256 checksum.', 'Cada archivo lleva su suma SHA-256.')}</p>
+      <p class="mt-2 text-ink-2 max-w-[85ch]">{L('Version', 'Versión')} {m.version} · CC BY 4.0 · {m.stats.length} {L('statistics', 'estadísticos')} ({L('evaluated', 'evaluados')}: <code class="text-ink">ntl_mean</code>, <code class="text-ink">ntl_pw</code>) · {mine.length} {L('files', 'archivos')}, {bytes(total, lang)}. {L('Every file carries its SHA-256 checksum.', 'Cada archivo lleva su suma SHA-256.')}</p>
       <div class="mt-3 flex flex-wrap gap-1.5">{recs && recs.length ? recs.map((r) => <span class="chip !text-sand !border-sand/40">★ {r}</span>)
         : <span class="chip !text-ink-3">{L('Not recommended for any purpose by the evaluation', 'La evaluación no lo recomienda para ningún propósito')}</span>}</div>
-      <p class="mt-3 text-[14px] text-ink-2 max-w-[85ch]" lang="en">{m.fitness.lead}</p>
+      <ul class="mt-3 grid gap-1 text-[14px] text-ink-2 max-w-[85ch] list-disc pl-5" lang="en">{m.fitness.bullets.map((b) => <li>{b.replace(/`/g, '')}</li>)}</ul>
 
       <section class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_400px] items-start">
         <div class="grid grid-cols-1 gap-4 min-w-0">
@@ -174,6 +177,7 @@ function DatasetView({ lang, page, files, siteUrl, meta, recs }: Props) {
               <a class="text-sand hover:underline" href={link('docs', lang, `${ds}/quality`)}>{L('Quality and limitations', 'Calidad y limitaciones')}</a>
               <a class="text-sand hover:underline" href={link('docs', lang, `${ds}/readme`)}>README</a>
               <a class="text-sand hover:underline" href={`${link('explore', lang)}${ds === DEFAULT_DS ? '' : `?ds=${ds}`}`}>{L('See it on the map', 'Verlo en el mapa')}</a>
+              <a class="text-sand hover:underline" href={`${link('methods', lang)}#statistics`}>{L('The statistics', 'Los estadísticos')}</a>
             </div>
           </div>
           {DS_GROUPS.map(([g, title, desc]) => {
@@ -183,7 +187,13 @@ function DatasetView({ lang, page, files, siteUrl, meta, recs }: Props) {
               <div class="card p-5">
                 <h2 class="text-[17px] font-semibold">{title[lang]}</h2>
                 <p class="text-[13.5px] text-ink-2 mt-1">{desc[lang]}</p>
-                {g === 'rasters' ? <YearChips files={rows} lang={lang} /> : <ul class="mt-2">{rows.map((f) => <FileRow f={f} lang={lang} />)}</ul>}
+                {g === 'rasters' ? <>
+                  {(['mean', 'pw'] as const).map((fam) => {
+                    const r = rows.filter((f) => f.path.includes(`/rasters/${fam}/`) && f.path.endsWith('.tif'));
+                    return r.length ? <div class="mt-3"><div class="text-[13px] font-semibold">{fam === 'pw' ? L('PW-link image: the people statistics', 'Imagen del enlace ponderado: los estadísticos de población') : L('Mean-link image: the area statistics', 'Imagen del enlace de la media: los estadísticos de área')}</div><YearChips files={r} lang={lang} /></div> : null;
+                  })}
+                  <ul class="mt-2">{rows.filter((f) => !f.path.endsWith('.tif')).map((f) => <FileRow f={f} lang={lang} />)}</ul>
+                </> : <ul class="mt-2">{rows.map((f) => <FileRow f={f} lang={lang} />)}</ul>}
               </div>
             );
           })}
@@ -199,10 +209,11 @@ function DatasetView({ lang, page, files, siteUrl, meta, recs }: Props) {
             <div class="eyebrow mt-3 mb-1.5">Google Colab</div>
             <div class="grid gap-1.5">{NOTEBOOKS.map(([f, en, esl]) => <a class="btn !justify-between !text-[13px]" href={`${COLAB}${f}`}>{es ? esl : en}<span class="text-ink-3">↗</span></a>)}</div>
             <div class="eyebrow mt-3 mb-1.5">GeoLibre</div>
-            <a class="btn !justify-between !text-[13px] w-full" href={geolibre}>{L('Open the map in GeoLibre (2013 | 2024 swipe)', 'Abrir el mapa en GeoLibre (2013 | 2024)')}<span class="text-ink-3">↗</span></a>
+            <div class="grid gap-1.5">{(['mean', 'pw'] as const).map((fam) => (
+              <a class="btn !justify-between !text-[13px] w-full" href={geolibre(fam)}>{fam === 'pw' ? L('The PW mean', 'La media ponderada') : L('The plain mean', 'La media simple')}, {y0} | 2024<span class="text-ink-3">↗</span></a>))}</div>
             <div class="eyebrow mt-3 mb-1.5">{L('For programs and AI tools', 'Para programas y herramientas de IA')}</div>
             <div class="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
-              <a class="text-sand hover:underline" href={asset(`api/v1/datasets/${ds}.json`)}>JSON</a>
+              <a class="text-sand hover:underline" href={asset(`api/v2/datasets/${ds}.json`)}>JSON</a>
               <a class="text-sand hover:underline" href={link('ai', lang)} hreflang={es ? 'en' : undefined}>{s.nav.ai}</a>
             </div>
           </div>
@@ -226,11 +237,11 @@ function SharedView({ lang, files }: Props) {
   const mine = files.filter((f) => ['shared', 'sources', 'evaluation'].includes(f.ds));
   return (
     <>
-      <h1 class="mt-4 text-[34px] font-semibold tracking-tight">{L('Files shared by the eight datasets', 'Archivos comunes a los ocho conjuntos')}</h1>
+      <h1 class="mt-4 text-[34px] font-semibold tracking-tight">{L('Files shared by the four datasets', 'Archivos comunes a los cuatro conjuntos')}</h1>
       <p class="mt-2 text-ink-2 max-w-[80ch]">{L(`The units, the masks and weights, the benchmarks, the source rasters and the evaluation are the same for every dataset, so they are published once. ${int(mine.length, lang)} files, ${bytes(mine.reduce((a, f) => a + f.bytes, 0), lang)}; each carries its SHA-256 checksum.`,
         `Las unidades, las máscaras y los pesos, las referencias, los ráster de las fuentes y la evaluación son los mismos para cada conjunto, así que se publican una sola vez. ${int(mine.length, lang)} archivos, ${bytes(mine.reduce((a, f) => a + f.bytes, 0), lang)}; cada uno lleva su suma SHA-256.`)}{' '}
         <a class="text-sand hover:underline" href={link('docs', lang, 'shared/readme')}>README</a></p>
-      <div class="mt-6 grid gap-4">
+      <div class="mt-6 grid grid-cols-1 gap-4">
         {SHARED_GROUPS.map(([ds, g, title, desc]) => {
           const rows = mine.filter((f) => f.ds === ds && (!g || f.group === g || (ds === 'sources' && f.path.endsWith('.tif'))));
           const tifs = rows.filter((f) => f.path.endsWith('.tif'));
@@ -263,10 +274,11 @@ function KitView({ lang, files }: Props) {
   const zips = kit.filter((f) => f.format === 'zip');
   const readme = kit.find((f) => f.format === 'md');
   const repo = `git clone ${REPO}.git\ncd ntl4bolivia/pipelines\n./run_all.sh --downstream`;
-  const run = `unzip ${zips[0]?.path.split('/').pop() ?? 'ntl4bolivia-1.0-replication-kit.zip'}\ncd ntl4bolivia-1.0-replication-kit\nbash replicate.sh`;
+  const zipName = zips[0]?.path.split('/').pop() ?? 'ntl4bolivia-2.0-replication-kit.zip';
+  const run = `unzip ${zipName}\ncd ${zipName.replace(/(-part\d+)?\.zip$/, '')}\nbash replicate.sh`;
   return (
     <>
-      <h1 class="mt-4 text-[34px] font-semibold tracking-tight">{L('Replicate the eight datasets', 'Replicar los ocho conjuntos')}</h1>
+      <h1 class="mt-4 text-[34px] font-semibold tracking-tight">{L('Replicate the four datasets', 'Replicar los cuatro conjuntos')}</h1>
       <p class="mt-2 text-ink-2 max-w-[80ch]">{L('The Earth Engine results are cached with the data, so the whole chain after Earth Engine (assembly, reharmonization, evaluation, documents) rebuilds without credentials, and every output can be compared with its published checksum.',
         'Los resultados de Earth Engine están en caché con los datos, así que toda la cadena posterior (ensamblaje, rearmonización, evaluación, documentos) se reconstruye sin credenciales, y cada salida se puede comparar con su suma publicada.')}</p>
       <section class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2 items-start">

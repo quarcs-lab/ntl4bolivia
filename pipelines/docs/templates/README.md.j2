@@ -3,82 +3,109 @@
 
 {{ m.nav(d, 'README') }}
 
-This is one of the eight datasets of **NTL4Bolivia {{ VERSION }}** ([all eight](../../README.md)). For each of Bolivia's
+This is one of the four datasets of **NTL4Bolivia {{ VERSION }}** ([all four](../../README.md)). For each of Bolivia's
 343 municipalities and indigenous territories (SDSN Bolivia 2025 limits) and each year 1992–2024, it gives
-{{ m.measure_sentence(d, s) }}. The light comes from the {{ s.label }} series of {{ s.source }}.
+**{{ cat | length }} zonal statistics** of the {{ s.label }} light of {{ s.source }}: {{ n_area }} over the unit's land pixels
+(the plain mean, the total, the minimum, percentiles, the maximum, the spread{% if not rh %}, lit pixels and their share{% endif %}, ...)
+and {{ n_people }} over its pixels weighted by where people live (the population-weighted mean, the light of the median
+resident, ...). [DATA_GUIDE.md §7](DATA_GUIDE.md#7-the-statistics) lists them all.
 {% if rh %}
+
 It is a **reharmonized** dataset: the {{ s.label }} series joins two satellite eras, {{ m.eras(s) }}. Here
 era 1 is rescaled, unit by unit, by a link estimated where the eras meet, so that a change across the seam
-({{ s.seam[0] }} to {{ s.seam[1] }}) is measured on one scale. Each era-1 value comes with a 95 % interval that carries the
-link's uncertainty. The original measure, without the link, is [`{{ twin.id }}`](../{{ twin.id }}/README.md).
+({{ s.seam[0] }} to {{ s.seam[1] }}) is measured on one scale. There are two links per unit: the **mean link** rescales
+every area statistic and the **PW link** every people statistic. Each era-1 value of the two linked statistics comes
+with a 95 % interval that carries the link's uncertainty. A link rescales light, so it cannot fix a count or a share:
+the {{ nonscaling | length }} statistics of that kind (lit pixels and the people in them, lit shares, the CV, the Gini) are
+only in the original dataset, [`{{ twin.id }}`](../{{ twin.id }}/README.md).
 {% else %}
-It is an **original** dataset: the source's values are aggregated as they are. The {{ s.label }} series joins two satellite
+
+It is an **original** dataset: the source's values are reduced as they are. The {{ s.label }} series joins two satellite
 eras, {{ m.eras(s) }}, so a change across {{ s.seam[0] }}–{{ s.seam[1] }} mixes growth with a change of satellite. The
-reharmonized version of this measure is [`{{ twin.id }}`](../{{ twin.id }}/README.md).
+reharmonized version of this dataset is [`{{ twin.id }}`](../{{ twin.id }}/README.md).
 {% endif %}
 
 | | |
 |---|---|
 | units | 343: 335 municipalities, 5 indigenous autonomies and 3 TIOC; key `geo_id` |
-| years | 1992–2024, annual: {{ f('rows', 'int') }} unit-years, no gaps |
-| measure | `{{ d.measure }}`, in {{ s.unit }}{% if rh %}, with `{{ d.measure }}_lo` and `{{ d.measure }}_hi` (95 % interval, era 1){% endif %} |
+| years | 1992–2024, annual: {{ f('rows', 'int') }} unit-years, no gaps; departments and Bolivia in `data/aggregates.csv` |
+| statistics | {{ cat | length }}: area statistics over the year's land pixels (permanent water by year and salt flats left out) and people statistics over all of the unit's pixels, weighted by WorldPop R2025A 2024 (fixed for all years) |
+| evaluated | {% for h in heads %}`{{ h.col }}` ({{ h.name }}){{ ' and ' if loop.first }}{% endfor %}{% if rh %}, each with a 95 % interval in era 1 (`_lo`, `_hi`){% endif %}; the other statistics were not evaluated |
 | pixels | {{ s.pixel }}, a pixel belongs to the unit that contains its centre |
-{% if pw %}
-| weight | WorldPop R2025A, 2024, summed into each light pixel; fixed for all years |
-{% else %}
-| mask | permanent water by year (JRC) and salt flats left out |
-{% endif %}
 | eras | {{ m.eras(s) }} |
-| zeros | {{ f('zero_share', 'pct1') }} of unit-years are 0 (era 1: {{ f('zero_share:1', 'pct1') }}; era 2: {{ f('zero_share:2', 'pct1') }}) |
+| zeros | {% for h in heads %}`{{ h.col }}` is 0 in {{ f('zero_share', 'pct1', h.col) }} of unit-years (era 1: {{ f('zero_share:1', 'pct1', h.col) }}; era 2: {{ f('zero_share:2', 'pct1', h.col) }}){{ '; ' if not loop.last }}{% endfor %} |
 | version | {{ VERSION }}, {{ DATE }} |
 | license | CC BY 4.0 ([LICENSE.md](LICENSE.md)); the sources' terms in [DATA_GUIDE.md §2](DATA_GUIDE.md#2-how-to-cite-and-the-license) |
 
 ## What the common evaluation found
 
-All eight datasets were evaluated on the same criteria, written and frozen before the run
-([`evaluation/CRITERIA.md`](../../evaluation/CRITERIA.md)). {{ m.verdict(d, rec) }}
+The plain mean and the PW mean of the four datasets, eight series in all, were evaluated on the same criteria,
+written and frozen before the run ([`evaluation/CRITERIA.md`](../../evaluation/CRITERIA.md)). The other statistics
+were not evaluated.
+{% for h in heads %}
+- {{ m.verdict(d, h, rec) }}
+{% endfor %}
 
-| criterion | this dataset |
-|---|---|
-| C5 levels: mean within-department rank correlation with census and atlas benchmarks (2001, 2012, 2024) | {{ ev('C5/mean_rho', '.3f') }} (95 % CI {{ ev('C5/mean_ci/0', '.3f') }} to {{ ev('C5/mean_ci/1', '.3f') }}) |
-| C4 growth within an era: the same, for census changes | {{ ev('C4/mean_rho', '.3f') }} ({{ ev('C4/mean_ci/0', '.3f') }} to {{ ev('C4/mean_ci/1', '.3f') }}) |
-| C3 growth across the seam: the same, for census changes that span it | {{ ev('C3/mean_rho', '.3f') }} ({{ ev('C3/mean_ci/0', '.3f') }} to {{ ev('C3/mean_ci/1', '.3f') }}) |
-| C1 continuity at the seam, by fifth of brightness | {{ ev('C1/passes', 'pass') }} |
-| C2 power of C1 to detect a graded seam of 0.5 log points | {{ ev('C2/power/0.5', '.2f') }} (needed: 0.80) |
-| C7 unit-years at zero or missing | {{ ev('C7/overall', 'pct1') }} |
+| criterion |{% for h in heads %} `{{ h.col }}` |{% endfor %}
+
+|---|---|---|
+| C5 levels: mean within-department rank correlation with census and atlas benchmarks (2001, 2012, 2024) |{% for h in heads %} {{ ev(h.stat, 'C5/mean_rho', '.3f') }} (95 % CI {{ ev(h.stat, 'C5/mean_ci/0', '.3f') }} to {{ ev(h.stat, 'C5/mean_ci/1', '.3f') }}) |{% endfor %}
+
+| C4 growth within an era: the same, for census changes |{% for h in heads %} {{ ev(h.stat, 'C4/mean_rho', '.3f') }} ({{ ev(h.stat, 'C4/mean_ci/0', '.3f') }} to {{ ev(h.stat, 'C4/mean_ci/1', '.3f') }}) |{% endfor %}
+
+| C3 growth across the seam: the same, for census changes that span it |{% for h in heads %} {{ ev(h.stat, 'C3/mean_rho', '.3f') }} ({{ ev(h.stat, 'C3/mean_ci/0', '.3f') }} to {{ ev(h.stat, 'C3/mean_ci/1', '.3f') }}) |{% endfor %}
+
+| C1 continuity at the seam, by fifth of brightness |{% for h in heads %} {{ ev(h.stat, 'C1/passes', 'pass') }} |{% endfor %}
+
+| C2 power of C1 to detect a graded seam of 0.5 log points (needed: 0.80) |{% for h in heads %} {{ ev(h.stat, 'C2/power/0.5', '.2f') }} |{% endfor %}
+
+| C7 unit-years at zero or missing |{% for h in heads %} {{ ev(h.stat, 'C7/overall', 'pct1') }} |{% endfor %}
+
 {% if rh %}
-| C8 placebo seams: median absolute error of the method, and of persistence | {{ ev('C8/median_abs_error', '.3f') }} and {{ ev('C8/median_abs_error_persistence', '.3f') }} |
-| C9 held-out coverage of the 95 % intervals, lowest fifth | {{ q('evaluation/results/' ~ d.id ~ '.json', 'C9/coverage_by_fifth/' ~ (rawq('evaluation/results/' ~ d.id ~ '.json', 'C9/coverage_by_fifth') | dictsort(by='value') | first | first), 'pct1') }} |
+| C8 placebo seams: median absolute error of the method, and of persistence |{% for h in heads %} {{ ev(h.stat, 'C8/median_abs_error', '.3f') }} and {{ ev(h.stat, 'C8/median_abs_error_persistence', '.3f') }} |{% endfor %}
+
+| C9 held-out coverage of the 95 % intervals, lowest fifth |{% for h in heads %} {{ ev(h.stat, 'C9/coverage_by_fifth/' ~ (rawq(evfile(h), 'C9/coverage_by_fifth') | dictsort(by='value') | first | first), 'pct1') }} |{% endfor %}
+
 {% endif %}
 
-The scorecard of all eight is [`evaluation/scorecard.md`](../../evaluation/scorecard.md); the recommendation by purpose,
-[`evaluation/RECOMMENDATION.md`](../../evaluation/RECOMMENDATION.md).
+The scorecard of all eight series is [`evaluation/scorecard.md`](../../evaluation/scorecard.md); the recommendation by
+purpose, [`evaluation/RECOMMENDATION.md`](../../evaluation/RECOMMENDATION.md).
 
 ## Read this before you use it
 
+- **Pick a statistic, and name it.** The statistics answer different questions: the plain mean describes the
+  territory, the PW mean the places where people live, the maximum a unit's brightest spot. Many are 0 in most units
+  (the minimum and the lower percentiles: most land pixels are dark); [DATA_GUIDE.md §7](DATA_GUIDE.md#7-the-statistics)
+  says which, and `notebooks/statistics.html` shows them side by side. Only `{{ heads[0].col }}` and `{{ heads[1].col }}` were evaluated.
 {% if not rh %}
-- **The seam.** {{ s.label }} changes satellite between {{ s.seam[0] }} and {{ s.seam[1] }}. In this dataset the median change across
-  the seam is {{ f('dlog_median:' ~ s.seam[0] ~ ':' ~ s.seam[1] ~ ':1', 'signed2') }} log points in the darkest fifth of units and
-  {{ f('dlog_median:' ~ s.seam[0] ~ ':' ~ s.seam[1] ~ ':5', 'signed2') }} in the brightest. Do not read a change that spans the seam as growth.
+- **The seam.** {{ s.label }} changes satellite between {{ s.seam[0] }} and {{ s.seam[1] }}. Across it, the median change is
+{% for h in heads %}  {{ f('dlog_median:' ~ s.seam[0] ~ ':' ~ s.seam[1] ~ ':1', 'signed2', h.col) }} log points in the darkest fifth of units and {{ f('dlog_median:' ~ s.seam[0] ~ ':' ~ s.seam[1] ~ ':5', 'signed2', h.col) }} in the brightest for {{ h.name }}{{ ',' if loop.first else '.' }}
+{% endfor %}
+  Do not read a change that spans the seam as growth.
 {% else %}
-- **The link is an estimate.** Era-1 values are the source's era-1 values times exp(`link_ln`). For
-  {{ f('prior_only') }} of the 343 units the unit's own link could not be measured, and the link is a prior predicted from
-  similar units; their intervals are wide. Use `{{ d.measure }}_lo` and `{{ d.measure }}_hi`, and `link_common_sd` for aggregates.
-{% if d.id == 'viirs-like-reharmonized-pw' %}
-- **A residual seam in the darkest fifth.** The evaluation finds that the darkest fifth still steps by
-  {{ ev('C1/by_fifth/1/seam_median_change', 'signed2') }} log points across the seam (C1 fails). This is a known limitation of version
-  {{ VERSION }} ([QUALITY.md](QUALITY.md), L01).
+- **The links are estimates.** Era-1 values are the source's era-1 values times exp(`link_ln_mean`) (area statistics)
+  or exp(`link_ln_pw`) (people statistics). For {{ f('prior_only', '', heads[0].col) }} of the 343 units the mean link, and for
+  {{ f('prior_only', '', heads[1].col) }} the PW link, could not be measured from the unit's own light: the link is a prior predicted from
+  similar units, and their intervals are wide. Use `{{ heads[0].col }}_lo`/`_hi` and `{{ heads[1].col }}_lo`/`_hi`, and the family's
+  `link_common_sd` for aggregates.
+{% for h in heads if not rawq(evfile(h), 'C1/passes') %}
+- **A residual seam in the darkest fifth of {{ h.name }}.** The evaluation finds that the darkest fifth still steps by
+  {{ ev(h.stat, 'C1/by_fifth/1/seam_median_change', 'signed2') }} log points across the seam (C1 fails for `{{ h.col }}`). This is a
+  known limitation of version 1.0, unchanged in {{ VERSION }} ([QUALITY.md](QUALITY.md), L{{ '%02d' % loop.index }}).
+{% endfor %}
+- **The other statistics were linked, not tested.** A link was fitted so that its own headline (the plain mean, or the
+  PW mean) continues across the seam. The other statistics of a family are multiplied by the same factor; whether
+  each is continuous was not part of the evaluation. In the descriptive check of the seam
+  ([QUALITY.md §2.7](QUALITY.md#27-the-statistics-that-were-not-evaluated)),
+{% set sb %}{% if seam.beyond %}{{ seam.beyond | codes }} {{ 'changes' if seam.beyond | length == 1 else 'change' }} across the seam more than in any ordinary window of the same length{% else %}no statistic changes across the seam more than in every ordinary window of the same length{% endif %}{% endset %}
+  {{ sb }}.
 {% endif %}
-{% endif %}
-- **Zeros.** {{ f('zero_share', 'pct1') }} of unit-years are 0{% if dmsp %}: DMSP-OLS leaves dim places dark{% endif %}. A log
-  drops them; say how many units a growth rate uses.
+- **Zeros.** A log drops a zero; say how many units a growth rate uses.{% if dmsp %} DMSP-OLS leaves dim places dark.{% endif +%}
 {% if viirs %}
 - **Nine-month years.** 1992 and 2012 cover April to December only (`partial_year` = 1). Use 1993 and 2013 as endpoints.
 {% endif %}
-- **A step in January 2017.** The VIIRS input of the source changed; dim units step most.{% if rh and dmsp %} This dataset corrects it with a unit factor (`adj_2017`).{% elif rh %} This dataset corrects it with a per-pixel offset (c0).{% endif +%}
-{% if pw %}
-- **The weight is fixed at 2024.** The measure moves only with light, never with where people live.
-{% endif %}
+- **A step in January 2017.** The VIIRS input of the source changed; dim units step most.{% if rh and dmsp %} This dataset corrects it with a unit factor of each family (`adj_2017_mean`, `adj_2017_pw`).{% elif rh %} This dataset corrects it with a per-pixel offset (c0).{% endif +%}
+- **The people weight is fixed at 2024.** A people statistic moves only with light, never with where people live.
 
 The full list is [DATA_GUIDE.md §8](DATA_GUIDE.md#8-caveats-read-before-you-regress).
 
@@ -86,30 +113,32 @@ The full list is [DATA_GUIDE.md §8](DATA_GUIDE.md#8-caveats-read-before-you-reg
 
 | file | content |
 |---|---|
-| `data/panel.csv` | the panel: one row per unit and year, UTF-8 |
+| `data/panel.csv` | the panel: one row per unit and year, every statistic, UTF-8 |
 | `data/panel.dta` | the same in Stata 14+ format, labelled, `xtset mun_id year` |
+| `data/aggregates.csv` | the same statistics for the 9 departments and Bolivia (exact zonal statistics, not averages of units) |
 | `data/variables.csv` | the variable dictionary of every file of this dataset |
 | `data/codebook.pdf` | Stata's describe, notes and codebook |
 {% if rh %}
-| `data/links.csv` | the link of each unit: anchors, raw link, error variance, posterior, prior, weight |
-| `validation/placebo_tasks.csv` | the backtest errors of the method and of persistence (evaluation C8, C9) |
-| `rasters/{{ d.stem }}_<year>.tif` | the reharmonized pixel values, one GeoTIFF (COG, float64) per year; also on Earth Engine |
+| `data/links.csv` | the links of each unit, one row per unit and family (`mean`, `pw`): anchors, raw link, error variance, posterior, prior, weight |
+| `validation/placebo_tasks.csv` | the backtest errors of the method and of persistence, by family (evaluation C8, C9) |
+| `rasters/mean/`, `rasters/pw/` | the reharmonized pixel values of each family, one GeoTIFF (COG, float64) per year; also on Earth Engine |
 {% endif %}
-| `validation/anomalies.csv` | unit-years flagged by the anomaly screens (spikes, level shifts, spatial outliers) |
-| `notebooks/validation.ipynb`, `.html` | the validation notebook, executed |
-| `notebooks/anomalies.ipynb`, `.html` | the anomaly notebook, executed |
+| `validation/anomalies.csv` | unit-years flagged by the anomaly screens on `{{ heads[0].col }}` and `{{ heads[1].col }}` (column `statistic`) |
+| `notebooks/statistics.ipynb`, `.html` | every statistic at a glance: zeros, rank agreement, Bolivia over time, the seam |
+| `notebooks/validation_<statistic>.ipynb`, `.html` | the validation notebooks of `ntl_mean` and `ntl_pw`, executed |
+| `notebooks/anomalies_<statistic>.ipynb`, `.html` | the anomaly notebooks of `ntl_mean` and `ntl_pw`, executed |
 | `validation/claims.json` | every number in these documents, for `verify_claims.py` |
 | `SHA256SUMS` | checksums of every file |
 
-Shared files (boundaries, census and atlas benchmarks, the common fifths, series-wide auxiliaries such as total
-light) are in [`datasets/_shared/`](../_shared/README.md).
+Shared files (boundaries, census and atlas benchmarks, the census population, the common fifths) are in
+[`datasets/_shared/`](../_shared/README.md).
 
 ## Quick start
 
 ```python
 import pandas as pd
 P = pd.read_csv('data/panel.csv', dtype={'geo_id': str, 'ine_mun_id': str})
-W = P.pivot(index='geo_id', columns='year', values='{{ d.measure }}')
+W = P.pivot(index='geo_id', columns='year', values='{{ heads[1].col }}')    # or any statistic's column
 ```
 
 ```stata
@@ -127,4 +156,5 @@ Map it with the boundaries: `datasets/_shared/boundaries/bolivia343.geojson`, me
 > Mendez, C. (2026). *NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992–2024* [data set
 > `{{ d.id }}`, version {{ VERSION }}]. Nagoya University.
 
-and the sources ({{ s.source }} for the light{% if pw %}, WorldPop for the weight{% endif %}): [DATA_GUIDE.md §2](DATA_GUIDE.md#2-how-to-cite-and-the-license), [`references.bib`](references.bib), [`CITATION.cff`](CITATION.cff).
+and name the statistic you use. Cite also the sources ({{ s.source }} for the light, WorldPop for the people
+weight): [DATA_GUIDE.md §2](DATA_GUIDE.md#2-how-to-cite-and-the-license), [`references.bib`](references.bib), [`CITATION.cff`](CITATION.cff).

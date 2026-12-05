@@ -1,11 +1,11 @@
 ---
 // One document: a dataset's (/docs/<dataset id>/<doc>/), the shared files' (/docs/shared/readme/) or the evaluation's
-// (/docs/evaluation/<doc>/). The side menu switches series, kind and weight while keeping the document.
+// (/docs/evaluation/<doc>/). The side menu switches series and kind while keeping the document.
 import Base from '../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
 import { link } from '../lib/links';
 import { SOURCES } from '../lib/sources';
-import { DATASETS, SERIES_KEYS, dsOf, isDataset, isRH, kindOf, seriesOf, weightOf, type DatasetId } from '../lib/eras';
+import { KINDS, SERIES_KEYS, dsOf, isDataset, isRH, kindOf, seriesOf, type DatasetId } from '../lib/eras';
 import { meta } from '../server/load';
 import { t as ui } from '../i18n/ui';
 import type { Lang } from '../lib/format';
@@ -36,11 +36,10 @@ const sw = (on: boolean) => (on ? 'background:#1b3c42;color:#f2f7f6' : 'color:#a
   <div class="pt-6 grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_230px]">
     <nav class="lg:sticky lg:top-[76px] lg:max-h-[calc(100vh-90px)] lg:overflow-auto text-[13.5px]" aria-label={es ? 'Documentación' : 'Documentation'} data-pagefind-ignore>
       {isDs && (() => {
-        const d = ds as DatasetId, sk = seriesOf(d), k = kindOf(d), w = weightOf(d);
+        const d = ds as DatasetId, sk = seriesOf(d), k = kindOf(d);
         return <>
-          <div class="seg w-full">{SERIES_KEYS.map((x) => <a href={link('docs', lang, target(dsOf(x, k, w)))} class="flex-1 text-center px-2 py-1.5 rounded-lg text-[12.5px]" style={sw(x === sk)}>{s.ds[x]}</a>)}</div>
-          <div class="seg w-full mt-1.5">{(['original', 'reharmonized'] as const).map((x) => <a href={link('docs', lang, target(dsOf(sk, x, w)))} class="flex-1 text-center px-2 py-1.5 rounded-lg text-[12.5px]" style={sw(x === k)}>{s.kind[x]}</a>)}</div>
-          <div class="seg w-full mt-1.5">{(['mean', 'pw'] as const).map((x) => <a href={link('docs', lang, target(dsOf(sk, k, x)))} class="flex-1 text-center px-2 py-1.5 rounded-lg text-[12.5px]" style={sw(x === w)}>{s.weight[x]}</a>)}</div>
+          <div class="seg w-full">{SERIES_KEYS.map((x) => <a href={link('docs', lang, target(dsOf(x, k)))} class="flex-1 text-center px-2 py-1.5 rounded-lg text-[12.5px]" style={sw(x === sk)}>{s.ds[x]}</a>)}</div>
+          <div class="seg w-full mt-1.5">{KINDS.map((x) => <a href={link('docs', lang, target(dsOf(sk, x)))} class="flex-1 text-center px-2 py-1.5 rounded-lg text-[12.5px]" style={sw(x === k)}>{s.kind[x]}</a>)}</div>
           <a href={link('data', lang, d)} class="mt-2 block text-[12px] font-mono text-ink-3 hover:text-ink px-1">{d} ↓</a>
         </>;
       })()}

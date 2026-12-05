@@ -16,14 +16,14 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const btn = 'inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-[13px] text-ink-2 hover:text-ink hover:border-white/30';
 ---
 <Base lang={lang} title={es ? 'Hallazgos principales' : 'Main findings'} active="learn" wide
-  description="What NTL4Bolivia found: which of the eight night-light datasets to use for what, what the light shows within each satellite era, the problems found in the data, and the methods in brief. Every number re-derived by independent code.">
-  <link slot="head" rel="alternate" type="application/json" href={`${base}api/v1/findings.json`} />
+  description="What NTL4Bolivia found: which night-light dataset and statistic to use for what, what the light shows within each satellite era, the problems found in the data, and the methods in brief. Every number re-derived by independent code.">
+  <link slot="head" rel="alternate" type="application/json" href={`${base}api/v2/findings.json`} />
   <div class="pt-6 grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_230px]">
     <article class="min-w-0 max-w-[860px]">
       <div class="eyebrow">NTL4Bolivia · {es ? 'hallazgos' : 'findings'}</div>
-      {es && <p class="mt-3 chip !text-sand !border-sand/40">Los hallazgos están disponibles solo en inglés, como la documentación técnica.</p>}
+      {es && <p class="mt-3 chip !whitespace-normal !leading-snug !rounded-xl !text-sand !border-sand/40">Los hallazgos están disponibles solo en inglés, como la documentación técnica.</p>}
       <div class="mt-4 flex flex-wrap gap-2" data-pagefind-ignore>
-        <a class={btn} href={`${base}api/v1/findings.json`}>findings.json</a>
+        <a class={btn} href={`${base}api/v2/findings.json`}>findings.json</a>
         <a class={btn} href={`${base}findings/index.md`}>Markdown</a>
         <a class={btn} href={entry.data.source_url}>{es ? 'En GitHub' : 'On GitHub'}</a>
         <a class={btn} href={link('evaluation', lang)}>{es ? 'La evaluación' : 'The evaluation'} →</a>

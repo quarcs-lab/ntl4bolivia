@@ -2,7 +2,8 @@
 datasets/<id>/validation/notebook_summary.json ('anomalies'). No number is typed here.
 """
 from nbbuild import ival, link, num, pct, pval
-from validation_text import _desc
+from registry import STATS
+from validation_text import NAME, _desc
 
 STEP = 2017
 
@@ -16,11 +17,12 @@ def _tr(r, n):
     return f"{num(r['median unit change'], 2, True)} ({int(r['units'])} units; rank {int(r['rank of |change|'])} of {n}{z})"
 
 
-def render(d, J):
-    A = J['anomalies']
+def render(d, stat, J):
+    A = J['statistics'][stat]['anomalies']
     P = A['params']
     s = d.series
-    M = d.measure
+    M = d.col(stat)
+    w = STATS[stat].family
     T = {}
     e1, e2, f1, f2 = P['era1'], P['era2'], P['full1'], P['full2']
     seam = P['seam']
@@ -33,9 +35,10 @@ def render(d, J):
     # ------------------------------------------------------------------------------------- title
     part = (f" {' and '.join(map(str, partial))} {'is a partial year' if len(partial) == 1 else 'are partial (April–December) years'}"
             f" of the series." if partial else '')
-    T['title'] = f"""# {d.title}: space-time dynamics and anomalies
+    T['title'] = f"""# {d.title}: {NAME[stat]} (`{M}`), space-time dynamics and anomalies
 
-**Dataset** `{d.id}` (version {d.version}). Its headline measure is `{M}`, {_desc(d)}. The unit is {P['unit']};
+**Dataset** `{d.id}` (version {d.version}). This notebook is about its statistic `{M}`, {_desc(d, stat)}. The other
+evaluated statistic of the dataset has its own notebook. The unit is {P['unit']};
 {P['n_units']} municipalities and indigenous territories (TIOCs), {P['first_year']}–{P['last_year']}, from {P['source']}.
 - Era 1, {e1[0]}–{e1[1]}: {P['era_names'][0]}.
 - Era 2, {e2[0]}–{e2[1]}: {P['era_names'][1]}.
@@ -43,7 +46,7 @@ def render(d, J):
 - The VIIRS inputs of both series step in January {STEP}.
 
 **What this notebook is.** It describes how `{M}` moves in time and space and lists the unit-years where it moves
-unusually, in `../validation/anomalies.csv`. A flag says that the series moved in an unusual way. It does not say
+unusually, in `../validation/anomalies.csv` (its rows with `statistic` = `{stat}`). A flag says that the series moved in an unusual way. It does not say
 why: a mine, a road, a power line or a new town can make one, and so can the seam, a change of sensor, a dark unit
 whose few lit pixels come and go, or a boundary.
 
@@ -51,8 +54,8 @@ So flags are leads to inspect, not findings. Each flag carries:
 - **context tags** naming what else might explain it;
 - a **corroboration**: how many of four series of the same light flag the same unit within a year.
 
-This is a descriptive companion to the common evaluation of the eight datasets
-({link('evaluation/CRITERIA.md', 'criteria')}, {link('evaluation/RECOMMENDATION.md', 'recommendation')}). It makes no
+This is a descriptive companion to the common evaluation of eight series, the plain mean and the PW mean of the
+four datasets ({link('evaluation/CRITERIA.md', 'criteria')}, {link('evaluation/RECOMMENDATION.md', 'recommendation')}). It makes no
 recommendation.
 
 **Sections.**
@@ -79,15 +82,15 @@ seeded (seed {P['seed']}), so a re-run reproduces every number."""
     lit = ('above 0.4 nW/cm²/sr' if s.key == 'viirs-like' else 'above 0 DN')
     rh_t = ''
     if rh:
-        rh_t = (f"\n\n**The auxiliaries are the source's, not reharmonized.** They come from "
-                f"`datasets/_shared/{s.key}_auxiliaries.csv`, so across the seam they keep the source's seam. Inside an "
+        rh_t = (f"\n\n**The auxiliaries are the source's, not reharmonized.** They come from the original dataset's "
+                f"panel (`datasets/{s.key}-original/data/panel.csv`), so across the seam they keep the source's seam. Inside an "
                 f"era nothing differs: the link is one factor per unit, so a log change of `{M}` within era 1 equals "
                 f"the source's. The detectors inside an era therefore see the same moves as in "
-                f"`{s.key}-original-{d.weight}`. Only the whole-panel window, the seam and the maps differ.")
+                f"`{s.key}-original` (`{stat}`). Only the whole-panel window, the seam and the maps differ.")
     T['series'] = f"""## 1. Four series of the same light
 
 The detectors run on four series of the same light:
-- **`{M}`**, the headline measure.
+- **`{M}`**, the statistic of this notebook.
 - **`ntl_pc_census`**, the series' total light over the unit's land pixels divided by the **census population**,
   interpolated geometrically between the censuses of 1992, 2001, 2012 and 2024 (1 July of each year). It is never
   divided by WorldPop 2024, whose unit totals are modelled, not counted (AUDIT_2026-12, F60).
@@ -317,8 +320,9 @@ For each flag of `{M}`, **corroboration** counts the series among the four that 
 and in any window, within one year: 1 means `{M}` alone, 4 means all four. The detail column names the auxiliaries
 that agree.
 
-**`../validation/anomalies.csv`** has one row per flag of `{M}`:
-- the unit (`geo_id`, `ine_mun_id`, `mun_name`, `dept`), `measure`, `year`, `era` and `window`;
+**`../validation/anomalies.csv`** has one row per flag of `{M}` (and, in its other rows, of the dataset's other
+evaluated statistic):
+- the unit (`geo_id`, `ine_mun_id`, `mun_name`, `dept`), `statistic` (here `{stat}`), `year`, `era` and `window`;
 - `anomaly_type` and `score` (a robust z; for a LISA outlier, the local I);
 - `effect`, the move in log(x + ε): exp(effect) − 1 is the relative move;
 - `context_tag`, `corroboration` and `detail`.
@@ -364,9 +368,9 @@ come from one cause in the light itself (section 1)."""
 - **Flags:** {ival(FL['rows'])} rows of `{M}` on {FL['units']} units. {FL['candidates']} rows carry no context tag;
   {len(sh)} units are on the shortlist (a candidate that three or more series corroborate).
 - **Population:** light per person here divides by the census population, interpolated between censuses
-  (AUDIT_2026-12, F60). {"The PW mean's own weight is WorldPop 2024, fixed in every year." if d.weight == 'pw' else ''}
+  (AUDIT_2026-12, F60). {"The PW mean's own weight is WorldPop 2024, fixed in every year." if w == 'pw' else ''}
 
 **What these numbers do not show.** A flag is an unusual move of one series of light, not an event on the ground,
-and corroboration among series of the same light is not independent evidence. Nothing here ranks this dataset
-against the other seven: see {link('evaluation/RECOMMENDATION.md', 'evaluation/RECOMMENDATION.md')}."""
+and corroboration among series of the same light is not independent evidence. Nothing here ranks this statistic
+against the other seven evaluated series: see {link('evaluation/RECOMMENDATION.md', 'evaluation/RECOMMENDATION.md')}."""
     return T

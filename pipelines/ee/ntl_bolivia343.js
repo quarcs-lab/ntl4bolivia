@@ -16,6 +16,9 @@
  *                People = WorldPop R2025A 2024 per light pixel, the same weights in every year.
  *   AUXILIARIES  total light, pixel counts, lit pixels and their light, population, and the PW mean
  *                with each year's own WorldPop (2015-2024).
+ *   2.0 CHECKS   the Earth Engine check of statistics 2.0 adds (statistics(series, year)): the darkest and
+ *                brightest land pixel and the SD of the land pixels (population SD), the PW mean of the
+ *                squared light (PW SD = sqrt of it minus the PW mean squared), and the people in lit pixels.
  *
  * The auxiliary rasters (population per light pixel, water masks, salt shares) are public assets
  * under projects/ee-carlosmendez777/assets/ntl4bolivia/aux, built by pipelines/ee/aux_rasters.py.
@@ -93,7 +96,21 @@ function build(ee) {
     return out;
   }
 
-  return {reductions: reductions, land: land, light: light, BOUNDARIES: BOUNDARIES};
+  // The Earth Engine check of the statistics 2.0 adds (pipelines/ee/originals.py --stats).
+  var STATS_AREA_REDUCER = ee.Reducer.minMax().unweighted()
+    .combine({reducer2: ee.Reducer.stdDev().unweighted(), sharedInputs: true});
+  function statistics(series, year) {
+    var g = GRID[series];
+    var x = light(series, year);
+    var pop = ee.Image(AUX + '/pop2024_' + g.key).select('pop');
+    return {
+      area: reduce(x.updateMask(land(series, year)).rename('ntl'), STATS_AREA_REDUCER, series),
+      pw2: reduce(ee.Image.cat([x.multiply(x).rename('ntl'), pop.rename('w')]), PW_REDUCER, series),
+      pop_lit: reduce(pop.updateMask(x.gt(LIT[series][0][1])).rename('pop'), ee.Reducer.sum().unweighted(), series)
+    };
+  }
+
+  return {reductions: reductions, statistics: statistics, land: land, light: light, BOUNDARIES: BOUNDARIES};
 }
 
 if (typeof module !== 'undefined' && module.exports) {

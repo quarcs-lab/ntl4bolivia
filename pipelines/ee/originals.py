@@ -19,7 +19,13 @@ Population-weighted measures, over ALL member pixels (no mask: water and salt ho
 Results are cached per (series, year) in datasets/_shared/ee_exports/<series>/<year>.json, so a rerun
 resumes and the downstream build needs no Earth Engine access.
 
-Usage:  uv run python ee/originals.py [--force] [--series viirs-like|dmsp-like] [--years 1992-2024]
+The check of the statistics 2.0 adds (--stats; written to ee_exports/<series>/stats/<year>.json). The local
+engine (lib/zonal.py) is their source; Earth Engine checks those it computes exactly (ee/probes/p6_reducers.py):
+    area         minMax().unweighted() and stdDev().unweighted() (the population SD) of the light over land
+    pw2          mean().splitWeights() of [light^2, people]: the PW SD is sqrt(pw2 - ntl_pw^2)
+    pop_lit      sum().unweighted() of the people in pixels above the series' 'lit' threshold (all members)
+
+Usage:  uv run python ee/originals.py [--force] [--stats] [--series viirs-like|dmsp-like] [--years 1992-2024]
 """
 import argparse
 import json
@@ -92,6 +98,27 @@ def reduce(img, reducer, series):
             time.sleep(15 * (attempt + 1))
 
 
+STATS_AREA_REDUCER = ee.Reducer.minMax().unweighted().combine(ee.Reducer.stdDev().unweighted(), sharedInputs=True)
+
+
+def stats_one(series, year, force=False):
+    """The Earth Engine check of the statistics 2.0 adds (see the module's docstring)."""
+    path = CACHE / series / 'stats' / f'{year}.json'
+    if path.exists() and not force:
+        return series, year, 'cached'
+    g = GRIDS[series]
+    x = light(series, year)
+    pop = ee.Image(f'{AUX}/pop2024_{g.key}').select('pop')
+    out = {'series': series, 'year': year, 'grid': g.key, 'crsTransform': g.ee_transform, 'tileScale': TILE_SCALE,
+           'salt': f'{SALT_BAND} >= {SALT_SHARE}', 'lit': LIT[series]['lit']}
+    out['area'] = reduce(x.updateMask(land(series, year)).rename('ntl'), STATS_AREA_REDUCER, series)
+    out['pw2'] = reduce(ee.Image.cat([x.multiply(x).rename('ntl'), pop.rename('w')]), PW_REDUCER, series)
+    out['pop_lit'] = reduce(pop.updateMask(x.gt(LIT[series]['lit'])).rename('pop'), ee.Reducer.sum().unweighted(), series)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(out, indent=0, sort_keys=True))
+    return series, year, 'stats done'
+
+
 def one(series, year, force=False):
     path = CACHE / series / f'{year}.json'
     if path.exists() and not force:
@@ -115,6 +142,7 @@ def one(series, year, force=False):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--force', action='store_true')
+    ap.add_argument('--stats', action='store_true', help='the check of the statistics 2.0 adds')
     ap.add_argument('--series', choices=list(GRIDS), action='append')
     ap.add_argument('--years', default='1992-2024')
     ap.add_argument('--workers', type=int, default=6)
@@ -122,7 +150,7 @@ def main():
     y0, y1 = map(int, a.years.split('-'))
     jobs = [(s, y) for s in (a.series or list(GRIDS)) for y in range(y0, y1 + 1)]
     with ThreadPoolExecutor(a.workers) as pool:
-        futs = [pool.submit(one, s, y, a.force) for s, y in jobs]
+        futs = [pool.submit(stats_one if a.stats else one, s, y, a.force) for s, y in jobs]
         for f in as_completed(futs):
             print(*f.result(), flush=True)
 

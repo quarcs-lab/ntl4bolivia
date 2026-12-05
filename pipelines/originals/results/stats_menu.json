@@ -1,0 +1,307 @@
+{
+ "rule": {
+  "year": 2024,
+  "max_share_one_value": 0.5
+ },
+ "by_statistic": {
+  "ntl_mean": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.16909620991253643
+   },
+   "passes": true,
+   "menu": true,
+   "left_out_by_design": null
+  },
+  "ntl_sum": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.16909620991253643
+   },
+   "passes": true,
+   "menu": true,
+   "left_out_by_design": null
+  },
+  "ntl_min": {
+   "max_share_one_value": {
+    "viirs-like": 0.9970845481049563,
+    "dmsp-like": 0.9795918367346939
+   },
+   "passes": false,
+   "menu": false,
+   "left_out_by_design": null
+  },
+  "ntl_p10": {
+   "max_share_one_value": {
+    "viirs-like": 0.9854227405247813,
+    "dmsp-like": 0.9620991253644315
+   },
+   "passes": false,
+   "menu": false,
+   "left_out_by_design": null
+  },
+  "ntl_p25": {
+   "max_share_one_value": {
+    "viirs-like": 0.9737609329446064,
+    "dmsp-like": 0.9446064139941691
+   },
+   "passes": false,
+   "menu": false,
+   "left_out_by_design": null
+  },
+  "ntl_p50": {
+   "max_share_one_value": {
+    "viirs-like": 0.9358600583090378,
+    "dmsp-like": 0.9096209912536443
+   },
+   "passes": false,
+   "menu": false,
+   "left_out_by_design": null
+  },
+  "ntl_p75": {
+   "max_share_one_value": {
+    "viirs-like": 0.8571428571428571,
+    "dmsp-like": 0.8513119533527697
+   },
+   "passes": false,
+   "menu": false,
+   "left_out_by_design": null
+  },
+  "ntl_p90": {
+   "max_share_one_value": {
+    "viirs-like": 0.7230320699708455,
+    "dmsp-like": 0.7259475218658892
+   },
+   "passes": false,
+   "menu": false,
+   "left_out_by_design": null
+  },
+  "ntl_p99": {
+   "max_share_one_value": {
+    "viirs-like": 0.16909620991253643,
+    "dmsp-like": 0.3760932944606414
+   },
+   "passes": true,
+   "menu": true,
+   "left_out_by_design": null
+  },
+  "ntl_max": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.16909620991253643
+   },
+   "passes": true,
+   "menu": true,
+   "left_out_by_design": null
+  },
+  "ntl_pc_census": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.16909620991253643
+   },
+   "passes": true,
+   "menu": true,
+   "left_out_by_design": null
+  },
+  "ntl_sd": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.16909620991253643
+   },
+   "passes": true,
+   "menu": true,
+   "left_out_by_design": null
+  },
+  "ntl_cv": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.16909620991253643
+   },
+   "passes": true,
+   "menu": true,
+   "left_out_by_design": null
+  },
+  "ntl_gini": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.16909620991253643
+   },
+   "passes": true,
+   "menu": true,
+   "left_out_by_design": null
+  },
+  "n_px_lit": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.16909620991253643
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "restates share_lit (a count of the same pixels)"
+  },
+  "share_lit": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.16909620991253643
+   },
+   "passes": true,
+   "menu": true,
+   "left_out_by_design": null
+  },
+  "ntl_sum_lit": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.16909620991253643
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "restates ntl_sum (almost all light is in lit pixels)"
+  },
+  "ntl_mean_lit": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.16909620991253643
+   },
+   "passes": true,
+   "menu": true,
+   "left_out_by_design": null
+  },
+  "n_px_litt": {
+   "max_share_one_value": {
+    "dmsp-like": 0.685131195335277
+   },
+   "passes": false,
+   "menu": false,
+   "left_out_by_design": "one series only (DMSP-like)"
+  },
+  "share_litt": {
+   "max_share_one_value": {
+    "dmsp-like": 0.685131195335277
+   },
+   "passes": false,
+   "menu": false,
+   "left_out_by_design": "one series only (DMSP-like)"
+  },
+  "ntl_sum_litt": {
+   "max_share_one_value": {
+    "dmsp-like": 0.685131195335277
+   },
+   "passes": false,
+   "menu": false,
+   "left_out_by_design": "one series only (DMSP-like)"
+  },
+  "ntl_mean_litt": {
+   "max_share_one_value": {
+    "dmsp-like": 0.685131195335277
+   },
+   "passes": false,
+   "menu": false,
+   "left_out_by_design": "one series only (DMSP-like)"
+  },
+  "n_px_gt63": {
+   "max_share_one_value": {
+    "dmsp-like": 0.9475218658892128
+   },
+   "passes": false,
+   "menu": false,
+   "left_out_by_design": "one series only (DMSP-like)"
+  },
+  "share_gt63": {
+   "max_share_one_value": {
+    "dmsp-like": 0.9475218658892128
+   },
+   "passes": false,
+   "menu": false,
+   "left_out_by_design": "one series only (DMSP-like)"
+  },
+  "ntl_sum_gt63": {
+   "max_share_one_value": {
+    "dmsp-like": 0.9475218658892128
+   },
+   "passes": false,
+   "menu": false,
+   "left_out_by_design": "one series only (DMSP-like)"
+  },
+  "ntl_mean_gt63": {
+   "max_share_one_value": {
+    "dmsp-like": 0.9475218658892128
+   },
+   "passes": false,
+   "menu": false,
+   "left_out_by_design": "one series only (DMSP-like)"
+  },
+  "ntl_pw": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": true,
+   "left_out_by_design": null
+  },
+  "ntl_pw_p10": {
+   "max_share_one_value": {
+    "viirs-like": 0.8717201166180758,
+    "dmsp-like": 0.8688046647230321
+   },
+   "passes": false,
+   "menu": false,
+   "left_out_by_design": null
+  },
+  "ntl_pw_p50": {
+   "max_share_one_value": {
+    "viirs-like": 0.4577259475218659,
+    "dmsp-like": 0.6034985422740525
+   },
+   "passes": false,
+   "menu": false,
+   "left_out_by_design": null
+  },
+  "ntl_pw_p90": {
+   "max_share_one_value": {
+    "viirs-like": 0.026239067055393587,
+    "dmsp-like": 0.2565597667638484
+   },
+   "passes": true,
+   "menu": true,
+   "left_out_by_design": null
+  },
+  "ntl_pw_tv": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "ten years only (2015-2024), and a check of the fixed 2024 weights rather than a measure"
+  },
+  "ntl_pw_sd": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": true,
+   "left_out_by_design": null
+  },
+  "pop_lit": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "restates pop_share_lit (a count of the same people)"
+  },
+  "pop_share_lit": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": true,
+   "left_out_by_design": null
+  }
+ },
+ "disagreements": []
+}

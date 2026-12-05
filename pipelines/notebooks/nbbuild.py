@@ -20,7 +20,7 @@ import nbformat as nbf
 HERE = Path(__file__).resolve().parent
 PIPE = HERE.parent
 sys.path[:0] = [str(PIPE), str(HERE)]
-from registry import DS, REPO  # noqa: E402
+from registry import DS, EVALUATED, REPO  # noqa: E402
 
 MINUS = '−'
 
@@ -147,27 +147,34 @@ def link(path_from_repo: str, text=None):
 
 
 # ------------------------------------------------------------------------------------------ driver
-def main(build, render, name, outputs, extra=()):
-    """build(dataset) -> Book; render(dataset, summary) -> {key: markdown}; outputs: notebook stem;
-    extra: other files the notebook writes (relative to datasets/<id>/), checked like the notebook."""
+def main(build, render, name, outputs, extra=(), per_statistic=True):
+    """build(dataset, statistic) -> Book; render(dataset, statistic, summary) -> {key: markdown}; outputs: the
+    notebook's stem (with per_statistic, one notebook per evaluated statistic: <outputs>_<statistic>.ipynb;
+    without, one per dataset and statistic None); extra: other files the notebook writes (relative to
+    datasets/<id>/), checked like the notebook."""
     ap = argparse.ArgumentParser(description=f'Build, execute and export the {name} notebook(s).')
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument('--dataset', choices=sorted(DS))
     g.add_argument('--all', action='store_true')
+    if per_statistic:
+        ap.add_argument('--statistic', choices=EVALUATED, help='one statistic (default: both)')
     a = ap.parse_args()
     ids = sorted(DS, key=lambda k: DS[k].order) if a.all else [a.dataset]
+    stats = ([a.statistic] if a.statistic else list(EVALUATED)) if per_statistic else [None]
     for i in ids:
         d = DS[i]
         out = d.folder / 'notebooks'
         out.mkdir(parents=True, exist_ok=True)
-        t0 = time.time()
-        nb = build(d).notebook()
-        execute(nb, out)
-        t1 = time.time()
-        fill(nb, render(d, summary(d)))
-        ipynb, html = out / f'{outputs}.ipynb', out / f'{outputs}.html'
-        nbf.write(nb, str(ipynb))
-        export_html(nb, html)
-        assert_clean(ipynb, html, d.folder / 'validation' / 'notebook_summary.json', *[d.folder / e for e in extra])
-        print(f'{i}: {outputs}.ipynb executed in {t1 - t0:.0f} s; text and HTML in {time.time() - t1:.0f} s '
-              f'-> {ipynb.relative_to(REPO)}', flush=True)
+        for st in stats:
+            t0 = time.time()
+            nb = build(d, st).notebook()
+            execute(nb, out)
+            t1 = time.time()
+            fill(nb, render(d, st, summary(d)))
+            stem = f'{outputs}_{st}' if st else outputs
+            ipynb, html = out / f'{stem}.ipynb', out / f'{stem}.html'
+            nbf.write(nb, str(ipynb))
+            export_html(nb, html)
+            assert_clean(ipynb, html, d.folder / 'validation' / 'notebook_summary.json', *[d.folder / e for e in extra])
+            print(f'{i}: {stem}.ipynb executed in {t1 - t0:.0f} s; text and HTML in {time.time() - t1:.0f} s '
+                  f'-> {ipynb.relative_to(REPO)}', flush=True)

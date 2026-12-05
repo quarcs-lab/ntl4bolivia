@@ -1,10 +1,10 @@
-"""Re-derive every claim of the documents of the eight datasets, independently of facts.py.
+"""Re-derive every claim of the documents of the four datasets, independently of facts.py.
 
-    uv run python docs/verify_claims.py [<dataset id> | findings ...]      (default: all eight and the findings)
+    uv run python docs/verify_claims.py [<dataset id> | findings ...]      (default: all four and the findings)
 
 Reads datasets/<id>/validation/claims.json (written by render.py). For each claim:
   computed  re-derived here from the shipped CSV files with the standard library only (csv, math,
-            statistics; no pandas, no numpy), formatted, and compared with the printed text
+            statistics; no pandas, no numpy), on the claim's column, formatted, and compared with the printed text
   quoted    the value read from the named results file at the named path, formatted, and compared
 and in both cases the printed text must occur in the document that states it. Exit status 1 on any
 failure.
@@ -23,6 +23,9 @@ from fmt import fmtv  # noqa: E402
 from registry import DS  # noqa: E402
 
 Z95 = 1.959963984540054
+# keys that describe the dataset and take no column (as facts.NO_COLUMN; written out again here on purpose)
+DATASET_KEYS = {'rows', 'units', 'fifth_size', 'n_px_min', 'n_px_min_unit', 'n_px_median', 'mask_flag_unit_years',
+                'mask_flag_units', 'pop_wp_total', 'tv_mad'}
 
 
 def num(x):
@@ -33,10 +36,36 @@ def pos(x):
     return not math.isnan(x) and x > 0
 
 
+def avg_ranks(v):
+    """Ranks 1..n, ties sharing their average rank."""
+    order = sorted(range(len(v)), key=lambda i: v[i])
+    r, i = [0.0] * len(v), 0
+    while i < len(order):
+        j = i
+        while j + 1 < len(order) and v[order[j + 1]] == v[order[i]]:
+            j += 1
+        for t in range(i, j + 1):
+            r[order[t]] = (i + j) / 2 + 1
+        i = j + 1
+    return r
+
+
+def spearman(pairs):
+    a, b = avg_ranks([x for x, _ in pairs]), avg_ranks([y for _, y in pairs])
+    ma, mb = math.fsum(a) / len(a), math.fsum(b) / len(b)
+    num_ = math.fsum((x - ma) * (y - mb) for x, y in zip(a, b))
+    return num_ / math.sqrt(math.fsum((x - ma) ** 2 for x in a) * math.fsum((y - mb) ** 2 for y in b))
+
+
+def family_of(col):
+    """'mean' for an area statistic (over land pixels), 'pw' for a people statistic (named ntl_pw..., pop_...)."""
+    base = col[:-3] if col.endswith('_rh') else col
+    return 'pw' if base.startswith(('ntl_pw', 'pop_')) else 'mean'
+
+
 class Data:
     def __init__(self, d):
         self.d = d
-        self.m = d.measure
         with open(d.folder / 'data' / 'panel.csv', newline='', encoding='utf-8') as f:
             self.rows = list(csv.DictReader(f))
         with open(REPO / 'datasets' / '_shared' / 'units.csv', newline='', encoding='utf-8') as f:
@@ -45,7 +74,7 @@ class Data:
         if (d.folder / 'data' / 'links.csv').exists():
             with open(d.folder / 'data' / 'links.csv', newline='', encoding='utf-8') as f:
                 self.links = list(csv.DictReader(f))
-        self.val = {(r['geo_id'], int(r['year'])): num(r[self.m]) for r in self.rows}
+        self._val = {}
         self.units = sorted({r['geo_id'] for r in self.rows})
         self.years = sorted({int(r['year']) for r in self.rows})
         first = {}
@@ -53,18 +82,22 @@ class Data:
             first.setdefault(r['geo_id'], r)
         self.unit_row = first                                  # unit-level columns (constant over years)
 
-    def agg(self, year, by=None):
-        """Sum(m * w) / Sum(w) in one year, w = n_px (plain mean) or pop_wp_2024 (PW mean), by department or for the country."""
-        if self.d.kind != 'original':
-            raise KeyError('aggregates are defined for the original datasets only')
-        wcol = 'n_px' if self.d.weight == 'mean' else 'pop_wp_2024'
+    def val(self, col):
+        if col not in self._val:
+            self._val[col] = {(r['geo_id'], int(r['year'])): num(r[col]) for r in self.rows}
+        return self._val[col]
+
+    def agg(self, year, col, by=None):
+        """Sum(m * w) / Sum(w) in one year, w = n_px (area statistics) or pop_wp_2024 (people statistics), by
+        department or for the country."""
+        wcol = 'n_px' if family_of(col) == 'mean' else 'pop_wp_2024'
         num_, den = {}, {}
         for r in self.rows:
-            if int(r['year']) != year or math.isnan(num(r[self.m])):
+            if int(r['year']) != year or math.isnan(num(r[col])):
                 continue
             k = r['dept'] if by else ''
             w = num(r[wcol])
-            num_[k] = num_.get(k, []) + [num(r[self.m]) * w]
+            num_[k] = num_.get(k, []) + [num(r[col]) * w]
             den[k] = den.get(k, []) + [w]
         out = {k: math.fsum(num_[k]) / math.fsum(den[k]) for k in num_}
         return out if by else out['']
@@ -77,21 +110,24 @@ class Data:
     def era_of(self, r):
         return int(r['era'])
 
-    def compute(self, key):
+    def compute(self, key, col=''):
         k = key.split(':')
         name, a = k[0], [int(x) for x in k[1:]]
-        R, m = self.rows, self.m
+        R, m = self.rows, col
+        if (name in DATASET_KEYS) == bool(col):
+            raise KeyError(f'{key}: ' + ('takes no column' if col else 'needs a column'))
+        V = self.val(col) if col else {}
         if name == 'rows':
             return len(R)
         if name == 'units':
             return len(self.units)
         if name == 'always_lit':
-            return sum(all(pos(self.val[(g, y)]) for y in self.years) for g in self.units)
+            return sum(all(pos(V[(g, y)]) for y in self.years) for g in self.units)
         if name == 'zero_share':
             sub = [r for r in R if not a or self.era_of(r) == a[0]]
             return sum(not pos(num(r[m])) for r in sub) / len(sub)
         if name == 'zero_units':
-            return sum(not pos(self.val[(g, a[0])]) for g in self.units)
+            return sum(not pos(V[(g, a[0])]) for g in self.units)
         if name in ('median', 'max', 'max_unit'):
             sub = [r for r in R if int(r['year']) == a[0] and (len(a) == 1 or self.fifth[r['geo_id']] == a[1])]
             vals = [num(r[m]) for r in sub]
@@ -108,12 +144,16 @@ class Data:
             for g in self.units:
                 if len(a) > 2 and self.fifth[g] != a[2]:
                     continue
-                v0, v1 = self.val[(g, y0)], self.val[(g, y1)]
+                v0, v1 = V[(g, y0)], V[(g, y1)]
                 if pos(v0) and pos(v1):
                     d.append(math.log(v1) - math.log(v0))
             if name == 'dlog_n':
                 return len(d)
             return statistics.median(d) if d else math.nan
+        if name == 'rho_head':
+            h = ('ntl_pw' if family_of(m) == 'pw' else 'ntl_mean') + ('_rh' if m.endswith('_rh') else '')
+            pairs = [(num(r[m]), num(r[h])) for r in R if int(r['year']) == a[0]]
+            return spearman([(x, y) for x, y in pairs if not math.isnan(x) and not math.isnan(y)])
         if name == 'n_px_min':
             return min(int(r['n_px']) for r in R)
         if name == 'n_px_min_unit':
@@ -140,51 +180,55 @@ class Data:
             u = next(r for r in R if r['geo_id'] == g)
             return f"{u['mun_name']} ({u['dept']})" if name == 'rank_unit' else v
         if name == 'national':
-            return self.agg(a[0])
+            return self.agg(a[0], m)
         if name == 'national_dlog':
-            return math.log(self.agg(a[1])) - math.log(self.agg(a[0]))
+            return math.log(self.agg(a[1], m)) - math.log(self.agg(a[0], m))
         if name in ('dept_rank', 'dept_value'):
-            d, v = self.kth(self.agg(a[0], by=True).items(), a[1])
+            d, v = self.kth(self.agg(a[0], m, by=True).items(), a[1])
             return d if name == 'dept_rank' else v
         if name in ('dept_dlog_rank', 'dept_dlog_value'):
-            A, B = self.agg(a[0], by=True), self.agg(a[1], by=True)
+            A, B = self.agg(a[0], m, by=True), self.agg(a[1], m, by=True)
             d, v = self.kth([(k, math.log(B[k]) - math.log(A[k])) for k in A], a[2])
             return d if name == 'dept_dlog_rank' else v
         if name == 'top_share':
-            if self.d.weight != 'mean':
-                raise KeyError('top_share: plain-mean datasets only')
+            if family_of(m) != 'mean':
+                raise KeyError('top_share: area statistics only')
             t = [num(r[m]) * int(r['n_px']) if not math.isnan(num(r[m])) else 0.0 for r in R if int(r['year']) == a[0]]
             return math.fsum(sorted(t, reverse=True)[:a[1]]) / math.fsum(t)
         U = self.unit_row
         inq = lambda g, q: self.fifth[g] == q
-        if name == 'identified':
-            return sum(U[g]['link_identified'] == '1' and (not a or inq(g, a[0])) for g in self.units)
-        if name == 'unidentified':
-            return sum(U[g]['link_identified'] == '0' and inq(g, a[0]) for g in self.units)
         if name == 'fifth_size':
             return sum(inq(g, a[0]) for g in self.units)
+        w = family_of(m) if m else ''
+        ident, sd, ln = f'link_identified_{w}', f'link_sd_{w}', f'link_ln_{w}'
+        dark, adj = f'flag_rh_dark_{w}', f'adj_2017_{w}'
+        if name == 'identified':
+            return sum(U[g][ident] == '1' and (not a or inq(g, a[0])) for g in self.units)
+        if name == 'unidentified':
+            return sum(U[g][ident] == '0' and inq(g, a[0]) for g in self.units)
         if name == 'prior_only':
-            return sum(U[g]['link_identified'] == '0' for g in self.units)
+            return sum(U[g][ident] == '0' for g in self.units)
         if name == 'link_sd_median':
-            return statistics.median(num(U[g]['link_sd']) for g in self.units if inq(g, a[0]))
+            return statistics.median(num(U[g][sd]) for g in self.units if inq(g, a[0]))
         if name == 'link_ratio_median':
-            return statistics.median(math.exp(num(U[g]['link_ln'])) for g in self.units if inq(g, a[0]))
+            return statistics.median(math.exp(num(U[g][ln])) for g in self.units if inq(g, a[0]))
         if name == 'interval_factor_median':
-            return statistics.median(math.exp(Z95 * num(U[g]['link_sd'])) for g in self.units if inq(g, a[0]))
+            return statistics.median(math.exp(Z95 * num(U[g][sd])) for g in self.units if inq(g, a[0]))
         if name == 'dark_unit_years':
-            return sum(r['flag_rh_dark'] == '1' for r in R)
+            return sum(r[dark] == '1' for r in R)
         if name == 'dark_units':
-            return len({r['geo_id'] for r in R if r['flag_rh_dark'] == '1'})
+            return len({r['geo_id'] for r in R if r[dark] == '1'})
         if name == 'adj_median':
-            return statistics.median(num(r['adj_2017']) for r in R if int(r['year']) == a[0])
+            return statistics.median(num(r[adj]) for r in R if int(r['year']) == a[0])
         if name == 'adj_one_unit_years':
-            return sum(int(r['year']) >= 2017 and num(r['adj_2017']) == 1.0 for r in R)
+            return sum(int(r['year']) >= 2017 and num(r[adj]) == 1.0 for r in R)
         if name == 'adj_floor_unit_years':
-            return sum(int(r['year']) >= 2017 and num(r['adj_2017']) == 0.5 for r in R)
+            return sum(int(r['year']) >= 2017 and num(r[adj]) == 0.5 for r in R)
+        links = [r for r in self.links if r['family'] == w]
         if name == 'anchor_later':
-            return sum(r['viirs_year_used'] in ('2014', '2015', '2016') for r in self.links)
+            return sum(r['viirs_year_used'] in ('2014', '2015', '2016') for r in links)
         if name == 'anchor_none':
-            return sum(r['viirs_year_used'] == '0' for r in self.links)
+            return sum(r['viirs_year_used'] == '0' for r in links)
         raise KeyError(key)
 
 
@@ -208,7 +252,7 @@ def verify(d):
     fails = []
     for c in C:
         try:
-            v = D.compute(c['key']) if c['kind'] == 'computed' else quoted(c)
+            v = D.compute(c['key'], c['column']) if c['kind'] == 'computed' else quoted(c)
             text = fmtv(v, c['spec'])
         except Exception as e:             # noqa: BLE001 - reported as a failure
             fails.append((c, f'error: {e!r}'))
@@ -234,7 +278,7 @@ def verify_findings():
             if c['kind'] == 'computed':
                 if c['dataset'] not in data:
                     data[c['dataset']] = Data(DS[c['dataset']])
-                v = data[c['dataset']].compute(c['key'])
+                v = data[c['dataset']].compute(c['key'], c['column'])
             else:
                 v = quoted(c)
             text = fmtv(v, c['spec'])

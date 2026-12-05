@@ -24,7 +24,7 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent / 'lib'), str(HERE.parent)]
 from aggregate import Mean, source  # noqa: E402
-from registry import REPO, SERIES, SHARED, YEARS  # noqa: E402
+from registry import REPO, SERIES, YEARS  # noqa: E402
 from units import units  # noqa: E402
 
 LEG = {'viirs-like': REPO / 'legacy/ntl-popweighted-bolivia-adm3-viirs-like/viirs-like-via-bolivia343-boundaries/ntl_popw_bolivia343_annual_panel_full.csv',
@@ -46,9 +46,8 @@ def main():
     out = {}
     for s in SERIES:
         L = pd.read_csv(LEG[s], dtype={'geo_id': str}, usecols=['geo_id', 'year', 'ntl_sum', 'ntl_pw_mean', 'n_px_valid'])
-        M = pd.read_csv(REPO / 'datasets' / f'{s}-original-mean' / 'data' / 'panel.csv', dtype={'geo_id': str})
-        P = pd.read_csv(REPO / 'datasets' / f'{s}-original-pw' / 'data' / 'panel.csv', dtype={'geo_id': str})
-        A = pd.read_csv(SHARED / f'{s}_auxiliaries.csv', dtype={'geo_id': str})
+        M = pd.read_csv(REPO / 'datasets' / f'{s}-original' / 'data' / 'panel.csv', dtype={'geo_id': str})
+        P = A = M
         allsum = []
         for y in YEARS:
             _, ssum, _ = Mean(s, y, mask=False).of(source(s, y))

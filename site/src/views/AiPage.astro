@@ -18,7 +18,7 @@ const ix = api('index.json');
 const ex = apiExamples(SITE);
 const M = meta();
 const topics = F.topics as { id: string; title: string }[];
-const recRows = recTable().split('\n').slice(2).map((l) => l.split('|').slice(1, -1).map((c) => c.trim().replace(/`/g, '')));
+const recRows = recTable().split('\n').filter((l) => l.startsWith('|')).slice(2).map((l) => l.split('|').slice(1, -1).map((c) => c.trim().replace(/`/g, '')));
 const H2 = 'text-[24px] font-semibold tracking-tight';
 const code = 'mt-2 rounded-xl bg-black/40 border border-white/10 p-4 text-[12.5px] leading-relaxed overflow-x-auto font-mono text-ink-2 whitespace-pre';
 const btn = 'inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-[13px] text-ink-2 hover:text-ink hover:border-white/30';
@@ -27,20 +27,20 @@ const sections = [['found', 'What the project found'], ['chat', 'Use it with a c
   ['prompts', 'Example prompts'], ['index', 'Machine-readable index'], ['cite', 'Citation and licence']];
 ---
 <Base lang="en" title="AI & LLMs" active="ai" enOnly wide
-  description="NTL4Bolivia for AI tools: llms.txt, a JSON API, Markdown copies of every page, and a local MCP server so that AI assistants can read the findings and analyse the eight night-light datasets.">
+  description="NTL4Bolivia for AI tools: llms.txt, a JSON API, Markdown copies of every page, and a local MCP server so that AI assistants can read the findings and analyse the four night-light datasets and their statistics.">
   <div class="pt-8 grid grid-cols-1 gap-10 xl:grid-cols-[minmax(0,1fr)_220px]">
     <article class="min-w-0 max-w-[920px]">
       <div class="eyebrow">NTL4Bolivia {M.version} · for AI tools</div>
       <h1 class="mt-2 text-[38px] leading-tight font-semibold tracking-tight">AI &amp; LLMs</h1>
       <p class="mt-3 text-[16px] text-ink-2 max-w-[760px]">Everything on this site can be read by an AI assistant: the findings, the documents, the
-        eight datasets and the evaluation. Give a chat assistant one file, connect an agent to the local MCP server, or call
-        the JSON API. Every route follows the same rules, so that an answer names its dataset, keeps change within one
-        satellite era, and cites its source.</p>
+        four datasets with every statistic, and the evaluation. Give a chat assistant one file, connect an agent to the local MCP server, or call
+        the JSON API. Every route follows the same rules, so that an answer names its dataset and statistic, says when a statistic was not
+        evaluated, keeps change within one satellite era, and cites its source.</p>
       <div class="mt-5 flex flex-wrap gap-2">
         <a class={btn} href={`${SITE}llms.txt`}>llms.txt</a>
         <a class={btn} href={`${SITE}llms-full.txt`}>llms-full.txt</a>
-        <a class={btn} href={`${SITE}api/v1/index.json`}>API index</a>
-        <a class={btn} href={`${SITE}api/v1/openapi.json`}>OpenAPI</a>
+        <a class={btn} href={`${SITE}api/v2/index.json`}>API index</a>
+        <a class={btn} href={`${SITE}api/v2/openapi.json`}>OpenAPI</a>
         <a class={btn} href={`${SITE}mcp/${WHEEL}`}>MCP server (wheel)</a>
         <a class={btn} href={link('findings', 'en')}>Main findings →</a>
       </div>
@@ -48,7 +48,7 @@ const sections = [['found', 'What the project found'], ['chat', 'Use it with a c
       <section id="found" class="scroll-mt-24 mt-12">
         <h2 class={H2}>1. What the project found</h2>
         <p class="mt-2 text-[15px] text-ink-2">{F.findings.length} findings in four topics; every number in them is re-derived by independent code.
-          The full text: <a class="text-sand hover:underline" href={link('findings', 'en')}>Main findings</a> (also as <a class="text-sand hover:underline" href={`${SITE}findings/index.md`}>Markdown</a> and <a class="text-sand hover:underline" href={`${SITE}api/v1/findings.json`}>JSON</a>).</p>
+          The full text: <a class="text-sand hover:underline" href={link('findings', 'en')}>Main findings</a> (also as <a class="text-sand hover:underline" href={`${SITE}findings/index.md`}>Markdown</a> and <a class="text-sand hover:underline" href={`${SITE}api/v2/findings.json`}>JSON</a>).</p>
         <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
           {topics.map((t) => (
             <div class="card p-5">
@@ -59,11 +59,12 @@ const sections = [['found', 'What the project found'], ['chat', 'Use it with a c
             </div>
           ))}
         </div>
-        <h3 class="mt-6 text-[16px] font-semibold">Which dataset for what</h3>
+        <h3 class="mt-6 text-[16px] font-semibold">Which dataset and statistic for what</h3>
         <div class="mt-2 overflow-x-auto"><table class="w-full text-[13.5px]">
-          <thead><tr class="text-left text-ink-3"><th class="py-2 pr-4 font-medium">purpose</th><th class="py-2 pr-4 font-medium">VIIRS-like</th><th class="py-2 pr-4 font-medium">DMSP-like</th><th class="py-2 font-medium">among all eight</th></tr></thead>
+          <thead><tr class="text-left text-ink-3"><th class="py-2 pr-4 font-medium">purpose</th><th class="py-2 pr-4 font-medium">VIIRS-like</th><th class="py-2 pr-4 font-medium">DMSP-like</th><th class="py-2 font-medium">among all eight evaluated series</th></tr></thead>
           <tbody>{recRows.map((r) => <tr class="border-t border-white/10">{r.map((c, i) => <td class={`py-2 pr-4 ${i ? 'font-mono text-[12.5px]' : ''}`}>{c}</td>)}</tr>)}</tbody>
         </table></div>
+        <p class="mt-2 text-[13.5px] text-ink-3">A cell names a dataset and a statistic: the evaluation judged eight series, the plain mean (<span class="font-mono">ntl_mean</span>) and the PW mean (<span class="font-mono">ntl_pw</span>) of each of the four datasets. Every other statistic is not evaluated.</p>
       </section>
       {/* ---------------------------------------------------------------- chat */}
       <section id="chat" class="scroll-mt-24 mt-12">
@@ -73,7 +74,7 @@ const sections = [['found', 'What the project found'], ['chat', 'Use it with a c
           <li class="card p-4 flex items-center justify-between gap-3"><span><a class="font-mono text-sand hover:underline" href={`${SITE}llms.txt`}>{SITE}llms.txt</a><span class="block text-ink-3 text-[13px]">A short map: what the project is, the rules, links to everything (llmstxt.org format).</span></span><button class={copyBtn} data-copy={`${SITE}llms.txt`}>Copy</button></li>
           <li class="card p-4 flex items-center justify-between gap-3"><span><a class="font-mono text-sand hover:underline" href={`${SITE}llms-full.txt`}>{SITE}llms-full.txt</a><span class="block text-ink-3 text-[13px]">Everything in one file: findings, recommendation, scorecard, each dataset’s README and caveats.</span></span><button class={copyBtn} data-copy={`${SITE}llms-full.txt`}>Copy</button></li>
         </ul>
-        <p class="mt-3 text-[14px] text-ink-3">Every English page also has a Markdown copy at its address plus <span class="font-mono">index.md</span>, e.g. <a class="font-mono text-sand hover:underline" href={`${SITE}municipality/020105/index.md`}>municipality/020105/index.md</a> (El Alto across the eight datasets).</p>
+        <p class="mt-3 text-[14px] text-ink-3">Every English page also has a Markdown copy at its address plus <span class="font-mono">index.md</span>, e.g. <a class="font-mono text-sand hover:underline" href={`${SITE}municipality/020105/index.md`}>municipality/020105/index.md</a> (El Alto: every statistic in the four datasets).</p>
         <h3 class="mt-6 text-[16px] font-semibold">The rules an AI must follow with this data</h3>
         <ol class="mt-2 grid grid-cols-1 gap-1.5 list-decimal pl-5 text-[14.5px] text-ink-2">{RULES.map((r) => <li set:html={r.replace(/`([^`]+)`/g, '<code class="font-mono text-[13px]">$1</code>')} />)}</ol>
       </section>
@@ -81,8 +82,8 @@ const sections = [['found', 'What the project found'], ['chat', 'Use it with a c
       <section id="mcp" class="scroll-mt-24 mt-12">
         <h2 class={H2}>3. The MCP server</h2>
         <p class="mt-2 text-[15px] text-ink-2">A <a class="text-sand hover:underline" href="https://modelcontextprotocol.io">Model Context Protocol</a> server that runs on your computer and gives an
-          AI assistant {T.groups.reduce((a: number, g: any) => a + g.tools.length, 0)} read-only tools over the eight datasets, the findings and the documents. On first use it downloads
-          about 30 MB from this site (the API and the panel CSVs), checks each file against its published SHA-256, and caches it
+          AI assistant {T.groups.reduce((a: number, g: any) => a + g.tools.length, 0)} read-only tools over the four datasets and their statistics, the findings and the documents. On first use it downloads
+          about 30 MB from this site (part of the API and each dataset’s panel and aggregates), checks each file against its published SHA-256, and caches it
           in <span class="font-mono text-[13px]">~/.cache/ntl4bolivia/</span>. It sends nothing anywhere else. Needs <a class="text-sand hover:underline" href="https://docs.astral.sh/uv/">uv</a>.</p>
         <div class="mt-4 grid grid-cols-1 gap-4">
           {installs(SITE).map((x) => (
@@ -112,9 +113,11 @@ const sections = [['found', 'What the project found'], ['chat', 'Use it with a c
         <div class="mt-4 card p-5 text-[14px] text-ink-2">
           <div class="eyebrow">The seam policy</div>
           <p class="mt-2">When a span crosses a seam (VIIRS-like 2011→2013, DMSP-like 2013→2014), <span class="font-mono text-[13px]">growth</span> and <span class="font-mono text-[13px]">compare_units</span> never use an
-            original dataset: they switch to the reharmonized dataset of the same series and weight, return the change with its 95 % interval
-            (for one unit, the interval of its era-1 value; for an aggregate, the link’s common error of each fifth added in full plus the units’ own
-            errors), and say that no dataset is validated for that use in version {M.version}.</p>
+            original dataset. For a statistic that scales with light they switch to the reharmonized dataset of the same series, return the change
+            with its 95 % interval (from the link of the statistic’s family: the plain mean’s for the area statistics, the PW mean’s for the people
+            statistics), and say that the evaluation recommends no series for that use. A count, a lit share, the CV or the Gini has no reharmonized
+            version: the tools refuse it across the seam and offer the change within each era.</p>
+          <p class="mt-2"><strong class="text-ink">Upgrading from 1.0:</strong> change <span class="font-mono text-[13px]">1.0.0</span> to <span class="font-mono text-[13px]">2.0.0</span> in the server’s command. A 1.0 server cannot read {M.version}: with an empty cache it answers with a notice that says how to upgrade; with a warm cache its lookups keep giving the old 1.0 answers (labelled 1.0) and its SQL tools fail.</p>
         </div>
         <h3 class="mt-6 text-[16px] font-semibold">An example session</h3>
         <div class="mt-2 grid grid-cols-1 gap-2">
@@ -124,8 +127,9 @@ const sections = [['found', 'What the project found'], ['chat', 'Use it with a c
       {/* ---------------------------------------------------------------- api */}
       <section id="api" class="scroll-mt-24 mt-12">
         <h2 class={H2}>4. The JSON API</h2>
-        <p class="mt-2 text-[15px] text-ink-2">Static JSON files at <span class="font-mono text-[13px]">{SITE}api/v1/</span>: plain GET requests, no key, open to any origin (CORS).
-          Described in <a class="text-sand hover:underline" href={`${SITE}api/v1/openapi.json`}>OpenAPI 3.1</a>. The full panels are the CSV files of each dataset (see <a class="text-sand hover:underline" href={link('data', 'en')}>Data</a>).</p>
+        <p class="mt-2 text-[15px] text-ink-2">Static JSON files at <span class="font-mono text-[13px]">{SITE}api/v2/</span>: plain GET requests, no key, open to any origin (CORS).
+          Described in <a class="text-sand hover:underline" href={`${SITE}api/v2/openapi.json`}>OpenAPI 3.1</a>. The full panels are the CSV files of each dataset (see <a class="text-sand hover:underline" href={link('data', 'en')}>Data</a>).
+          The 1.0 paths under <span class="font-mono text-[13px]">api/v1/</span> now answer with a notice that points here.</p>
         <div class="mt-3 overflow-x-auto"><table class="w-full text-[13.5px]">
           <thead><tr class="text-left text-ink-3"><th class="py-2 pr-4 font-medium">path</th><th class="py-2 font-medium">what</th></tr></thead>
           <tbody>{ix.endpoints.map((e: any) => <tr class="border-t border-white/10"><td class="py-2 pr-4 font-mono text-[12.5px] whitespace-nowrap">{e.path.includes('{') ? e.path : <a class="text-sand hover:underline" href={e.url}>{e.path}</a>}</td><td class="py-2 text-ink-2">{e.description}</td></tr>)}</tbody>
@@ -159,7 +163,7 @@ const sections = [['found', 'What the project found'], ['chat', 'Use it with a c
         <ul class="mt-3 grid grid-cols-1 gap-1.5 text-[14.5px] text-ink-2 list-disc pl-5">
           <li><a class="text-sand hover:underline" href={`${SITE}llms.txt`}>llms.txt</a> and <a class="text-sand hover:underline" href={`${SITE}llms-full.txt`}>llms-full.txt</a></li>
           <li>Markdown copies: every English page at <span class="font-mono text-[13px]">&lt;page&gt;/index.md</span>, linked from its head with <span class="font-mono text-[13px]">rel="alternate" type="text/markdown"</span></li>
-          <li><a class="text-sand hover:underline" href={`${SITE}api/v1/index.json`}>The JSON API</a> and its <a class="text-sand hover:underline" href={`${SITE}api/v1/openapi.json`}>OpenAPI</a> description</li>
+          <li><a class="text-sand hover:underline" href={`${SITE}api/v2/index.json`}>The JSON API</a> and its <a class="text-sand hover:underline" href={`${SITE}api/v2/openapi.json`}>OpenAPI</a> description</li>
           <li><a class="text-sand hover:underline" href={`${SITE}data/catalog.json`}>The download catalogue</a>: every file with its size and SHA-256</li>
           <li><a class="text-sand hover:underline" href={`${SITE}sitemap.xml`}>sitemap.xml</a> and <a class="text-sand hover:underline" href={`${SITE}robots.txt`}>robots.txt</a> (all crawlers welcome, AI crawlers included)</li>
           <li>schema.org JSON-LD: <span class="font-mono text-[13px]">Dataset</span> on each dataset page, <span class="font-mono text-[13px]">DataCatalog</span> on Data, <span class="font-mono text-[13px]">WebSite</span> on Home</li>
@@ -168,9 +172,9 @@ const sections = [['found', 'What the project found'], ['chat', 'Use it with a c
       {/* ---------------------------------------------------------------- cite */}
       <section id="cite" class="scroll-mt-24 mt-12 mb-8">
         <h2 class={H2}>7. Citation and licence</h2>
-        <p class="mt-2 text-[15px] text-ink-2">Everything here (data, documents and code) is CC BY 4.0. An AI answer that uses a number from NTL4Bolivia should name the dataset and version and
+        <p class="mt-2 text-[15px] text-ink-2">Everything here (data, documents and code) is CC BY 4.0. An AI answer that uses a number from NTL4Bolivia should name the dataset, the statistic and the version and
           cite the dataset and its source series. For the default dataset:</p>
-        <div class="mt-2 flex items-start justify-between gap-3 card p-4"><p class="text-[14px] text-ink-2">{M.datasets['viirs-like-original-mean'].cite}</p><button class={copyBtn} data-copy={M.datasets['viirs-like-original-mean'].cite}>Copy</button></div>
+        <div class="mt-2 flex items-start justify-between gap-3 card p-4"><p class="text-[14px] text-ink-2">{M.datasets['viirs-like-original'].cite}</p><button class={copyBtn} data-copy={M.datasets['viirs-like-original'].cite}>Copy</button></div>
         <p class="mt-2 text-[14px] text-ink-3">Every dataset’s citation, with BibTeX: <a class="text-sand hover:underline" href={link('cite', 'en')}>Cite</a>. Source series: Cheng et al. (2026), doi:10.5194/essd-18-3449-2026 (VIIRS-like); Chiovelli et al. (2026), doi:10.1093/ej/ueaf134 (DMSP-like).</p>
       </section>
     </article>

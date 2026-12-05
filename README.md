@@ -1,65 +1,78 @@
 # NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992–2024
 
-NTL4Bolivia 1.0 is a set of **eight municipal night-light datasets** for Bolivia's 343 municipalities and indigenous
-territories (SDSN Bolivia 2025 limits; 335 municipalities, 5 indigenous autonomies and 3 TIOC), every year 1992–2024,
-with one **common evaluation** that says which to use for what.
+NTL4Bolivia 2.0 is a set of **four municipal night-light datasets** for Bolivia's 343 municipalities and indigenous
+territories (SDSN Bolivia 2025 limits; 335 municipalities, 5 indigenous autonomies and 3 TIOC), every year 1992–2024.
+Each carries **many zonal statistics** of the light (the plain mean, the population-weighted mean, the total, the
+percentiles, the brightest pixel, the spread, the share of people in lit pixels, ...) for every municipality, every
+department and the country. One **common evaluation** says which of the two headline statistics to use for what.
 
-The project evaluates the two global night-light series available for this period, as their authors built them, for
-Bolivia's municipalities, and proposes six alternatives:
+The project takes the two global night-light series available for this period, as their authors built them, and
+reharmonizes each for Bolivia's municipalities:
 
-| | plain mean (Earth Engine mean reducer) | population-weighted mean (WorldPop 2024 weight) |
+| | original | reharmonized |
 |---|---|---|
-| **DMSP-like**, original | [`dmsp-like-original-mean`](datasets/dmsp-like-original-mean/README.md) | [`dmsp-like-original-pw`](datasets/dmsp-like-original-pw/README.md) |
-| **VIIRS-like**, original | [`viirs-like-original-mean`](datasets/viirs-like-original-mean/README.md) | [`viirs-like-original-pw`](datasets/viirs-like-original-pw/README.md) |
-| **DMSP-like**, reharmonized | [`dmsp-like-reharmonized-mean`](datasets/dmsp-like-reharmonized-mean/README.md) | [`dmsp-like-reharmonized-pw`](datasets/dmsp-like-reharmonized-pw/README.md) |
-| **VIIRS-like**, reharmonized | [`viirs-like-reharmonized-mean`](datasets/viirs-like-reharmonized-mean/README.md) | [`viirs-like-reharmonized-pw`](datasets/viirs-like-reharmonized-pw/README.md) |
+| **VIIRS-like** | [`viirs-like-original`](datasets/viirs-like-original/README.md) | [`viirs-like-reharmonized`](datasets/viirs-like-reharmonized/README.md) |
+| **DMSP-like** | [`dmsp-like-original`](datasets/dmsp-like-original/README.md) | [`dmsp-like-reharmonized`](datasets/dmsp-like-reharmonized/README.md) |
 
 - **The two series.** VIIRS-like (Cheng et al., 2026; radiance, 15″ pixels) reconstructs 1992–2011 from DMSP-OLS and
   uses VIIRS from 2012. DMSP-like (Chiovelli et al., 2026; digital numbers, 30″ pixels) uses DMSP-OLS until 2013 and
   derives DMSP-like values from VIIRS from 2014. Each joins two satellite eras at a **seam**.
-- **The two aggregations.** The plain mean averages the light of a unit's land pixels (permanent water by year and
-  salt flats left out), each pixel counted once by its centre. The population-weighted mean weights each pixel by the
-  people living in it in 2024 (WorldPop R2025A), the same weight in every year.
+- **Two families of statistics.** The area statistics describe a unit's land pixels (permanent water by year and salt
+  flats left out), each pixel counted once by its centre; the plain mean is the headline. The people statistics weight
+  each pixel by the people living in it in 2024 (WorldPop R2025A), the same weight in every year; the
+  population-weighted (PW) mean is the headline. Every statistic is computed exactly over the unit's pixels and checked
+  against an independent implementation and, where Earth Engine computes it, against Earth Engine.
 - **Original and reharmonized.** The original datasets aggregate the source as it is. The reharmonized ones link, unit by
   unit, the older era to the newer one where they meet, with a 95 % interval for the link, and correct the January
-  2017 step of the VIIRS input.
+  2017 step of the VIIRS input. Each unit has two links, one for the area statistics and one for the people
+  statistics; counts and shares, which a link cannot rescale, are only in the original datasets.
+- **Version 1.0** had eight datasets, one per series, kind and headline. They are the two headlines of the four 2.0
+  datasets, with every value unchanged; each dataset's CHANGELOG maps every 1.0 column. The 1.0 packages are kept in
+  the GitHub release `v1.0`.
 
-## Which dataset for what
+## Which dataset and statistic for what
 
-The eight datasets were evaluated on ten criteria written and frozen before the evaluation ran
-([`evaluation/CRITERIA.md`](evaluation/CRITERIA.md)): continuity at the seam and the power of that test, within-department
-correlations with census and atlas benchmarks for levels and for changes, agreement between the series, missingness,
-and, for the reharmonized datasets, placebo accuracy, interval coverage and anchor noise. The result is in
-[`evaluation/RECOMMENDATION.md`](evaluation/RECOMMENDATION.md) and [`evaluation/scorecard.md`](evaluation/scorecard.md). In short:
+The plain mean and the PW mean of the four datasets, eight series in all, were evaluated on ten criteria written and
+frozen before the evaluation ran ([`evaluation/CRITERIA.md`](evaluation/CRITERIA.md)): continuity at the seam and the
+power of that test, within-department correlations with census and atlas benchmarks for levels and for changes,
+agreement between the series, missingness, and, for the reharmonized series, placebo accuracy, interval coverage and
+anchor noise. Version 2.0 relabels the eight 1.0 datasets as these eight series and changes no number (amendment 1 of
+the criteria). The result is in [`evaluation/RECOMMENDATION.md`](evaluation/RECOMMENDATION.md) and
+[`evaluation/scorecard.md`](evaluation/scorecard.md). In short:
 
-- **Levels** (a cross-section in one year): the original plain means; overall, `viirs-like-original-mean`.
-- **Growth within an era**: the original plain mean of each series.
-- **Growth across the seam**: no dataset is recommended in version 1.0. The original VIIRS-like datasets fail the seam
-  test, with large brightness-dependent jumps in the dim fifths; the reharmonized VIIRS-like plain mean passes it, but
-  the test lacks the required power; the reharmonized VIIRS-like PW mean keeps a seam in its darkest fifth (a known
-  limitation, the first candidate for 1.1); and for DMSP-like the test has too little power to tell, because few dim
-  units are lit in DMSP-OLS.
+- **Levels** (a cross-section in one year): the plain mean of the original datasets; overall,
+  `viirs-like-original/ntl_mean`.
+- **Growth within an era**: the plain mean of each series' original dataset.
+- **Growth across the seam**: no series is recommended. The original VIIRS-like series fail the seam test, with large
+  brightness-dependent jumps in the dim fifths; the reharmonized VIIRS-like plain mean passes it, but the test lacks
+  the required power; the reharmonized VIIRS-like PW mean keeps a seam in its darkest fifth (a known limitation of
+  1.0, kept in 2.0); and for DMSP-like the test has too little power to tell, because few dim units are lit in
+  DMSP-OLS.
+- **The other statistics** were not evaluated. They are exact and checked, and each dataset's DATA_GUIDE says which
+  of them say little (most land pixels are dark, so the minimum and most percentiles are 0 in most units) and which
+  jump at the seam.
 
-Read a dataset's README, then its DATA_GUIDE (caveats) before using it.
+Read a dataset's README, then its DATA_GUIDE (caveats) before using it, and name the statistic you use.
 
-**Main findings.** [`FINDINGS.md`](FINDINGS.md) states what the project found in 22 findings (the evaluation, what the
+**Main findings.** [`FINDINGS.md`](FINDINGS.md) states what the project found in 24 findings (the evaluation, what the
 light shows within each era, the problems found in the data, the methods in brief), every number re-derived by
 independent code; the same findings, structured, are in
 [`pipelines/docs/results/findings.json`](pipelines/docs/results/findings.json).
 
 **For AI tools.** The website publishes [`llms.txt`](https://quarcs-lab.github.io/ntl4bolivia/llms.txt), a JSON API
-(`/api/v1/`) and a local MCP server (`mcp/`) so that AI assistants can read the findings and query the data; see the
+(`/api/v2/`) and a local MCP server (`mcp/`) so that AI assistants can read the findings and query the data; see the
 [AI & LLMs page](https://quarcs-lab.github.io/ntl4bolivia/ai/).
 
 ## What is where
 
-- **[`datasets/`](datasets/)**: the eight datasets, each with its panel (CSV and Stata), dictionary, codebook, documents
-  (README, DATA_GUIDE, METHODS, QUALITY, CLAIMS, DECISIONS, CHANGELOG, REPLICATION, PRIMER, EXERCISES, AUDIT), executed
-  notebooks and, for the reharmonized ones, the per-unit links and the pixel rasters; and
+- **[`datasets/`](datasets/)**: the four datasets, each with its panel (CSV and Stata), the department and national
+  aggregates, dictionary, codebook, documents (README, DATA_GUIDE, METHODS, QUALITY, CLAIMS, DECISIONS, CHANGELOG,
+  REPLICATION, PRIMER, EXERCISES, AUDIT), executed notebooks and, for the reharmonized ones, the per-unit links and
+  the pixel rasters; and
   [`datasets/_shared/`](datasets/_shared/README.md): units and fifths, benchmarks, boundaries, the masks and weights, and
   the cached Earth Engine results.
-- **[`pipelines/`](pipelines/)**: the one pipeline that builds all eight: Earth Engine (Python and a JavaScript twin),
-  the original datasets, the reharmonization, the dictionary, the Stata files, the documents (every number generated
+- **[`pipelines/`](pipelines/)**: the one pipeline that builds all four: Earth Engine (Python and a JavaScript twin),
+  the zonal engine and its independent check, the original datasets, the reharmonization, the checks against 1.0, the dictionary, the Stata files, the documents (every number generated
   and re-derived), the notebooks. `pipelines/run_all.sh --downstream` rebuilds everything after Earth Engine without
   credentials.
 - **[`evaluation/`](evaluation/)**: the frozen criteria, the code that applies them, the scorecard and the
@@ -70,7 +83,8 @@ independent code; the same findings, structured, are in
   unchanged, for reference.
 - **[`AUDIT_2026-12.md`](AUDIT_2026-12.md)** and [`audit/2026-12/`](audit/2026-12/): the independent audit of the earlier
   packages, whose findings shaped this version.
-- **[`mcp/`](mcp/README.md)**: a local MCP server that lets AI assistants query the eight datasets and the findings.
+- **[`mcp/`](mcp/README.md)**: a local MCP server that lets AI assistants query the four datasets, their statistics and
+  the findings.
 - **`site/`**: the NTL4Bolivia website; **`notebooks/`**: notebooks that read the data from the website and open in
   Google Colab.
 
@@ -92,7 +106,9 @@ the documents and the code (the pipelines, the evaluation, the website, the MCP 
 archive). The legal code is in [LICENSE](LICENSE). Cite the dataset you use (its `CITATION.cff`) and its light source;
 the sources keep their own terms (each dataset's DATA_GUIDE §2).
 
-> Mendez, C. (2026). *NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992–2024* [data set, version 1.0].
+> Mendez, C. (2026). *NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992–2024* [data set, version 2.0].
 > Nagoya University.
+
+and name the dataset and the statistic you use.
 
 Carlos Mendez, Nagoya University.

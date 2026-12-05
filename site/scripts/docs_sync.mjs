@@ -18,8 +18,8 @@ const ROOT = resolve(SITE, '..');
 const OUT = resolve(SITE, 'src/content/techdocs');
 export const REPO = 'https://github.com/quarcs-lab/ntl4bolivia/blob/main';
 
-// The eight datasets, in the registry's order (pipelines/registry.py), read from the built meta.json.
-const meta = JSON.parse(readFileSync(resolve(SITE, 'public/app-data/v2/meta.json'), 'utf8'));
+// The four datasets, in the registry's order (pipelines/registry.py), read from the built meta.json.
+const meta = JSON.parse(readFileSync(resolve(SITE, 'public/app-data/v3/meta.json'), 'utf8'));
 export const DATASETS = meta.order;
 
 // slug, file, group, order, EN title, ES title
@@ -83,8 +83,8 @@ function registry(id) {
     const m = line.match(/^\| *(D\d{2}) *\|/);
     if (m && !reg.ids[m[1]]) { const c = cells(line); reg.ids[m[1]] = { doc: 'decisions', title: short(plain(c.length > 3 ? c[2] : c[1])) }; }
   }
-  // the variable dictionary: DATA_GUIDE §7, rows whose second cell names a variable
-  const dict = read('DATA_GUIDE.md').split(/^## /m).find((sec) => /^7\. Variable dictionary/.test(sec)) ?? '';
+  // the variable dictionary: DATA_GUIDE §7 (its panel and aggregates tables), rows whose second cell names a variable
+  const dict = read('DATA_GUIDE.md').split(/^## /m).find((sec) => /^7\. (The statistics|Variable dictionary)/.test(sec)) ?? '';
   for (const line of dict.split('\n')) {
     const c = cells(line);
     const v = c[1]?.match(/^`([a-z][a-z0-9_]*)`$/);

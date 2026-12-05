@@ -1,0 +1,15 @@
+# SHA-256 of the 1.0 evaluation's outputs (tag v1.0; `git archive v1.0 evaluation | tar -x && shasum -a 256 -c` checks
+# them). Amendment 1: evaluation/run.py writes the same files with each frozen label as <dataset>/<statistic> and
+# results/<label>.json as results/<dataset>/<statistic>.json; with the labels put back they must hash to these.
+dc2e4fd31c4b4784f56cf80ca32f1b942382922d6bc0e444499f02e06f539a40  evaluation/RECOMMENDATION.md
+c706c068639fff2a5a1f890edd71a595fbd1900a1771fe163c90310a6c5d01a5  evaluation/scorecard.csv
+f38a6509632f5c526397d8e8e4852d4b788c53d6482be421853ef8e53f81891d  evaluation/scorecard.md
+2b5b8e490e0af067a415f522e187ea4809c381867d1dc60f36fca047356768b6  evaluation/results/dmsp-like-original-mean.json
+d4ec531929bde224031a9427388dc688426f1956c3c081106b3b4b624d88b5b7  evaluation/results/dmsp-like-original-pw.json
+0004198b827611a3e9d02eb8d257846f816cf42d98af9dc1fde3b5f507cb98cc  evaluation/results/dmsp-like-reharmonized-mean.json
+2c1651e7bc2eaa14144c094260fdcc75528d4ae96537d1cc97e9715ee5e1630f  evaluation/results/dmsp-like-reharmonized-pw.json
+ec2e069a07c110019efdc5cc1753c6c22e6e7d858b092c319e3f02fa498758ca  evaluation/results/recommendation.json
+2a197214440bf979c411221a6609fb545943795b6f26e7e57d97f969f27c07dd  evaluation/results/viirs-like-original-mean.json
+aa7c61ee09bcb5b93b831fb85f1089403197c2422228d69cb8ce573ff3ddc8e5  evaluation/results/viirs-like-original-pw.json
+58e75600f2a51073eb92fad508bbe504cecd40b64f0c14aed9e3544ea0436b15  evaluation/results/viirs-like-reharmonized-mean.json
+4fcbd8ba9cc3715e9ebf8bd65340b03369ec3aacd7c4c192748bd5804f7490c6  evaluation/results/viirs-like-reharmonized-pw.json

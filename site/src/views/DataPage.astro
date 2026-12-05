@@ -1,5 +1,5 @@
 ---
-// /data/ (the catalogue), /data/<dataset id>/ (×8), /data/shared/, /data/replication/. The head carries schema.org
+// /data/ (the catalogue), /data/<dataset id>/ (×4), /data/shared/, /data/replication/. The head carries schema.org
 // JSON-LD: a DataCatalog on the index, a Dataset on each dataset page.
 import Base from '../layouts/Base.astro';
 import DataView, { type DataPageId } from '../components/DataView';
@@ -20,7 +20,7 @@ const files = page === 'index' ? [] : page === 'shared' ? all.filter((f) => ['sh
 const counts = Object.fromEntries([...new Set(all.map((f) => f.ds))].map((d) => [d, { n: all.filter((f) => f.ds === d).length, bytes: all.filter((f) => f.ds === d).reduce((a, f) => a + f.bytes, 0) }]));
 const titles = Object.fromEntries(DATASETS.map((d) => [d, M.datasets[d].title[lang]])) as Record<DatasetId, string>;
 const dm = isDataset(page) ? M.datasets[page] : undefined;
-const recs = dm ? recommendedFor(evaluation(), page as DatasetId).map((r) => recLabel(r, lang)) : undefined;
+const recs = dm ? recommendedFor(evaluation(), page as DatasetId).map((r) => recLabel(r, lang, true)) : undefined;
 const NAME: Record<string, [string, string]> = { index: ['Data', 'Datos'], shared: ['Data: shared files', 'Datos: archivos comunes'], replication: ['Data: replication', 'Datos: replicación'] };
 const title = dm ? `${es ? 'Datos' : 'Data'}: ${dm.title[lang]}` : NAME[page][es ? 1 : 0];
 const abs = (p: string) => new URL(p, siteUrl).href;
@@ -32,18 +32,18 @@ const datasetLd = (id: DatasetId) => {
   const fmt: Record<string, string> = { csv: 'text/csv', dta: 'application/x-stata-dta', gpkg: 'application/geopackage+sqlite3', geojson: 'application/geo+json', zip: 'application/zip', pdf: 'application/pdf' };
   return {
     '@context': 'https://schema.org', '@type': 'Dataset', name: `NTL4Bolivia ${d.title.en}`, alternateName: id, identifier: id, version: d.version,
-    description: `${M.measures.find((m) => m.id === d.measure)?.en.desc ?? ''} Night lights for Bolivia's 343 municipalities and indigenous territories, every year 1992-2024, from the ${s.label} series (${s.source}). ${d.fitness.lead}`,
+    description: `Night lights for Bolivia's 343 municipalities and indigenous territories, every year 1992-2024, from the ${s.label} series (${s.source}), ${d.kind}: ${d.stats.length} zonal statistics per unit and year (${d.stats.slice(0, 8).join(', ')}, ...), with the same statistics for the departments and Bolivia. ${d.fitness.bullets.join(' ').replace(/`/g, '')}`,
     url: abs(`data/${id}/`), license: 'https://creativecommons.org/licenses/by/4.0/', isAccessibleForFree: true, creator, publisher: { '@type': 'Organization', name: 'QuaRCS-lab, Nagoya University' },
     temporalCoverage: '1992/2024', spatialCoverage: { '@type': 'Place', name: 'Bolivia', geo: { '@type': 'GeoShape', box: '-22.91 -69.65 -9.67 -57.45' } },
     keywords: ['night lights', 'nighttime lights', 'Bolivia', 'municipalities', s.label, 'remote sensing', 'panel data'],
-    variableMeasured: Object.entries(d.vars).map(([k, v]) => ({ '@type': 'PropertyValue', name: k, description: v.label, ...(v.units ? { unitText: v.units } : {}) })),
+    variableMeasured: Object.entries(d.vars).map(([k, v]) => ({ '@type': 'PropertyValue', name: v.col ?? k, description: v.label, ...(v.units ? { unitText: v.units } : {}) })),
     distribution: mine.filter((f) => /\/(data\/panel\.(csv|dta)|maps\/.*_wide\.(csv|gpkg|geojson))$/.test(f.path))
       .map((f) => ({ '@type': 'DataDownload', encodingFormat: fmt[f.format] ?? f.format, contentUrl: abs(`data/${f.path}`), contentSize: `${f.bytes} B` })),
     isBasedOn: `https://doi.org/${s.doi}`, citation: d.cite, includedInDataCatalog: catalogLd,
   };
 };
 const jsonld = dm ? datasetLd(page as DatasetId) : page === 'index'
-  ? { '@context': 'https://schema.org', ...catalogLd, description: 'Eight datasets of night lights for Bolivia’s 343 municipalities, 1992–2024, with their shared files and evaluation.', creator, license: 'https://creativecommons.org/licenses/by/4.0/',
+  ? { '@context': 'https://schema.org', ...catalogLd, description: 'Four datasets of night lights for Bolivia’s 343 municipalities, 1992–2024, each with many zonal statistics, with their shared files and evaluation.', creator, license: 'https://creativecommons.org/licenses/by/4.0/',
       dataset: DATASETS.map((id) => ({ '@type': 'Dataset', name: `NTL4Bolivia ${M.datasets[id].title.en}`, identifier: id, url: abs(`data/${id}/`) })) }
   : undefined;
 const desc = dm ? `${dm.title[lang]} (${page}): ${es ? 'panel de 343 municipios × 33 años, mapas, ráster, cuadernos y documentación, CC BY 4.0.' : 'panel of 343 municipalities × 33 years, maps, rasters, notebooks and documentation, CC BY 4.0.'}` : undefined;

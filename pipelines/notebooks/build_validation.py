@@ -1,10 +1,11 @@
-"""Builds, executes and exports datasets/<id>/notebooks/validation.ipynb (and .html) for the eight datasets.
+"""Builds, executes and exports datasets/<id>/notebooks/validation_<statistic>.ipynb (and .html) for the four
+datasets and their two evaluated statistics (ntl_mean, ntl_pw).
 
     cd pipelines && unset VIRTUAL_ENV
-    uv run python notebooks/build_validation.py --dataset viirs-like-original-pw
+    uv run python notebooks/build_validation.py --dataset viirs-like-original --statistic ntl_pw
     uv run python notebooks/build_validation.py --all
 
-The notebook describes how the dataset's own measure relates to benchmarks that do not use night lights:
+The notebook describes how one evaluated statistic of the dataset relates to benchmarks that do not use night lights:
 levels against census population, electrification, a household asset index and SDSN Bolivia's IDS; growth
 within each era against the census changes; department GDP (wild-cluster bootstrap); unit trends under
 three serial-correlation models; the seam and the January 2017 step by fifth; spatial dependence; and, for
@@ -14,14 +15,14 @@ evaluation in evaluation/, not a second evaluation.
 Ported from legacy/ntl-popweighted-bolivia-adm3-{viirs,dmsp}-like/tools/build_validation_notebook.py and
 validation_notebook_narrative.py; what changed is listed in nbstats.py. The statistics run in the
 notebook; validation_text.py renders the markdown from the numbers the notebook writes to
-datasets/<id>/validation/notebook_summary.json.
+datasets/<id>/validation/notebook_summary.json (under 'statistics' / <statistic> / 'validation').
 """
 from nbbuild import Book, main
 from validation_text import render
 
 SETUP = r'''
 # Setup. The notebook finds the repository from its own folder (datasets/<id>/notebooks/) and reads the
-# dataset that folder names. The statistics are in pipelines/notebooks/nbstats.py. Every number the text
+# dataset that folder names, and its statistic STATISTIC (the column M of the panel). The statistics are in pipelines/notebooks/nbstats.py. Every number the text
 # quotes is stored in S and written to ../validation/notebook_summary.json by the last cell.
 import sys
 import warnings
@@ -41,17 +42,18 @@ import nbstats as ns
 
 DATASET = HERE.parent.name
 assert DATASET == '{{dataset}}'
+STATISTIC = '{{statistic}}'
 B = 1999                   # bootstrap draws: the province bootstrap of r and the wild-cluster bootstrap
 pd.set_option('display.width', 200); pd.set_option('display.max_columns', 30)
 pd.set_option('display.float_format', ns.fmt_float); pd.set_option('display.max_rows', 80)
 plt.rcParams.update({'figure.dpi': 80, 'axes.spines.top': False, 'axes.spines.right': False, 'axes.titlesize': 10,
                      'axes.labelsize': 9, 'xtick.labelsize': 8, 'ytick.labelsize': 8, 'legend.fontsize': 8})
 
-D = ns.load(DATASET)
+D = ns.load(DATASET, STATISTIC)
 ns.spatial(D)
 M, s = D.M, D.s
 S = {'params': {'seed': ns.SEED, 'bootstrap_draws': B, 'moran_permutations': 999}}
-print(f'{D.d.title} ({DATASET}): headline measure `{M}`, in {s.unit}')
+print(f'{D.d.title} ({DATASET}): statistic {STATISTIC}, column `{M}`, in {s.unit}')
 print('panel columns:', ', '.join(D.P.columns))
 print('units', len(D.U), '| years', D.years[0], '-', D.years[-1], '| INE provinces (clusters)', D.U.prov_id.nunique(),
       '| contiguity islands attached to their nearest neighbour:', ', '.join(D.U.loc[D.islands, 'mun_name']))
@@ -71,15 +73,15 @@ S['data'] = {
     'n_units': len(D.U), 'first_year': D.years[0], 'last_year': D.years[-1], 'n_prov': int(D.U.prov_id.nunique()),
     'n_dept': int(D.U.dept.nunique()), 'era1': list(s.era1), 'era2': list(s.era2), 'era_names': list(s.era_names),
     'seam': list(s.seam), 'partial': list(D.partial), 'unit': s.unit, 'source': s.source, 'label': s.label,
-    'kind': D.d.kind, 'weight': D.d.weight, 'islands': list(D.U.loc[D.islands, 'mun_name']),
+    'kind': D.d.kind, 'weight': D.family, 'islands': list(D.U.loc[D.islands, 'mun_name']),
     'zero_share': float(z.to_numpy().mean()), 'zero_share_era1': float(z[D.era1].to_numpy().mean()),
     'zero_share_era2': float(z[D.era2].to_numpy().mean()),
     'units_ever_zero': int(z.any(axis=1).sum()), 'units_always_zero': int(z.all(axis=1).sum()),
     'units_lit': {int(y): int((D.X[y] > 0).sum()) for y in D.years},
     'zero_share_by_fifth': {k: {int(i[-1]): float(v) for i, v in zf[k].items()} for k in zf},
 }
-if 'flag_rh_dark' in D.P:
-    S['data']['rh_dark_unit_years'] = int(D.P.flag_rh_dark.sum())
+if f'flag_rh_dark_{D.family}' in D.P:
+    S['data']['rh_dark_unit_years'] = int(D.P[f'flag_rh_dark_{D.family}'].sum())
 fig, ax = plt.subplots(figsize=(9, 2.6))
 ax.axvspan(s.seam[0] + .5, s.seam[1] - .5, color='#fde0dd', zorder=0)
 ax.plot(D.years, z.mean(), 'k-o', ms=3)
@@ -307,18 +309,21 @@ STEP
 
 LINK = r'''
 # C. The link and its interval (reharmonized datasets). Era-1 values are the source's era-1 values times
-# exp(link_ln), one link per unit; the 95 % interval is the value times exp(-+1.96 link_sd) in era 1 and a single
+# exp(link_ln), one link per unit (the link of the statistic's family: link_ln_mean or link_ln_pw); the 95 % interval is the value times exp(-+1.96 link_sd) in era 1 and a single
 # value in era 2. An identified link is estimated from the unit's own light at the anchor and shrunk towards its
 # group's prior with weight link_weight; an unidentified unit takes the prior.
+w = D.family
 U1 = D.P.drop_duplicates('geo_id').set_index('geo_id')
-lk = U1[['fifth', 'link_ln', 'link_sd', 'link_common_sd', 'link_weight', 'link_identified']].copy()
-LK = pd.read_csv(D.d.folder / 'data' / 'links.csv', dtype={'geo_id': str}).set_index('geo_id').reindex(lk.index)
+lk = U1[['fifth'] + [f'{c}_{w}' for c in ('link_ln', 'link_sd', 'link_common_sd', 'link_weight', 'link_identified')]].copy()
+lk.columns = ['fifth', 'link_ln', 'link_sd', 'link_common_sd', 'link_weight', 'link_identified']
+LK = pd.read_csv(D.d.folder / 'data' / 'links.csv', dtype={'geo_id': str})
+LK = LK[LK.family == w].set_index('geo_id').reindex(lk.index)
 lk['prior'] = LK.prior
 lk['width_log'] = 2 * 1.96 * lk.link_sd
 E1 = D.P[(D.P.era == 1) & (D.P[M] > 0)]
 w_obs = np.log(E1[f'{M}_hi'] / E1[f'{M}_lo'])
 check = float(np.abs(w_obs.to_numpy() - lk.width_log.reindex(E1.geo_id).to_numpy()).max())
-dark1 = D.P[D.P.era == 1].groupby('geo_id').flag_rh_dark.mean().reindex(lk.index)
+dark1 = D.P[D.P.era == 1].groupby('geo_id')[f'flag_rh_dark_{w}'].mean().reindex(lk.index)
 g = lk.groupby('fifth')
 T = pd.DataFrame({'units': g.size(), 'identified': g.link_identified.sum(),
                   'link_ln median': g.link_ln.median(), 'link_ln p25': g.link_ln.quantile(.25), 'link_ln p75': g.link_ln.quantile(.75),
@@ -336,8 +341,8 @@ S['C'] = {'by_fifth': T.reset_index().rename(columns={'index': 'fifth'}).to_dict
           'link_ln_median': float(lk.link_ln.median()), 'width_log_median': float(lk.width_log.median()),
           'common_sd': float(lk.link_common_sd.median()),
           'identified_share_by_fifth': lk.groupby('fifth').link_identified.mean().to_dict()}
-if 'adj_2017' in D.P:
-    A = D.P[D.P.year >= ns.STEP_YEAR].groupby('fifth').adj_2017
+if f'adj_2017_{w}' in D.P:
+    A = D.P[D.P.year >= ns.STEP_YEAR].groupby('fifth')[f'adj_2017_{w}']
     S['C']['adj_2017'] = pd.DataFrame({'median': A.median(), 'share_equal_1': A.apply(lambda v: float((v == 1).mean())),
                                        'share_at_floor_0.5': A.apply(lambda v: float((v <= 0.5 + 1e-12).mean()))}).reset_index().to_dict('records')
 fig, axes = plt.subplots(1, 2, figsize=(11, 3))
@@ -364,9 +369,7 @@ WEIGHT = r'''
 # light per person in these notebooks always divides by census population, interpolated between the four
 # censuses (datasets/_shared/bolivia343_population_annual_census.csv). Here: WorldPop 2024's unit totals
 # against the 2024 census.
-from registry import DS
-wp = (pd.read_csv(DS[f'{s.key}-original-pw'].folder / 'data' / 'panel.csv', dtype={'geo_id': str}, usecols=['geo_id', 'pop_wp_2024'])
-      .drop_duplicates('geo_id').set_index('geo_id').pop_wp_2024.reindex(D.U.index))
+wp = D.P.drop_duplicates('geo_id').set_index('geo_id').pop_wp_2024.reindex(D.U.index)
 c24 = D.cb[2024].pop_census
 lr = np.log(wp / c24)
 dep = (wp.groupby(D.U.dept).sum() / c24.groupby(D.U.dept).sum() - 1).sort_values()
@@ -374,7 +377,7 @@ from scipy import stats as _st
 S['D'] = {'wp_total': float(wp.sum()), 'census_total': float(c24.sum()), 'median_ratio': float(np.exp(lr.median())),
           'p05_ratio': float(np.exp(lr.quantile(.05))), 'p95_ratio': float(np.exp(lr.quantile(.95))),
           'spearman': float(_st.spearmanr(wp, c24)[0]), 'dept_min': [dep.index[0], float(dep.iloc[0])],
-          'dept_max': [dep.index[-1], float(dep.iloc[-1])], 'pw': D.d.weight == 'pw'}
+          'dept_max': [dep.index[-1], float(dep.iloc[-1])], 'pw': D.family == 'pw'}
 display(pd.Series({k: v for k, v in S['D'].items() if not isinstance(v, list)}).to_frame('value'))
 (100 * dep).round(1).to_frame('WorldPop 2024 / census 2024 - 1, %')
 '''
@@ -385,10 +388,10 @@ print('wrote', ns.rel(path))
 '''
 
 
-def build(d):
+def build(d, stat):
     b = Book()
     b.md('title')
-    b.code(SETUP, dataset=d.id)
+    b.code(SETUP, dataset=d.id, statistic=stat)
     b.md('reading')
     b.md('data')
     b.code(DATA)

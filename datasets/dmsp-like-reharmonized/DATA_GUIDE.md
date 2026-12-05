@@ -1,0 +1,534 @@
+# Data guide: DMSP-like, reharmonized (NTL4Bolivia 2.0)
+
+`dmsp-like-reharmonized` · NTL4Bolivia 2.0 · [README](README.md) · **DATA_GUIDE** · [METHODS](METHODS.md) · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
+
+This guide is for the user of the data: what each file and column is, where it comes from, and what to watch
+before running a regression. How the numbers were computed is in [METHODS.md](METHODS.md); how good they are, in
+[QUALITY.md](QUALITY.md). Every number below is listed, with its source, in [CLAIMS.md](CLAIMS.md).
+
+## 1. At a glance
+
+- **What:** 20 zonal statistics of the DMSP-like light value for each unit and year: 13 area
+  statistics over the unit's land pixels and 7 people statistics over all its pixels, weighted by WorldPop 2024
+  population (§7), with era 1 linked to era 2 unit by unit.
+- **Where and when:** Bolivia's 343 municipalities and indigenous territories (SDSN Bolivia 2025 limits), every year
+  1992–2024: 11,319 unit-years, no gaps; the 9 departments and Bolivia in `data/aggregates.csv`.
+- **The two evaluated statistics:**
+  - `ntl_mean_rh` (DN): the plain mean of the DMSP-like light value over the unit's land pixels (each 30″ (about 928 m) pixel whose centre is in the unit counts once, a dark pixel as 0; permanent water of that year and salt flats are left out); 95 % interval `ntl_mean_rh_lo`–`ntl_mean_rh_hi` in era 1.
+  - `ntl_pw_rh` (DN): the population-weighted mean of the DMSP-like light value over the 30″ (about 928 m) pixels whose centre is in the unit, each pixel weighted by the WorldPop 2024 population inside it (the same weight in every year); 95 % interval `ntl_pw_rh_lo`–`ntl_pw_rh_hi` in era 1.
+- **Two eras:** era 1, 1992–2013 (DMSP-OLS), and era 2, 2014–2024 (derived from VIIRS).
+- **Zeros:** `ntl_mean_rh` is 0 in 44.0 % of unit-years, 58 units in 2024; 88 units are above 0 in every year; `ntl_pw_rh` is 0 in 44.5 % of unit-years, 60 units in 2024; 86 units are above 0 in every year.
+- **Recommended for:**
+  - The common evaluation does not recommend the plain mean of this dataset (`ntl_mean_rh`) for any of the three purposes: for each, another DMSP-like series is as good or better by the frozen rules, or (across the seam) none qualifies.
+  - The common evaluation does not recommend the PW mean of this dataset (`ntl_pw_rh`) for any of the three purposes: for each, another DMSP-like series is as good or better by the frozen rules, or (across the seam) none qualifies.
+
+## 2. How to cite, and the license
+
+**Cite the dataset as:**
+
+> Mendez, C. (2026). *NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992–2024* [data set
+> `dmsp-like-reharmonized`, version 2.0]. Nagoya University.
+
+and name the statistic (the column) you use. **Cite the sources it is built from** (full entries in
+[`references.bib`](references.bib)):
+- **Lights.** Chiovelli, Michalopoulos, Papaioannou and Regan (2026), *The Economic Journal*,
+  <https://doi.org/10.1093/ej/ueaf134>. Data: <https://doi.org/10.5281/zenodo.20558766> (the `bloomtopcode_fix` series).
+- **Population (the people weight).** Bondarenko et al. (2025), WorldPop R2025A, 100 m constrained, v1, <https://doi.org/10.5258/SOTON/WP00839>.
+- **The land mask (area statistics).** Pekel et al. (2016), JRC Global Surface Water, Yearly Water Classification History v1.4; MODIS
+  MCD43A3 albedo and MOD13A1 NDVI (Schaaf and Wang; Didan), and SRTM (Jarvis et al., 2008), for the salt flats.
+- **Boundaries.** SDSN Bolivia (2025), *Límites Municipales Bolivia 2025*.
+- **Processing.** Google Earth Engine (Gorelick et al., 2017).
+
+**License.** The dataset is released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): reuse
+freely, with attribution ([LICENSE.md](LICENSE.md)). Respect also the sources' terms: Chiovelli et al.'s harmonized series is CC BY 4.0 on its Zenodo record;
+WorldPop distributes its data under CC BY 4.0; the JRC Global Surface Water data are free to use with attribution; the SDSN boundaries and the Atlas are CC BY 4.0; INE data are public (cite INE).
+
+## 3. Files
+
+| file | rows | content |
+|---|---|---|
+| `data/panel.csv` | 11,319 | the panel, one row per `geo_id` × `year`, sorted by both, every statistic; UTF-8, comma-separated, empty = missing |
+| `data/panel.dta` | 11,319 | the same, Stata 14+ (format 118), variable and value labels, one note per variable, `xtset mun_id year` |
+| `data/aggregates.csv` | 330 | the same statistics for the 9 departments and Bolivia, every year (§7.5) |
+| `data/variables.csv` | | the dictionary below, machine-readable |
+| `data/codebook.pdf` | | Stata's `describe`, `notes` and `codebook` |
+| `data/links.csv` | 686 | the links of each unit, one row per unit and family (§7.6) |
+| `validation/placebo_tasks.csv` | | the backtest tasks of each family (§7.7) |
+| `rasters/mean/`, `rasters/pw/` | | the reharmonized pixel values of each family, one GeoTIFF per year (§6) |
+| `validation/anomalies.csv` | | flagged unit-years of the two evaluated statistics (§10) |
+| `notebooks/` | | the overview of all statistics, and the validation and anomaly notebooks of each evaluated statistic, executed (`.ipynb`) and as web pages (`.html`) |
+| `validation/claims.json` | | the claims of these documents, for `verify_claims.py` |
+
+In [`datasets/_shared/`](../_shared/README.md), common to the four datasets:
+- `units.csv`: the 343 units (names, codes, department, province, area, the common **fifth** of brightness);
+- `bolivia343_population_annual_census.csv`: census population interpolated between censuses (`pop_census`, the
+  denominator of `ntl_pc_census`);
+- `bolivia343_census_benchmarks.csv`, `bolivia343_census_assets.csv`, `bolivia343_sdsn_atlas_benchmarks.csv`,
+  `bolivia_dept_gdp_ine.csv`: the benchmarks;
+- `boundaries/`: the SDSN 2025 limits (GeoJSON and Shapefile), key `geo_id`;
+- `rasters/`: the unit labels, the water and salt masks and the population per light pixel, on each light grid.
+
+## 4. Quick start
+
+```python
+import numpy as np, pandas as pd
+P = pd.read_csv('data/panel.csv', dtype={'geo_id': str, 'ine_mun_id': str})
+W = P.pivot(index='geo_id', columns='year', values='ntl_pw_rh')     # pick the statistic (§7)
+# growth within era 2, between full years, units lit at both ends
+ok = (W[2014] > 0) & (W[2024] > 0)
+g = np.log(W.loc[ok, 2024]) - np.log(W.loc[ok, 2014])
+print(ok.sum(), 'units; median growth', g.median())
+```
+
+```stata
+use data/panel.dta, clear
+generate dln = D.ln_ntl_pw_rh           // missing across a zero
+```
+
+For a change that spans the seam, carry the interval: in era 1 a value is uncertain by the factor
+exp(±1.96 × `link_sd` of its family), a median of 9.84 in the darkest fifth and
+1.34 in the brightest for the plain mean, 25.59 in the darkest fifth and
+1.26 in the brightest for the PW mean.
+
+## 5. The sources
+
+### 5.1 Light: DMSP-like, Chiovelli et al. (2026)
+
+The `bloomtopcode_fix` file of Chiovelli, Michalopoulos, Papaioannou and Regan's release *Harmonized Nighttime Lights,
+1992–2025* (Zenodo, doi:10.5281/zenodo.20558766, CC BY 4.0), described in Chiovelli et al. (2026): a 30-arc-second grid
+(about 928 m), values in digital numbers (DN), annual images of which this dataset uses 1992–2024. It joins two
+instruments:
+- **1992–2013: DMSP-OLS.** The backbone is Li et al.'s (2020) harmonized DMSP series, which integrates the cross-sensor
+  calibration of Li and Zhou (2017). Its DN are therefore inter-calibrated across satellites and de-top-coded, not the
+  raw 0–63 DN of the sensor. Blooming is corrected after Cao et al. (2019): the method subtracts a modelled estimate of
+  the light spilled from neighbouring pixels. Top coding is corrected with a truncated Pareto distribution using Bluhm
+  and Krause's (2022) parameters, so **values above 63 exist only through this correction**.
+- **2014–2024: VIIRS turned into DMSP-like values.** EOG's annual VIIRS composites (VNL v2; Elvidge et al., 2021) are
+  aggregated to 30″ and mapped to DMSP DN by an extremely randomised trees model trained on 2013, the one full year in
+  which both sensors overlap. The VIIRS input changes configuration between 2013 (vcmcfg) and 2014 (vcmslcfg); over
+  Bolivia the two are identical, so that change cannot cause a break at the seam (AUDIT_2026-12.md, Appendix B).
+
+The paper describes the series for 1992–2023; 2024 is from the same model, beyond the span the paper validates. In
+January 2017 the VIIRS input changed; dim pixels step (§8.4).
+
+The source images are the public Earth Engine assets listed in [METHODS.md §2](METHODS.md#2-data-sources), and local
+copies (Cloud-Optimized GeoTIFFs) are fetched by `rasters/fetch_rasters.py`.
+
+### 5.2 Population: the people weight
+
+WorldPop R2025A (Bondarenko et al., 2025), 100 m, constrained, v1, for **2024**, summed into each light pixel (cells on
+a pixel's edge are split by area). It is the weight of every people statistic in every year. WorldPop is a model, not a count: `pop_wp_2024` is
+not census population; for that use `pop_census` in `datasets/_shared/bolivia343_population_annual_census.csv`.
+
+### 5.3 The land mask
+
+Pixels are left out of the area statistics in a year if they are **permanent water** that year: at least half of the
+pixel's observed area is class 3 of the JRC Yearly Water Classification History (v1.4; Pekel et al., 2016), with an
+unobserved pixel taking its last observed year's class and 2022–2024 using 2021, JRC's last year. **Salt flats** are
+left out in every year: pixels at least half covered by a physical rule on MODIS's 500 m grid (dry-season white-sky
+albedo ≥ 0.35, NDVI < 0.10, slope < 0.5°, elevation > 3,500 m). Water moves `n_px` in some units over time
+(`flag_mask_change` in the original dataset); salt flats do not. The people statistics use no mask: an unpopulated
+pixel has no weight.
+
+### 5.4 Boundaries, census and atlas
+
+- **Boundaries:** SDSN Bolivia 2025 municipal limits, 343 units, key `geo_id`.
+- **Census (INE):** population, household electricity and an asset index from the censuses of 1992, 2001, 2012 and
+  2024; annual census population interpolated geometrically between census dates.
+- **SDSN Atlas** of the Sustainable Development Goals in Bolivia 2026: the composite index (IDS) in 2012 and 2024 and
+  the indicators behind it.
+- **INE department GDP** for the validation notebook.
+
+These are the benchmarks of the common evaluation; they are independent of the satellite data.
+
+## 6. How the dataset was built
+
+1. **Membership.** A light pixel belongs to the unit that contains its centre, as Earth Engine rasterizes the
+   boundaries; no pixel belongs to two units, and a department is the union of its units.
+2. **Zonal statistics.** The same zonal engine as the original dataset's (`pipelines/lib/zonal.py`), applied to
+   the reharmonized images of the two families below.
+3. **Reharmonization.** The DMSP era's 2009 composite is repaired
+   where it is top-coded, and from 2017 a unit factor of each family removes the step of the VIIRS input. Era 1 is
+   multiplied by the unit's link: exp(`link_ln_mean`), estimated on the plain mean, for the **mean-link image**, and
+   exp(`link_ln_pw`), estimated on the PW mean, for the **PW-link image**. Each link is estimated in 2013 from an
+   emulator of the era-1 sensor and shrunk toward a prior (METHODS.md §4).
+4. **Two families.** Every area statistic is computed on the mean-link image, every people statistic on the PW-link
+   image. The two linked headlines (`ntl_mean_rh`, `ntl_pw_rh`) and their intervals are the reharmonization's own
+   values; the zonal engine on the images reproduces them. Statistics that a link cannot rescale (lit pixels, lit
+   shares, the CV, the Gini) are left out: they are in [`dmsp-like-original`](../dmsp-like-original/DATA_GUIDE.md).
+5. **Pixel products.** The two images are `rasters/mean/` and `rasters/pw/`; every scaled statistic of the panel equals
+   its value recomputed from them, and the same images built in Earth Engine (public collections, METHODS.md §6) give
+   the same numbers.
+
+Rebuild instructions: [REPLICATION.md](REPLICATION.md).
+
+## 7. The statistics
+
+### 7.1 The catalogue
+
+| column | statistic | family | menu | evaluated |
+|---|---|---|---|---|
+| `n_px` | Land pixels (centre in the unit; not water that year, not salt flat) | area | Explorer |  |
+| `n_px_all` | All pixels whose centre is in the unit (no mask) | people | Explorer |  |
+| `pop_wp_2024` | WorldPop 2024 population on the unit's light pixels (sum of weights) | people | Explorer |  |
+| `ntl_mean_rh` | Reharmonized mean light over land pixels, DN (mean link) | area | yes | yes |
+| `ntl_sum_rh` | Reharmonized total light over land pixels, DN x pixel (mean link) | area | yes |  |
+| `ntl_min_rh` | Reharmonized darkest land pixel (minimum), DN (mean link) | area | Explorer |  |
+| `ntl_p10_rh` | Reharmonized 10th percentile of land pixels, DN (mean link) | area | Explorer |  |
+| `ntl_p25_rh` | Reharmonized 25th percentile of land pixels, DN (mean link) | area | Explorer |  |
+| `ntl_p50_rh` | Reharmonized median land pixel, DN (mean link) | area | Explorer |  |
+| `ntl_p75_rh` | Reharmonized 75th percentile of land pixels, DN (mean link) | area | Explorer |  |
+| `ntl_p90_rh` | Reharmonized 90th percentile of land pixels, DN (mean link) | area | Explorer |  |
+| `ntl_p99_rh` | Reharmonized 99th percentile of land pixels, DN (mean link) | area | yes |  |
+| `ntl_max_rh` | Reharmonized brightest land pixel (maximum), DN (mean link) | area | yes |  |
+| `ntl_pc_census_rh` | Reharmonized total light per person (census): ntl_sum_rh / pop_census | area | yes |  |
+| `ntl_sd_rh` | Reharmonized SD of light over land pixels, DN (mean link) | area | yes |  |
+| `ntl_pw_rh` | Reharmonized PW mean light, DN (PW link) | people | yes | yes |
+| `ntl_pw_p10_rh` | Reharmonized light of the 10th-percentile person, DN (PW link) | people | Explorer |  |
+| `ntl_pw_p50_rh` | Reharmonized light of the median person, DN (PW link) | people | Explorer |  |
+| `ntl_pw_p90_rh` | Reharmonized light of the 90th-percentile person, DN (PW link) | people | yes |  |
+| `ntl_pw_sd_rh` | Reharmonized PW SD of light among residents, DN (PW link) | people | yes |  |
+
+- **Family.** An **area** statistic is taken over the unit's land pixels of the year (water and salt flats left out),
+  each pixel counting once and a dark pixel as 0. A **people** statistic is taken over all the unit's pixels, each
+  weighted by its WorldPop 2024 population, so unpopulated pixels do not count.
+- **Menu.** The website's dashboard offers a statistic when, in 2024, fewer than half of the units share one value
+  in every series that has it (a frozen rule, `pipelines/registry.py`); the others are in the Explorer's list of all
+  statistics. Some pass the rule but stay out by design because they restate a menu statistic or cover few years.
+- **Evaluated.** Only the plain mean and the PW mean were judged by the common evaluation (§1). The other statistics
+  are described here and in `notebooks/statistics.html`, not evaluated.
+
+### 7.2 Definitions
+
+- **Percentiles of land pixels** (`ntl_p10` ... `ntl_p99`): the k-th smallest of the unit's n land-pixel values, with
+  k = ⌈q·n/100⌉ (Hyndman and Fan's type 1): always an observed pixel value, never an interpolation. The minimum and
+  the maximum are the smallest and the largest.
+- **Percentiles of people** (`ntl_pw_p10`, `ntl_pw_p50`, `ntl_pw_p90`): the light of the q-th percentile resident: the
+  smallest light value x such that the unit's WorldPop 2024 population on pixels at or below x is at least q % of the
+  unit's (the lower weighted quantile).
+- **SDs:** in the population form (divided by n, or by the sum of the weights), 0 for a unit with one pixel.
+- **Light per person** (`ntl_pc_census_rh`): the unit's total light over its census population.
+
+The full definition of every column is in §7.4 and in `data/variables.csv`.
+
+### 7.3 Statistics that say little about most units
+
+Most land pixels of most units are dark. So the minimum and the lower percentiles of land pixels are 0 in most units:
+in 2024, one value is shared by 98 % of the units for
+`ntl_min`, 91 % for the median land pixel (`ntl_p50`) and
+73 % for `ntl_p90`, in the original DMSP-like series. The light of the median
+resident (`ntl_pw_p50`) is shared by 60 %. These columns are
+complete and exact; they rank only the brighter units. `notebooks/statistics.html` shows the share at 0 of every
+statistic in every year.
+
+### 7.4 `data/panel.csv` (and `panel.dta`)
+
+| # | variable | label | units |
+|---|---|---|---|
+| 1 | `geo_id` | Unit key BO-dd-pp-mm (SDSN Bolivia 2025; merge key to boundaries) |  |
+| 2 | `year` | Calendar year of the annual composite |  |
+| 3 | `era` | Satellite era: 1 = DMSP-OLS (1992-2013), 2 = derived from VIIRS (2014-2024) |  |
+| 4 | `vnl_phase` | Input phase: 0 = DMSP 1992-2013, 1 = 2014-2016, 2 = 2017-2024 |  |
+| 5 | `n_px` | Land pixels (centre in the unit; not water that year, not salt flat) | pixels |
+| 6 | `n_px_all` | All pixels whose centre is in the unit (no mask) | pixels |
+| 7 | `pop_wp_2024` | WorldPop 2024 population on the unit's light pixels (sum of weights) | persons |
+| 8 | `ntl_mean_rh` | Reharmonized mean light over land pixels, DN (mean link) | DN |
+| 9 | `ntl_sum_rh` | Reharmonized total light over land pixels, DN x pixel (mean link) | DN x pixel |
+| 10 | `ntl_min_rh` | Reharmonized darkest land pixel (minimum), DN (mean link) | DN |
+| 11 | `ntl_p10_rh` | Reharmonized 10th percentile of land pixels, DN (mean link) | DN |
+| 12 | `ntl_p25_rh` | Reharmonized 25th percentile of land pixels, DN (mean link) | DN |
+| 13 | `ntl_p50_rh` | Reharmonized median land pixel, DN (mean link) | DN |
+| 14 | `ntl_p75_rh` | Reharmonized 75th percentile of land pixels, DN (mean link) | DN |
+| 15 | `ntl_p90_rh` | Reharmonized 90th percentile of land pixels, DN (mean link) | DN |
+| 16 | `ntl_p99_rh` | Reharmonized 99th percentile of land pixels, DN (mean link) | DN |
+| 17 | `ntl_max_rh` | Reharmonized brightest land pixel (maximum), DN (mean link) | DN |
+| 18 | `ntl_pc_census_rh` | Reharmonized total light per person (census): ntl_sum_rh / pop_census | DN x pixel per person |
+| 19 | `ntl_sd_rh` | Reharmonized SD of light over land pixels, DN (mean link) | DN |
+| 20 | `ntl_pw_rh` | Reharmonized PW mean light, DN (PW link) | DN |
+| 21 | `ntl_pw_p10_rh` | Reharmonized light of the 10th-percentile person, DN (PW link) | DN |
+| 22 | `ntl_pw_p50_rh` | Reharmonized light of the median person, DN (PW link) | DN |
+| 23 | `ntl_pw_p90_rh` | Reharmonized light of the 90th-percentile person, DN (PW link) | DN |
+| 24 | `ntl_pw_sd_rh` | Reharmonized PW SD of light among residents, DN (PW link) | DN |
+| 25 | `ntl_mean_rh_lo` | Lower end of the 95 % interval of ntl_mean_rh (era 1; = value in era 2) | DN |
+| 26 | `ntl_mean_rh_hi` | Upper end of the 95 % interval of ntl_mean_rh (era 1; = value in era 2) | DN |
+| 27 | `ntl_mean_rh_ds` | ntl_mean_rh on the DMSP scale: era 1 unlinked (2009 repaired), era 2 / link | DN (DMSP scale) |
+| 28 | `ntl_pw_rh_lo` | Lower end of the 95 % interval of ntl_pw_rh (era 1; = value in era 2) | DN |
+| 29 | `ntl_pw_rh_hi` | Upper end of the 95 % interval of ntl_pw_rh (era 1; = value in era 2) | DN |
+| 30 | `ntl_pw_rh_ds` | ntl_pw_rh on the DMSP scale: era 1 unlinked (2009 repaired), era 2 / link | DN (DMSP scale) |
+| 31 | `flag_rh_dark_mean` | 1 = era-1 source plain mean over land is 0 here, so ntl_mean_rh = 0 x link = 0 |  |
+| 32 | `flag_rh_dark_pw` | 1 = era-1 source population-weighted mean is 0 here, so ntl_pw_rh = 0 x link = 0 |  |
+| 33 | `ln_ntl_mean_rh` | ln(ntl_mean_rh); missing where it is 0 |  |
+| 34 | `ln_ntl_pw_rh` | ln(ntl_pw_rh); missing where it is 0 |  |
+| 35 | `link_ln_mean` | The unit's mean link, ln L (posterior; constant over years) |  |
+| 36 | `link_sd_mean` | Total s.d. of link_ln_mean (posterior and common error); 95 % = +-1.96 sd |  |
+| 37 | `link_common_sd_mean` | Common-error s.d. of the mean link in the unit's fifth (does not average out) |  |
+| 38 | `link_weight_mean` | Weight on the unit's own raw mean link (0 = prior only, not identified) |  |
+| 39 | `link_identified_mean` | 1 = own mean link measured (both sides usable in the anchor year) |  |
+| 40 | `adj_2017_mean` | Unit factor of the mean link for the January 2017 input step (1 before 2017) |  |
+| 41 | `link_ln_pw` | The unit's PW link, ln L (posterior; constant over years) |  |
+| 42 | `link_sd_pw` | Total s.d. of link_ln_pw (posterior and common error); 95 % = +-1.96 sd |  |
+| 43 | `link_common_sd_pw` | Common-error s.d. of the PW link in the unit's fifth (does not average out) |  |
+| 44 | `link_weight_pw` | Weight on the unit's own raw PW link (0 = prior only, not identified) |  |
+| 45 | `link_identified_pw` | 1 = own PW link measured (both sides usable in the anchor year) |  |
+| 46 | `adj_2017_pw` | Unit factor of the PW link for the January 2017 input step (1 before 2017) |  |
+| 47 | `ine_mun_id` | INE 2024 municipal code (6 digits, string) |  |
+| 48 | `mun_name` | Municipality or TIOC name (Spanish, with accents) |  |
+| 49 | `dept` | Department |  |
+| 50 | `fifth` | Common fifth of brightness (1 = darkest; VIIRS-like PW mean 2009-2011) |  |
+
+Definitions:
+- **`geo_id`**: The SDSN Bolivia 2025 key of the unit, BO-dd-pp-mm (department, province, municipality in SDSN order, not INE order). The boundary files carry the same key: merge geometry on it. 343 units: 335 municipalities, 5 indigenous autonomies and 3 indigenous originary peasant territories (TIOC).
+
+- **`year`**: The year of the annual light composite, 1992 to 2024.
+
+- **`era`**: The era of the DMSP-like series: 1 = DMSP-OLS, 1992-2013; 2 = derived from VIIRS, 2014-2024. The two eras come from different satellites; in the original dataset a change across 2013 to 2014 mixes growth with the change of source. Values: 1 = era 1: DMSP-OLS (1992-2013); 2 = era 2: derived from VIIRS (2014-2024).
+
+- **`vnl_phase`**: The input phase of the DMSP-like series: 0 = DMSP-OLS (1992-2013); 1 = derived from VIIRS 2014-2016; 2 = derived from VIIRS 2017-2024, when the VIIRS input changed (a step in January 2017). Values: 0 = DMSP-OLS 1992-2013; 1 = derived 2014-2016; 2 = derived 2017-2024 (new input).
+
+- **`n_px`**: The number of the unit's land pixels: 30″ (about 928 m) pixels whose centre is in the unit that are neither permanent water in that year (JRC Yearly Water Classification, at least half of the pixel's observed area; carried from the last observed year; 2021 used for 2022-2024) nor salt flat (a fixed mask: MODIS albedo at least 0.35, NDVI below 0.10, slope below 0.5 degrees, above 3,500 m, on at least half the pixel). The members of every area statistic, and the weight that averages `ntl_mean` over units. It moves over time only with the water mask.
+
+- **`n_px_all`**: The number of 30″ (about 928 m) pixels whose centre is in the unit, before any mask: the members of the population-weighted statistics. Constant over years.
+
+- **`pop_wp_2024`**: The sum of the weights of the population-weighted statistics: WorldPop R2025A 2024 population summed into each light pixel (edge cells split by area), over the pixels whose centre is in the unit; the weight that averages `ntl_pw` over units. Not census population (for that, `pop_census` in datasets/_shared/bolivia343_population_annual_census.csv).
+
+- **`ntl_mean_rh`**: The plain mean of the DMSP-like light value over the unit's land pixels (`n_px`): each pixel counts once and a dark pixel counts as 0; `ntl_sum` / `n_px`. Reharmonized: the same statistic of the mean link's image (rasters/mean/, one per year): in era 1 (1992-2013) each pixel is the era-1 source (2009 repaired) times the unit's link exp(`link_ln_mean`), so that era 1 is on the era-2 scale; in era 2 (2014-2024) each pixel is the derived value, times the unit's `adj_2017_mean` from 2017 (1 before). In era 1 its 95 % interval is the value times exp(-1.96 `link_sd_mean`) to exp(+1.96 `link_sd_mean`) (the panel carries it for `ntl_mean_rh` only). The link was fitted on this statistic, and the common evaluation judges it (evaluation/CRITERIA.md). Computed by the reharmonization (pipelines/reharmonize) and checked against the zonal engine on the rasters and against Earth Engine's image of the family.
+
+- **`ntl_sum_rh`**: The sum of the light value over the unit's land pixels: `ntl_mean` x `n_px`. It grows with the unit's size; to compare units, use `ntl_mean` or `ntl_pc_census`. Reharmonized: the same statistic of the mean link's image (rasters/mean/, one per year): in era 1 (1992-2013) each pixel is the era-1 source (2009 repaired) times the unit's link exp(`link_ln_mean`), so that era 1 is on the era-2 scale; in era 2 (2014-2024) each pixel is the derived value, times the unit's `adj_2017_mean` from 2017 (1 before). In era 1 its 95 % interval is the value times exp(-1.96 `link_sd_mean`) to exp(+1.96 `link_sd_mean`) (the panel carries it for `ntl_mean_rh` only). The link was fitted on `ntl_mean_rh`, not on this statistic: this statistic was not evaluated, and its continuity across the seam was not tested (QUALITY.md).
+
+- **`ntl_min_rh`**: The smallest light value among the unit's land pixels. It is 0 in almost every unit: most units have at least one dark pixel (DATA_GUIDE.md). Reharmonized: the same statistic of the mean link's image (rasters/mean/, one per year): in era 1 (1992-2013) each pixel is the era-1 source (2009 repaired) times the unit's link exp(`link_ln_mean`), so that era 1 is on the era-2 scale; in era 2 (2014-2024) each pixel is the derived value, times the unit's `adj_2017_mean` from 2017 (1 before). In era 1 its 95 % interval is the value times exp(-1.96 `link_sd_mean`) to exp(+1.96 `link_sd_mean`) (the panel carries it for `ntl_mean_rh` only). The link was fitted on `ntl_mean_rh`, not on this statistic: this statistic was not evaluated, and its continuity across the seam was not tested (QUALITY.md).
+
+- **`ntl_p10_rh`**: The 10th percentile of the light value over the unit's land pixels: the k-th smallest value, with k = ceil(10 x n / 100) and n = `n_px` (Hyndman and Fan's type 1: always an observed pixel value, no interpolation). Most land pixels of most units are dark, so the lower percentiles are 0 in most units (DATA_GUIDE.md). Reharmonized: the same statistic of the mean link's image (rasters/mean/, one per year): in era 1 (1992-2013) each pixel is the era-1 source (2009 repaired) times the unit's link exp(`link_ln_mean`), so that era 1 is on the era-2 scale; in era 2 (2014-2024) each pixel is the derived value, times the unit's `adj_2017_mean` from 2017 (1 before). In era 1 its 95 % interval is the value times exp(-1.96 `link_sd_mean`) to exp(+1.96 `link_sd_mean`) (the panel carries it for `ntl_mean_rh` only). The link was fitted on `ntl_mean_rh`, not on this statistic: this statistic was not evaluated, and its continuity across the seam was not tested (QUALITY.md).
+
+- **`ntl_p25_rh`**: The 25th percentile of the light value over the unit's land pixels: the k-th smallest value, with k = ceil(25 x n / 100) and n = `n_px` (Hyndman and Fan's type 1: always an observed pixel value, no interpolation). Most land pixels of most units are dark, so the lower percentiles are 0 in most units (DATA_GUIDE.md). Reharmonized: the same statistic of the mean link's image (rasters/mean/, one per year): in era 1 (1992-2013) each pixel is the era-1 source (2009 repaired) times the unit's link exp(`link_ln_mean`), so that era 1 is on the era-2 scale; in era 2 (2014-2024) each pixel is the derived value, times the unit's `adj_2017_mean` from 2017 (1 before). In era 1 its 95 % interval is the value times exp(-1.96 `link_sd_mean`) to exp(+1.96 `link_sd_mean`) (the panel carries it for `ntl_mean_rh` only). The link was fitted on `ntl_mean_rh`, not on this statistic: this statistic was not evaluated, and its continuity across the seam was not tested (QUALITY.md).
+
+- **`ntl_p50_rh`**: The 50th percentile of the light value over the unit's land pixels: the k-th smallest value, with k = ceil(50 x n / 100) and n = `n_px` (Hyndman and Fan's type 1: always an observed pixel value, no interpolation). Most land pixels of most units are dark, so the lower percentiles are 0 in most units (DATA_GUIDE.md). Reharmonized: the same statistic of the mean link's image (rasters/mean/, one per year): in era 1 (1992-2013) each pixel is the era-1 source (2009 repaired) times the unit's link exp(`link_ln_mean`), so that era 1 is on the era-2 scale; in era 2 (2014-2024) each pixel is the derived value, times the unit's `adj_2017_mean` from 2017 (1 before). In era 1 its 95 % interval is the value times exp(-1.96 `link_sd_mean`) to exp(+1.96 `link_sd_mean`) (the panel carries it for `ntl_mean_rh` only). The link was fitted on `ntl_mean_rh`, not on this statistic: this statistic was not evaluated, and its continuity across the seam was not tested (QUALITY.md).
+
+- **`ntl_p75_rh`**: The 75th percentile of the light value over the unit's land pixels: the k-th smallest value, with k = ceil(75 x n / 100) and n = `n_px` (Hyndman and Fan's type 1: always an observed pixel value, no interpolation). Most land pixels of most units are dark, so the lower percentiles are 0 in most units (DATA_GUIDE.md). Reharmonized: the same statistic of the mean link's image (rasters/mean/, one per year): in era 1 (1992-2013) each pixel is the era-1 source (2009 repaired) times the unit's link exp(`link_ln_mean`), so that era 1 is on the era-2 scale; in era 2 (2014-2024) each pixel is the derived value, times the unit's `adj_2017_mean` from 2017 (1 before). In era 1 its 95 % interval is the value times exp(-1.96 `link_sd_mean`) to exp(+1.96 `link_sd_mean`) (the panel carries it for `ntl_mean_rh` only). The link was fitted on `ntl_mean_rh`, not on this statistic: this statistic was not evaluated, and its continuity across the seam was not tested (QUALITY.md).
+
+- **`ntl_p90_rh`**: The 90th percentile of the light value over the unit's land pixels: the k-th smallest value, with k = ceil(90 x n / 100) and n = `n_px` (Hyndman and Fan's type 1: always an observed pixel value, no interpolation). Most land pixels of most units are dark, so the lower percentiles are 0 in most units (DATA_GUIDE.md). Reharmonized: the same statistic of the mean link's image (rasters/mean/, one per year): in era 1 (1992-2013) each pixel is the era-1 source (2009 repaired) times the unit's link exp(`link_ln_mean`), so that era 1 is on the era-2 scale; in era 2 (2014-2024) each pixel is the derived value, times the unit's `adj_2017_mean` from 2017 (1 before). In era 1 its 95 % interval is the value times exp(-1.96 `link_sd_mean`) to exp(+1.96 `link_sd_mean`) (the panel carries it for `ntl_mean_rh` only). The link was fitted on `ntl_mean_rh`, not on this statistic: this statistic was not evaluated, and its continuity across the seam was not tested (QUALITY.md).
+
+- **`ntl_p99_rh`**: The 99th percentile of the light value over the unit's land pixels: the k-th smallest value, with k = ceil(99 x n / 100) and n = `n_px` (Hyndman and Fan's type 1: always an observed pixel value, no interpolation). Most land pixels of most units are dark, so the lower percentiles are 0 in most units (DATA_GUIDE.md). Reharmonized: the same statistic of the mean link's image (rasters/mean/, one per year): in era 1 (1992-2013) each pixel is the era-1 source (2009 repaired) times the unit's link exp(`link_ln_mean`), so that era 1 is on the era-2 scale; in era 2 (2014-2024) each pixel is the derived value, times the unit's `adj_2017_mean` from 2017 (1 before). In era 1 its 95 % interval is the value times exp(-1.96 `link_sd_mean`) to exp(+1.96 `link_sd_mean`) (the panel carries it for `ntl_mean_rh` only). The link was fitted on `ntl_mean_rh`, not on this statistic: this statistic was not evaluated, and its continuity across the seam was not tested (QUALITY.md).
+
+- **`ntl_max_rh`**: The largest light value among the unit's land pixels: the brightest place of the unit. Reharmonized: the same statistic of the mean link's image (rasters/mean/, one per year): in era 1 (1992-2013) each pixel is the era-1 source (2009 repaired) times the unit's link exp(`link_ln_mean`), so that era 1 is on the era-2 scale; in era 2 (2014-2024) each pixel is the derived value, times the unit's `adj_2017_mean` from 2017 (1 before). In era 1 its 95 % interval is the value times exp(-1.96 `link_sd_mean`) to exp(+1.96 `link_sd_mean`) (the panel carries it for `ntl_mean_rh` only). The link was fitted on `ntl_mean_rh`, not on this statistic: this statistic was not evaluated, and its continuity across the seam was not tested (QUALITY.md).
+
+- **`ntl_pc_census_rh`**: `ntl_sum` divided by `pop_census`, the INE census population interpolated between censuses (datasets/_shared/bolivia343_population_annual_census.csv): light per person with the census population, not WorldPop. Reharmonized: the same statistic of the mean link's image (rasters/mean/, one per year): in era 1 (1992-2013) each pixel is the era-1 source (2009 repaired) times the unit's link exp(`link_ln_mean`), so that era 1 is on the era-2 scale; in era 2 (2014-2024) each pixel is the derived value, times the unit's `adj_2017_mean` from 2017 (1 before). In era 1 its 95 % interval is the value times exp(-1.96 `link_sd_mean`) to exp(+1.96 `link_sd_mean`) (the panel carries it for `ntl_mean_rh` only). The link was fitted on `ntl_mean_rh`, not on this statistic: this statistic was not evaluated, and its continuity across the seam was not tested (QUALITY.md).
+
+- **`ntl_sd_rh`**: The standard deviation of the light value over the unit's land pixels, in the population form (the sum of squared deviations from `ntl_mean` divided by n = `n_px`, not n - 1); 0 for a unit whose land pixels are all equally bright. Reharmonized: the same statistic of the mean link's image (rasters/mean/, one per year): in era 1 (1992-2013) each pixel is the era-1 source (2009 repaired) times the unit's link exp(`link_ln_mean`), so that era 1 is on the era-2 scale; in era 2 (2014-2024) each pixel is the derived value, times the unit's `adj_2017_mean` from 2017 (1 before). In era 1 its 95 % interval is the value times exp(-1.96 `link_sd_mean`) to exp(+1.96 `link_sd_mean`) (the panel carries it for `ntl_mean_rh` only). The link was fitted on `ntl_mean_rh`, not on this statistic: this statistic was not evaluated, and its continuity across the seam was not tested (QUALITY.md).
+
+- **`ntl_pw_rh`**: The population-weighted mean of the DMSP-like light value over the 30″ (about 928 m) pixels whose centre is in the unit: the sum of w x light over the sum of w, where w is WorldPop R2025A 2024 population summed into each light pixel (edge cells split by area). The weight is fixed at 2024 for every year, so the statistic moves only with light. No water or salt mask: unpopulated pixels have no weight. Reharmonized: the same statistic of the PW link's image (rasters/pw/, one per year): in era 1 (1992-2013) each pixel is the era-1 source (2009 repaired) times the unit's link exp(`link_ln_pw`), so that era 1 is on the era-2 scale; in era 2 (2014-2024) each pixel is the derived value, times the unit's `adj_2017_pw` from 2017 (1 before). In era 1 its 95 % interval is the value times exp(-1.96 `link_sd_pw`) to exp(+1.96 `link_sd_pw`) (the panel carries it for `ntl_pw_rh` only). The link was fitted on this statistic, and the common evaluation judges it (evaluation/CRITERIA.md). Computed by the reharmonization (pipelines/reharmonize) and checked against the zonal engine on the rasters and against Earth Engine's image of the family.
+
+- **`ntl_pw_p10_rh`**: The light of the 10th-percentile resident: the smallest light value x among the unit's pixels such that the WorldPop 2024 population on pixels at or below x is at least 10 % of the unit's population (`pop_wp_2024`); the lower weighted quantile, ties in light ordered by pixel. An observed pixel value. Reharmonized: the same statistic of the PW link's image (rasters/pw/, one per year): in era 1 (1992-2013) each pixel is the era-1 source (2009 repaired) times the unit's link exp(`link_ln_pw`), so that era 1 is on the era-2 scale; in era 2 (2014-2024) each pixel is the derived value, times the unit's `adj_2017_pw` from 2017 (1 before). In era 1 its 95 % interval is the value times exp(-1.96 `link_sd_pw`) to exp(+1.96 `link_sd_pw`) (the panel carries it for `ntl_pw_rh` only). The link was fitted on `ntl_pw_rh`, not on this statistic: this statistic was not evaluated, and its continuity across the seam was not tested (QUALITY.md).
+
+- **`ntl_pw_p50_rh`**: The light of the 50th-percentile resident: the smallest light value x among the unit's pixels such that the WorldPop 2024 population on pixels at or below x is at least 50 % of the unit's population (`pop_wp_2024`); the lower weighted quantile, ties in light ordered by pixel. An observed pixel value. Reharmonized: the same statistic of the PW link's image (rasters/pw/, one per year): in era 1 (1992-2013) each pixel is the era-1 source (2009 repaired) times the unit's link exp(`link_ln_pw`), so that era 1 is on the era-2 scale; in era 2 (2014-2024) each pixel is the derived value, times the unit's `adj_2017_pw` from 2017 (1 before). In era 1 its 95 % interval is the value times exp(-1.96 `link_sd_pw`) to exp(+1.96 `link_sd_pw`) (the panel carries it for `ntl_pw_rh` only). The link was fitted on `ntl_pw_rh`, not on this statistic: this statistic was not evaluated, and its continuity across the seam was not tested (QUALITY.md).
+
+- **`ntl_pw_p90_rh`**: The light of the 90th-percentile resident: the smallest light value x among the unit's pixels such that the WorldPop 2024 population on pixels at or below x is at least 90 % of the unit's population (`pop_wp_2024`); the lower weighted quantile, ties in light ordered by pixel. An observed pixel value. Reharmonized: the same statistic of the PW link's image (rasters/pw/, one per year): in era 1 (1992-2013) each pixel is the era-1 source (2009 repaired) times the unit's link exp(`link_ln_pw`), so that era 1 is on the era-2 scale; in era 2 (2014-2024) each pixel is the derived value, times the unit's `adj_2017_pw` from 2017 (1 before). In era 1 its 95 % interval is the value times exp(-1.96 `link_sd_pw`) to exp(+1.96 `link_sd_pw`) (the panel carries it for `ntl_pw_rh` only). The link was fitted on `ntl_pw_rh`, not on this statistic: this statistic was not evaluated, and its continuity across the seam was not tested (QUALITY.md).
+
+- **`ntl_pw_sd_rh`**: The population-weighted standard deviation of the light value over the unit's pixels: the square root of the sum of w x (light - `ntl_pw`) squared over the sum of w, with the weights of `ntl_pw`. How unequal the light is among the unit's residents. Reharmonized: the same statistic of the PW link's image (rasters/pw/, one per year): in era 1 (1992-2013) each pixel is the era-1 source (2009 repaired) times the unit's link exp(`link_ln_pw`), so that era 1 is on the era-2 scale; in era 2 (2014-2024) each pixel is the derived value, times the unit's `adj_2017_pw` from 2017 (1 before). In era 1 its 95 % interval is the value times exp(-1.96 `link_sd_pw`) to exp(+1.96 `link_sd_pw`) (the panel carries it for `ntl_pw_rh` only). The link was fitted on `ntl_pw_rh`, not on this statistic: this statistic was not evaluated, and its continuity across the seam was not tested (QUALITY.md).
+
+- **`ntl_mean_rh_lo`**: Era 1: the era-1 plain mean over land times exp(`link_ln_mean` - 1.96 x `link_sd_mean`), the lower end of a 95 % interval that carries the uncertainty of the link. Era 2: equal to `ntl_mean_rh` (era 2 is not linked).
+
+- **`ntl_mean_rh_hi`**: Era 1: the era-1 plain mean over land times exp(`link_ln_mean` + 1.96 x `link_sd_mean`). Era 2: equal to `ntl_mean_rh`.
+
+- **`ntl_mean_rh_ds`**: `ntl_mean_rh` on the era-1 (DMSP-OLS) scale: era 1 is the DMSP plain mean over land (2009 repaired, no link), era 2 is `ntl_mean_rh` divided by exp(`link_ln_mean`).
+
+- **`ntl_pw_rh_lo`**: Era 1: the era-1 population-weighted mean times exp(`link_ln_pw` - 1.96 x `link_sd_pw`), the lower end of a 95 % interval that carries the uncertainty of the link. Era 2: equal to `ntl_pw_rh` (era 2 is not linked).
+
+- **`ntl_pw_rh_hi`**: Era 1: the era-1 population-weighted mean times exp(`link_ln_pw` + 1.96 x `link_sd_pw`). Era 2: equal to `ntl_pw_rh`.
+
+- **`ntl_pw_rh_ds`**: `ntl_pw_rh` on the era-1 (DMSP-OLS) scale: era 1 is the DMSP population-weighted mean (2009 repaired, no link), era 2 is `ntl_pw_rh` divided by exp(`link_ln_pw`).
+
+- **`flag_rh_dark_mean`**: 1 in era-1 unit-years whose era-1 source plain mean over land is 0: `ntl_mean_rh` is then 0 (0 times the mean link), a lower bound rather than a measurement of the unit's light; so are the family's other statistics. 0 elsewhere. Values: 0 = no; 1 = yes.
+
+- **`flag_rh_dark_pw`**: 1 in era-1 unit-years whose era-1 source population-weighted mean is 0: `ntl_pw_rh` is then 0 (0 times the PW link), a lower bound rather than a measurement of the unit's light; so are the family's other statistics. 0 elsewhere. Values: 0 = no; 1 = yes.
+
+- **`ln_ntl_mean_rh`**: The natural logarithm of `ntl_mean_rh`, missing where it is 0.
+
+- **`ln_ntl_pw_rh`**: The natural logarithm of `ntl_pw_rh`, missing where it is 0.
+
+- **`link_ln_mean`**: The unit's mean link on the log scale: the posterior (empirical-Bayes, t random effect) of ln L, the log ratio of the era-2 to the era-1 plain mean over land in the 2013 anchor year. Era 1 of every statistic of the family is the era-1 source times exp(`link_ln_mean`). Constant over years; `links.csv` (rows with family = mean) gives its parts (`ln_L_hat`, `prior`, `weight`).
+
+- **`link_sd_mean`**: The total standard deviation of the mean link: the square root of the posterior variance plus the common error of the unit's fifth (`link_common_sd_mean` squared). The era-1 interval of a statistic of the family is its value times exp(+-1.96 x `link_sd_mean`).
+
+- **`link_common_sd_mean`**: The part of the mean link's error shared by all units of a fifth (the s.d. of the fifth's median error across backtest tasks). It does not average out when units are aggregated: for a total over many units of one fifth, the link error is at least this.
+
+- **`link_weight_mean`**: The shrinkage weight on the unit's own raw link `ln_L_hat`; the rest goes to the prior predicted from its fifth group and department. 0 for units not identified (`link_identified_mean` = 0).
+
+- **`link_identified_mean`**: 1 if the unit's own raw mean link could be measured: on both sides of the anchor, the plain mean over land x pixels at least 1 DN x pixel and at least 2 lit pixels (the VIIRS-like side may use its first usable year of 2014-2016). 0: the link is the prior only, predicted from brighter units of its group; its interval is wide and its level may be biased for very dark units (QUALITY.md). Values: 0 = no; 1 = yes.
+
+- **`adj_2017_mean`**: From 2017, the unit's factor that removes the January 2017 step of the derived series, for the mean link's image: the ratio of the emulated plain mean over land with and without the VIIRS-like offset c0 = 0.085191 nW (emulator trained on 2014); set to 1 where the emulated total is below 1 DN x pixel, and at least 0.5 elsewhere. 1 before 2017.
+
+- **`link_ln_pw`**: The unit's PW link on the log scale: the posterior (empirical-Bayes, t random effect) of ln L, the log ratio of the era-2 to the era-1 population-weighted mean in the 2013 anchor year. Era 1 of every statistic of the family is the era-1 source times exp(`link_ln_pw`). Constant over years; `links.csv` (rows with family = pw) gives its parts (`ln_L_hat`, `prior`, `weight`).
+
+- **`link_sd_pw`**: The total standard deviation of the PW link: the square root of the posterior variance plus the common error of the unit's fifth (`link_common_sd_pw` squared). The era-1 interval of a statistic of the family is its value times exp(+-1.96 x `link_sd_pw`).
+
+- **`link_common_sd_pw`**: The part of the PW link's error shared by all units of a fifth (the s.d. of the fifth's median error across backtest tasks). It does not average out when units are aggregated: for a total over many units of one fifth, the link error is at least this.
+
+- **`link_weight_pw`**: The shrinkage weight on the unit's own raw link `ln_L_hat`; the rest goes to the prior predicted from its fifth group and department. 0 for units not identified (`link_identified_pw` = 0).
+
+- **`link_identified_pw`**: 1 if the unit's own raw PW link could be measured: on both sides of the anchor, the population-weighted mean x pixels at least 1 DN x pixel and at least 2 lit pixels (the VIIRS-like side may use its first usable year of 2014-2016). 0: the link is the prior only, predicted from brighter units of its group; its interval is wide and its level may be biased for very dark units (QUALITY.md). Values: 0 = no; 1 = yes.
+
+- **`adj_2017_pw`**: From 2017, the unit's factor that removes the January 2017 step of the derived series, for the PW link's image: the ratio of the emulated population-weighted mean with and without the VIIRS-like offset c0 = 0.085191 nW (emulator trained on 2014); set to 1 where the emulated total is below 1 DN x pixel, and at least 0.5 elsewhere. 1 before 2017.
+
+- **`ine_mun_id`**: The National Institute of Statistics' 2024 code of the municipality or TIOC, six digits, as a string.
+
+- **`mun_name`**: The unit's name, in Spanish with accents (SDSN Bolivia 2025, checked against INE's list).
+
+- **`dept`**: The department (one of nine) the unit belongs to.
+
+- **`fifth`**: The unit's fifth of brightness, the same in all four datasets: quintiles of the mean of the PW mean of viirs-like-original (`ntl_pw`) over 2009-2011 (69, 69, 68, 69, 68 units), ties at zero broken by `geo_id`. Used for error scales, shrinkage groups and the evaluation. Values: 1 = 1 darkest; 2 = 2; 3 = 3; 4 = 4; 5 = 5 brightest.
+
+In `panel.dta` only: **`mun_id`**, the INE code as a number, for `xtset`.
+
+### 7.5 `data/aggregates.csv`
+
+One row per department (`level` = `dept`, `zone` = its INE code) or Bolivia (`level` = `nation`, `zone` = `BO`) and
+year, with the panel's statistics (the columns of §7.4 that describe light, and the sizes). Each value is the
+statistic over all the member pixels of the zone, computed directly: Bolivia's median land pixel is the median of
+all of Bolivia's land pixels, not the median of the units' medians. For the plain and PW means this equals the
+average of the units weighted by `n_px` and by `pop_wp_2024`.
+### 7.6 `data/links.csv`
+
+One row per unit and family (`family` = `mean`, the link of the area statistics; `pw`, the link of the people
+statistics):
+- **`family`**: Which link the row belongs to: mean, the link fitted on the plain mean over land (`ntl_mean_rh` and the family's other area statistics); pw, the link fitted on the population-weighted mean (`ntl_pw_rh` and the other population statistics). NTL4Bolivia 1.0 published each family's rows as a dataset of its own; the rows are unchanged.
+- **`geo_id`**: The SDSN Bolivia 2025 key of the unit, BO-dd-pp-mm (department, province, municipality in SDSN order, not INE order). The boundary files carry the same key: merge geometry on it. 343 units: 335 municipalities, 5 indigenous autonomies and 3 indigenous originary peasant territories (TIOC).
+- **`fifth`**: The unit's fifth of brightness, the same in all four datasets: quintiles of the mean of the PW mean of viirs-like-original (`ntl_pw`) over 2009-2011 (69, 69, 68, 69, 68 units), ties at zero broken by `geo_id`. Used for error scales, shrinkage groups and the evaluation.
+- **`dept`**: The department (one of nine) the unit belongs to.
+- **`a_derived`**: The derived-side anchor: ln of the family's headline statistic of the DMSP-like image emulated from VIIRS 2013 (the emulator trained on 2014). Missing if not usable.
+- **`a_dmsp`**: The DMSP-side anchor, ln of the family's headline statistic of the DMSP-OLS 2013 composite. Missing if not usable.
+- **`ln_L_hat`**: The unit's own raw link, the difference of the two anchors; missing where the unit is not identified.
+- **`sigma2`**: The error variance of `ln_L_hat`: the backtest (or emulator-task) error variance of the unit's fifth, plus both sides' year-to-year noise in the anchor year (plus `shift_var` where it applies).
+- **`ln_L`**: The posterior link, shrunk toward `prior` with weight `weight`; the panel's `link_ln`.
+- **`sd_posterior`**: The posterior standard deviation: w x sigma2 + (1 - w)^2 x the prior's variance (Li-Lahiri adjusted likelihood for tau2, degrees-of-freedom correction).
+- **`common_sd`**: The common error of the unit's fifth; the panel's `link_common_sd`.
+- **`sd`**: The square root of `sd_posterior` squared plus `common_sd` squared; the panel's `link_sd`.
+- **`weight`**: The weight on `ln_L_hat`; 0 for units not identified.
+- **`lam`**: The expected precision multiplier lambda of the unit's random effect under the t model (nu = 4): below 1 for a unit whose raw link is far from its prior, which is then shrunk less.
+- **`prior`**: The fitted prior mean of the link from the unit's fifth group and department.
+- **`identified`**: The panel's `link_identified`.
+- **`group`**: The shrinkage group; fifths with fewer than 10 identified units are pooled with the next brighter fifth.
+- **`ln_L_hat_multi`**: The raw link with multi-year line anchors on both sides; a reported sensitivity, not used in the products.
+
+### 7.7 `validation/placebo_tasks.csv`
+
+One row per family, backtest task and unit:
+- **`family`**: Which link the row belongs to: mean, the link fitted on the plain mean over land (`ntl_mean_rh` and the family's other area statistics); pw, the link fitted on the population-weighted mean (`ntl_pw_rh` and the other population statistics). NTL4Bolivia 1.0 published each family's rows as a dataset of its own; the rows are unchanged.
+- **`geo_id`**: The SDSN Bolivia 2025 key of the unit, BO-dd-pp-mm (department, province, municipality in SDSN order, not INE order). The boundary files carry the same key: merge geometry on it. 343 units: 335 municipalities, 5 indigenous autonomies and 3 indigenous originary peasant territories (TIOC).
+- **`task`**: VIIRS-like: the origin year b of a backtest in which the reconstruction is emulated from b to b + 2. DMSP-like: the year t emulated by an emulator trained on t + 1 (t = 2014, 2015, 2017-2023).
+- **`target_year`**: VIIRS-like b + 2; DMSP-like t.
+- **`fifth`**: The unit's fifth of brightness, the same in all four datasets: quintiles of the mean of the PW mean of viirs-like-original (`ntl_pw`) over 2009-2011 (69, 69, 68, 69, 68 units), ties at zero broken by `geo_id`. Used for error scales, shrinkage groups and the evaluation.
+- **`err`**: The log error of the family's emulated headline statistic against the true one in the target year, where both are usable.
+- **`err_persistence`**: The log error of the naive prediction that nothing changed (VIIRS-like: the origin year's value for the target year; DMSP-like: the next year's value), where both are usable.
+
+## 8. Caveats: read before you regress
+
+### 8.1 The seam
+
+Era 1 is linked to era 2 unit by unit. A link is an estimate: the median 95 % interval factor
+exp(1.96 × `link_sd_<family>`), by fifth, is
+
+| link | | fifth 1 (darkest) | 2 | 3 | 4 | 5 (brightest) |
+|---|---|---|---|---|---|---|
+| mean | identified units | 0 | 12 | 45 | 63 | 68 |
+| mean | median interval factor | × 9.84 | × 9.82 | × 2.23 | × 1.65 | × 1.34 |
+| PW | identified units | 0 | 13 | 46 | 64 | 68 |
+| PW | median interval factor | × 25.59 | × 25.59 | × 2.29 | × 1.56 | × 1.26 |
+
+For the units that are not identified (155 for the mean link, 152 for the PW
+link), the link is the prior alone.
+The evaluation's seam test by fifth (C1) passes for the plain mean; its power to detect a seam of 0.5 log points is
+0.10, below the 0.80 the evaluation requires, so a pass does not prove the seam is gone.
+The evaluation's seam test by fifth (C1) passes for the PW mean; its power to detect a seam of 0.5 log points is
+0.10, below the 0.80 the evaluation requires, so a pass does not prove the seam is gone.
+For a sum or mean over many units, the link errors of a fifth do not all average out: add the common error
+`link_common_sd_<family>` of each fifth in full.
+
+### 8.2 Zeros and logs
+
+`ntl_mean_rh` is 0 in 44.0 % of unit-years (51.6 % in era 1, 28.9 % in era 2); within era 2, from 2014 to
+2024, 203 units are above 0 at both ends; within era 1, from 1992 to 2013, 94.
+`ntl_pw_rh` is 0 in 44.5 % of unit-years (52.0 % in era 1, 29.5 % in era 2); within era 2, from 2014 to
+2024, 200 units are above 0 at both ends; within era 1, from 1992 to 2013, 92.
+`ln_ntl_mean_rh` and `ln_ntl_pw_rh` are missing at 0, so a growth rate in logs drops those units: report the sample.
+Adding a constant before the log makes the result depend on the constant. Other statistics have more zeros (§7.3).
+Where the era-1 source is 0 the reharmonized value is 0 as well: 0 times the link, a lower bound (`flag_rh_dark_mean`
+= 1 in 3,895 unit-years of 254 units; `flag_rh_dark_pw` = 1 in 3,921 unit-years of 256 units).
+
+### 8.3 The 2009 composite
+
+DMSP-OLS 2009 is top-coded in bright cores; this dataset repairs it before the link (METHODS.md §4.1).
+
+### 8.4 The January 2017 step
+
+In January 2017 the source's VIIRS input changed. This dataset multiplies each unit's values from 2017 by
+a factor of each family, the ratio of the emulated statistic with and without the VIIRS offset: `adj_2017_mean` (median
+0.948 in 2017, 0.919 in 2024) and `adj_2017_pw` (median 0.957 and
+0.939). A factor is 1 where the emulated total is below 1 DN·px (728 and
+594 unit-years) and is floored at 0.5 (108 and 205).
+
+### 8.5 The fixed people weight, and the moving mask
+
+The people weight is WorldPop 2024 in every year. A people statistic is the light of the places where people live in
+2024; it does not move when people move. The original dataset
+[`dmsp-like-original`](../dmsp-like-original/DATA_GUIDE.md#85-the-fixed-people-weight-and-the-moving-mask) compares it with the same year's WorldPop (2015–2024).
+
+The area statistics average over the same land pixels as
+[`dmsp-like-original`](../dmsp-like-original/DATA_GUIDE.md#85-the-fixed-people-weight-and-the-moving-mask), whose `flag_mask_change`
+marks the unit-years in which the water mask moved a unit's pixel count by more than 1 %: there an area statistic
+changes partly because the area changes.
+
+### 8.6 Small units
+
+The smallest unit holds 14 pixels. A statistic over a few dozen 30″ (about 928 m) pixels moves with a single
+pixel, the maximum and the upper percentiles most; border pixels belong to the unit holding their centre.
+
+### 8.7 Light is not only where people live
+
+Gas flares, mines, airports and roads emit light without residents. The area statistics count every land pixel alike;
+the people statistics discount unpopulated pixels.
+
+### 8.8 The other statistics at the seam
+
+Each link was fitted so that its own headline continues across the seam; every other statistic of its family is
+multiplied by the same factor, which keeps its era-1 ratios but was not tested. A descriptive check
+(`pipelines/reharmonize/seam_stats.py`; METHODS.md, "Checks of the computation") sets the median unit's log change across the seam against the
+30 ordinary windows of the same length:
+
+| statistic | seam change (median Δ ln) | z among ordinary windows | rank p | in `dmsp-like-original`: change (z) |
+|---|---|---|---|---|
+| `ntl_mean_rh` | +0.11 | +0.6 | 0.516 | +0.01 (−0.4) |
+| `ntl_sum_rh` | +0.11 | +0.6 | 0.548 | +0.01 (−0.4) |
+| `ntl_p99_rh` | −0.05 | −7.6 | 0.290 | −0.14 (n/a) |
+| `ntl_max_rh` | −0.21 | −90.0 | 0.129 | −0.31 (n/a) |
+| `ntl_sd_rh` | −0.07 | −1.0 | 0.258 | −0.20 (−2.4) |
+| `ntl_pw_rh` | +0.11 | +0.5 | 0.581 | −0.11 (−1.5) |
+| `ntl_pw_p90_rh` | +0.01 | +0.1 | 0.581 | −0.25 (n/a) |
+| `ntl_pw_sd_rh` | −0.04 | −0.8 | 0.419 | −0.23 (−3.3) |
+
+z is n/a where the ordinary windows' median absolute deviation is 0. Where it is small, as for the upper tail of the
+DMSP-like integers, |z| can be large while the rank p shows an ordinary change; read the two together.
+
+No statistic changes across the seam more than in every ordinary window.
+Treat a change across the seam of a statistic other than the two evaluated ones as unverified.
+
+## 9. Windows for analysis
+
+| purpose | use | avoid |
+|---|---|---|
+| levels in a year | any full year | |
+| growth within era 1 | 1992–2013 | |
+| growth within era 2 | 2014–2016 and 2017–2024 (one window allowed: corrected) | a window across January 2017 without checking `adj_2017_mean` and `adj_2017_pw` |
+| growth across the seam | with the interval, for the evaluated statistics; see the evaluation | the statistics of §8.8 beyond every ordinary window |
+
+The evaluation's recommendation for each purpose: [`evaluation/RECOMMENDATION.md`](../../evaluation/RECOMMENDATION.md).
+
+## 10. The anomaly flags
+
+`validation/anomalies.csv` lists unit-years that the screens of the anomaly notebooks flag on `ntl_mean_rh` and on
+`ntl_pw_rh` (column `statistic`): spikes and dips, level shifts and trend changes, and spatial outliers (local
+Moran's I after a false-discovery-rate control, and changes out of line with the neighbours'). Each flag has a robust
+score, its size, a context tag (the seam, a partial year, the 2017 step, darkness, a small unit, ...; `candidate` when
+none applies) and how many of four series of the same light flag the unit within a year (the columns are in
+`data/variables.csv`). A flag is a reason to look, not a correction; the panel is not edited. The notebooks
+(`notebooks/anomalies_ntl_mean.html`, `notebooks/anomalies_ntl_pw.html`) show how each screen works and how many flags
+chance alone would give.

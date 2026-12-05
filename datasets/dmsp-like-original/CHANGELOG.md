@@ -1,0 +1,74 @@
+# Changelog: DMSP-like, original (NTL4Bolivia)
+
+`dmsp-like-original` · NTL4Bolivia 2.0 · [README](README.md) · [DATA_GUIDE](DATA_GUIDE.md) · [METHODS](METHODS.md) · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · **CHANGELOG** · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
+
+## 2.0 (2026-12-05): four datasets, each with many statistics
+
+NTL4Bolivia 2.0 has four datasets, one per series and kind, instead of the eight of 1.0 (DECISIONS.md D18).
+`dmsp-like-original` brings together 1.0's `dmsp-like-original-mean` and `dmsp-like-original-pw` and the series' auxiliaries of 1.0
+(`datasets/_shared/dmsp-like_auxiliaries.csv`), and adds 17 statistics.
+
+### What did not change
+
+- **Every value of 1.0.** Each column of 1.0's files is in this dataset (below) with the same text, cell by cell:
+  `pipelines/regression/v1_columns.py` checks it against a hash of each 1.0 column. The two headlines are 1.0's
+  datasets: `ntl_mean` is `dmsp-like-original-mean`, and `ntl_pw` is `dmsp-like-original-pw`.
+- **The evaluation.** Its criteria and every number of its results; amendment 1 of the criteria relabels its eight
+  series as two statistics of each dataset (`evaluation/results/dmsp-like-original/<statistic>.json`; D20).
+- **Every number of 1.0's documents.** `pipelines/docs/check_v1_claims.py` recomputes each of the claims of 1.0's
+  documents and main findings on the 2.0 files and gets the same text.
+
+### What is new
+
+- **37 zonal statistics per unit and year** ([DATA_GUIDE.md §7](DATA_GUIDE.md#7-the-statistics)): 27 of the
+  land pixels (area) and 10 of the people. New in 2.0: `ntl_min`, `ntl_p10`, `ntl_p25`, `ntl_p50`, `ntl_p75`, `ntl_p90`, `ntl_p99`, `ntl_max`, `ntl_sd`, `ntl_cv`, `ntl_gini`, `ntl_pw_p10`, `ntl_pw_p50`, `ntl_pw_p90`, `ntl_pw_sd`, `pop_lit` and `pop_share_lit`. Computed exactly by a local zonal engine and checked against Earth
+  Engine and an independent implementation (METHODS.md §3.4–3.5; D21, D24).
+- **Departments and Bolivia** (`data/aggregates.csv`): the same statistics for the 9 departments and the country,
+  each taken over all its member pixels.
+- **Notebooks per evaluated statistic** (`notebooks/validation_<statistic>`, `notebooks/anomalies_<statistic>`), and
+  `notebooks/statistics` on all statistics: their zeros, how they rank the units, and the seam.
+- **A descriptive seam check** of the menu statistics ([DATA_GUIDE.md §8.8](DATA_GUIDE.md#88-the-other-statistics-at-the-seam); D26).
+
+### Where 1.0's columns are
+
+| 1.0 file | 2.0 file | columns with the same name | renamed |
+|---|---|---|---|
+| `dmsp-like-original-mean/data/panel.csv` | `data/panel.csv` | `geo_id`, `year`, `era`, `vnl_phase`, `ntl_mean`, `n_px`, `n_px_all`, `flag_mask_change`, `ln_ntl_mean`, `ine_mun_id`, `mun_name` and `dept` | none |
+| `dmsp-like-original-pw/data/panel.csv` | `data/panel.csv` | `geo_id`, `year`, `era`, `vnl_phase`, `ntl_pw`, `ntl_pw_tv`, `pop_wp_2024`, `n_px_all`, `ln_ntl_pw`, `ine_mun_id`, `mun_name` and `dept` | none |
+| `_shared/dmsp-like_auxiliaries.csv` | `data/panel.csv` | `geo_id`, `year`, `era`, `vnl_phase`, `ntl_sum`, `n_px_lit`, `ntl_sum_lit`, `ntl_mean_lit`, `share_lit`, `n_px_litt`, `ntl_sum_litt`, `ntl_mean_litt`, `share_litt`, `n_px_gt63`, `ntl_sum_gt63`, `ntl_mean_gt63`, `share_gt63`, `ntl_pc_census` and `flag_light_pc10` | none |
+| `_shared/dmsp-like_auxiliaries.csv` | `datasets/_shared/bolivia343_population_annual_census.csv` | `pop_census` | none |
+
+The series-wide auxiliaries of 1.0 (`datasets/_shared/dmsp-like_auxiliaries.csv`) are now columns of this panel;
+the census population stays in `datasets/_shared/`.
+The anomaly flags of both statistics share one file, `validation/anomalies.csv`, whose column `measure` is now
+`statistic`.
+
+## 1.0 (2026-12-05): first release
+
+`dmsp-like-original-mean` and `dmsp-like-original-pw` were two of the eight datasets of NTL4Bolivia 1.0.
+
+### Relation to the earlier packages (now in `legacy/`)
+
+**The PW mean.** The closest earlier measure is the population-weighted mean (`ntl_pw_mean`) of the DMSP-like panel v1.0.
+Two rules changed: membership (a pixel now counts fully if its centre is in the unit; before, each light pixel was
+integrated by its share inside the unit on a 3″ sub-grid) and the weights (people are now summed into each light pixel;
+before, light was read at each 3″ WorldPop cell). Unit by unit and year by year, ln `ntl_pw` − ln `ntl_pw_mean` has a
+median absolute value of 0.0041; 8.3 % of the
+6,283 unit-years with both above 0 differ by more than 0.10.
+
+**The plain mean.** The earlier panels had no plain mean; their total light `ntl_sum` corresponds to `ntl_sum` here
+(`ntl_mean` × `n_px`). Two rules changed: membership (a pixel counts fully if its centre is in the unit, instead of
+by its share on a 3″ sub-grid) and the land mask (permanent water by year and salt flats left out). Against the legacy
+`ntl_sum` (DMSP-like v1.0), the log total differs by a median absolute
+0.0032; 7.3 % of unit-years differ by more than 0.10. Of that, membership alone gives
+a median absolute 0.0029 and the mask 0.0e+00 (the mask matters in the
+95 units with masked pixels in 2013).
+
+### What else was new in 1.0
+
+- One Earth Engine pipeline for the eight datasets, with a local twin and a JavaScript twin.
+- The common fifths of brightness and the common evaluation (`evaluation/`).
+- The audit's patches to the documentation and notebooks (DECISIONS.md D16): unit-trend tests with a small-sample
+  correction (F10), LISA outliers with a false-discovery-rate control and the chance count (F33), partial correlations
+  with a province bootstrap (F34), σ-convergence within eras (F59), the population of per-capita light named (F60),
+  PW growth tests controlled for their own level (F61), and corrected statements about the sources (F31, F57, F58).

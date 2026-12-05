@@ -1,6 +1,6 @@
-"""Build datasets/<id>/data/panel.dta and codebook.pdf for the eight datasets with build_panel_dta.do.
+"""Build datasets/<id>/data/panel.dta and codebook.pdf for the four datasets with build_panel_dta.do.
 
-    uv run python stata/build_dta.py [<dataset id> ...] [--if-available]      (default: all eight)
+    uv run python stata/build_dta.py [<dataset id> ...] [--if-available]      (default: all four)
     (then runs check_panel_dta.py; --if-available: skip quietly when Stata is not installed)
 
 Stata runs in batch mode in a scratch folder (pipelines/work/stata/<id>/). Its batch log carries the
@@ -39,20 +39,26 @@ def stata_binary():
 
 def meta(d):
     title = f'NTL4Bolivia {VERSION}: {d.title}'
-    w = 'plain mean over land pixels' if d.weight == 'mean' else 'population-weighted mean (WorldPop 2024 weight)'
+    n = len(d.stats())
+    head = 'ntl_mean_rh and ntl_pw_rh' if d.rh else 'ntl_mean and ntl_pw'
     lines = [
         f'label data `"{stata_text(title)}"\'',
-        f'notes _dta: Dataset {d.id}, version {VERSION}: {stata_text(d.title)} of night light for the 343 municipalities and TIOC of Bolivia (SDSN 2025 limits), annual 1992-2024.',
-        f'notes _dta: Measure {d.measure}: the {w} of the {d.series.label} light value ({stata_text(d.series.unit)}), {d.series.source}.',
+        f'notes _dta: Dataset {d.id}, version {VERSION}: {stata_text(d.title)} night light ({d.series.label}, '
+        f'{stata_text(d.series.unit)}, {d.series.source}) for the 343 municipalities and TIOC of Bolivia (SDSN 2025 '
+        f'limits), annual 1992-2024: {n} zonal statistics of each unit and year (DATA_GUIDE.md lists them).',
+        f'notes _dta: Area statistics (ntl_mean ... ntl_sd) are taken over the unit\'s land pixels; population statistics '
+        f'(ntl_pw ...) over all its pixels, weighted by WorldPop 2024. The common evaluation judged {head} only; the other '
+        f'statistics are not evaluated (evaluation/CRITERIA.md, amendment 1).',
         'notes _dta: Cite: Mendez, C. (2026). NTL4Bolivia: night lights for Bolivia\'s 343 municipalities, 1992-2024 '
         f'[data set {d.id}, version {VERSION}]. Nagoya University. License CC BY 4.0. Sources and their terms: README.md of the dataset.',
-        'notes _dta: Read DATA_GUIDE.md (caveats) and the common evaluation (evaluation/RECOMMENDATION.md) before choosing a measure.',
+        'notes _dta: Read DATA_GUIDE.md (caveats) and the common evaluation (evaluation/RECOMMENDATION.md) before choosing a statistic.',
         f'char _dta[dataset] "{d.id}"',
         f'char _dta[version] "{VERSION}"',
     ]
-    if d.kind == 'reharmonized':
-        lines.insert(3, 'notes _dta: Reharmonized: era 1 is linked to era 2 by a per-unit factor exp(link_ln) with a 95 % interval '
-                        '(_lo, _hi); units with link_identified = 0 take a prior link. See METHODS.md.')
+    if d.rh:
+        lines.insert(3, 'notes _dta: Reharmonized: era 1 is linked to era 2 by a per-unit factor; area statistics use the mean link '
+                        '(link_ln_mean), population statistics the PW link (link_ln_pw); 95 % intervals ntl_mean_rh_lo/_hi and '
+                        'ntl_pw_rh_lo/_hi. Counts, lit shares, CV and Gini are in the original dataset only. See METHODS.md.')
     return '\n'.join(lines) + '\n'
 
 

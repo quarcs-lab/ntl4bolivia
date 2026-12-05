@@ -17,8 +17,9 @@
    share (VIIRS-like v3.1.1, mean 2014-2016) is in the top tenth treated as unidentified.
 
 c0 comes from the VIIRS-like 2.0 run (results/viirs_like.json).
-Outputs: results/dmsp_like.json, work/reharmonize/dmsp_like_{links,task_errors,adj2017}.csv and the two
-panels' core columns (datasets/dmsp-like-reharmonized-{mean,pw}/data/panel.csv).
+Outputs: results/dmsp_like.json, work/reharmonize/dmsp_like_{links,task_errors,adj2017}.csv and each link
+family's core files (work/reharmonize/products/dmsp-like/{mean,pw}/: the 1.0 datasets' panel, links and placebo
+tasks, which assemble_rh.py merges into datasets/dmsp-like-reharmonized).
 """
 import pickle            # the stage cache: written and read only by this script, in work/
 import sys
@@ -193,7 +194,8 @@ def pixel_stage(stats, gids, Q, emu, c0, summary, lnu):
 
 
 def products(LK, AJ, X, D, TE):
-    from registry import DS, SHARED
+    from common import product_dir
+    from registry import SHARED
     U = pd.read_csv(SHARED / 'units.csv', dtype={'geo_id': str, 'ine_mun_id': str})
     for k in ('mean', 'pw'):
         lk = LK[LK.measure == k].set_index('geo_id')
@@ -226,12 +228,12 @@ def products(LK, AJ, X, D, TE):
         for c in ('ln_L', 'sd', 'common_sd', 'weight', 'identified'):
             P['link_' + c.replace('ln_L', 'ln')] = P.geo_id.map(lk[c])
         P = P.merge(U[['geo_id', 'ine_mun_id', 'mun_name', 'dept', 'fifth']], on='geo_id').sort_values(['geo_id', 'year'])
-        d = DS[f'{SERIES}-reharmonized-{k}']
-        (d.folder / 'data').mkdir(parents=True, exist_ok=True)
-        P.to_csv(d.folder / 'data' / 'panel.csv', index=False, float_format='%.15g')   # 15 digits: the EE check paints link_ln
-        print('wrote', d.folder / 'data' / 'panel.csv', len(P), 'rows', flush=True)
+        out = product_dir(SERIES, k)
+        (out / 'data').mkdir(parents=True, exist_ok=True)
+        P.to_csv(out / 'data' / 'panel.csv', index=False, float_format='%.15g')   # 15 digits: the EE check paints link_ln
+        print('wrote', out / 'data' / 'panel.csv', len(P), 'rows', flush=True)
         # the per-unit link table, and the placebo tasks (the emulator tasks) with persistence as the baseline
-        lk.drop(columns=['measure']).reset_index().to_csv(d.folder / 'data' / 'links.csv', index=False, float_format='%.15g')
+        lk.drop(columns=['measure']).reset_index().to_csv(out / 'data' / 'links.csv', index=False, float_format='%.15g')
         T_ = TE[TE.measure == k][['geo_id', 'task', 'fifth', 'err']]
         pers = []
         for t in sorted(T_.task.unique()):
@@ -242,8 +244,8 @@ def products(LK, AJ, X, D, TE):
             pers.append(pd.DataFrame(dict(geo_id=lk.index, task=t, err_persistence=e)))
         T_ = T_.merge(pd.concat(pers), on=['geo_id', 'task'])
         T_.insert(2, 'target_year', T_.task)
-        (d.folder / 'validation').mkdir(parents=True, exist_ok=True)
-        T_.sort_values(['task', 'geo_id']).to_csv(d.folder / 'validation' / 'placebo_tasks.csv', index=False, float_format='%.15g')
+        (out / 'validation').mkdir(parents=True, exist_ok=True)
+        T_.sort_values(['task', 'geo_id']).to_csv(out / 'validation' / 'placebo_tasks.csv', index=False, float_format='%.15g')
 
 
 if __name__ == '__main__':

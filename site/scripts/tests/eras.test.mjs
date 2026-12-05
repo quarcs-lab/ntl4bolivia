@@ -5,24 +5,32 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   DATASETS, SERIES_KEYS, DEFAULT_DS, ERAS, SEAM, YEARS, eraOf, sameEra, isPartial, crossesStep, eraRange, defaultWindow, changeWindow,
-  badges, seriesOf, kindOf, weightOf, isRH, dsOf, twinOf, rhOf, originalOf, isDataset, isSeries,
+  badges, seriesOf, kindOf, isRH, dsOf, twinOf, rhOf, originalOf, isDataset, isSeries, DEFAULT_STAT, EVALUATED, HEADLINE,
 } from '../../src/lib/eras.ts';
 
-const ALL = [...DATASETS, ...SERIES_KEYS];   // every panel key
+const ALL = DATASETS;
 const ORIG = DATASETS.filter((d) => !isRH(d)), RH = DATASETS.filter(isRH);
+const reg = readFileSync(new URL('../../../pipelines/registry.py', import.meta.url), 'utf8');
 
-test('eight datasets in the registry order; the default is viirs-like-original-mean', () => {
-  // pipelines/registry.py: original before reharmonized, mean before pw, dmsp-like before viirs-like
-  const reg = readFileSync(new URL('../../../pipelines/registry.py', import.meta.url), 'utf8');
-  assert.match(reg, /for kind in \('original', 'reharmonized'\):\s+for weight in \('mean', 'pw'\):\s+for s in \('dmsp-like', 'viirs-like'\)/);
-  assert.deepEqual(DATASETS, ['dmsp-like-original-mean', 'viirs-like-original-mean', 'dmsp-like-original-pw', 'viirs-like-original-pw',
-    'dmsp-like-reharmonized-mean', 'viirs-like-reharmonized-mean', 'dmsp-like-reharmonized-pw', 'viirs-like-reharmonized-pw']);
-  assert.equal(DEFAULT_DS, 'viirs-like-original-mean');
+test('four datasets in the registry order; the default is viirs-like-original and ntl_mean', () => {
+  // pipelines/registry.py: original before reharmonized, dmsp-like before viirs-like
+  assert.match(reg, /for kind in KINDS:\s+for s in \('dmsp-like', 'viirs-like'\):/);
+  assert.match(reg, /KINDS = \('original', 'reharmonized'\)/);
+  assert.deepEqual(DATASETS, ['dmsp-like-original', 'viirs-like-original', 'dmsp-like-reharmonized', 'viirs-like-reharmonized']);
+  assert.equal(DEFAULT_DS, 'viirs-like-original');
+  assert.equal(DEFAULT_STAT, 'ntl_mean');
+  assert.match(reg, /DEFAULT_STAT = 'ntl_mean'/);
+  assert.deepEqual(EVALUATED, ['ntl_mean', 'ntl_pw']);
+  assert.deepEqual(HEADLINE, { mean: 'ntl_mean', pw: 'ntl_pw' });
   assert.ok(isDataset(DEFAULT_DS) && !isDataset('viirs-like') && isSeries('dmsp-like') && !isSeries(DEFAULT_DS));
+  // the 1.0 ids are not datasets any more; neither are near misses (no prefix or substring parsing)
+  for (const x of ['viirs-like-original-mean', 'dmsp-like-reharmonized-pw', 'viirs-like-reharmonized-x', 'reharmonized', '', undefined, null])
+    assert.ok(!isDataset(x), String(x));
+  assert.throws(() => seriesOf('viirs-like-original-mean'));
+  assert.throws(() => kindOf('xviirs-like-reharmonized'));
 });
 
 test('the eras and seams match the registry (VIIRS-like 2011 | 2012, DMSP-like 2013 | 2014)', () => {
-  const reg = readFileSync(new URL('../../../pipelines/registry.py', import.meta.url), 'utf8');
   for (const s of SERIES_KEYS) {
     const blk = reg.split(`key='${s}'`)[1].split('Series(')[0];
     const [, a, b, c, d] = blk.match(/era1=\((\d+), (\d+)\), era2=\((\d+), (\d+)\)/).map(Number);
@@ -42,15 +50,18 @@ test('the eras and seams match the registry (VIIRS-like 2011 | 2012, DMSP-like 2
   }
 });
 
-test('names: series, kind, weight, twins, counterparts', () => {
-  assert.deepEqual([seriesOf('viirs-like-reharmonized-pw'), kindOf('viirs-like-reharmonized-pw'), weightOf('viirs-like-reharmonized-pw')],
-    ['viirs-like', 'reharmonized', 'pw']);
-  assert.equal(kindOf('dmsp-like'), 'original');   // the auxiliaries are on the source's scale
-  assert.equal(dsOf('dmsp-like', 'original', 'mean'), 'dmsp-like-original-mean');
-  assert.equal(twinOf('viirs-like-original-pw'), 'dmsp-like-original-pw');
-  assert.equal(rhOf('dmsp-like-original-mean'), 'dmsp-like-reharmonized-mean');
-  assert.equal(originalOf('viirs-like-reharmonized-pw'), 'viirs-like-original-pw');
-  for (const d of DATASETS) assert.ok(DATASETS.includes(twinOf(d)) && twinOf(twinOf(d)) === d);
+test('names: series, kind, twins, counterparts', () => {
+  assert.deepEqual([seriesOf('viirs-like-reharmonized'), kindOf('viirs-like-reharmonized')], ['viirs-like', 'reharmonized']);
+  assert.deepEqual([seriesOf('dmsp-like-original'), kindOf('dmsp-like-original')], ['dmsp-like', 'original']);
+  assert.equal(dsOf('dmsp-like', 'original'), 'dmsp-like-original');
+  assert.equal(twinOf('viirs-like-original'), 'dmsp-like-original');
+  assert.equal(rhOf('dmsp-like-original'), 'dmsp-like-reharmonized');
+  assert.equal(originalOf('viirs-like-reharmonized'), 'viirs-like-original');
+  for (const d of DATASETS) {
+    assert.ok(DATASETS.includes(twinOf(d)) && twinOf(twinOf(d)) === d);
+    assert.equal(rhOf(originalOf(d)), rhOf(d));
+    assert.equal(isRH(d), kindOf(d) === 'reharmonized');
+  }
 });
 
 test('partial years: VIIRS-like 1992 and 2012 only; DMSP-like none', () => {
@@ -63,7 +74,7 @@ test('the January 2017 step: crossed by windows that straddle it, removed in the
   assert.ok(!crossesStep(2017, 2024));
   assert.ok(!crossesStep(2013, 2016));
   for (const ds of RH) assert.ok(!crossesStep(2016, 2017, ds));
-  for (const ds of [...ORIG, ...SERIES_KEYS]) assert.ok(crossesStep(2016, 2017, ds));
+  for (const ds of ORIG) assert.ok(crossesStep(2016, 2017, ds));
 });
 
 test('defaultWindow: every year gives y0 < y1 in one era, never starting on a partial year', () => {
@@ -73,11 +84,11 @@ test('defaultWindow: every year gives y0 < y1 in one era, never starting on a pa
     assert.ok(sameEra(ds, y0, y1), `${ds} ${y}: ${y0}→${y1} crosses the seam`);
     assert.ok(!isPartial(ds, y0), `${ds} ${y}: starts on partial ${y0}`);
   }
-  assert.deepEqual(defaultWindow('viirs-like-original-mean', 2024), [2013, 2024]);
-  assert.deepEqual(defaultWindow('viirs-like-reharmonized-pw', 2012), [2013, 2024]);
-  assert.deepEqual(defaultWindow('dmsp-like-original-pw', 2014), [2014, 2024]);
-  assert.deepEqual(defaultWindow('dmsp-like', 2013), [1992, 2013]);
-  assert.deepEqual(defaultWindow('viirs-like', 2005), [1993, 2005]);
+  assert.deepEqual(defaultWindow('viirs-like-original', 2024), [2013, 2024]);
+  assert.deepEqual(defaultWindow('viirs-like-reharmonized', 2012), [2013, 2024]);
+  assert.deepEqual(defaultWindow('dmsp-like-original', 2014), [2014, 2024]);
+  assert.deepEqual(defaultWindow('dmsp-like-reharmonized', 2013), [1992, 2013]);
+  assert.deepEqual(defaultWindow('viirs-like-original', 2005), [1993, 2005]);
 });
 
 test('changeWindow: every pair of years becomes a valid window within one era', () => {
@@ -92,23 +103,23 @@ test('changeWindow: every pair of years becomes a valid window within one era', 
 });
 
 test('changeWindow: the cases the Explorer meets', () => {
-  const V = 'viirs-like-original-mean', D = 'dmsp-like-original-mean';
+  const V = 'viirs-like-original', D = 'dmsp-like-original';
   assert.deepEqual(changeWindow(V, 2013, 2024), [2013, 2024]);  // default view
   assert.deepEqual(changeWindow(D, 2013, 2024), [2014, 2024]);  // switching series
   assert.deepEqual(changeWindow(D, 2010, 2014), [2014, 2024]);  // first year of an era becomes the start
   assert.deepEqual(changeWindow(V, 2005, 2012), [2012, 2024]);  // partial first year, clicked explicitly
   assert.deepEqual(changeWindow(V, 2001, 2013), [2012, 2013]);  // only option inside the era
   assert.deepEqual(changeWindow(V, 2020, 2000), [1993, 2000]);  // start after end: era's first full year
-  assert.deepEqual(changeWindow('viirs-like-reharmonized-mean', 2001, 2013), [2012, 2013]); // reharmonized too: one era
+  assert.deepEqual(changeWindow('viirs-like-reharmonized', 2001, 2013), [2012, 2013]); // reharmonized too: one era
 });
 
 test('badges name the era (linked in a reharmonized era 1) and flag partial years', () => {
-  assert.deepEqual(badges('viirs-like-original-mean', 2011), ['reconstructed']);
-  assert.deepEqual(badges('viirs-like-original-pw', 2012), ['viirs', 'partial']);
-  assert.deepEqual(badges('dmsp-like-original-mean', 2013), ['dmsp']);
-  assert.deepEqual(badges('dmsp-like', 2014), ['viirs-derived']);
-  assert.deepEqual(badges('viirs-like-reharmonized-pw', 2011), ['linked']);
-  assert.deepEqual(badges('viirs-like-reharmonized-mean', 1992), ['linked', 'partial']);
-  assert.deepEqual(badges('dmsp-like-reharmonized-mean', 2013), ['linked']);
-  assert.deepEqual(badges('dmsp-like-reharmonized-pw', 2014), ['viirs-derived']);
+  assert.deepEqual(badges('viirs-like-original', 2011), ['reconstructed']);
+  assert.deepEqual(badges('viirs-like-original', 2012), ['viirs', 'partial']);
+  assert.deepEqual(badges('dmsp-like-original', 2013), ['dmsp']);
+  assert.deepEqual(badges('dmsp-like-original', 2014), ['viirs-derived']);
+  assert.deepEqual(badges('viirs-like-reharmonized', 2011), ['linked']);
+  assert.deepEqual(badges('viirs-like-reharmonized', 1992), ['linked', 'partial']);
+  assert.deepEqual(badges('dmsp-like-reharmonized', 2013), ['linked']);
+  assert.deepEqual(badges('dmsp-like-reharmonized', 2014), ['viirs-derived']);
 });

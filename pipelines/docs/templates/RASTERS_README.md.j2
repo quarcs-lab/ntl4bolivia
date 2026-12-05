@@ -1,0 +1,28 @@
+{% set R = 'pipelines/reharmonize/results/rasters.json' %}
+# `rasters/`: the reharmonized pixel values of {{ d.id }} (NTL4Bolivia {{ VERSION }})
+
+The pixel images from which the panel's statistics of this dataset are computed, one per link family and year:
+
+| folder | image | its statistics in `data/panel.csv` | files | size |
+|---|---|---|---|---|
+{% for h in heads %}
+| `{{ h.w }}/` | the {{ h.lk }}-link image: era 2 as in METHODS.md §4.1, era 1 times exp(`link_ln_{{ h.w }}`) | every {{ 'area' if h.w == 'mean' else 'people' }} statistic of the pixels (`{{ h.col }}`, ...) | {{ q(R, 'results/' ~ d.id ~ '/' ~ h.w ~ '/files') }} | {{ q(R, 'results/' ~ d.id ~ '/' ~ h.w ~ '/megabytes', '.1f') }} MB |
+{% endfor %}
+
+- **Format.** Cloud-Optimized GeoTIFF, one band, float64, DEFLATE with a floating-point predictor; the source's grid
+  ({{ s.pixel | replace(' (', ', ') | replace(')', '') }}; EPSG:4326); NaN outside the 343 units.
+- **Units.** {{ s.unit }}, as the source.
+- **Names and tags.** The files are those of NTL4Bolivia 1.0, unchanged byte for byte: their names
+  (`ntl4bolivia_{{ s.key | replace('-', '_') }}_reharmonized_<family>_<year>.tif`) and their tags (`dataset` =
+  `{{ d.id }}-mean` or `{{ d.id }}-pw`, `version` = 1.0) name the 1.0 dataset whose headline the image was built for.
+  In {{ VERSION }} that 1.0 dataset is the {{ heads[0].lk }}-link or {{ heads[1].lk }}-link family of `{{ d.id }}`, and the image serves every
+  statistic of the family.
+- **Check.** Reduced locally over the units, every year, each image gives every statistic of its family in the panel
+  (`pipelines/reharmonize/rasters.py`): {{ q(R, 'results/' ~ d.id ~ '/mean/equal', 'pass') }} for the mean link, {{ q(R, 'results/' ~ d.id ~ '/pw/equal', 'pass') }} for the PW link.
+- **Earth Engine.** The same images, built from the source assets and the per-unit factors, are public image
+  collections: `projects/ee-carlosmendez777/assets/ntl4bolivia/rh/{{ d.id }}-mean` and `.../{{ d.id }}-pw`.
+
+A statistic of a unit is the statistic of the image's pixels whose centre is in the unit (the unit labels are
+`datasets/_shared/rasters/units_ee_{{ s.grid }}.tif`): taken over the year's land pixels for the area statistics, and
+weighted by `datasets/_shared/rasters/pop2024_{{ s.grid }}.tif` for the people statistics. Light per person
+(`{{ d.col('ntl_pc_census') }}`) is the total light (`{{ d.col('ntl_sum') }}`) over the census population.

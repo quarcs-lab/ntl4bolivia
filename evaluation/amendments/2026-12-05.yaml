@@ -1,0 +1,23 @@
+# Amendment 1 to evaluation/CRITERIA.md (its section "Amendment 1"), machine-readable. NTL4Bolivia 2.0 publishes
+# four datasets with many statistics each; the eight evaluated "datasets" of 1.0 are the two linked statistics of
+# those four, with the same values. criteria.yaml keeps the frozen labels and their order (the Holm families,
+# `simpler` and the ties); evaluation/run.py computes with them and writes each object as label_format.
+amendment: 1
+date: 2026-12-05
+status: FROZEN             # 2026-12-05, the owner, checkpoint 2 of NTL4Bolivia 2.0
+label_format: '{dataset}/{statistic}'
+relabel:
+  dmsp-like-original-mean:      {dataset: dmsp-like-original,      statistic: ntl_mean, column: ntl_mean,    family: mean}
+  viirs-like-original-mean:     {dataset: viirs-like-original,     statistic: ntl_mean, column: ntl_mean,    family: mean}
+  dmsp-like-original-pw:        {dataset: dmsp-like-original,      statistic: ntl_pw,   column: ntl_pw,      family: pw}
+  viirs-like-original-pw:       {dataset: viirs-like-original,     statistic: ntl_pw,   column: ntl_pw,      family: pw}
+  dmsp-like-reharmonized-mean:  {dataset: dmsp-like-reharmonized,  statistic: ntl_mean, column: ntl_mean_rh, family: mean}
+  viirs-like-reharmonized-mean: {dataset: viirs-like-reharmonized, statistic: ntl_mean, column: ntl_mean_rh, family: mean}
+  dmsp-like-reharmonized-pw:    {dataset: dmsp-like-reharmonized,  statistic: ntl_pw,   column: ntl_pw_rh,   family: pw}
+  viirs-like-reharmonized-pw:   {dataset: viirs-like-reharmonized, statistic: ntl_pw,   column: ntl_pw_rh,   family: pw}
+# C8-C10 of a reharmonized label read the rows of its family in the dataset's validation/placebo_tasks.csv and
+# data/links.csv (1.0's rows, unchanged, with a first column `family`).
+family_files: [validation/placebo_tasks.csv, data/links.csv]
+# With the frozen labels put back, every output is byte-identical to the 1.0 evaluation (run.py checks it).
+v1_outputs: evaluation/amendments/2026-12-05.v1.sha256
+not_evaluated: every other statistic of the four datasets

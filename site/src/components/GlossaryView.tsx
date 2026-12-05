@@ -41,8 +41,8 @@ export default function GlossaryView({ lang, entries }: { lang: Lang; entries: G
       <section class="mt-8">
         <h2 class="text-[20px] font-semibold">{es ? 'Teledetección' : 'Remote sensing'}</h2>
         <p class="mt-1 text-[13px] text-ink-3">{es ? 'De la introducción (PRIMER) de ' : 'From the primer (PRIMER) of '}
-          <a class="underline decoration-white/25 hover:decoration-sand" href={link('docs', lang, 'viirs-like-original-pw/primer') + '#6-the-words-in-one-table'}>VIIRS-like</a>{es ? ' y ' : ' and '}
-          <a class="underline decoration-white/25 hover:decoration-sand" href={link('docs', lang, 'dmsp-like-original-pw/primer') + '#6-the-words-in-one-table'}>DMSP-like</a>.</p>
+          <a class="underline decoration-white/25 hover:decoration-sand" href={link('docs', lang, 'viirs-like-original/primer') + '#6-the-words-in-one-table'}>VIIRS-like</a>{es ? ' y ' : ' and '}
+          <a class="underline decoration-white/25 hover:decoration-sand" href={link('docs', lang, 'dmsp-like-original/primer') + '#6-the-words-in-one-table'}>DMSP-like</a>.</p>
         <dl class="mt-4 card divide-y divide-white/[.06]">
           {primer.map((e) => (
             <div class="grid sm:grid-cols-[220px_1fr] gap-x-6 gap-y-1 px-5 py-3.5">

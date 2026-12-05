@@ -1,10 +1,11 @@
-{# Shared snippets of the dataset documents. #}
+{# Shared snippets of the dataset documents. `h` is one of the two evaluated statistics (render.py `heads`):
+   h.stat (ntl_mean | ntl_pw), h.col (its column here), h.w (its family: mean | pw), h.name, h.Name. #}
 {% macro nav(d, here) -%}
 `{{ d.id }}` · NTL4Bolivia {{ d.version }} · {% for n in ['README', 'DATA_GUIDE', 'METHODS', 'QUALITY', 'CLAIMS', 'DECISIONS', 'CHANGELOG', 'REPLICATION', 'PRIMER', 'EXERCISES', 'AUDIT'] %}{% if n == here %}**{{ n }}**{% else %}[{{ n }}]({{ n }}.md){% endif %}{{ ' · ' if not loop.last }}{% endfor +%}
 {%- endmacro %}
 
-{% macro measure_sentence(d, s) -%}
-{% if d.weight == 'mean' -%}
+{% macro measure_sentence(h, s) -%}
+{% if h.w == 'mean' -%}
 the plain mean of the {{ s.label }} light value over the unit's land pixels (each {{ s.pixel }} pixel whose centre is in the unit counts once, a dark pixel as 0; permanent water of that year and salt flats are left out)
 {%- else -%}
 the population-weighted mean of the {{ s.label }} light value over the {{ s.pixel }} pixels whose centre is in the unit, each pixel weighted by the WorldPop 2024 population inside it (the same weight in every year)
@@ -19,10 +20,11 @@ era 1, {{ s.era1[0] }}–{{ s.era1[1] }} ({{ s.era_names[0] }}), and era 2, {{ s
 {{ {'L': 'levels (a cross-section in one year)', 'W': 'growth within an era', 'S': 'growth across the seam'}[p] }}
 {%- endmacro %}
 
-{% macro verdict(d, rec) -%}
+{% macro verdict(d, h, rec) -%}
+{% set me = d.id ~ '/' ~ h.stat %}
 {% set ns = namespace(yes=[]) %}
-{% for p in ['L', 'W', 'S'] %}{% if rec[p ~ ':' ~ d.series.key].choice == d.id %}{% set ns.yes = ns.yes + [p] %}{% endif %}{% endfor %}
-{% if ns.yes %}The common evaluation recommends this dataset, among the four {{ d.series.label }} datasets, for {% for p in ns.yes %}{{ purpose_name(p) }}{{ ' and ' if not loop.last }}{% endfor %}{% if rec['L:overall'].choice == d.id %}, and it is the recommended dataset for levels among all eight{% endif %}.{% else %}The common evaluation does not recommend this dataset for any of the three purposes: for each, another {{ d.series.label }} dataset is as good or better by the frozen rules, or (across the seam) none qualifies.{% endif %}
+{% for p in ['L', 'W', 'S'] %}{% if rec[p ~ ':' ~ d.series.key].choice == me %}{% set ns.yes = ns.yes + [p] %}{% endif %}{% endfor %}
+{% if ns.yes %}The common evaluation recommends {{ h.name }} of this dataset (`{{ h.col }}`), among the four evaluated {{ d.series.label }} series, for {% for p in ns.yes %}{{ purpose_name(p) }}{{ ' and ' if not loop.last }}{% endfor %}{% if rec['L:overall'].choice == me %}, and it is the recommended series for levels among all eight{% endif %}.{% else %}The common evaluation does not recommend {{ h.name }} of this dataset (`{{ h.col }}`) for any of the three purposes: for each, another {{ d.series.label }} series is as good or better by the frozen rules, or (across the seam) none qualifies.{% endif %}
 {%- endmacro %}
 
 {% macro rec_line(p, s, rec) -%}

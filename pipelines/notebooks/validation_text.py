@@ -5,20 +5,26 @@ from that summary, so the text follows the data of whichever dataset is built.
 import math
 
 from nbbuild import ci, ival, link, num, pct, pval, rng
+from registry import STATS
+
+NAME = {'ntl_mean': 'the plain mean', 'ntl_pw': 'the PW mean'}
 
 STEP_YEAR = 2017
 
 
-def _desc(d):
+def _desc(d, stat):
     s = d.series
+    w = STATS[stat].family
+    M = d.col(stat)
     base = {'mean': "the plain mean of light over the unit's land pixels (pixels whose centre lies in the unit; "
                     "water and salt flats are masked)",
             'pw': 'the population-weighted mean of light: each light pixel weighted by its WorldPop 2024 population, '
-                  'the same weight in every year'}[d.weight]
+                  'the same weight in every year'}[w]
     if d.kind == 'reharmonized':
-        base += (f', **reharmonized**: era-1 values are rescaled by a per-unit link so that they continue era 2, '
-                 f'with a 95 % interval in `{d.measure}_lo` and `{d.measure}_hi` (the same measure as '
-                 f'`{s.key}-original-{d.weight}` before the link)')
+        base += (f', **reharmonized**: era-1 values are rescaled by a per-unit link (the '
+                 f'{"mean" if w == "mean" else "PW"} link, `link_ln_{w}`) so that they continue era 2, with a 95 % '
+                 f'interval in `{M}_lo` and `{M}_hi` (the same statistic as `{stat}` of `{s.key}-original` before '
+                 f'the link)')
     return base
 
 
@@ -47,11 +53,12 @@ def _spct(x):
     return num(100 * x, 0, signed=True) + ' %'
 
 
-def render(d, J):
-    S = J['validation']
+def render(d, stat, J):
+    S = J['statistics'][stat]['validation']
     D0 = S['data']
     s = d.series
-    M = d.measure
+    M = d.col(stat)
+    w = STATS[stat].family
     T = {}
     e1, e2 = D0['era1'], D0['era2']
     partial = D0['partial']
@@ -68,9 +75,11 @@ def render(d, J):
         rh = ('\n\n**Reharmonized.** The link is estimated once per unit at the anchor and applied to every era-1 year; '
               'era-2 values are the source\'s (with the corrections described in `pipelines/reharmonize/`). '
               'Section C describes the links and their intervals.')
-    T['title'] = f"""# {d.title}: levels and growth against independent benchmarks
+    T['title'] = f"""# {d.title}: {NAME[stat]} (`{M}`), levels and growth against independent benchmarks
 
-**Dataset** `{d.id}` (version {d.version}). Its headline measure is `{M}`, {_desc(d)}. The unit is {D0['unit']};
+**Dataset** `{d.id}` (version {d.version}). This notebook is about its statistic `{M}`, {_desc(d, stat)}. It is one
+of the dataset's two evaluated statistics; the other has its own notebook, and every statistic of the dataset is
+described in `statistics.ipynb`. The unit is {D0['unit']};
 the panel covers {D0['n_units']} municipalities and indigenous territories (TIOCs), {D0['first_year']}–{D0['last_year']}.
 The light comes from {D0['source']} ({D0['label']} series).
 
@@ -82,8 +91,9 @@ The light comes from {D0['source']} ({D0['label']} series).
 
 **What this notebook is.** It describes how `{M}` relates to benchmarks that do not use night lights: census
 population, household electrification and a household asset index (INE), SDSN Bolivia's Sustainable Development
-Index (IDS), and department GDP (INE). It is a descriptive companion to the common evaluation of the eight datasets:
-{link('evaluation/CRITERIA.md', 'the criteria')}, {link(f'evaluation/results/{d.id}.json', "this dataset's results")}
+Index (IDS), and department GDP (INE). It is a descriptive companion to the common evaluation of eight series, the
+plain mean and the PW mean of the four datasets: {link('evaluation/CRITERIA.md', 'the criteria')},
+{link(f'evaluation/results/{d.id}/{stat}.json', "this statistic's results")}
 and {link('evaluation/RECOMMENDATION.md', 'the recommendation')}. It is not a second evaluation and makes no
 recommendation. Where a statistic here resembles a criterion there, the evaluation's version is the one that decides.
 
@@ -117,7 +127,7 @@ are in `pipelines/notebooks/nbstats.py`. The text is rendered from the numbers t
 - **Logs are pure logs.** A unit-year at zero has no log and drops out, so `n` varies between tables.
 - **A significant correlation is not a validation of the measure.** It says that units ranked by the measure are
   ranked similarly by the benchmark. Each benchmark has its own error, and the samples differ between datasets
-  where zeros drop out, so these numbers do not rank the eight datasets."""
+  where zeros drop out, so these numbers do not rank the eight evaluated series."""
 
     # ------------------------------------------------------------------------------------- 0
     zf = D0['zero_share_by_fifth']
@@ -129,7 +139,7 @@ are in `pipelines/notebooks/nbstats.py`. The text is rendered from the numbers t
                f"{pct(zf['era 2']['5'])}.")
     rhd = ''
     if 'rh_dark_unit_years' in D0:
-        rhd = (f"\n\n{ival(D0['rh_dark_unit_years'])} era-1 unit-years are flagged `flag_rh_dark`: the source is zero "
+        rhd = (f"\n\n{ival(D0['rh_dark_unit_years'])} era-1 unit-years are flagged `flag_rh_dark_{w}`: the source is zero "
                f"there, and zero times the link stays zero.")
     T['data'] = f"""## 0. The measure, its eras and its zeros
 
@@ -139,7 +149,7 @@ The number of units with light goes from {lit[y0]} in {y0} to {lit[y1]} in {y1}.
 
 A zero has no logarithm. Every log below drops it, so samples shrink where the measure is dark, and every table
 says how many units remain. The fifths are the common fifths of `datasets/_shared/units.csv` (fifth 1 is the
-darkest; they are defined in {link('evaluation/CRITERIA.md', 'evaluation/CRITERIA.md')} §1), the same in all eight
+darkest; they are defined in {link('evaluation/CRITERIA.md', 'evaluation/CRITERIA.md')} §1), the same in all four
 datasets."""
 
     # ------------------------------------------------------------------------------------- A1
@@ -153,7 +163,7 @@ datasets."""
              f'light is a sensitivity row')
     natural = {'mean': 'The plain mean is light per unit of land, so density is its natural size variable.',
                'pw': 'The PW mean is the brightness where people live, not a total, so it need not scale one for one '
-                     'with either.'}[d.weight]
+                     'with either.'}[w]
     T['A'] = f"""## A. Levels
 
 **A1. Size.** ln `{M}` is regressed on ln census population, and separately on ln population density (census
@@ -242,7 +252,7 @@ units, which is why every regression here clusters on provinces and reports Conl
     wl = '\n'.join(f"- census {w['c0']}→{w['c1']}, light {w['a']}→{w['b']}: {w['kind']}" for w in W)
     cross = any(w['kind'] == 'crosses the seam' for w in W)
     f61 = (' For a population-weighted mean in particular, the earlier VIIRS-like package controlled for initial light '
-           'per person instead of the PW mean\'s own level (AUDIT_2026-12, F61).' if d.weight == 'pw' else '')
+           'per person instead of the PW mean\'s own level (AUDIT_2026-12, F61).' if w == 'pw' else '')
     T['B'] = f"""## B. Growth
 
 **B1. Changes against census changes.** For each intercensal window, the light change is ln `{M}` in the matched
@@ -318,7 +328,7 @@ have light in every year. The census changes are those of 2012→2024, with B1's
                      f"{pval(r['p_wild'])} | {pval(r['p_t'])} |")
     sig2 = [r for r in b2 if r['p_wild'] < 0.05]
     sig_t = ('; '.join(f"{r['outcome']} in {r['era']} ({num(r['elasticity'])})" for r in sig2) if sig2 else 'none')
-    wgt = 'land pixels' if d.weight == 'mean' else 'WorldPop 2024 population'
+    wgt = 'land pixels (`n_px`)' if w == 'mean' else 'WorldPop 2024 population (`pop_wp_2024`)'
     T['B2'] = f"""**B2. Department GDP.** ln GDP (and ln non-extractive GDP) of the {b2[0]['clusters']} departments on ln
 department `{M}` (the unit values weighted by {wgt}), with department and year fixed effects, within each era's
 full years. With {b2[0]['clusters']} clusters the usual clustered errors over-reject, so p comes from a wild-cluster
@@ -425,13 +435,13 @@ the ordinary windows formally, and C2 reports whether that comparison has the po
         C = S['C']
         T['C'] = f"""## C. The link and its interval
 
-Each unit's era-1 values are the source's era-1 values times exp(`link_ln`), one link per unit.
+Each unit's era-1 values are the source's era-1 values times exp(`link_ln_{w}`), one link per unit.
 - A link is **identified** when the unit has enough light at the anchor on both sides to estimate it. The estimate
-  is then shrunk towards a prior (a regression on the unit's fifth group and department), with weight `link_weight`
+  is then shrunk towards a prior (a regression on the unit's fifth group and department), with weight `link_weight_{w}`
   on the unit's own estimate.
 - A unit without an identified link takes the prior.
-- The 95 % interval multiplies an era-1 value by exp(∓1.96 `link_sd`). `link_sd` combines the link's posterior s.d.
-  with a common error shared by the units of a fifth (`link_common_sd`). Era-2 values carry no interval.
+- The 95 % interval multiplies an era-1 value by exp(∓1.96 `link_sd_{w}`). `link_sd_{w}` combines the link's posterior s.d.
+  with a common error shared by the units of a fifth (`link_common_sd_{w}`). Era-2 values carry no interval.
 
 The method is in `pipelines/reharmonize/` (`run_{s.key.split('-')[0]}.py` and `link.py`)."""
         bf = C['by_fifth']
@@ -445,17 +455,17 @@ The method is in `pipelines/reharmonize/` (`run_{s.key.split('-')[0]}.py` and `l
         adj = ''
         if 'adj_2017' in C:
             a = C['adj_2017']
-            adj = (f"\n- **The {STEP_YEAR} adjustment** (`adj_2017`, era 2 from {STEP_YEAR}): the median factor runs from "
+            adj = (f"\n- **The {STEP_YEAR} adjustment** (`adj_2017_{w}`, era 2 from {STEP_YEAR}): the median factor runs from "
                    f"{num(a[0]['median'])} (fifth 1) to {num(a[-1]['median'])} (fifth 5); it equals 1 (no adjustment) in "
                    f"{pct(a[0]['share_equal_1'])} of fifth 1's unit-years and sits at its floor of 0.5 in "
                    f"{pct(max(r['share_at_floor_0.5'] for r in a))} at most of any fifth's.")
         T['C_after'] = f"""- **Identified links:** {C['n_identified']} of {sum(r['units'] for r in bf)} units; by fifth (1 to 5):
   {', '.join(f"{r['identified']} of {r['units']}" for r in bf)}.
-- **The link:** median `link_ln` {num(C['link_ln_median'], 2, True)} (a factor of {num(math.exp(C['link_ln_median']))});
+- **The link:** median `link_ln_{w}` {num(C['link_ln_median'], 2, True)} (a factor of {num(math.exp(C['link_ln_median']))});
   by fifth the medians run {', '.join(num(r['link_ln median'], 2, True) for r in bf)}.
 - **The interval:** the median era-1 width ln(hi / lo) is {num(C['width_log_median'])} (hi / lo =
   {_factor(C['width_log_median'])}); by fifth, from {num(bf[0]['interval width (log) median'])} in fifth 1 to
-  {num(bf[-1]['interval width (log) median'])} in fifth 5.{pr_t} Recomputed from `link_sd`, the widths match the
+  {num(bf[-1]['interval width (log) median'])} in fifth 5.{pr_t} Recomputed from `link_sd_{w}`, the widths match the
   published bounds to {C['width_check_max_abs']:.0e}.{adj}
 
 *What this shows and does not.* The interval carries the uncertainty of the link, one number per unit and the same
@@ -466,14 +476,14 @@ placebo seams is C8."""
     # ------------------------------------------------------------------------------------- D
     Dd = S['D']
     lead = ('The PW mean weights each light pixel by its WorldPop 2024 population, the same weight in every year. It '
-            'cannot see migration, and WorldPop\'s unit totals are modelled, not counted.' if d.weight == 'pw' else
-            'The plain mean uses no population at all. The comparison below is the weight of the PW datasets, shown '
-            'here so that the eight notebooks report the same facts.')
+            'cannot see migration, and WorldPop\'s unit totals are modelled, not counted.' if w == 'pw' else
+            'The plain mean uses no population at all. The comparison below is the weight of the PW mean, shown '
+            'here so that the eight validation notebooks report the same facts.')
     T['D'] = f"""## D. The population behind the measure
 
 {lead} **Wherever these notebooks divide light by people** (light per person, in the anomaly notebook), **the
 population is the census population, interpolated between the censuses**
-(`datasets/_shared/bolivia343_population_annual_census.csv`; `ntl_pc_census` in the series' auxiliaries), never
+(`datasets/_shared/bolivia343_population_annual_census.csv`; `ntl_pc_census` in the series' original panel), never
 WorldPop 2024 (AUDIT_2026-12, F60). The table compares WorldPop 2024's unit totals with the 2024 census."""
     T['D_after'] = f"""- WorldPop 2024 totals {ival(Dd['wp_total'])} people over the {D0['n_units']} units, against {ival(Dd['census_total'])}
   in the 2024 census.
@@ -512,7 +522,8 @@ built on WorldPop must say so; it is never "per census person"."""
 - **Population:** per-person light in these notebooks uses census population; WorldPop 2024 is the PW weight only.
 
 **What these numbers do not show.** They are associations with benchmarks that carry their own error, on samples
-that shrink where the measure is zero. They describe this dataset; they do not rank it against the other seven. That
+that shrink where the statistic is zero. They describe this statistic; they do not rank it against the other seven
+evaluated series. That
 comparison, on identical criteria and samples, is the common evaluation's:
 {link('evaluation/RECOMMENDATION.md', 'evaluation/RECOMMENDATION.md')}."""
     return T

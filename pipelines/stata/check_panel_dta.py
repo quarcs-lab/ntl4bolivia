@@ -1,4 +1,4 @@
-"""Check datasets/<id>/data/panel.dta against panel.csv and the dictionary, for the eight datasets.
+"""Check datasets/<id>/data/panel.dta against panel.csv and the dictionary, for the four datasets.
 
     uv run python stata/check_panel_dta.py
 

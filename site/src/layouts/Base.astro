@@ -25,8 +25,8 @@ const canonical = site + path;
 const langHref = enOnly ? `${base}es/` : swapLang(path, other);
 const enPath = lang === 'en' ? path : swapLang(path, 'en'), esPath = lang === 'es' ? path : swapLang(path, 'es');
 const desc = description ?? (lang === 'es'
-  ? 'Luces nocturnas de los 343 municipios de Bolivia, 1992–2024, en ocho conjuntos de datos evaluados con criterios comunes: mapas, fichas, documentación, descargas y una capa para herramientas de IA.'
-  : 'Night lights for Bolivia’s 343 municipalities, 1992–2024, in eight datasets evaluated on common criteria: maps, profiles, documentation, downloads and a layer for AI tools.');
+  ? 'Luces nocturnas de los 343 municipios de Bolivia, 1992–2024, en cuatro conjuntos de datos con muchos estadísticos zonales, evaluados con criterios comunes: mapas, fichas, documentación, descargas y una capa para herramientas de IA.'
+  : 'Night lights for Bolivia’s 343 municipalities, 1992–2024, in four datasets with many zonal statistics, evaluated on common criteria: maps, profiles, documentation, downloads and a layer for AI tools.');
 const fullTitle = title === 'NTL4Bolivia' ? title : `${title} · NTL4Bolivia`;
 const version = meta().version;
 const ld = jsonld ? (Array.isArray(jsonld) ? jsonld : [jsonld]) : [];

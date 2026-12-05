@@ -33,6 +33,13 @@ from registry import SHARED  # noqa: E402
 
 RESULTS = HERE / 'results'
 WORK = PIPE / 'work' / 'reharmonize'
+
+
+def product_dir(series, family):
+    """Where run_viirs.py / run_dmsp.py write one link family's core files (data/panel.csv, data/links.csv,
+    validation/placebo_tasks.csv): the same files 1.0 published as datasets/<series>-reharmonized-<family>/,
+    which assemble_rh.py merges into the dataset datasets/<series>-reharmonized/."""
+    return WORK / 'products' / series / family
 LEGACY = REPO / 'legacy'
 LEG_VL = LEGACY / 'ntl-reharmonized-bolivia-adm3-viirs-like'
 LEG_DL = LEGACY / 'ntl-reharmonized-bolivia-adm3-dmsp-like'

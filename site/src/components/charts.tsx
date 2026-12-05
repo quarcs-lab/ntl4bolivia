@@ -6,7 +6,7 @@
 // and a series can carry its 95 % interval.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import * as Plot from '@observablehq/plot';
-import { eraBreak, eraOf, isPartial, isRH, STEP_2017, type DS } from '../lib/eras';
+import { eraBreak, eraOf, isPartial, isRH, STEP_2017, type DatasetId as DS } from '../lib/eras';
 import { ACCENT, INK } from '../lib/palette';
 import { fmt, type Lang } from '../lib/format';
 
@@ -42,6 +42,8 @@ export type Band = { year: number; p10: number | null; p25: number | null; p50: 
 /** Trajectories over 1992–2024 with the era system. */
 export function trajectory(o: { ds: DS; lang: Lang; years: number[]; series: Series[]; bands?: Band[] | null; bandColor?: string; log: boolean;
   width: number; height?: number; unit?: string; eraLabels: [string, string]; stepLabel: string; yLabel?: string; showMedian?: boolean;
+  /** the statistic's number format (shares as %); default: fmt with the unit */
+  format?: (v: number) => string;
   /** a year to mark (the home hero's shared timeline): a rule and a dot on each series */
   mark?: number;
   /** names at the line ends (default on wide charts); off where a legend below the chart names the lines */
@@ -68,7 +70,8 @@ export function trajectory(o: { ds: DS; lang: Lang; years: number[]; series: Ser
   const mR = ends ? 110 : 14;
   const clampLo = (v: number | null) => (v === null ? null : log ? Math.max(v, lo) : v);
   const [s0, s1] = eraBreak(ds);
-  const fmtV = (v: number) => fmt(v, o.lang, o.unit);
+  const fmtV = o.format ?? ((v: number) => fmt(v, o.lang, o.unit));
+  const tick = o.format && /%$/.test(o.format(0.5)) ? o.format : (v: number) => fmt(v, o.lang);
   const last = o.series.map((s) => { const r = rows.filter((q) => q.id === s.id); return r[r.length - 1]; }).filter(Boolean);
   // On a narrow chart each era label wraps to its era's width (about 5.8 px a character at 10.5 px), and the top margin grows to fit.
   const plotW = o.width - 46 - mR;
@@ -79,7 +82,7 @@ export function trajectory(o: { ds: DS; lang: Lang; years: number[]; series: Ser
     marginLeft: 46, marginRight: mR, marginTop: 22 + (eraLines - 1) * 12, marginBottom: 28,
     x: { domain: [1991.5, 2024.5], ticks: narrow ? [1992, 2000, 2008, 2016, 2024] : [1992, 1996, 2000, 2004, 2008, 2012, 2016, 2020, 2024], tickFormat: 'd', label: null, tickSize: 0 },
     y: { type: log ? 'log' : 'linear', domain: log ? [lo * 0.9, hi * 1.1] : [Math.min(0, lo), hi * 1.05], grid: true, nice: !log, label: o.yLabel ?? null,
-      tickFormat: (v: number) => fmt(v, o.lang), ticks: log ? 5 : 5, tickSize: 0 },
+      tickFormat: tick, ticks: log ? 5 : 5, tickSize: 0 },
     marks: [
       Plot.rect([{ x1: 1991.5, x2: s0 + 0.5 }], { x1: 'x1', x2: 'x2', fill: 'rgba(255,255,255,0.035)' }),
       ...[0, 1].map((k) => Plot.text([{ x: k === 0 ? (1991.5 + s0 + 0.5) / 2 : (s1 - 0.5 + 2024.5) / 2, t: o.eraLabels[k] }],
@@ -109,7 +112,7 @@ export function trajectory(o: { ds: DS; lang: Lang; years: number[]; series: Ser
       ...(ends ? labelMarks(last, log, log ? [lo * 0.9, hi * 1.1] : [Math.min(0, lo), hi * 1.05], (o.height ?? 280) - 50) : []),
       Plot.ruleX(rows, Plot.pointerX({ x: 'year', stroke: 'rgba(242,247,246,.28)' })),
       Plot.tip(rows, Plot.pointerX({ x: 'year', y: 'v', ...tipStyle,
-        title: (d) => `${d.label}\n${d.year}${d.partial ? ' (partial)' : ''} · ${fmtV(d.v)}${d.lo !== null && d.hi !== null && (d.lo !== d.v || d.hi !== d.v) ? `\n95 %: ${fmt(d.lo, o.lang)} – ${fmt(d.hi, o.lang)}` : ''}` })),
+        title: (d) => `${d.label}\n${d.year}${d.partial ? ' (partial)' : ''} · ${fmtV(d.v)}${d.lo !== null && d.hi !== null && (d.lo !== d.v || d.hi !== d.v) ? `\n95 %: ${fmtV(d.lo)} – ${fmtV(d.hi)}` : ''}` })),
     ],
   });
 }
@@ -196,7 +199,9 @@ export function boxStats(v: number[], log: boolean) {
  *  department is dark, and a box of the lit units alone would hide it. */
 export function deptStrip(o: { rows: { id: string; name: string; dept: string; v: number | null }[]; depts: string[]; color: string; log: boolean; width: number;
   lang: Lang; unit?: string; selected?: string | null; onPick?: (id: string) => void; height?: number; domain?: [number, number]; box?: boolean;
-  zeros?: boolean; darkLabel?: string }) {
+  zeros?: boolean; darkLabel?: string; format?: (v: number) => string }) {
+  const fv = o.format ?? ((v: number) => fmt(v, o.lang, o.unit));
+  const tick = o.format && /%$/.test(o.format(0.5)) ? o.format : (v: number) => fmt(v, o.lang);
   const pin = !!o.zeros;
   const all = o.rows.filter((r) => r.v !== null && Number.isFinite(r.v));
   const rows = all.filter((r) => !o.log || pin || (r.v as number) > 0);
@@ -221,7 +226,7 @@ export function deptStrip(o: { rows: { id: string; name: string; dept: string; v
   const whisker = { stroke: INK[1], strokeOpacity: 0.55, strokeWidth: 1.2 };
   const p = Plot.plot({
     ...base(o.width, H), marginLeft: 92, marginRight: 16, marginBottom: 26,
-    x: { type: o.log ? 'log' : 'linear', grid: true, label: null, tickFormat: (v: number) => fmt(v, o.lang), ticks: 5, tickSize: 0, ...(o.domain ? { domain: o.domain, clamp: true } : {}) },
+    x: { type: o.log ? 'log' : 'linear', grid: true, label: null, tickFormat: tick, ticks: 5, tickSize: 0, ...(o.domain ? { domain: o.domain, clamp: true } : {}) },
     y: { domain: o.depts, label: null, tickSize: 0 },
     marks: [
       Plot.dot(lit, { x: 'x', y: 'dept', r: 3.2, fill: o.color, fillOpacity: 0.5 }),
@@ -237,7 +242,7 @@ export function deptStrip(o: { rows: { id: string; name: string; dept: string; v
       Plot.tickX(med.filter((m) => m.v !== null), { x: 'v', y: 'dept', stroke: INK[1], strokeWidth: 2, ...(o.box ? { insetTop: bw * 0.12, insetBottom: bw * 0.12 } : {}) }),
       Plot.dot(sel, { x: 'x', y: 'dept', r: 6.5, stroke: ACCENT, strokeWidth: 2.2, fill: 'none' }),
       Plot.tip(dots, Plot.pointer({ x: 'x', y: 'dept', ...tipStyle,
-        title: (d) => `${d.name}\n${fmt(d.v as number, o.lang, o.unit)}${d.v === 0 && o.darkLabel ? ` · ${o.darkLabel}` : ''}` })),
+        title: (d) => `${d.name}\n${fv(d.v as number)}${d.v === 0 && o.darkLabel ? ` · ${o.darkLabel}` : ''}` })),
     ],
   });
   if (o.onPick) { noSticky(p); p.addEventListener('click', () => { const v = (p as any).value; if (v) o.onPick!(v.id); }); }

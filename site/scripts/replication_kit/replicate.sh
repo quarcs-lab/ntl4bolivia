@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuild the eight NTL4Bolivia 1.0 datasets and the evaluation from the cached Earth Engine results, then compare
+# Rebuild the four NTL4Bolivia 2.0 datasets and the evaluation from the cached Earth Engine results, then compare
 # every output with the published one. Ends with REPRODUCED or NOT REPRODUCED. See README.md.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -14,6 +14,10 @@ if [ ! -d published ]; then
   cp -R datasets published/datasets
   cp -R evaluation published/evaluation
   cp FINDINGS.md published/FINDINGS.md
+  # the pipeline's recorded results (pipelines/**/results/*.json)
+  find pipelines \( -name .venv -o -name work \) -prune -o -path '*/results/*.json' -print | while read -r f; do
+    mkdir -p "published/$(dirname "$f")" && cp "$f" "published/$f"
+  done
 fi
 
 # 2. the pipeline downstream of Earth Engine (the reharmonization takes most of the time)

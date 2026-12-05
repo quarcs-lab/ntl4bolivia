@@ -1,4 +1,9 @@
-# SHA-256 of the frozen evaluation criteria (owner, checkpoint 3, 2026-12-04). evaluation/run.py
-# refuses to run if a file differs.
-6dea4b1c9292d295d228b32ebca6bbc04aa61bb4a42926f09e2714ed2e432736  evaluation/CRITERIA.md
+# SHA-256 of the frozen evaluation criteria; evaluation/run.py refuses to run if a file differs (lock.py).
+# Frozen 2026-12-04 (owner, checkpoint 3): CRITERIA.md as it was then (its first 7402 bytes) and criteria.yaml.
+6dea4b1c9292d295d228b32ebca6bbc04aa61bb4a42926f09e2714ed2e432736  evaluation/CRITERIA.md  prefix=7402
 9e2277168de425e616393a22808b942864b8757f5988449572452f80298302a4  evaluation/criteria.yaml
+# Amendment 1, frozen 2026-12-05 (owner, checkpoint 2 of NTL4Bolivia 2.0): CRITERIA.md with the amendment, its
+# machine-readable form and the 1.0 outputs it must reproduce.
+5d652eb93629b260e08680047fe0099a234e06223c29fce90981c57fe344d938  evaluation/CRITERIA.md
+639176b4ba44acec4868a29861666032a95e4dec76440b650564943fad24988d  evaluation/amendments/2026-12-05.yaml
+e3d0f16cfc511f1069407fa1b49cac2c440bf7b7fe3cfab79daff9fcf92b32c6  evaluation/amendments/2026-12-05.v1.sha256

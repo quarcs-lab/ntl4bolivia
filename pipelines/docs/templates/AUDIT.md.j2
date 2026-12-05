@@ -13,17 +13,22 @@ of the earlier packages, whose findings shaped this version, is [`AUDIT_2026-12.
 |---|---|---|---|
 | A1 | each unit's pixels: Earth Engine's assignment reproduced locally (five fingerprints per unit) | `pipelines/ee/membership.py` | {{ q('datasets/_shared/membership/summary.json', ('15s' if viirs else '30s') ~ '/fingerprints_reproduced', 'yn') }} |
 | A2 | WorldPop 2024 in Earth Engine = the committed raster | `pipelines/ee/probes/p3_worldpop.py` | {{ q('pipelines/ee/probes/results/p3_worldpop.json', 'identical', 'pass') }} |
-| A3 | Earth Engine = local twin, every value of the original {{ s.label }} datasets (1e-9 relative, counts exact) | `pipelines/originals/assemble.py` | {{ q('pipelines/originals/results/check_local.json', s.key ~ '/n_failures') }} failures |
+| A3 | the local engine = Earth Engine: the 1.0 statistics of the original {{ s.label }} dataset (1e-9 relative, counts exact), and the minimum, maximum and SDs Earth Engine computes, every unit and year | `pipelines/originals/assemble.py` | {{ q('pipelines/originals/results/check_ee.json', s.key ~ '/n_failures') }} failures; SD within {{ q('pipelines/originals/results/check_ee.json', s.key ~ '/engine_vs_ee_stats/ntl_sd/max_rel', '.1e') }} |
+| A3b | the local engine = an independent implementation, every statistic, unit, department and year (order statistics exact; SDs and the Gini within 1e-10) | `pipelines/originals/check_zonal.py` | {{ q('pipelines/originals/results/check_zonal.json', 'all_pass', 'pass') }} |
+| A3c | every column of 1.0 has the same text in {{ VERSION }} | `pipelines/regression/v1_columns.py check` | enforced: a difference stops the build |
 | A4 | the JavaScript twin = Python | `pipelines/ee/js_parity.py` | {{ q('pipelines/ee/probes/results/js_parity.json', 'all_equal', 'pass') }} ({{ q('pipelines/ee/probes/results/js_parity.json', 'series_years_compared') }} series-years; max relative difference {{ qmax('pipelines/ee/probes/results/js_parity.json', 'by_series_year', 'max_rel_diff', '.1e') }}, tolerance 1e-12) |
 {% if rh %}
 | A5 | the ported reharmonization, with legacy options, reproduces the legacy links (1e-9) | `pipelines/reharmonize/gate.py` | {{ q(R ~ 'gate.json', 'results/' ~ s.key ~ '/passed', 'pass') }} |
-| A6 | the reharmonized images built in Earth Engine, and the public assets exported from them, reduce to the panel, every year; each asset lies on its COG's grid and equals it pixel for pixel (seven sample years; Earth Engine adds a masked edge row or column) | `pipelines/ee/reharmonized_ee.py check`, `check-assets`, `compare-cogs` | images: max relative difference {{ qmax('pipelines/ee/probes/results/ee_rh_check.json', 'images/' ~ d.id, 'max_rel', '.1e') }}; assets: {{ qmax('pipelines/ee/probes/results/ee_rh_check.json', 'assets/' ~ d.id, 'max_rel', '.1e') }}; assets = COGs: {{ q('pipelines/ee/probes/results/ee_rh_check.json', 'assets_vs_cogs_all_equal', 'pass') }} |
-| A7 | the COGs reduce to the panel, every year | `pipelines/reharmonize/rasters.py` | {{ q(R ~ 'rasters.json', 'results/' ~ d.id ~ '/equal', 'pass') }} |
+| A6 | the two images of each family built in Earth Engine, and the public assets exported from them, reduce to the panel's linked headlines, every year; each asset lies on its COG's grid and equals it pixel for pixel (seven sample years; Earth Engine adds a masked edge row or column) | `pipelines/ee/reharmonized_ee.py check`, `check-assets`, `compare-cogs` | images: max relative difference {{ qmax('pipelines/ee/probes/results/ee_rh_check.json', 'images/' ~ d.id ~ '-mean', 'max_rel', '.1e') }} (mean link), {{ qmax('pipelines/ee/probes/results/ee_rh_check.json', 'images/' ~ d.id ~ '-pw', 'max_rel', '.1e') }} (PW link); assets: {{ qmax('pipelines/ee/probes/results/ee_rh_check.json', 'assets/' ~ d.id ~ '-mean', 'max_rel', '.1e') }}, {{ qmax('pipelines/ee/probes/results/ee_rh_check.json', 'assets/' ~ d.id ~ '-pw', 'max_rel', '.1e') }}; assets = COGs: {{ q('pipelines/ee/probes/results/ee_rh_check.json', 'assets_vs_cogs_all_equal', 'pass') }} |
+| A7 | the COGs of each family reduce to every statistic of the panel that comes from them, every year | `pipelines/reharmonize/rasters.py` | mean link {{ q(R ~ 'rasters.json', 'results/' ~ d.id ~ '/mean/equal', 'pass') }}, PW link {{ q(R ~ 'rasters.json', 'results/' ~ d.id ~ '/pw/equal', 'pass') }} |
+| A7b | the zonal engine on each family's image reproduces the reharmonization's linked headlines, and every era-1 statistic is the link times the source's | `pipelines/reharmonize/assemble_rh.py` | max relative difference {{ q(R ~ 'assemble_rh.json', 'results/' ~ s.key ~ '/run_vs_engine/ntl_mean', '.1e') }} (mean), {{ q(R ~ 'assemble_rh.json', 'results/' ~ s.key ~ '/run_vs_engine/ntl_pw', '.1e') }} (PW) |
 {% endif %}
 | A8 | `panel.dta` = `panel.csv`, labels = the dictionary | `pipelines/stata/check_panel_dta.py` | {{ q('pipelines/stata/results/check_panel_dta.json', 'results/' ~ d.id ~ '/ok', 'pass') }} |
 | A9 | every number in the documents re-derived from the shipped files | `pipelines/docs/verify_claims.py` | [CLAIMS.md](CLAIMS.md) |
 | A10 | the documents are what the templates and facts give | `pipelines/docs/render.py --check` | enforced: a difference fails the check |
-| A11 | the evaluation reruns byte for byte, under the frozen criteria | `evaluation/run.py` | the criteria's hash is asserted on every run; a rerun gave identical bytes for 1.0 |
+| A11 | the evaluation reruns byte for byte, under the frozen criteria and amendment 1 | `evaluation/run.py` | the hashes of the criteria and the amendment are asserted on every run; with the 1.0 labels put back, the {{ VERSION }} results are 1.0's, byte for byte |
+| A11b | the notebooks give 1.0's numbers for the two evaluated statistics | `pipelines/notebooks/check_v1.py` | enforced: a difference stops the build |
+| A11c | every number of 1.0's documents and main findings is reproduced by the {{ VERSION }} files | `pipelines/docs/check_v1_claims.py` | {{ q('pipelines/docs/results/check_v1_claims.json', 'same', 'int') }} of {{ q('pipelines/docs/results/check_v1_claims.json', 'claims', 'int') }} claims |
 | A12 | no licence serial, absolute path or personal e-mail address in any file | `pipelines/docs/release_check.py scan` | run before SHA256SUMS are written; a finding stops the release |
 
 ## 2. The audit's findings and where they are addressed
@@ -37,10 +42,13 @@ of the earlier packages, whose findings shaped this version, is [`AUDIT_2026-12.
 | the DMSP-like 2017 factor | R7 |
 {% endif %}
 | F09 stale dictionary | the dictionary is generated from `pipelines/docs/variables.yaml` |
-| F10 unit-trend test over-sized | small-sample correction in the validation notebook |
+| F10 unit-trend test over-sized | small-sample correction in the validation notebooks |
 | F31, F57, F58 source statements | corrected wording in DATA_GUIDE.md §5 |
-| F33 LISA at chance level | two-sided permutation p with a false-discovery-rate control and the chance count, in the anomaly notebook |
+| F33 LISA at chance level | two-sided permutation p with a false-discovery-rate control and the chance count, in the anomaly notebooks |
 | F34 partial-r intervals | province-cluster bootstrap |
 | F59 convergence across the seam | within-era σ-convergence only |
 | F60 per-capita population | the population used is named |
 | F61 PW growth tests | controlled for the PW mean's own initial level |
+
+The audit judged 1.0's two headlines. The other statistics of {{ VERSION }} are checked as computations (A3, A3b{% if rh %}, A7,
+A7b{% endif %}); what is known about them as measures is in [QUALITY.md §2.7](QUALITY.md#27-the-statistics-that-were-not-evaluated).

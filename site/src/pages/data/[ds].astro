@@ -2,17 +2,12 @@
 import Page from '../../views/DataPage.astro';
 import Notice from '../../views/NoticePage.astro';
 import { DATASETS } from '../../lib/eras';
-import { OLD_DATA, replacements } from '../../lib/legacy';
-import { link } from '../../lib/links';
-import { meta } from '../../server/load';
+import { OLD_DATA_PAGES, type Old } from '../../lib/legacy';
 export function getStaticPaths() {
-  return [...[...DATASETS, 'shared', 'replication'].map((ds) => ({ params: { ds }, props: { old: false } })),
-    ...Object.keys(OLD_DATA).map((ds) => ({ params: { ds }, props: { old: true } }))];
+  return [...[...DATASETS, 'shared', 'replication'].map((ds) => ({ params: { ds }, props: { old: null } })),
+    ...OLD_DATA_PAGES.map(([ds, old]) => ({ params: { ds }, props: { old } }))];
 }
 const { ds } = Astro.params; const lang = 'en';
-const es = lang === 'es';
-const links = Astro.props.old ? replacements(ds!).map((d) => [link('data', lang, d), meta().datasets[d].title[lang]] as [string, string]).concat([[link('data', lang), es ? 'Todos los datos' : 'All the data']]) : [];
+const old = Astro.props.old as Old | null;
 ---
-{Astro.props.old
-  ? <Notice lang={lang} title={es ? 'Datos: esta dirección se movió' : 'Data: this address has moved'} links={links} pkg={OLD_DATA[ds!].pkg} />
-  : <Page lang={lang} page={ds as any} />}
+{old ? <Notice lang={lang} old={old} slug={ds!} /> : <Page lang={lang} page={ds as any} />}

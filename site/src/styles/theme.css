@@ -67,6 +67,9 @@ figure.plot, svg.plot-d6a7b5 { color: var(--color-ink-2); }
 .prose-doc code { font-size: .88em; background: var(--color-surface-2); padding: .1rem .35rem; border-radius: 5px; color: #f3e3c3; }
 .prose-doc pre { background: #0a191c !important; border: 1px solid rgb(255 255 255 / .08); border-radius: 12px; padding: 1rem; overflow-x: auto; font-size: 13px; }
 .prose-doc pre code { background: none; padding: 0; color: inherit; }
+/* a long path or key in running text may break anywhere, so it never pushes a phone screen sideways */
+:not(pre) > code { overflow-wrap: anywhere; }
+.prose-doc { overflow-wrap: break-word; } /* a long path in plain text, too */
 .prose-doc table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 13.5px; max-width: 100%; }
 .prose-doc th, .prose-doc td { border-bottom: 1px solid rgb(255 255 255 / .08); padding: .45rem .6rem; text-align: left; vertical-align: top; }
 .prose-doc th { color: var(--color-ink); font-weight: 600; background: var(--color-surface-1); }

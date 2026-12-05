@@ -8,7 +8,8 @@ from . import DATA_VERSION, __version__
 from .server import mcp
 
 GROUPS = {
-    "data lookup": ["list_datasets", "describe_dataset", "find_unit", "get_unit", "get_series", "get_cross_section", "compare_units"],
+    "data lookup": ["list_datasets", "list_statistics", "describe_dataset", "find_unit", "get_unit", "get_series",
+                    "get_cross_section", "compare_units"],
     "findings and documents": ["get_findings", "get_recommendation", "get_scorecard", "list_documents", "read_document", "search_documents"],
     "read-only SQL": ["list_tables", "run_sql"],
     "analyses": ["growth", "rank", "department_summary", "correlate_with_benchmark"],

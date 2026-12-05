@@ -1,17 +1,24 @@
-"""Build the NTL4Bolivia replication kit (run by site/scripts/build_data.py; or alone: python build_kit.py OUT_DIR).
+"""Build the NTL4Bolivia 2.0 replication kit (run by site/scripts/build_data.py; or alone: python build_kit.py OUT_DIR).
 
 The kit is the part of the repository that `pipelines/run_all.sh --downstream` reads, laid out as in the
 repository, plus replicate.sh, compare_outputs.py and README.md:
 
-  pipelines/      the code, its uv.lock, the inputs (INE tables, SDSN atlas, boundaries) and the shipped results of
-                  the Earth Engine steps; not WorldPop (only --ee reads it), not work/ or .venv/
-  datasets/       the eight datasets and _shared/ as published (the run rebuilds them; replicate.sh keeps a copy in
-                  published/ first). Not the reharmonized pixel rasters (datasets/<id>/rasters/, about 100 MB): the
-                  run rebuilds them and the comparison checks each against its published SHA-256
-  evaluation/     the frozen criteria, the code and the published results
+  pipelines/      the code, its uv.lock, the inputs (INE tables, SDSN atlas, boundaries), the shipped results of the
+                  Earth Engine steps and the 1.0 fingerprints the run checks against (regression/v1_columns.sha256,
+                  notebooks/v1_notebooks.sha256, docs/v1_claims.json); not WorldPop (only --ee reads it), not work/
+                  or .venv/
+  datasets/       the four datasets and _shared/ as published (the run rebuilds them; replicate.sh keeps a copy in
+                  published/ first). Not the reharmonized pixel rasters (datasets/<id>/rasters/{mean,pw}/, about
+                  100 MB): the run rebuilds them and the comparison checks each against its published SHA-256
+  evaluation/     the frozen criteria and amendment 1 (criteria.lock, amendments/, lock.py), the code and the
+                  published results
   rasters/        the 66 source rasters (the original data)
-  legacy/         the six legacy files the comparisons read (two legacy panels, three link tables, the README)
+  legacy/         the six legacy files the run reads (two legacy panels, two link tables, the step-2017 result, the
+                  README, which the release scan reads)
   FINDINGS.md, LICENSE (the kit's README.md takes the place of the repository's)
+
+No step of --downstream needs git or the v1.0 tag: the checks against 1.0 read the fingerprints above, frozen from
+the tag (their `freeze` modes need git; the kit never runs them).
 
 The file list is explicit: every file under those trees that .gitignore does not exclude (git check-ignore
 --no-index, so it works before a commit), minus the exclusions below. Zip entries carry a fixed time stamp, so the
@@ -30,7 +37,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
-NAME = "ntl4bolivia-1.0-replication-kit"
+NAME = "ntl4bolivia-2.0-replication-kit"
 TREES = ["pipelines", "datasets", "evaluation", "rasters"]
 SINGLES = [
     "FINDINGS.md",                              # (the repository README is replaced by the kit's own README.md)
@@ -44,13 +51,13 @@ SINGLES = [
 ]
 EXCLUDE = [
     r"^pipelines/inputs/worldpop/",            # only --ee reads WorldPop (the light-grid weights are in _shared/rasters)
-    r"^datasets/(?!_shared/)[^/]+/rasters/",   # the reharmonized pixel products: rebuilt, checked by checksum
+    r"^datasets/(?!_shared/)[^/]+/rasters/.+\.tif$",   # the reharmonized pixel products: rebuilt, checked by checksum
     r"(^|/)\.venv/", r"(^|/)__pycache__/", r"(^|/)node_modules/", r"(^|/)\.DS_Store$",
 ]
 KIT_FILES = ["README.md", "replicate.sh", "compare_outputs.py"]
 INPUTS = re.compile(r"^(rasters/|datasets/_shared/ee_exports/|datasets/_shared/rasters/)")
 LIMIT = 90_000_000
-STAMP = (2026, 12, 4, 0, 0, 0)
+STAMP = (2026, 12, 5, 0, 0, 0)
 
 
 def manifest() -> list[str]:

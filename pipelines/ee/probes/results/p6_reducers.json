@@ -1,0 +1,65 @@
+{
+ "year": 2024,
+ "dmsp-like": {
+  "area_keys": [
+   "max",
+   "min",
+   "stdDev"
+  ],
+  "pw_keys": [
+   "ntl",
+   "w"
+  ],
+  "lit_keys": [
+   "sum"
+  ],
+  "min_rel": 0.0,
+  "max_rel": 0.0,
+  "sd_vs_population": 6.93172548751034e-13,
+  "sd_vs_sample": 0.024785663991140204,
+  "pwsd_vs_weighted_population": 3.6961028963355116e+298,
+  "pwsd_moments_vs_weighted_population": 3.626595900223314e-15,
+  "pwsd_split_first_unit": {
+   "ntl": 0.2794137142556685,
+   "w": 7.428697179382804
+  },
+  "pop_lit_rel": 9.051475906670604e-16,
+  "missing": {
+   "min": 0,
+   "sd": 0,
+   "pwsd": 0,
+   "pop_lit": 0
+  }
+ },
+ "viirs-like": {
+  "area_keys": [
+   "max",
+   "min",
+   "stdDev"
+  ],
+  "pw_keys": [
+   "ntl",
+   "w"
+  ],
+  "lit_keys": [
+   "sum"
+  ],
+  "min_rel": 0.0,
+  "max_rel": 0.0,
+  "sd_vs_population": 2.224732386856225e-12,
+  "sd_vs_sample": 0.008583848428252829,
+  "pwsd_vs_weighted_population": 0.9796340715463155,
+  "pwsd_moments_vs_weighted_population": 1.0868737897331208e-14,
+  "pwsd_split_first_unit": {
+   "ntl": 0.11685539947611866,
+   "w": 2.4080382143242614
+  },
+  "pop_lit_rel": 2.217937117326164e-15,
+  "missing": {
+   "min": 0,
+   "sd": 0,
+   "pwsd": 0,
+   "pop_lit": 0
+  }
+ }
+}

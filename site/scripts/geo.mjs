@@ -2,7 +2,7 @@
 //
 // Input: datasets/_shared/boundaries/bolivia343.geojson (geo_id, name; SDSN Bolivia 2025), joined on
 // geo_id with datasets/_shared/units.csv for ine_mun_id (6-digit text) and dept. Output:
-//   public/app-data/v2/geo.topojson   objects mun (343), dept (9), nation (1); simplified for the
+//   public/app-data/v3/geo.topojson   objects mun (343), dept (9), nation (1); simplified for the
 //                                     map, topology kept, so neighbouring units still share edges
 //   .cache/geo/mun_medium.geojson     a lighter, still faithful geometry for the wide GeoJSON and
 //                                     Shapefile downloads (the full-resolution geometry ships in
@@ -17,7 +17,7 @@ const SITE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ROOT = resolve(SITE, '..');
 const SRC = resolve(ROOT, 'datasets/_shared/boundaries/bolivia343.geojson');
 const UNITS = resolve(ROOT, 'datasets/_shared/units.csv');
-const APP = resolve(SITE, 'public/app-data/v2');
+const APP = resolve(SITE, 'public/app-data/v3');
 const CACHE = resolve(SITE, '.cache/geo');
 const BIN = resolve(SITE, 'node_modules/.bin/mapshaper');
 mkdirSync(APP, { recursive: true });

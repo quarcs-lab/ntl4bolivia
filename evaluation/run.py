@@ -1,14 +1,21 @@
-"""The common evaluation of the eight datasets (evaluation/CRITERIA.md, parameters in criteria.yaml).
+"""The common evaluation (evaluation/CRITERIA.md, parameters in criteria.yaml, amendment 1 in amendments/).
 
-Refuses to run unless CRITERIA.md and criteria.yaml match criteria.lock. Reads only shipped files:
-datasets/<id>/data/panel.csv (+ links.csv and validation/placebo_tasks.csv of the reharmonized
-datasets) and datasets/_shared (units, census and atlas benchmarks). Writes, byte-stable:
-    evaluation/scorecard.csv, evaluation/scorecard.md, evaluation/RECOMMENDATION.md, evaluation/results/*.json
+Refuses to run unless the frozen files match criteria.lock (lock.py). The eight frozen labels of criteria.yaml
+are, by amendment 1, the two linked statistics of the four 2.0 datasets: each reads its column of
+datasets/<dataset>/data/panel.csv and, if reharmonized, its family's rows of validation/placebo_tasks.csv and
+data/links.csv; the benchmarks come from datasets/_shared (units, census and atlas). The computation keeps the
+frozen labels (they fix the order, Holm's families and the ties); the outputs name each one <dataset>/<statistic>.
+Writes, byte-stable:
+    evaluation/scorecard.csv, evaluation/scorecard.md, evaluation/RECOMMENDATION.md,
+    evaluation/results/recommendation.json, evaluation/results/<dataset>/<statistic>.json
+and then checks that, with the frozen labels put back, every output is the 1.0 evaluation's, byte for byte
+(amendments/2026-12-05.v1.sha256).
 
     cd pipelines && uv run python ../evaluation/run.py
 """
 import hashlib
 import json
+import re
 import sys
 from itertools import combinations
 from pathlib import Path
@@ -21,6 +28,8 @@ from scipy.stats import rankdata, spearmanr
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 sys.path[:0] = [str(REPO / 'pipelines'), str(REPO / 'pipelines' / 'reharmonize')]
+sys.path.insert(0, str(HERE))
+import lock  # noqa: E402
 from registry import DS  # noqa: E402
 
 SHARED = REPO / 'datasets' / '_shared'
@@ -28,17 +37,30 @@ OUT = HERE / 'results'
 Z = 1.959963984540054
 
 
-# ------------------------------------------------------------------------------------------ the lock
-def check_lock():
-    want = {}
-    for line in (HERE / 'criteria.lock').read_text().splitlines():
-        if line and not line.startswith('#'):
-            h, f = line.split()
-            want[f] = h
-    for f, h in want.items():
-        got = hashlib.sha256((REPO / f).read_bytes()).hexdigest()
-        if got != h:
-            sys.exit(f'{f} differs from criteria.lock: the criteria are frozen (amend CRITERIA.md instead)')
+# ------------------------------------------------------------------------------------------ the labels
+MAP = lock.relabel()           # frozen label -> {dataset, statistic, column, family, label}
+
+
+def ds(i):
+    """The 2.0 dataset of a frozen label."""
+    return DS[MAP[i]['dataset']]
+
+
+def family_rows(i, rel):
+    """A reharmonized label's rows of one of its dataset's long files (1.0's file of its family)."""
+    T = pd.read_csv(ds(i).folder / rel, dtype={'geo_id': str, 'family': str})
+    return T[T.family == MAP[i]['family']].drop(columns='family').reset_index(drop=True)
+
+
+_LABEL = re.compile(r'(?<![\w/-])(' + '|'.join(map(re.escape, MAP)) + r')(?![\w/-])')
+
+
+def relabel(text, back=False):
+    """Frozen labels -> <dataset>/<statistic> in a text (back=True: the reverse)."""
+    if back:
+        inv = {v['label']: k for k, v in MAP.items()}
+        return re.compile(r'(?<![\w/-])(' + '|'.join(map(re.escape, inv)) + r')(?![\w/-])').sub(lambda m: inv[m.group(1)], text)
+    return _LABEL.sub(lambda m: MAP[m.group(1)]['label'], text)
 
 
 # ------------------------------------------------------------------------------------------ data
@@ -47,9 +69,8 @@ def load_inputs(C):
     gids = U.geo_id.tolist()
     panels = {}
     for i in C['datasets']:
-        d = DS[i]
-        P = pd.read_csv(d.folder / 'data' / 'panel.csv', dtype={'geo_id': str})
-        M = P.pivot(index='geo_id', columns='year', values=d.measure).reindex(gids)
+        P = pd.read_csv(ds(i).folder / 'data' / 'panel.csv', dtype={'geo_id': str})
+        M = P.pivot(index='geo_id', columns='year', values=MAP[i]['column']).reindex(gids)
         panels[i] = M
     cb = pd.read_csv(SHARED / 'bolivia343_census_benchmarks.csv', dtype={'geo_id': str})
     ca = pd.read_csv(SHARED / 'bolivia343_census_assets.csv', dtype={'geo_id': str})
@@ -244,9 +265,9 @@ def level_pairs(LN, B, years, names):
 
 
 # ------------------------------------------------------------------------------------------ C8, C9, C10
-def c8_c9(d, C):
+def c8_c9(i, C):
     from link import error_scales
-    T = pd.read_csv(d.folder / 'validation' / 'placebo_tasks.csv', dtype={'geo_id': str})
+    T = family_rows(i, 'validation/placebo_tasks.csv')
     both = T.dropna(subset=['err', 'err_persistence'])
     c8 = dict(tasks=int(T.task.nunique()),
               median_abs_error=float(both.err.abs().median()),
@@ -269,8 +290,8 @@ def c8_c9(d, C):
     return c8, c9
 
 
-def c10(d, LN, Q, C):
-    K = pd.read_csv(d.folder / 'data' / 'links.csv', dtype={'geo_id': str}).set_index('geo_id').reindex(LN.index)
+def c10(i, d, LN, Q, C):
+    K = family_rows(i, 'data/links.csv').set_index('geo_id').reindex(LN.index)
     a = C['C10']['anchor_year']
     n1, n2 = C['C10']['neighbours']
     if d.series.key == 'viirs-like':
@@ -364,7 +385,7 @@ def choose(ids, primary, draws, tie_vals, simpler_key):
 
 # ------------------------------------------------------------------------------------------ main
 def main():
-    check_lock()
+    lock.check()
     C = yaml.safe_load((HERE / 'criteria.yaml').read_text())
     U, gids, panels, B = load_inputs(C)
     Q = U.fifth.to_numpy()
@@ -374,7 +395,7 @@ def main():
     R = {i: {} for i in C['datasets']}
     draws = {'C3': {}, 'C4': {}, 'C5': {}}
     for i in C['datasets']:
-        d = DS[i]
+        d = ds(i)
         s = d.series.key
         LN = ln(panels[i])
         R[i]['C1'], R[i]['C2'] = c1_c2(C, d, LN, Q)
@@ -383,20 +404,20 @@ def main():
         R[i]['C5'], draws['C5'][i] = rho_family(LN, B, level_pairs(LN, B, C['C5']['years'], C['C5']['benchmarks']), dept, boot, lvl)
         R[i]['C7'] = c7(C, d, panels[i], Q)
         if d.kind == 'reharmonized':
-            R[i]['C8'], R[i]['C9'] = c8_c9(d, C)
-            R[i]['C10'] = c10(d, LN, Q, C)
+            R[i]['C8'], R[i]['C9'] = c8_c9(i, C)
+            R[i]['C10'] = c10(i, d, LN, Q, C)
         else:
             for k in ('C8', 'C9', 'C10'):
                 R[i][k] = dict(na='reharmonized datasets only')
-        print(i, 'C1 pass', R[i]['C1']['passes'], 'C2', R[i]['C2']['power'], 'C3', round(R[i]['C3']['mean_rho'], 3),
+        print(MAP[i]['label'], 'C1 pass', R[i]['C1']['passes'], 'C2', R[i]['C2']['power'], 'C3', round(R[i]['C3']['mean_rho'], 3),
               'C4', round(R[i]['C4']['mean_rho'], 3), 'C5', round(R[i]['C5']['mean_rho'], 3), flush=True)
     for i, v in c6(C, panels, gids).items():
         R[i]['C6'] = v
 
-    simpler = lambda i: (0 if DS[i].kind == 'original' else 1, C['datasets'].index(i))
+    simpler = lambda i: (0 if ds(i).kind == 'original' else 1, C['datasets'].index(i))
     rec = {}
     for s in ('dmsp-like', 'viirs-like'):
-        ids = [i for i in C['datasets'] if DS[i].series.key == s]
+        ids = [i for i in C['datasets'] if ds(i).series.key == s]
         c7v = {i: R[i]['C7']['overall'] for i in ids}
         rec[('L', s)] = choose(ids, {i: R[i]['C5']['mean_rho'] for i in ids}, draws['C5'], [('C7', c7v, 'low')], simpler)
         rec[('W', s)] = choose(ids, {i: R[i]['C4']['mean_rho'] for i in ids}, draws['C4'], [('C7', c7v, 'low')], simpler)
@@ -414,14 +435,20 @@ def main():
     rec[('L', 'overall')] = choose(ids8, {i: R[i]['C5']['mean_rho'] for i in ids8}, draws['C5'],
                                    [('C7', {i: R[i]['C7']['overall'] for i in ids8}, 'low')], simpler)
     write(C, R, rec)
+    check_v1()
+
+
+def results_path(i):
+    return OUT / MAP[i]['dataset'] / f"{MAP[i]['statistic']}.json"
 
 
 def write(C, R, rec):
-    OUT.mkdir(exist_ok=True)
+    """Every output, with each frozen label written as <dataset>/<statistic> (amendment 1)."""
     for i, v in R.items():
-        (OUT / f'{i}.json').write_text(json.dumps(r10(v), indent=1, sort_keys=True) + '\n')
+        results_path(i).parent.mkdir(parents=True, exist_ok=True)
+        results_path(i).write_text(relabel(json.dumps(r10(v), indent=1, sort_keys=True) + '\n'))
     recj = {f'{p}:{s}': dict(choice=c, detail=r10(det)) for (p, s), (c, det) in rec.items()}
-    (OUT / 'recommendation.json').write_text(json.dumps(recj, indent=1, sort_keys=True) + '\n')
+    (OUT / 'recommendation.json').write_text(relabel(json.dumps(recj, indent=1, sort_keys=True) + '\n'))
     # scorecard: one row per dataset x criterion x statistic
     rows = []
     for i, v in R.items():
@@ -442,7 +469,7 @@ def write(C, R, rec):
             rows += [(i, 'C10', 'pooled_within_fifth_rho', v['C10']['pooled_within_fifth'])]
     S = pd.DataFrame(rows, columns=['dataset', 'criterion', 'statistic', 'value'])
     S['value'] = S.value.map(lambda x: x if isinstance(x, (bool, np.bool_)) else (f'{x:.6g}' if x is not None and np.isfinite(x) else ''))
-    S.to_csv(HERE / 'scorecard.csv', index=False)
+    (HERE / 'scorecard.csv').write_text(relabel(S.to_csv(index=False)))
     # scorecard.md
     ids = C['datasets']
     def cell(i, c, k):
@@ -456,7 +483,7 @@ def write(C, R, rec):
         lines.append('| ' + ' | '.join([f'`{i}`', cell(i, 'C1', 'passes'), cell(i, 'C2', 'power_delta0.5'), cell(i, 'C3', 'mean_rho'),
                                         cell(i, 'C4', 'mean_rho'), cell(i, 'C5', 'mean_rho'), cell(i, 'C6', 'mean_rho'), cell(i, 'C7', 'overall'),
                                         cell(i, 'C8', 'beats_persistence'), cell(i, 'C9', 'meets_threshold'), cell(i, 'C10', 'pooled_within_fifth_rho')]) + ' |')
-    (HERE / 'scorecard.md').write_text('\n'.join(lines) + '\n')
+    (HERE / 'scorecard.md').write_text(relabel('\n'.join(lines) + '\n'))
     # RECOMMENDATION.md
     names = {'L': 'Levels (a cross-section in one year)', 'W': 'Growth within an era', 'S': 'Growth across the seam'}
     L_ = ['# Recommendation', '', 'Produced by `evaluation/run.py` from the decision rules frozen in `evaluation/CRITERIA.md` §4; '
@@ -476,7 +503,25 @@ def write(C, R, rec):
         else:
             L_.append('- overall: not compared (the windows of this criterion differ between the series).')
         L_.append('')
-    (HERE / 'RECOMMENDATION.md').write_text('\n'.join(L_))
+    (HERE / 'RECOMMENDATION.md').write_text(relabel('\n'.join(L_)))
+
+
+def check_v1():
+    """With the frozen labels put back, every output = the 1.0 evaluation's (amendment 1: no number changes)."""
+    A = REPO / 'evaluation' / 'amendments' / '2026-12-05.v1.sha256'
+    bad = []
+    for line in A.read_text().splitlines():
+        if not line or line.startswith('#'):
+            continue
+        h, v1 = line.split()
+        name = Path(v1).name
+        i = name.removesuffix('.json')
+        now = results_path(i) if i in MAP else REPO / v1
+        if hashlib.sha256(relabel(now.read_text(), back=True).encode()).hexdigest() != h:
+            bad.append(f'{now.relative_to(REPO)} (1.0: {v1})')
+    if bad:
+        sys.exit('the evaluation differs from 1.0 with the frozen labels put back: ' + '; '.join(bad))
+    print('the evaluation = 1.0, byte for byte, with the frozen labels put back')
 
 
 if __name__ == '__main__':

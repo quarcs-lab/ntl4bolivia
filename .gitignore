@@ -23,6 +23,7 @@ legacy/*/docs/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+ntl4bolivia_data/
 .DS_Store
 .env
 .venv/

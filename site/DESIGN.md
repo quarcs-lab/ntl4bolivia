@@ -1,41 +1,48 @@
 # NTL4Bolivia — design document
 
-2026-12-05 (NTL4Bolivia 1.0, released in commit `7808eaa`). This document describes the site as designed and as
-built, and its known limitations.
+2026-12-05 (NTL4Bolivia 2.0; 1.0 was released in commit `7808eaa` and is kept as the GitHub release `v1.0`). This
+document describes the site as designed and as built, and its known limitations.
 The site is live at https://quarcs-lab.github.io/ntl4bolivia/ (repository: https://github.com/quarcs-lab/ntl4bolivia).
 It lives with the code: change it when the design changes.
 
 **What NTL4Bolivia is:** a bilingual (EN/ES) website to explore, understand, cite, download and analyse nighttime
 light for Bolivia's 343 municipalities and indigenous territories (TIOCs) × 33 years (1992–2024), built around
-**eight datasets** and **one common evaluation**, with a machine-readable layer for AI tools.
+**four datasets**, each with **many zonal statistics**, and **one common evaluation**, with a machine-readable layer
+for AI tools.
 
-**The eight datasets** (`datasets/<id>/`, built by `pipelines/`, version 1.0): two light series × two kinds × two
-weights.
+**The four datasets** (`datasets/<id>/`, built by `pipelines/`, version 2.0): two light series × two kinds.
 
-| | plain mean over land (`-mean`) | population-weighted mean (`-pw`) |
+| | original | reharmonized |
 |---|---|---|
-| VIIRS-like, original | `viirs-like-original-mean` (`ntl_mean`, the default) | `viirs-like-original-pw` (`ntl_pw`) |
-| VIIRS-like, reharmonized | `viirs-like-reharmonized-mean` (`ntl_mean_rh` + 95 % bounds) | `viirs-like-reharmonized-pw` (`ntl_pw_rh`) |
-| DMSP-like, original | `dmsp-like-original-mean` | `dmsp-like-original-pw` |
-| DMSP-like, reharmonized | `dmsp-like-reharmonized-mean` | `dmsp-like-reharmonized-pw` |
+| VIIRS-like | `viirs-like-original` (29 statistics; the default) | `viirs-like-reharmonized` (20 statistics, `_rh` columns + 95 % bounds) |
+| DMSP-like | `dmsp-like-original` (37 statistics) | `dmsp-like-reharmonized` (20 statistics) |
 
 | series | source | unit, pixel | era 1 → era 2 | partial years |
 |---|---|---|---|---|
 | VIIRS-like | Cheng et al. (2026), doi:10.5194/essd-18-3449-2026 | radiance, nW/cm²/sr, ~464 m | reconstructed from DMSP 1992–2011 → VIIRS 2012–2024 | 1992, 2012 (April–December) |
 | DMSP-like | Chiovelli et al. (2026), doi:10.1093/ej/ueaf134 | digital number (DN), ~928 m | DMSP 1992–2013 → VIIRS-derived 2014–2024 | none |
 
-- **Original:** the source's values, reduced over the units in Earth Engine. Levels and change are comparable within
-  one era only.
-- **Reharmonized:** era 1 linked to era 2 unit by unit (the link and its uncertainty, by the units' common fifths),
-  the January 2017 input step removed; era-1 values carry a 95 % interval.
-- **The evaluation** (`evaluation/`, criteria frozen before the run) says which dataset to use for levels, for change
-  within an era, and for change across the seam (none is validated for that in 1.0). The main findings
-  (`FINDINGS.md`, 22 findings in four topics, every number re-derived) are on `/findings/`.
-- **The legacy packages** (the four panels the site used to show) are archived in `legacy/` and linked from the
-  footer; their old URLs give notice pages.
+- **A selection is a dataset and a statistic.** The statistics (`pipelines/registry.py` `STATS`, 37 in all) fall in
+  two families: **area** statistics over the year's land pixels, a dark pixel as 0 (the plain mean `ntl_mean` is the
+  headline and the default; total, minimum, percentiles, maximum, SD, CV, Gini, lit counts and shares, light per
+  census person) and **people** statistics over all pixels weighted by WorldPop 2024 (the PW mean `ntl_pw` is the
+  headline; PW percentiles and SD, people in lit pixels). Each dataset also carries the same statistics for the nine
+  departments and Bolivia (`data/aggregates.csv`), computed over all their pixels.
+- **Original:** the source's values reduced over the units by the local exact zonal engine (the source of record;
+  Earth Engine and a second implementation check it). Levels and change are comparable within one era only.
+- **Reharmonized:** era 1 linked to era 2 unit by unit, with **two links per unit, one per family** (the plain mean's
+  for the area statistics, the PW mean's for the people statistics), the January 2017 input step removed; era-1
+  values carry a 95 % interval. Statistics a multiplicative link cannot fix (counts, lit shares, the CV, the Gini)
+  are only in the originals.
+- **The evaluation** (`evaluation/`, criteria frozen before the run; amendment 1 relabels 1.0's eight datasets as
+  the eight series `<dataset>/<ntl_mean|ntl_pw>`, with no number changed) says which dataset and statistic to use for
+  levels, for change within an era, and for change across the seam (no series is recommended for that). Every other
+  statistic is "not evaluated". The main findings (`FINDINGS.md`, every number re-derived) are on `/findings/`.
+- **1.0 users** find notice pages at the eight 1.0 dataset ids (data and docs), notices in the 1.0 shapes at
+  `/api/v1/`, and the 1.0 packages in the GitHub release `v1.0`. The pre-1.0 packages are archived in `legacy/`.
 
-All eight share keys (`geo_id`, `ine_mun_id`: 6-digit text with a leading zero), the boundaries, the units' common
-fifths, the census and atlas benchmarks and the series-wide auxiliaries (`datasets/_shared/`).
+All four share keys (`geo_id`, `ine_mun_id`: 6-digit text with a leading zero), the boundaries, the units' common
+fifths and the census and atlas benchmarks (`datasets/_shared/`).
 
 ---
 
@@ -79,34 +86,38 @@ Top nav (the full menu from `xl`, so EN and ES fit; a disclosure menu below):
 
 The footer carries the version (from the registry), the cite link and the legacy archive.
 
-**The dataset switch** (`DatasetSwitch`, `src/components/analysis.tsx`): series × kind × weight, kept in the URL as
-`?ds=<id>`. Explorer, Rankings, profiles' trajectories, Validation and Anomalies use it; every page opens on
-`viirs-like-original-mean`. The series-wide auxiliaries (total light, lit share, light per person, …) are measures
-of the series (`?ds=viirs-like`) and stay era-bound in every dataset.
+**The selector** (`Selector`, `src/components/analysis.tsx`): **Series | Kind | Statistic**, kept in the URL as
+`?ds=<id>&stat=<statistic>` (1.0's `?ds=<1.0 id>` and `?var=` are read and mapped). The statistic is a grouped menu
+(level, spread, extent of light, where people live) of the statistics the frozen menu rule admits
+(`lib/statistics.ts` `menuOf`); the Explorer adds "All statistics" with the near-constant ones and their note. Under
+Reharmonized the statistics a link cannot rescale stay in the menu, disabled, with the reason; after a dataset switch
+the statistic is kept if the dataset has it, else its family's headline (`keepStat`). The evaluated pair carries an
+"evaluated" badge, every other statistic "not evaluated". Every page opens on `viirs-like-original`, `ntl_mean`.
+Validation and Anomalies offer only the two evaluated statistics; Compare offers those both series carry.
 
 Spanish lives under `/es/`. The UI and story pages are bilingual; the long technical docs, the findings and the AI
 page are English only and show a "solo en inglés" banner in Spanish.
 
 | Page | Path | Status |
 |---|---|---|
-| Home | `/` | **built**: a dashboard of one dataset in six synced panels (a 2 × 3 grid, one column below `xl`; a sticky timeline), search, figures, the eight datasets with their recommendation badges, the seam by fifth, can / cannot / how we know |
-| Explorer | `/explore` | **built**: dataset switch, the dataset's measure + series auxiliaries + All variables, levels mun/dept/nat, Level / Change / Swipe, timeline with era rail and play, read-out card, trajectory with bands (and the 95 % interval of a reharmonized dataset), top/bottom 10, department strip, compare up to 4, URL state, imagery toggle |
-| Profile | `/municipality/{ine_mun_id}` ×343 | **built**: total-light headline with ranks; change within one era; trajectory with the dataset switch; census and atlas tables; anomaly flags |
+| Home | `/` | **built**: a dashboard of one dataset and statistic in six synced panels (a 2 × 3 grid, one column below `xl`; a sticky timeline), search, figures, the four datasets with their recommendation badges, the seam by fifth, can / cannot / how we know |
+| Explorer | `/explore` | **built**: the selector with the menu and "All statistics", levels mun/dept/nat, Level / Change / Swipe (change as growth on a log scale, or a difference for shares and the Gini), timeline with era rail and play, read-out card, trajectory with bands (and the 95 % interval of a reharmonized dataset), top/bottom 10, department strip, compare up to 4, URL state, imagery toggle |
+| Profile | `/municipality/{ine_mun_id}` ×343 | **built**: total-light headline with ranks; change within one era; trajectory with the selector (the plain mean, PW mean and total embedded, any other statistic from `unit/<ine>.json`); census and atlas tables; anomaly flags; a CSV of every statistic of the four datasets |
 | Story | `/learn/pixel-to-panel` | **built**: from the pixel to the panel value, numbers from `story.json` |
-| Which dataset | `/learn/which-dataset` | **built** (the evaluation's recommendation in plain words; `/learn/which-measure` is a notice) |
+| Which dataset | `/learn/which-dataset` | **built** (the evaluation's recommendation in plain words, the four datasets, the menu's statistics by group; `/learn/which-measure` is a notice) |
 | Learn hub, Docs hub, Glossary | `/learn/`, `/docs/`, `/learn/glossary` | **built** |
 | Findings | `/findings/` | **built**: `FINDINGS.md` rendered, with a TOC; links to `findings.json`, the Markdown and the evaluation |
 | Evaluation | `/evaluation/` | **built**, server-rendered: the recommendation by purpose, the scorecard, the criteria C1–C10 and their results |
-| Methods | `/methods/` | **built**: what the eight datasets are, how they are made, the link and its interval, the seam by fifth, the replication kit |
-| Docs | `/docs/{dataset}/{doc}` (11 docs × 8), `/docs/shared/readme`, `/docs/evaluation/{criteria,recommendation,scorecard}`, `/docs/sources/{cheng2026,chiovelli2026}` | **built**: rendered from the datasets, KaTeX, left tree (core, teaching, audit; project docs; sources), right TOC |
-| Data | `/data/` (catalogue), `/data/{dataset}/` ×8, `/data/shared/`, `/data/replication/` | **built**: catalogue-driven; code tabs, Colab and GeoLibre links, cite; JSON-LD `Dataset` on each dataset page |
-| Analysis | `/rankings/`, `/compare-series/`, `/validation/`, `/anomalies/` | **built**, for all eight datasets (§4) |
+| Methods | `/methods/` | **built**: the four datasets, how they are made, the statistics (definitions and the catalogue), the two links and their interval, the seam by fifth, the replication kit |
+| Docs | `/docs/{dataset}/{doc}` (12 docs × 4), `/docs/shared/readme`, `/docs/evaluation/{criteria,recommendation,scorecard}`, `/docs/sources/{cheng2026,chiovelli2026}` | **built**: rendered from the datasets, KaTeX, left tree (core, teaching, audit; project docs; sources), right TOC |
+| Data | `/data/` (catalogue), `/data/{dataset}/` ×4, `/data/shared/`, `/data/replication/` | **built**: catalogue-driven; code tabs, Colab and GeoLibre links (one per evaluated statistic), cite; JSON-LD `Dataset` on each dataset page |
+| Analysis | `/rankings/`, `/compare-series/`, `/validation/`, `/anomalies/` | **built**, for the four datasets (§4) |
 | AI & LLMs | `/ai/` (English) | **built** (§10) |
 | Cite, About | `/cite/`, `/about/` | **built** |
-| Notices | `/original/`, `/learn/which-measure/`, the old `/docs/{viirs-like,dmsp-like,…}/…` and `/data/{viirs-like,dmsp-like,…}/` | `noindex` pages that point to the new pages (and redirect where there is one target) and to `legacy/` on GitHub |
+| Notices | `/original/`, `/learn/which-measure/`, the eight 1.0 ids (`/data/<1.0 id>/`, `/docs/<1.0 id>/<doc>/`), the pre-1.0 `/docs/{viirs-like,dmsp-like}/…` and `/data/{viirs-like,dmsp-like}/` | `noindex` pages that name the 2.0 dataset and statistic (1.0 ids, from `meta.v1`) or the archived package (pre-1.0), point to the new pages and to the release `v1.0` or `legacy/` (`src/lib/legacy.ts`) |
 | 404 | `/404.html` | links to Home, Explore, Data, Findings, AI & LLMs |
 
-The build makes 1,030 pages (EN and ES); the sitemap lists the 934 that are not `noindex`.
+The build makes 1,136 pages (EN and ES); the sitemap lists the 834 that are not `noindex`.
 
 ## 4. Page designs
 
@@ -114,10 +125,10 @@ The build makes 1,030 pages (EN and ES); the sitemap lists the 934 that are not 
 ```
 ┌ NTL4Bolivia   Explore  Analyze▾  Evaluation  Methods  Learn  Docs  Data  AI & LLMs  [search]  ES ┐
 │ BOLIVIA AT NIGHT · 1992–2024                lede · [search box] · [Explore the map →] …          │
-│ [VIIRS-like | DMSP-like] [Original | Reharmonized] [Plain mean | PW mean]   Same dataset, same year │
+│ [VIIRS-like | DMSP-like] [Original | Reharmonized] [Statistic ▾] evaluated   Same selection, year  │
 │ ┌ 1 What the satellite sees ┐ ┌ 2 What the dataset records ┐ ┌ 3 One municipality over time ┐  │
 │ │ annual composite, pixels; │ │ 343 municipalities, the    │ │ the selected unit, its dept. │  │
-│ │ selected unit outlined    │ │ dataset's measure (log);   │ │ and Bolivia; 95 % interval;  │  │
+│ │ selected unit outlined    │ │ the statistic (log/linear);│ │ and Bolivia; 95 % interval;  │  │
 │ │ (click = pick)            │ │ selected outlined          │ │ [another…] [Explore →]       │  │
 │ └───────────────────────────┘ └────────────────────────────┘ └──────────────────────────────┘  │
 │ ┌ 4 Big and small municipal. ┐ ┌ 5 Every municipality, by dept. ┐ ┌ 6 Brightest and dimmest ───┐ │
@@ -128,16 +139,16 @@ The build makes 1,030 pages (EN and ES); the sitemap lists the 934 that are not 
 │ └────────────────────────────┘ └───────────────────────────────────┘  Selected: rank 2 of 343       │
 │ [▶] 2013  ●●●●●●●●●●●●●●●●●●●●  ●●●●●●●●●●●●●   sticky at the screen's bottom while in view   │
 │ Panel 2 is computed from panel 1 … Which dataset for what →                                   │
-├ the eight datasets with their recommendation badges · the seam by fifth ──────────────────────┤
+├ the four datasets with their recommendation badges · the seam by fifth ───────────────────────┤
 └ four doors: Research · Policy · Teaching · Press ─────────────────────────────────────────────┘
   Below xl:  panels 1–6 one after another down the page, the timeline sticky over them
 ```- **Two panels, one framing.** The left panel draws the year's frame from `public/imagery/`; the right
-  is the canvas choropleth of the dataset's measure (`ntl_mean` of `viirs-like-original-mean` by default). Both fit Bolivia with the same `geoMercator().fitExtent`
+  is the canvas choropleth of the selected statistic (`ntl_mean` of `viirs-like-original` by default; its colour domain is fixed over the 33 years at p0.5–p99.5 of the dataset and statistic, on a log scale or, for shares and the Gini, a linear one). Both fit Bolivia with the same `geoMercator().fitExtent`
   (12 px inset), and the frames are EPSG:3857, so a pixel and its municipality sit at the same spot in
-  both panels. The dataset switch changes both (the imagery follows the dataset's series).
-- **Panel 3, one municipality over time** (the Explorer's trajectory in brief): the dataset's measure for the
+  both panels. The selector changes both (the imagery follows the dataset's series). Every panel reads the statistic's record: its unit and number format (nW, DN, pixels, %, people, nW per person), scale and name.
+- **Panel 3, one municipality over time** (the Explorer's trajectory in brief): the statistic for the
   selected municipality (with its 95 % interval before the seam on a reharmonized dataset), its department and
-  Bolivia (the aggregates of `agg.json`), a rule and dots on the timeline's year (`trajectory`'s
+  Bolivia (`agg.json`: the same statistic over all the department's or the country's pixels, not an average of units; counts and sums are not drawn on a unit's scale), a rule and dots on the timeline's year (`trajectory`'s
   `mark`), and a legend below the chart that names each line and gives its value in that year (one
   column in a narrow panel, three when the panel spans the row). The chart draws no names at the line
   ends (`endLabels: false`), so names never collide with the lines or with each other. Linear scale by default, Log on
@@ -182,7 +193,7 @@ The build makes 1,030 pages (EN and ES); the sitemap lists the 934 that are not 
   11,319) are drawn at the axis's left edge too (`clamp`), and the legend says so. The header names the unit
   (nW/cm²/sr or DN). For screen readers, a hidden list gives each department's count, median, middle half and range.
 - **Panel 6, brightest and dimmest** (`DashPanels.tsx`): the Explorer's ranked bars (`rankBars`, the series colour,
-  the selected unit in the accent) for the ten highest values of the dataset's measure in the year and the ten lowest
+  the selected unit in the accent) for the ten highest values of the statistic in the year and the ten lowest
   above 0 ("Bottom 10 with light"); ties keep `units.csv` order, as in the Explorer. Units at 0 tie at the very bottom
   (up to 181 in a DMSP-like year), so ten of them would be an arbitrary pick: a line under the list counts them
   ("Below these, 181 of the 343 units tie at 0 (observed dark) in 2003"). Each list has its own scale, said in the
@@ -219,24 +230,29 @@ The build makes 1,030 pages (EN and ES); the sitemap lists the 934 that are not 
   `prefers-reduced-motion`, no autoplay and no fades: a still 2024.
 
 ### Explorer
-- **Dataset switch** (§3), then the measure: the dataset's own measure (default), the series auxiliaries, or "All
-  variables" (the panel's other numeric columns, loaded lazily from `ds/<id>/var/*.json`).
-- **Change mode:** maps show log points; the window is always normalised by `changeWindow()` (§5). On a
-  reharmonized dataset a window may cross the seam; the read-out then gives the interval.
+- **The selector** (§3): series, kind and a statistic from the menu, or "All statistics" (every statistic of the
+  dataset, the near-constant ones with their note: "most units share one value in 2024").
+- **Change mode:** growth in log points for statistics on a log scale (`changeColor`), a difference for shares
+  (percentage points) and the Gini (`diffColor`); the window is always normalised by `changeWindow()` (§5). On a
+  reharmonized dataset a window may cross the seam; the read-out then gives the interval from the link of the
+  statistic's family.
 - **Swipe mode:** a second map, clipped, compares two years. On an original dataset a swipe across the seam
   triggers the "crosses a change of instrument" caveat.
-- **URL state:** `ds, var, year, level, mode, y0, unit, cmp, adv`. Defaults are omitted, values are validated, and
-  a shared link carrying an invalid change window is normalised on load.
+- **URL state:** `ds, stat, year, level, mode, y0, unit, cmp, all`. Defaults are omitted, values are validated (1.0's
+  `?ds=<1.0 id>`, `?var=` and `?adv=` are mapped), and a shared link carrying an invalid change window is normalised
+  on load.
 
 ### Profile (`/municipality/020101`)
 Breadcrumb, title, chips (type, department, INE code, geo_id, area, population), locator SVG. Then: the total-light
-headline with national and department ranks; change within one era; the trajectory with the dataset switch, the unit
-against its department and Bolivia and the municipal bands; the census (population, electricity, assets) and SDSN
-atlas tables; anomaly flags; CSV of the unit and cite. Each profile also has a Markdown copy (`index.md`) with its
-values in all eight datasets.
+headline with national and department ranks; change within one era; the trajectory with the selector, the unit
+against its department and Bolivia and the municipal bands (the plain mean, PW mean and total are embedded in the
+page; any other statistic is read from `unit/<ine>.json`); the census (population, electricity, assets) and SDSN
+atlas tables; the anomaly flags of the evaluated statistic of the selected family; a CSV of every statistic of the
+four datasets (with the 95 % bounds) and cite. Each profile also has a Markdown copy (`index.md`) with the two
+evaluated statistics in the four datasets and the menu's other statistics in 2024.
 
 ### Docs
-A left tree in three groups (core, teaching, audit) for the dataset in view, a dataset switch, the project docs
+A left tree in three groups (core, teaching, audit) for the dataset in view, a series and kind switch that keeps the document, the project docs
 (shared files, the evaluation) and Findings, and the source summaries. A right "On this page" TOC from 1280 px.
 Formulas render with KaTeX. **Cross-links** (`scripts/rehype-doc-links.mjs`): every limitation (`L03`), decision
 (`D29`) or claim ID links to its row with the headline as a tooltip, and inline code that names a variable links to
@@ -244,24 +260,32 @@ its dictionary row; an unknown relative link fails the build.
 
 ### Data (`/data/…`)
 Each page serializes only its own files from `catalog.json` (the index gets counts). File rows: format, title,
-name, size, rows × columns, sha256, download. The aside: code tabs (Python, R, Stata), five Colab notebooks,
-GeoLibre projects, cite. The shared page carries the boundaries, benchmarks, auxiliaries, shared rasters, Earth
-Engine exports (one ZIP), the 66 source rasters and the evaluation files. The replication page carries the kit
+name, size, rows × columns, sha256, download. A dataset page lists the panel (every statistic), `aggregates.csv`
+(the departments and Bolivia), the dictionary, the links (reharmonized, long by family), the wide maps of the two
+evaluated statistics, the rasters (reharmonized: the mean-link and PW-link images, by year), the notebooks (validation
+and anomalies per evaluated statistic, and an overview of every statistic) and the documents. The aside: code tabs
+(Python, R, Stata, geopandas, rasterio), five Colab notebooks, two GeoLibre projects (one per evaluated statistic),
+cite. The shared page carries the boundaries, benchmarks, shared rasters, Earth Engine exports, the 66 source rasters
+and the evaluation files. The replication page carries the kit
 (§8).
 
 ### Analysis pages
-All four share `src/components/analysis.tsx` (file loading, the dataset switch, `growth`, `spearman`, Fisher-z
-intervals, sortable headers). Growth on an original dataset is always computed within one era.
-- **Rankings:** dataset, measure, year and department pickers; every trajectory with bands; a sortable ranking table;
-  a strip plot by department; departments and Bolivia.
-- **Compare the two series:** Spearman ρ by year with the number of units lit in both series; growth scatters in
-  the common within-era windows, leaving out units dark at an end (their count is shown); Bolivia indexed; the
-  largest rank disagreements.
-- **Validation:** for all eight datasets: the evaluation's results for the dataset, scatters against census
-  population, electricity, assets and the SDSN atlas indicators with ρ and its interval, department GDP small
-  multiples, and the executed validation notebook.
-- **Anomalies:** for all eight: filters, a flag-count map, the most-flagged units, a picked unit's series with its
-  flags, and the executed anomaly notebook.
+All four share `src/components/analysis.tsx` (file loading, the selector, `growth`, `spearman`, Fisher-z intervals,
+sortable headers). Growth on an original dataset is always computed within one era.
+- **Rankings:** the selector (any statistic of the menu), year and department pickers; every trajectory with bands; a
+  sortable ranking table with the total and the lit share beside it (from the original dataset where a reharmonized
+  one lacks them, marked so); a strip plot by department; departments and Bolivia, the same statistic over all their
+  pixels (reharmonized additive statistics with their envelope).
+- **Compare the two series:** the statistics both series carry. Spearman ρ by year with the number of units above 0 in
+  both series; change scatters in the common within-era windows (growth, or a difference for shares and the Gini),
+  leaving out units dark at an end (their count is shown); Bolivia indexed (or as a difference); the largest rank
+  disagreements.
+- **Validation:** the two evaluated statistics of each dataset: the evaluation's results and the fitness table,
+  scatters against census population, electricity, assets and the SDSN atlas indicators with ρ and its interval
+  (any other statistic of the dataset can be put on the scatter, marked "not evaluated"), department GDP small
+  multiples, and the executed validation notebook of the statistic.
+- **Anomalies:** the two evaluated statistics of each dataset: filters, a flag-count map, the most-flagged units, a
+  picked unit's series with its flags, and the executed anomaly notebook of the statistic.
 
 ### Glossary, source papers, About
 - **Glossary:** parsed at build time from the PRIMER's table "The words, in one table" (the build fails if fewer
@@ -270,43 +294,54 @@ intervals, sortable headers). Growth on an original dataset is always computed w
   datasets use each source.
 - **About:** what is here, what lights can and cannot tell, authorship and citation, licences, how the site is built.
 
-## 5. Measures and caveat rules
+## 5. Statistics and caveat rules
 
-### Measures (`scripts/measures.json` → `app-data/v2/meta.json`)
+### Statistics (`pipelines/registry.py` `STATS` + `scripts/stats_text.json` → `app-data/v3/meta.json`)
+Each statistic's record (`meta.stats[id]`) carries its family (area or people), kind (level, spread, extent, size),
+unit (bright, sum, count, share, persons, pc, ratio), scale (log or linear: shares and the Gini are linear), whether a
+link rescales it (`rh`), whether the frozen menu rule admits it (`menu`: fewer than half of the units share one value
+in 2024, in every series that has it; evidence in `pipelines/originals/results/stats_menu.json`), whether it was
+evaluated (only `ntl_mean` and `ntl_pw`), the series that carry it, and EN/ES names, descriptions and a caveat that
+links to its QUALITY limitation. Each dataset's record (`meta.datasets[id].vars[stat]`) adds the column (`_rh` in a
+reharmonized dataset), the dictionary label, the log offset ε (the anomaly notebook's for the evaluated statistics,
+else 10 % of the median positive value), the colour domain p0.5–p99.5 over the 33 years, and the menu rule's evidence.
+`src/lib/statistics.ts` holds the pure functions over them (menu, groups, units, formats, change kind), unit-tested
+in `scripts/tests/`.
 
-| id | EN / ES | where | scale |
-|---|---|---|---|
-| `ntl_mean` (default) | Mean light over land / Luz media sobre tierra | the two original `-mean` datasets | log |
-| `ntl_pw` | Brightness where people live / Brillo donde vive la gente | the two original `-pw` datasets | log |
-| `ntl_mean_rh` | Mean light over land, reharmonized | the two reharmonized `-mean` datasets | log |
-| `ntl_pw_rh` | Brightness where people live, reharmonized | the two reharmonized `-pw` datasets | log |
-| `ntl_sum` | Total light / Luz total | series auxiliaries | log |
-| `ntl_pc_census` | Light per person / Luz por habitante | series auxiliaries | log |
-| `share_lit` | Share of land lit / Territorio iluminado | series auxiliaries | linear |
-| `ntl_mean_lit` | Brightness of lit areas / Brillo de las zonas iluminadas | series auxiliaries | log |
-| `share_litt` | Brightly lit land (DN > 9) | DMSP-like auxiliaries | linear |
-| `gt63_share` | Modelled bright-core share | DMSP-like auxiliaries | linear |
-| `pop_census` | Population (census) / Población (censo) | series auxiliaries | log |
+| dataset | statistics | menu |
+|---|---|---|
+| `viirs-like-original` | 29 | the area statistics (mean, total, max, p99, SD, CV, Gini, lit share, brightness of lit land, light per census person) and the people statistics (PW mean, PW SD, PW p90, share of people in lit pixels) |
+| `dmsp-like-original` | 37 | the same, plus the DMSP-like bright-core shares (DN > 9, DN > 63) |
+| `*-reharmonized` | 20 | the scaled statistics of the menu; the others shown disabled with the reason |
 
-### Department and national aggregates (`ds/<id>/agg.json`)
-- plain mean: Σ(m · n_px) / Σ n_px (land pixels of the year);
-- PW mean: Σ(pw · pop_wp_2024) / Σ pop_wp_2024;
-- reharmonized lo/hi: the same weights applied to the bounds, labelled as an envelope (not an interval of the
-  aggregate; the API and the MCP server compute the aggregate interval from the fifths' common link error);
-- totals: Σ. Whole-pixel counts are never summed. The national figures in the documents are build assertions.
+### Department and national aggregates (`ds/<id>/agg.json`, from `data/aggregates.csv`)
+- every statistic over all the member pixels of the zone, computed directly by the zonal engine (Bolivia's median
+  land pixel is the median of all of Bolivia's land pixels); for the plain and PW means this equals the average of
+  the units weighted by `n_px` and `pop_wp_2024`;
+- reharmonized lo/hi for the additive statistics (mean, PW mean, total, light per person): every unit at the end of
+  its 95 % interval, labelled as an envelope (not an interval of the aggregate; the API and the MCP server compute
+  the aggregate interval from the fifths' common link error). The national figures in the documents are build
+  assertions.
 
 ### Colour classes
-- **Fixed scale:** each dataset × measure × level keeps one scale across all 33 years.
-- **Log measures:** 9 equal steps of log between p0.5 and p99.5; the legend shows "≥ max".
-- **Missing values:** 0 is "observed dark" (solid `#1d3236`); not defined is a hatch over `#0e2125`.
-- **Change maps:** breaks at [−1, −0.4, −0.1, 0.1, 0.4, 1] log points.
+- **Fixed scale:** each dataset × statistic × level keeps one scale across all 33 years.
+- **Log statistics:** 9 equal steps of ln(1 + x/ε) between p0.5 and p99.5; the legend shows "≥ max". **Linear
+  statistics** (the shares, the Gini): 9 classes at the ninths of the positive unit-years of all 33 years (`q9` in
+  `meta.json`; the Explorer's department and Bolivia levels from their own values). Equal steps failed them: 81 % of
+  Gini unit-years fell in the top class and 76–87 % of the share of land lit in the bottom one.
+- **0 and missing values:** 0 is solid `#1d3236`, labelled by the statistic: "observed dark" for a level of light,
+  "none lit" for a share, plain "0" otherwise; the swatch is left out when the statistic never reaches 0. A unit-year
+  without a value (the CV, the Gini, the mean of the lit pixels where a unit has no light) is `#0e2125`, labelled
+  "no value (no light)" or "(no pixel lit)", and counted under panels 5 and 6.
+- **Change maps:** breaks at [−1, −0.4, −0.1, 0.1, 0.4, 1] log points; differences (shares, the Gini) at
+  [−0.25, −0.1, −0.025, 0.025, 0.1, 0.25] (`DIFF_BREAKS`).
 
 ### Year rules (`src/lib/eras.ts`, tested in `scripts/tests/eras.test.mjs`)
 - **Eras and seams:** VIIRS-like 1992–2011 | 2012–2024 (change from 2013: 2012 is partial), DMSP-like
   1992–2013 | 2014–2024. VIIRS-like 1992 and 2012 are partial years (hollow markers). A dotted rule marks the
   January 2017 input step on the original datasets.
 - **`changeWindow(ds, y0, y1)`:** returns a window inside one era (original datasets), always with y0 < y1, never
-  starting on a partial year; tests cover every year pair for all ten keys.
+  starting on a partial year; tests cover every year pair for every dataset.
 - **Reharmonized datasets:** windows may cross the seam; lines run through it, drawn as a dashed "linked here"
   rule; values before the seam carry a 95 % band and the badge [Linked]; the 2017 rule goes.
 - **Badges:** [Reconstructed] [VIIRS] [DMSP] [VIIRS-derived] [Linked] [Partial year].
@@ -345,8 +380,8 @@ Python 3.12+ (uv) for the data build; mapshaper for geometry; the MCP server in 
 site/
   DESIGN.md  package.json  astro.config.mjs (SITE_URL, SITE_BASE)
   scripts/   geo.mjs · build_data.py · api.py · docs_sync.mjs · rehype-doc-links.mjs · geolibre.mjs · make_notebooks.py
-             imagery.py · measures.json · postbuild.mjs (sitemap) · check_links.mjs · replication_kit/ · tests/
-  src/lib/        data · links · eras · evaluation · legacy · scales · palette · format · stats · cite · glossary · sources · aiContent
+             imagery.py · stats_text.json · postbuild.mjs (sitemap) · check_links.mjs · replication_kit/ · tests/
+  src/lib/        data · statistics · links · eras · evaluation · legacy · scales · palette · format · stats · cite · glossary · sources · aiContent · profile
   src/server/     load.ts (build-time reads) · ai.ts (llms.txt, llms-full.txt, the Markdown copies)
   src/components/ Header Search Footer MapView Timeline Explorer HomeView PopTreemap DashPanels ProfileView StoryView DataView SmallViews
                   charts analysis RankingsView CompareView ValidationView AnomaliesView EvaluationView MethodsView GlossaryView
@@ -361,7 +396,9 @@ notebooks/   01–05, generated by site/scripts/make_notebooks.py
   in one place; links in the rendered docs get the base from `rehypeBaseLinks`.
 - **Absolute URLs** (the API, llms files, Markdown copies, GeoLibre, the sitemap) join `SITE_URL` (the origin,
   default `https://quarcs-lab.github.io`) and `SITE_BASE` (the path, default `/ntl4bolivia/` in the data scripts).
-- **Data loading:** the islands read `app-data/v2/`; fetches are memoised. Each page serializes only what it shows.
+- **Data loading:** the islands read `app-data/v3/`; fetches are memoised. A (dataset, statistic) is one file,
+  loaded when it is picked (`loadCore(meta, ds, stats)`, which adds the 95 % bounds of a reharmonized dataset's scaled
+  statistics from its family's link). Each page serializes only what it shows.
 - **Map:** colours travel as MapLibre feature-state, with `promoteId` = `ine_mun_id` / `dept`; changing year never
   re-uploads geometry; a d3-geo canvas fallback takes over if WebGL fails; no glyphs or tiles.
 - **Charts:** Observable Plot inside `PlotBox` (the accessible image). Plot ignores functions for `dx`, `dy` and
@@ -375,38 +412,45 @@ notebooks/   01–05, generated by site/scripts/make_notebooks.py
 
 1. **`geo.mjs`:** simplifies `datasets/_shared/boundaries/bolivia343.geojson` (mapshaper) into `geo.topojson` with
    `mun` (343), `dept` (9) and `nation`, joined with `units.csv`; fails on any unit it cannot join.
-2. **`build_data.py`** (reads `pipelines/registry.py`; no hard-coded dataset lists):
+2. **`build_data.py`** (reads `pipelines/registry.py`: the datasets and `STATS`; no hard-coded dataset or statistic lists):
    1. **integrity:** each dataset's `SHA256SUMS` strictly (no unlisted file), `_shared/SHA256SUMS`,
       `rasters/SHA256SUMS`, the evaluation files;
-   2. **panels:** balanced 343 × 33 in `units.csv` order; the measure column is the registry's; `variables.csv`
-      lists the panel's columns;
+   2. **panels and aggregates:** balanced 343 × 33 in `units.csv` order, every statistic of `STATS` the dataset
+      carries, under its registry column; `aggregates.csv` 10 zones × 33 years; `variables.csv` lists the columns;
+      `stats_text.json` covers exactly the registry's statistics;
    3. **identities:** `ntl_sum = ntl_mean × n_px`; Σ `pop_wp_2024` equals the notebook summary; reharmonized era 1 =
-      original × exp(`link_ln`) (DMSP-like 2009 apart); lo ≤ v ≤ hi; `flag_rh_dark` ⇒ v = 0;
-   4. **web data** (`public/app-data/v2/`, 7 MB): `meta.json`, `geo.topojson`, `ds/<id>/{core,agg,bands,anomalies,
-      summary}.json` and `var/`, `ds/<series>/` (auxiliaries), `unit/<ine>.json`, `bench.json`, `evaluation.json`,
-      `story.json`;
+      original × exp(`link_ln` of the statistic's family) (DMSP-like 2009 apart); lo ≤ v ≤ hi; `flag_rh_dark_<family>`
+      ⇒ v = 0; the site's interval formula equals the panel's own bounds of the two headlines; the menu rule's
+      evidence recomputed; the criteria and amendment 1 match `criteria.lock` (`evaluation/lock.py`);
+   4. **web data** (`public/app-data/v3/`): `meta.json`, `geo.topojson`, `ds/<id>/stat/<stat>.json` (one per dataset
+      and statistic: the unit matrix and yearly bands), `ds/<id>/{agg,link,summary}.json`,
+      `ds/<id>/anomalies/{ntl_mean,ntl_pw}.json`, `unit/<ine>.json` (every statistic of the four datasets),
+      `bench.json`, `evaluation.json`, `story.json`;
    5. **downloads** (`public/data/`, 824 files, 386 MB): each dataset mirrored byte for byte and re-checked, plus its
       wide maps (CSV, GPKG with `municipalities` and `departments`, GeoJSON, Shapefile ZIP); the shared files with a
       boundaries GPKG and the Earth Engine exports as one ZIP; the 66 source rasters; the evaluation files (also at
       `/evaluation/`, where the executed notebooks' relative links land); the **replication kit**
       (`replication_kit/build_kit.py`: the part of the repository that `run_all.sh --downstream` reads, an explicit
       list filtered by `.gitignore`, without WorldPop and the reharmonized pixel rasters, which the run rebuilds;
-      one deterministic ZIP of 83.6 MB with `replicate.sh`, `compare_outputs.py` and a README); `catalog.json` and
+      deterministic ZIPs with `replicate.sh`, `compare_outputs.py` and a README, each under 95 MB); `catalog.json` and
       `SHA256SUMS`; no file over 95 MB;
-   6. **the JSON API** (`public/api/v1/`, `scripts/api.py`, 17 MB; §10).
-3. **`docs_sync.mjs`:** 11 docs × 8 datasets, the shared README and the evaluation's documents into the content
-   collection, with frontmatter and the registry of IDs and variables for the cross-links.
-4. **`geolibre.mjs`:** 16 GeoLibre projects (8 datasets × EN/ES), each a two-year swipe inside one era.
-5. **`npm run mcp`:** builds the MCP wheel into `public/mcp/` and writes `tools.json` from the server itself
+   6. **the JSON API** (`public/api/v2/`, `scripts/api.py`, 22 MB, and the 1.0 notices at `public/api/v1/`; §10).
+3. **`docs_sync.mjs`:** 12 docs × 4 datasets, the shared README, the evaluation's documents and the findings into the
+   content collection, with frontmatter and the registry of IDs and variables for the cross-links.
+4. **`geolibre.mjs`:** 16 GeoLibre projects (4 datasets × the two evaluated statistics × EN/ES), each a two-year swipe
+   inside one era.
+5. **`npm run mcp`:** builds the MCP wheel into `public/mcp/`, copies the 1.0.0 wheel (`mcp/legacy/`, so that 1.0
+   setups still install and get the upgrade notice), and writes `tools.json` from the server itself
    (`python -m ntl4bolivia_mcp.describe`), which the AI page reads.
 
 `npm run build` = `astro build` + Pagefind + `postbuild.mjs` (the sitemap, from the built pages without `noindex`,
-with hreflang alternates). The built site is 565 MB (downloads 386 MB, profiles 2 × 34 MB, the API 17 MB, imagery
-12 MB, app data 7 MB, Pagefind 6 MB), within the 1 GB Pages limit.
+with hreflang alternates). The built site is 566 MB (downloads 432 MB, of which the kit 89 MB; profiles 27 + 25 MB;
+the API 22 MB; app data 16 MB; imagery 12 MB; Pagefind 5 MB), within the 1 GB Pages limit and CI's 900 MB budget.
+1,136 HTML pages, 834 of them in the sitemap (the rest are notices for old URLs and `noindex`).
 
 **Notebooks** (`notebooks/`, from `scripts/make_notebooks.py`, saved without outputs; `--check` fails CI if one is
-stale): 01 Python quick start (`viirs-like-original-mean`, change within an era, the reharmonized dataset across the
-seam with its interval); 02 maps from the wide GeoPackage; 03 the two PW originals compared by rank and growth,
+stale): 01 Python quick start (`viirs-like-original`, `ntl_mean`, change within an era, the reharmonized dataset
+across the seam with its interval, other statistics); 02 maps from the wide GeoPackage; 03 the two originals' PW means compared by rank and growth,
 units dark at an end left out and counted; 04 R quick start; 05 zonal statistics, which rebuilds `ntl_mean`,
 `n_px` and `ntl_pw` from the source raster and the shared rasters and checks a reharmonized raster (§9). They read
 from the site (`NTL4B_BASE` overrides it); all five ran against the local build on 2026-12-04 (04 through Rscript).
@@ -475,25 +519,35 @@ No on-site chat.
   (install for Claude Code, Claude Desktop, Cursor, VS Code, a clone; the tool list generated from `tools.json`; an
   example session); the JSON API (endpoints; curl, Python, R, JavaScript); example prompts by audience with copy
   buttons; the machine-readable index; citation.
-- **`/llms.txt`** (llmstxt.org format, 8.5 KB): summary, the rules for AI assistants, the recommendation table, links
-  to the findings, the datasets, data access and documentation. **`/llms-full.txt`** (112 KB): rules, datasets,
-  findings, recommendation, scorecard, each dataset's README and caveats, the shared README, the API.
-- **Markdown copies:** every English page at `<page>/index.md` (473), advertised in the page head: the docs' source
-  Markdown with absolute links; generated copies for the profiles (values in all eight datasets, change within
-  eras, caveats), the data pages and the interactive pages (what they show and how to get their data).
-- **JSON API** (`/api/v1/`, static, CORS open): `index.json`, `openapi.json` (OpenAPI 3.1), `datasets.json`,
-  `datasets/<id>.json`, `datasets/<id>/years/<year>.json` (264), `datasets/<id>/departments.json`, `units.json`,
-  `units/<geo_id>.json` (343), `findings.json`, `evaluation.json`; `index.html` lists them for people.
+- **`/llms.txt`** (llmstxt.org format): summary, the rules for AI assistants (name the dataset, the statistic and
+  the version; only `ntl_mean` and `ntl_pw` were evaluated), the recommendation table, links to the findings, the
+  datasets, the statistics, data access and documentation. **`/llms-full.txt`**: rules, datasets, the menu's
+  statistics, findings, recommendation, scorecard, each dataset's README and caveats, the shared README, the API.
+- **Markdown copies:** every English page at `<page>/index.md`, advertised in the page head: the docs' source
+  Markdown with absolute links; generated copies for the profiles (the two evaluated statistics in the four datasets,
+  change within eras and across the seam with intervals, the menu's other statistics in 2024, caveats), the data
+  pages (every statistic with its column) and the interactive pages (what they show and how to get their data).
+- **JSON API** (`/api/v2/`, static, CORS open): `index.json`, `openapi.json` (OpenAPI 3.1, enums for datasets,
+  statistics and years), `datasets.json` (with the `v1` id map), `statistics.json` (37), `datasets/<id>.json`,
+  `datasets/<id>/years/<year>.json` (132: 343 units × every statistic, ranks of the evaluated pair),
+  `datasets/<id>/aggregates.json`, `units.json`, `units/<geo_id>.json` (343: every statistic of the four datasets,
+  intervals and links), `findings.json`, `evaluation.json`; `index.html` lists them for people. **`/api/v1/`** keeps
+  the 1.0 paths, in the shapes a 1.0 client parses, as notices: the site serves 2.0, how to upgrade, and where each
+  1.0 id now lives (`dataset/statistic`).
 - **Discovery:** `robots.txt` allows every crawler and points to the sitemap and llms.txt; canonical URLs and
   hreflang; JSON-LD `WebSite` (Home), `DataCatalog` (`/data/`) and `Dataset` (each dataset page).
-- **The MCP server** (`mcp/`, `ntl4bolivia-mcp` 1.0.0; MCP Python SDK 2.x, DuckDB, httpx): runs locally, installed
+- **The MCP server** (`mcp/`, `ntl4bolivia-mcp` 2.0.0; MCP Python SDK 2.x, DuckDB, httpx): runs locally, installed
   with `uvx` from the wheel the site serves (`/mcp/`); reads the website's files and caches them (`~/.cache/
-  ntl4bolivia/`, SHA-256 checked). 19 read-only tools in four groups (data lookup; findings and documents; read-only
-  SQL; analyses), three resources and three prompts. Seam policy: a change across the seam is never computed on an
-  original dataset; the server switches to the reharmonized dataset of the same series and weight and returns the
-  change with its 95 % interval and the evaluation's caveat. SQL: one SELECT, external access and configuration
-  locked, 10 s, ≤ 1000 rows. Every answer names the dataset and version and carries caveats, sources and a citation.
-- **Findings** (`pipelines/docs/findings.yaml` → `FINDINGS.md`, `findings.json`): 22 findings in four topics
+  ntl4bolivia/2.0/`, SHA-256 checked, refreshed when `catalog.json` changes). 20 read-only tools in four groups (data
+  lookup, with `list_statistics`; findings and documents; read-only SQL; analyses), each taking a `statistic`; four
+  resources and three prompts. SQL tables include a long `panels(dataset, geo_id, year, era, statistic, value, lo,
+  hi)` (1.2 million rows) and `aggregates`. Seam policy: a change across the seam is never computed on an original
+  dataset; for a statistic that scales with light the server switches to the reharmonized dataset of the same series
+  and returns the change with its 95 % interval and the evaluation's caveat; counts, shares, the CV and the Gini are
+  refused across the seam, with the change within each era instead. A 1.0 id gets the 2.0 dataset and statistic to
+  use. SQL: one SELECT, external access and configuration locked, 10 s, ≤ 1000 rows. Every answer names the dataset,
+  the statistic and the version, says "not evaluated" where it applies, and carries caveats, sources and a citation.
+- **Findings** (`pipelines/docs/findings.yaml` → `FINDINGS.md`, `findings.json`): 24 findings in four topics
   (evaluation, what the light shows, data problems, methods); every number is a claim from `facts.py`, re-derived
   by `verify_claims.py`.
 
@@ -515,11 +569,50 @@ No on-site chat.
 - **Every push to `main` rebuilds and redeploys the site.** A run can also be started by hand (`workflow_dispatch`).
 - **Launched 2026-12-03** (the legacy site). NTL4Bolivia 1.0 replaced it on 2026-12-05 with one commit (`7808eaa`);
   its run (47363195778) built in 2 min 30 s and deployed in 32 s.
+- **2.0** replaces 1.0 with one commit, on the owner's yes. 1.0 stays reachable three ways: the tag `v1.0` (the
+  commit before 2.0), a GitHub Release `v1.0` with the eight dataset ZIPs and the 1.0.0 wheel (on the owner's yes),
+  and `/mcp/ntl4bolivia_mcp-1.0.0-py3-none-any.whl`, still served so that pinned setups install and get the
+  upgrade notice from `/api/v1/`. No step of the workflow needs git history or the tag.
 - **Licence:** everything in the repository (data, documents, code) is CC BY 4.0, the owner's choice at checkpoint 5
   (2026-12-05). `LICENSE` holds the legal code (Creative Commons' `legalcode.txt`); `mcp/` carries its own copy and
   `license = "CC-BY-4.0"`, so the wheel declares it; the kit carries `LICENSE` too.
 
-## 12. Verification (2026-12-04 and 2026-12-05)
+## 12. Verification
+
+### 2.0 (2026-12-05)
+
+- **Pipeline** (phases 1–3): every gate of the plan passes. The 1.0 columns of the four panels are string-identical
+  to `v1.0`; the evaluation is byte-identical after relabelling; the 1.0 claims give the same text; the local engine
+  equals Earth Engine and the independent reference implementation; the reharmonized pixel rasters reproduce the
+  panels; the aggregates are exact zonal statistics. `verify_claims` and `render --check` pass.
+- **Data build:** every dataset's `SHA256SUMS`, the rasters and the evaluation's lock check; 50 identities pass (era 1
+  of the reharmonized datasets = original × exp(link of the family) for 17 statistics, the interval formula, the
+  department and Bolivia lines from the units, the WorldPop totals); `ine_mun_id` stays text in every format.
+- **Code:** `npm test` (16 tests: the year rules and the statistics of a selection, on a fixture) passes; `tsc` is
+  clean.
+- **Build:** 1,136 pages; the sitemap lists 834. `check_links.mjs`: 57,917 internal links in 1,136 HTML pages and
+  1,546 text files, with anchors, none broken. The site is 566 MB, no file over 95 MB.
+- **Dashboard:** all 56 combinations of dataset and menu statistic load with a full menu and six drawn panels, no
+  `NaN`/`undefined` and no script error. A reharmonized dataset asked (by URL) for a statistic it lacks falls back
+  to its family's headline; picked from the menu, the statistic switches the kind to Original with a notice. The
+  legends follow the statistic: no "observed dark" for a statistic that is not a level of light, and the unit-years
+  without a value (the CV, the Gini, the mean of the lit pixels where a unit has no light) are named and counted in
+  panels 2, 5 and 6 and in the Explorer.
+- **Narrow screens:** in 390 px and 820 px frames (Chrome will not make a window narrower than 500 px), 52 pages
+  of every type, EN and ES, and the 46 dashboard views of the menu statistics in ES (the longest labels) have no
+  horizontal overflow. The review fixed four at 390 px: long paths in inline code and in plain document text (now
+  `overflow-wrap`), the shared-files grid (a `grid-cols-1` base), the Spanish findings note (a chip that did not
+  wrap), and the new legend swatches (their own line on a phone).
+- **Other fixes from the review:** linear statistics get quantile colour classes (§5); panel 2's subtitle no longer
+  lower-cases acronyms ("PW SD"); the Explorer shows the near-constant note first; the Data pages' switch names the
+  series ("VIIRS-like: Original | Reharmonized", not 1.0's "Original · mean"); a zipped shapefile row reads "343
+  rows", not "343 × null"; the profile's SDG Atlas year columns no longer run together.
+- **MCP:** 39 tests pass against the built site. The served 2.0.0 wheel (`uvx --from <preview>/mcp/…whl`): 20 tools;
+  El Alto 2013 → 2024 +0.55 log points in `viirs-like-original/ntl_mean`, as in 1.0; 1993 → 2024 switches to
+  `viirs-like-reharmonized` (2.42, as in 1.0); `share_lit` across the seam is refused with the reason; SQL holds
+  1,199,814 rows. The 1.0.0 wheel with an empty cache answers every tool with the upgrade notice and does not fail.
+
+### 1.0 (2026-12-04 and 2026-12-05)
 
 - **Pipeline:** `verify_claims` passes for the eight datasets and the findings (89 of 89 claims); `render --check`
   is up to date.
@@ -565,6 +658,12 @@ No on-site chat.
    account.
 2. **The legacy codebook logs** (`legacy/*/…_codebook.log`) print a home folder path; they were public before 1.0
    and the archive is kept unchanged.
+3. **Maps and GeoLibre projects exist for the two evaluated statistics only** (the plain mean and the PW mean of each
+   dataset). One per statistic would break the size budget; every statistic is in the panels, the API and the
+   dashboard.
+4. **The Astro content layer caches rendered documents** by their Markdown (`node_modules/.astro/data-store.json`).
+   A change to a rehype plugin (`scripts/rehype-doc-links.mjs`, `rehype-base-links.mjs`) does not show until that
+   file is deleted; CI starts cold and is not affected.
 
 ## 14. Commands
 
@@ -574,8 +673,9 @@ npm install
 npm run data        # geometry + web data + API + downloads + kit + docs + GeoLibre + MCP wheel (≈1 min)
 npm run dev         # http://localhost:4321
 npm run build       # astro build && pagefind && sitemap
-npm run check:links # every internal link of dist/
-npm test            # year rules
+npm run check:links # every internal link of dist/ (with SITE_BASE=/ntl4bolivia/, as built)
+rm node_modules/.astro/data-store.json   # after changing a rehype plugin (§13)
+npm test            # year rules and the statistics of a selection (scripts/tests/*.test.mjs)
 npm run notebooks   # rewrite notebooks/ (python3 scripts/make_notebooks.py --check to test only)
 cd ../mcp && uv run pytest                    # the MCP server against site/dist
 uv run --project scripts scripts/imagery.py   # rasters/ → public/imagery/ (≈6 min)

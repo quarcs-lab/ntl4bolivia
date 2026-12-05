@@ -1,10 +1,11 @@
 // Smaller pages: which dataset to use, citation, the learn and docs hubs, and About.
 import { useState } from 'preact/hooks';
-import type { DatasetMeta, Measure, SeriesMeta } from '../lib/data';
+import type { DatasetMeta, Meta, SeriesMeta } from '../lib/data';
 import { link, linkQ } from '../lib/links';
 import { apa, bibtex, sourceOf } from '../lib/cite';
 import { SERIES } from '../lib/palette';
-import { DATASETS, DEFAULT_DS, SERIES_KEYS, dsOf, isDataset, isRH, seriesOf, type DatasetId, type SeriesKey } from '../lib/eras';
+import { DATASETS, DEFAULT_DS, DEFAULT_STAT, isRH, seriesOf, SERIES_KEYS, type DatasetId, type SeriesKey, type StatId } from '../lib/eras';
+import { GROUP_LABEL, GROUPS, groupOf, hasStat } from '../lib/statistics';
 import { recommendedFor, recLabel, type Evaluation } from '../lib/evaluation';
 import { t as ui } from '../i18n/ui';
 import type { Lang } from '../lib/format';
@@ -20,80 +21,92 @@ export const DOCS: [string, string, string][] = [
 
 const dot = (sk: SeriesKey, rh = true) => <span class="w-2.5 h-2.5 rounded-full shrink-0 inline-block" style={{ background: SERIES[sk], opacity: rh ? 1 : 0.55 }} />;
 
-export function WhichDataset({ lang, measures, ev, titles }: { lang: Lang; measures: Measure[]; ev: Evaluation; titles: Record<DatasetId, string> }) {
+export function WhichDataset({ lang, meta, ev, titles }: { lang: Lang; meta: Meta; ev: Evaluation; titles: Record<DatasetId, string> }) {
   const es = lang === 'es', L = (en: string, sp: string) => (es ? sp : en);
   const s = ui(lang);
-  const DS = ({ d }: { d: DatasetId }) => <a class="font-mono text-[13px] text-ink hover:underline" href={link('data', lang, d)}>{d}</a>;
+  /** A dataset and a statistic, linked to the dataset's page. */
+  const Pair = ({ d, st = 'ntl_mean' }: { d: DatasetId; st?: StatId }) => (
+    <span class="whitespace-nowrap"><a class="font-mono text-[13px] text-ink hover:underline" href={link('data', lang, d)}>{d}</a><span class="font-mono text-[13px] text-ink-3"> · {st}</span></span>);
   const Q = ({ q, children }: { q: string; children: any }) => (
     <div class="card p-5"><h2 class="text-[17px] font-semibold">{q}</h2><div class="mt-2 text-[14px] text-ink-2 leading-relaxed grid gap-2">{children}</div></div>);
-  const mapHref = (m: Measure) => {
-    const ds = isDataset(m.panels[0]) ? (m.panels[0] as DatasetId) : DEFAULT_DS;
-    const series = isDataset(m.panels[0]) ? null : (m.panels[0] as SeriesKey);
-    const d = series ? dsOf(series, 'original', 'mean') : ds;
-    const q = [d !== DEFAULT_DS ? `ds=${d}` : '', series ? `var=${m.id}` : ''].filter(Boolean).join('&');
-    return linkQ('explore', lang, q);
+  /** The map for a statistic: the first dataset that has it (VIIRS-like original by default). */
+  const mapHref = (id: StatId) => {
+    const d = [DEFAULT_DS, ...DATASETS].find((x) => hasStat(meta, x, id)) ?? DEFAULT_DS;
+    return linkQ('explore', lang, [d !== DEFAULT_DS ? `ds=${d}` : '', id !== DEFAULT_STAT ? `stat=${id}` : ''].filter(Boolean).join('&'));
   };
+  const menu = meta.stat_order.map((x) => meta.stats[x]).filter((x) => x.menu);
   return (
     <div class="pt-10">
       <div class="eyebrow">{s.nav.learn}</div>
       <h1 class="mt-2 text-[36px] font-semibold tracking-tight">{s.which}</h1>
-      <p class="mt-3 text-ink-2 max-w-[75ch]">{L('Pick by your question. The answers follow the common evaluation, whose criteria were fixed before it was run.', 'Elija por su pregunta. Las respuestas siguen la evaluación común, cuyos criterios se fijaron antes de ejecutarla.')}{' '}
+      <p class="mt-3 text-ink-2 max-w-[75ch]">{L('Pick a dataset and a statistic by your question. The answers follow the common evaluation, whose criteria were fixed before it was run; it evaluated the plain mean and the PW mean of each dataset.', 'Elija un conjunto y un estadístico según su pregunta. Las respuestas siguen la evaluación común, cuyos criterios se fijaron antes de ejecutarla; evaluó la media simple y la media ponderada de cada conjunto.')}{' '}
         <a class="text-sand hover:underline" href={link('evaluation', lang)}>{s.nav.evaluation} →</a></p>
 
       <div class="mt-8 grid gap-4 md:grid-cols-2">
         <Q q={L('Compare places in one year', 'Comparar lugares en un año')}>
-          <p>{L('Ranking municipalities, mapping a year, or a regression on a level: use ', 'Ordenar municipios, mapear un año o una regresión sobre un nivel: use ')}<DS d="viirs-like-original-mean" />.</p>
-          <p class="text-[13px] text-ink-3">{L('All eight are tied on the levels criterion; it has the fewest zeros. If your question is about residents (the light where people live), the population-weighted datasets answer it directly.', 'Los ocho empatan en el criterio de niveles; este tiene menos ceros. Si su pregunta es sobre los residentes (la luz donde vive la gente), los conjuntos ponderados por población la responden directamente.')}</p>
+          <p>{L('Ranking municipalities, mapping a year, or a regression on a level: use ', 'Ordenar municipios, mapear un año o una regresión sobre un nivel: use ')}<Pair d="viirs-like-original" />.</p>
+          <p class="text-[13px] text-ink-3">{L('All eight evaluated series are tied on the levels criterion; this one has the fewest zeros. If your question is about residents (the light where people live), the people statistics (the PW mean, ntl_pw) answer it directly.', 'Las ocho series evaluadas empatan en el criterio de niveles; esta tiene menos ceros. Si su pregunta es sobre los residentes (la luz donde vive la gente), los estadísticos de población (la media ponderada, ntl_pw) la responden directamente.')}</p>
         </Q>
         <Q q={L('Change between two years of the same era', 'Cambio entre dos años de la misma era')}>
-          <p>{L('Use the original plain mean of the series that covers your years: ', 'Use la media simple original de la serie que cubre sus años: ')}<DS d="viirs-like-original-mean" /> (1992–2011, 2012–2024) {L('or', 'o')} <DS d="dmsp-like-original-mean" /> (1992–2013, 2014–2024).</p>
+          <p>{L('Use the plain mean of the original dataset of the series that covers your years: ', 'Use la media simple del conjunto original de la serie que cubre sus años: ')}<Pair d="viirs-like-original" /> (1992–2011, 2012–2024) {L('or', 'o')} <Pair d="dmsp-like-original" /> (1992–2013, 2014–2024).</p>
           <p class="text-[13px] text-ink-3">{L('In the original datasets a window that crosses January 2017 includes the VIIRS input step; 1992 and 2012 are partial years in the VIIRS-like series.', 'En los conjuntos originales una ventana que cruza enero de 2017 incluye el salto del insumo VIIRS; 1992 y 2012 son años parciales en la serie VIIRS-like.')}</p>
         </Q>
         <Q q={L('Change across the seam (for example 2001 → 2024)', 'Cambio a través de la costura (por ejemplo 2001 → 2024)')}>
-          <p class="text-sand">{L('No dataset is recommended in version 1.0.', 'La versión 1.0 no recomienda ningún conjunto.')}</p>
+          <p class="text-sand">{L('The evaluation recommends no series.', 'La evaluación no recomienda ninguna serie.')}</p>
           <p>{L('If you need such a change, take it from a reharmonized dataset, report its 95 % interval, and say that the evaluation did not validate it. Never subtract levels of an original dataset across its seam.', 'Si necesita ese cambio, tómelo de un conjunto rearmonizado, informe su intervalo del 95 % y diga que la evaluación no lo validó. Nunca reste niveles de un conjunto original a través de su costura.')}</p>
         </Q>
         <Q q={L('Totals for departments or the country', 'Totales para departamentos o el país')}>
-          <p>{L('Use the series’ total light (ntl_sum), which adds up across municipalities, within one era. It is a column of every dataset of the series.', 'Use la luz total de la serie (ntl_sum), que se suma entre municipios, dentro de una era. Es una columna de cada conjunto de la serie.')}</p>
+          <p>{L('Use total light (ntl_sum), which adds up across municipalities, within one era. Every dataset has it, and every statistic has its department and Bolivia values in data/aggregates.csv.', 'Use la luz total (ntl_sum), que se suma entre municipios, dentro de una era. Todos los conjuntos la tienen, y cada estadístico tiene sus valores de departamento y de Bolivia en data/aggregates.csv.')}</p>
           <p class="text-[13px] text-ink-3">{L('Light is a proxy for activity, not GDP: gas flares, mines and roads are lit too.', 'La luz aproxima la actividad, no el PIB: las quemas de gas, las minas y las carreteras también se iluminan.')}</p>
+        </Q>
+        <Q q={L('Another statistic (percentiles, extremes, spread, extent of light)', 'Otro estadístico (percentiles, extremos, dispersión, extensión de la luz)')}>
+          <p>{L('Every dataset carries many zonal statistics. They were not evaluated: read each one’s caveat, prefer the original dataset for counts and shares (a link cannot rescale them), and read change within one era.', 'Cada conjunto lleva muchos estadísticos zonales. No fueron evaluados: lea la advertencia de cada uno, prefiera el conjunto original para conteos y proporciones (un enlace no puede reescalarlos) y lea el cambio dentro de una era.')}</p>
+          <p class="text-[13px] text-ink-3">{L('Many low percentiles are nearly constant because most units are mostly dark; the dashboards list only the informative statistics, and the Explorer has all of them.', 'Muchos percentiles bajos son casi constantes porque la mayoría de las unidades son casi todo oscuridad; los tableros listan solo los estadísticos informativos, y el Explorador los tiene todos.')}</p>
         </Q>
       </div>
 
-      <h2 class="mt-12 text-[22px] font-semibold">{L('The eight datasets', 'Los ocho conjuntos de datos')}</h2>
+      <h2 class="mt-12 text-[22px] font-semibold">{L('The four datasets', 'Los cuatro conjuntos de datos')}</h2>
       <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {DATASETS.map((d) => {
           const recs = recommendedFor(ev, d);
           return (
             <a href={link('data', lang, d)} class="card p-4 hover:border-white/25">
               <div class="flex items-center gap-2">{dot(seriesOf(d), isRH(d))}<span class="text-[14px] font-semibold">{titles[d]}</span></div>
-              <div class="mt-1 font-mono text-[11.5px] text-ink-3">{d}</div>
-              <div class="mt-2 flex flex-wrap gap-1">{recs.length ? recs.map((r) => <span class="chip !py-0.5 !text-sand !border-sand/40">★ {recLabel(r, lang)}</span>)
+              <div class="mt-1 font-mono text-[11.5px] text-ink-3">{d} · {meta.datasets[d].stats.length} {L('statistics', 'estadísticos')}</div>
+              <div class="mt-2 flex flex-wrap gap-1">{recs.length ? recs.map((r) => <span class="chip !py-0.5 !text-sand !border-sand/40">★ {recLabel(r, lang, true)}</span>)
                 : <span class="text-[12px] text-ink-3">{L('Not recommended for any purpose', 'No recomendado para ningún propósito')}</span>}</div>
             </a>
           );
         })}
       </div>
 
-      <h2 class="mt-12 text-[22px] font-semibold">{L('The measures', 'Las medidas')}</h2>
-      <p class="mt-2 text-ink-2 max-w-[75ch] text-[14.5px]">{L('Each dataset has one measure. The series auxiliaries are on the source’s own scale and shared by the four datasets of a series.', 'Cada conjunto tiene una medida. Los auxiliares de la serie están en la escala propia de la fuente y los comparten los cuatro conjuntos de una serie.')}</p>
-      <div class="mt-4 grid gap-4 md:grid-cols-2">
-        {measures.map((m) => {
-          const isDs = isDataset(m.panels[0]);
-          return (
-            <div class="card p-5">
-              <div class="flex items-center gap-2 flex-wrap">
-                <h3 class="text-[17px] font-semibold">{m[lang].name}</h3>
-                <span class="chip !py-0.5">{isDs ? L('dataset measure', 'medida del conjunto') : s.aux}</span>
-                <span class="ml-auto flex gap-1">{SERIES_KEYS.filter((sk) => m.panels.some((p) => p.startsWith(sk))).map((sk) => <span class="chip !py-0.5">{dot(sk)}{s.ds[sk]}</span>)}</span>
-              </div>
-              <p class="mt-1 text-[12px] text-ink-3 font-mono">{m.id} · {m.scale === 'log' ? L('log scale', 'escala log') : L('linear scale', 'escala lineal')}</p>
-              <p class="mt-2 text-[13.5px] text-ink-2">{m[lang].desc}</p>
-              <p class="mt-2 text-[13px] text-ink-3"><span class="text-sand">{L('Watch out', 'Ojo')}:</span> {m[lang].caveat}</p>
-              <a class="mt-3 inline-block text-[13.5px] text-sand hover:underline" href={mapHref(m)}>{L('See it on the map', 'Ver en el mapa')} →</a>
+      <h2 class="mt-12 text-[22px] font-semibold">{L('The statistics of the menu', 'Los estadísticos del menú')}</h2>
+      <p class="mt-2 text-ink-2 max-w-[75ch] text-[14.5px]">{L('The dashboards offer these statistics; the Explorer’s “all statistics” adds the nearly constant ones and the sizes and weights. ★ marks the two evaluated ones.', 'Los tableros ofrecen estos estadísticos; “todos los estadísticos” del Explorador añade los casi constantes y los tamaños y ponderaciones. ★ marca los dos evaluados.')}{' '}
+        <a class="text-sand hover:underline" href={`${link('methods', lang)}#statistics`}>{L('The full catalogue', 'El catálogo completo')} →</a></p>
+      {GROUPS.map((g) => {
+        const items = menu.filter((x) => groupOf(x) === g);
+        if (!items.length) return null;
+        return (
+          <section class="mt-6">
+            <h3 class="text-[15px] font-semibold text-ink-2">{GROUP_LABEL[lang][g]}</h3>
+            <div class="mt-3 grid gap-4 md:grid-cols-2">
+              {items.map((m) => (
+                <div class="card p-5">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h4 class="text-[17px] font-semibold">{m[lang].name}{m.evaluated && <span class="ml-1.5 text-turq">★</span>}</h4>
+                    <span class="chip !py-0.5">{m.rh ? L('all four datasets', 'los cuatro conjuntos') : L('original datasets', 'conjuntos originales')}</span>
+                    <span class="ml-auto flex gap-1">{m.series.map((sk) => <span class="chip !py-0.5">{dot(sk)}{s.ds[sk]}</span>)}</span>
+                  </div>
+                  <p class="mt-1 text-[12px] text-ink-3 font-mono">{m.id} · {m.scale === 'log' ? L('log scale', 'escala log') : L('linear scale', 'escala lineal')}</p>
+                  <p class="mt-2 text-[13.5px] text-ink-2">{m[lang].desc}</p>
+                  <p class="mt-2 text-[13px] text-ink-3"><span class="text-sand">{L('Watch out', 'Ojo')}:</span> {m[lang].caveat}</p>
+                  <a class="mt-3 inline-block text-[13.5px] text-sand hover:underline" href={mapHref(m.id)}>{L('See it on the map', 'Ver en el mapa')} →</a>
+                </div>
+              ))}
             </div>
-          );
-        })}
-      </div>
+          </section>
+        );
+      })}
     </div>
   );
 }
@@ -108,7 +121,7 @@ export function CiteView({ lang, datasets, series }: { lang: Lang; datasets: Rec
   return (
     <div class="pt-10 max-w-[900px]">
       <h1 class="text-[36px] font-semibold tracking-tight">{L('How to cite', 'Cómo citar')}</h1>
-      <p class="mt-3 text-ink-2">{L('Cite the dataset you used, with its id and version, and the light source it is built from. All eight datasets are licensed CC BY 4.0.', 'Cite el conjunto de datos que usó, con su identificador y versión, y la fuente de luz de la que parte. Los ocho conjuntos tienen licencia CC BY 4.0.')}</p>
+      <p class="mt-3 text-ink-2">{L('Cite the dataset you used, with its id and version, name the statistic (for example ntl_mean), and cite the light source it is built from. All four datasets are licensed CC BY 4.0.', 'Cite el conjunto de datos que usó, con su identificador y versión, nombre el estadístico (por ejemplo ntl_mean) y cite la fuente de luz de la que parte. Los cuatro conjuntos tienen licencia CC BY 4.0.')}</p>
       {SERIES_KEYS.map((sk) => {
         const src = sourceOf(series[sk]);
         return (
@@ -160,17 +173,17 @@ export function Hub({ lang, kind, titles }: { lang: Lang; kind: 'learn' | 'docs'
   return (
     <div class="pt-10">
       <h1 class="text-[36px] font-semibold tracking-tight">{s.nav.docs}</h1>
-      <p class="mt-3 text-ink-2 max-w-[75ch]">{L('Every document of the eight datasets and of the project, rendered from the repository’s Markdown at each build. The documents are in English.', 'Todos los documentos de los ocho conjuntos y del proyecto, generados desde el Markdown del repositorio en cada compilación. Los documentos están en inglés.')}</p>
+      <p class="mt-3 text-ink-2 max-w-[75ch]">{L('Every document of the four datasets and of the project, rendered from the repository’s Markdown at each build. The documents are in English.', 'Todos los documentos de los cuatro conjuntos y del proyecto, generados desde el Markdown del repositorio en cada compilación. Los documentos están en inglés.')}</p>
       <h2 class="mt-8 text-[20px] font-semibold">{L('The project', 'El proyecto')}</h2>
       <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Card h={link('findings', lang)} title={L('Main findings', 'Hallazgos principales')} p={L('Every finding with its numbers, verified against the data.', 'Cada hallazgo con sus cifras, verificadas contra los datos.')} en />
         <Card h={link('docs', lang, 'evaluation/criteria')} title={L('Evaluation criteria', 'Criterios de evaluación')} p={L('The ten criteria and the decision rules, frozen before the run.', 'Los diez criterios y las reglas de decisión, congelados antes de ejecutar.')} en />
         <Card h={link('docs', lang, 'evaluation/recommendation')} title={L('Recommendation', 'Recomendación')} p={L('Which dataset for which purpose, and why.', 'Qué conjunto para qué propósito, y por qué.')} en />
-        <Card h={link('docs', lang, 'evaluation/scorecard')} title={L('Scorecard', 'Tabla de resultados')} p={L('Every criterion for every dataset.', 'Cada criterio para cada conjunto.')} en />
+        <Card h={link('docs', lang, 'evaluation/scorecard')} title={L('Scorecard', 'Tabla de resultados')} p={L('Every criterion for every evaluated series.', 'Cada criterio para cada serie evaluada.')} en />
         <Card h={link('docs', lang, 'shared/readme')} title={L('Shared files', 'Archivos compartidos')} p={L('Units, fifths, benchmarks, rasters and the Earth Engine cache.', 'Unidades, quintos, referencias, ráster y la caché de Earth Engine.')} en />
         <Card h={link('methods', lang)} title={s.nav.methods} p={L('The method in plain words, in English and Spanish.', 'El método en palabras sencillas, en inglés y español.')} />
       </div>
-      <h2 class="mt-12 text-[20px] font-semibold">{L('The eight datasets', 'Los ocho conjuntos de datos')}</h2>
+      <h2 class="mt-12 text-[20px] font-semibold">{L('The four datasets', 'Los cuatro conjuntos de datos')}</h2>
       <div class="mt-4 grid gap-4 md:grid-cols-2">
         {DATASETS.map((d) => (
           <div class="card p-5">
@@ -195,8 +208,8 @@ export function AboutView({ lang, built, version }: { lang: Lang; built?: string
     <div class="pt-10 max-w-[860px]">
       <h1 class="text-[36px] font-semibold tracking-tight">{L('About', 'Acerca de')}</h1>
       <p class="mt-3 text-[17px] text-ink-2">{L(
-        `NTL4Bolivia ${version} presents nighttime light for Bolivia’s 343 municipalities and indigenous territories, 1992–2024, in eight datasets: two light series, each original or reharmonized, each as a plain or a population-weighted mean. All eight come from one pipeline, are evaluated on the same criteria, frozen before the run, and come with their full documentation and every file needed to reuse or rebuild them.`,
-        `NTL4Bolivia ${version} presenta las luces nocturnas de los 343 municipios y territorios indígenas de Bolivia, 1992–2024, en ocho conjuntos de datos: dos series de luz, cada una original o rearmonizada, cada una como media simple o ponderada por población. Los ocho salen de un mismo proceso, se evalúan con los mismos criterios, congelados antes de ejecutar, e incluyen su documentación completa y todos los archivos necesarios para reutilizarlos o reconstruirlos.`)}</p>
+        `NTL4Bolivia ${version} presents nighttime light for Bolivia’s 343 municipalities and indigenous territories, 1992–2024, in four datasets: two light series, each original or reharmonized, each with many zonal statistics per municipality and year (means, totals, extremes, percentiles, spread, the extent of light, and their population-weighted versions). All four come from one pipeline; their plain and population-weighted means are evaluated on the same criteria, frozen before the run; and they come with their full documentation and every file needed to reuse or rebuild them.`,
+        `NTL4Bolivia ${version} presenta las luces nocturnas de los 343 municipios y territorios indígenas de Bolivia, 1992–2024, en cuatro conjuntos de datos: dos series de luz, cada una original o rearmonizada, cada una con muchos estadísticos zonales por municipio y año (medias, totales, extremos, percentiles, dispersión, la extensión de la luz y sus versiones ponderadas por población). Los cuatro salen de un mismo proceso; sus medias simple y ponderada se evalúan con los mismos criterios, congelados antes de ejecutar; e incluyen su documentación completa y todos los archivos necesarios para reutilizarlos o reconstruirlos.`)}</p>
 
       <div class="mt-8 grid gap-4">
         <section class="card p-6">
@@ -204,7 +217,7 @@ export function AboutView({ lang, built, version }: { lang: Lang; built?: string
           <ul class="mt-3 grid gap-2 text-[15px] text-ink-2 list-disc pl-5">
             <li><strong class="text-ink">VIIRS-like</strong>: {L('radiance from the annual VIIRS-like composites of Cheng et al. (2026), about 464 m; reconstructed from DMSP for 1992–2011, VIIRS from 2012.', 'radiancia de los compuestos anuales VIIRS-like de Cheng et al. (2026), de unos 464 m; reconstruida a partir de DMSP para 1992–2011, VIIRS desde 2012.')}</li>
             <li><strong class="text-ink">DMSP-like</strong>: {L('digital numbers from the harmonized series of Chiovelli et al. (2026), about 928 m; DMSP for 1992–2013, derived from VIIRS from 2014.', 'números digitales de la serie armonizada de Chiovelli et al. (2026), de unos 928 m; DMSP para 1992–2013, derivada de VIIRS desde 2014.')}</li>
-            <li>{L('Each series as published (original) and linked across its change of instrument, unit by unit, with a 95 % interval (reharmonized); each as a plain mean over land or weighted by where people live (WorldPop 2024).', 'Cada serie tal como se publicó (original) y enlazada a través de su cambio de instrumento, unidad por unidad, con un intervalo del 95 % (rearmonizada); cada una como media simple sobre la tierra o ponderada por dónde vive la gente (WorldPop 2024).')}</li>
+            <li>{L('Each series as published (original) and linked across its change of instrument, unit by unit, with a 95 % interval (reharmonized); each statistic computed over land or weighted by where people live (WorldPop 2024).', 'Cada serie tal como se publicó (original) y enlazada a través de su cambio de instrumento, unidad por unidad, con un intervalo del 95 % (rearmonizada); cada estadístico calculado sobre la tierra o ponderado por dónde vive la gente (WorldPop 2024).')}</li>
             <li>{L('Census, SDG Atlas and GDP benchmarks, a common evaluation, executed validation and anomaly notebooks, a claims register that re-derives every number, and replication code.', 'Referencias del censo, del Atlas ODS y del PIB, una evaluación común, cuadernos ejecutados de validación y anomalías, un registro que re-deriva cada cifra y código de replicación.')}</li>
             <li>{L('A layer for AI tools: llms.txt, Markdown copies of the pages, a JSON API and a local MCP server.', 'Una capa para herramientas de IA: llms.txt, copias en Markdown de las páginas, una API JSON y un servidor MCP local.')}{' '}<a class={a} href={link('ai', lang)} hreflang={es ? 'en' : undefined}>{L('AI & LLMs', 'IA y LLM')}</a></li>
           </ul>
@@ -219,8 +232,8 @@ export function AboutView({ lang, built, version }: { lang: Lang; built?: string
         <section class="card p-6">
           <h2 class="text-[18px] font-semibold">{L('What night lights can and cannot tell', 'Qué pueden y qué no pueden decir las luces')}</h2>
           <p class="mt-3 text-[15px] text-ink-2">{L(
-            'Light at night tracks where people live, electrification and activity. It is not income or GDP. Levels compare places in one year; change is read within one era, because each series joins two instruments that do not match in Bolivia. Across that seam the evaluation recommends no dataset in this version.',
-            'La luz nocturna sigue dónde vive la gente, la electrificación y la actividad. No es ingreso ni PIB. Los niveles comparan lugares en un año; el cambio se lee dentro de una era, porque cada serie une dos instrumentos que no coinciden en Bolivia. A través de esa costura la evaluación no recomienda ningún conjunto en esta versión.')}</p>
+            'Light at night tracks where people live, electrification and activity. It is not income or GDP. Levels compare places in one year; change is read within one era, because each series joins two instruments that do not match in Bolivia. Across that seam the evaluation recommends no series.',
+            'La luz nocturna sigue dónde vive la gente, la electrificación y la actividad. No es ingreso ni PIB. Los niveles comparan lugares en un año; el cambio se lee dentro de una era, porque cada serie une dos instrumentos que no coinciden en Bolivia. A través de esa costura la evaluación no recomienda ninguna serie.')}</p>
           <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[14px]">
             <a class={a} href={link('validation', lang)}>{L('Validation', 'Validación')}</a>
             <a class={a} href={link('docs', lang, `${DEFAULT_DS}/quality`)}>{L('Quality and limitations', 'Calidad y limitaciones')}</a>
@@ -239,8 +252,8 @@ export function AboutView({ lang, built, version }: { lang: Lang; built?: string
         <section class="card p-6">
           <h2 class="text-[18px] font-semibold">{L('Licences', 'Licencias')}</h2>
           <p class="mt-3 text-[15px] text-ink-2">{L(
-            'Everything here is released under CC BY 4.0: the eight datasets, their documentation and the code (the data processing, this website and the MCP server). Share and adapt it for any purpose, with attribution. The sources keep their own terms; each dataset’s LICENSE document lists them.',
-            'Todo se publica con licencia CC BY 4.0: los ocho conjuntos de datos, su documentación y el código (el procesamiento de los datos, este sitio web y el servidor MCP). Puede compartirlo y adaptarlo con cualquier fin, citando la autoría. Las fuentes conservan sus propios términos; el documento LICENSE de cada conjunto los detalla.')}</p>
+            'Everything here is released under CC BY 4.0: the four datasets, their documentation and the code (the data processing, this website and the MCP server). Share and adapt it for any purpose, with attribution. The sources keep their own terms; each dataset’s LICENSE document lists them.',
+            'Todo se publica con licencia CC BY 4.0: los cuatro conjuntos de datos, su documentación y el código (el procesamiento de los datos, este sitio web y el servidor MCP). Puede compartirlo y adaptarlo con cualquier fin, citando la autoría. Las fuentes conservan sus propios términos; el documento LICENSE de cada conjunto los detalla.')}</p>
           <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[14px]">
             <a class={a} href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
             <a class={a} href="https://github.com/quarcs-lab/ntl4bolivia/blob/main/LICENSE">{L('Legal code (LICENSE)', 'Texto legal (LICENSE)')}</a>

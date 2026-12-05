@@ -17,8 +17,9 @@
 5. The products: 2012-2024 m(V*_t); 1992-2011 m(R_t) x exp(ln L), interval with the unit's total s.d.
    (posterior and common error); where m(R_t) = 0 the value is 0, flagged flag_rh_dark.
 
-Outputs: results/viirs_like.json, work/reharmonize/viirs_like_links.csv, the two panels' core columns
-(datasets/viirs-like-reharmonized-{mean,pw}/data/panel.csv). Sensitivities (no products): `--fft-1e-3`
+Outputs: results/viirs_like.json, work/reharmonize/viirs_like_links.csv, and each link family's core files
+(work/reharmonize/products/viirs-like/{mean,pw}/: the 1.0 datasets' panel, links and placebo tasks, which
+assemble_rh.py merges into datasets/viirs-like-reharmonized). Sensitivities (no products): `--fft-1e-3`
 (R6: the Fourier blur zeroed below 1e-3), `--legacy-blur` (the legacy blur, zeroed below 1e-9).
 """
 import pickle            # the stage cache: written and read only by this script, in work/
@@ -229,7 +230,8 @@ def pixel_stage(stats, gids, Q, dept, dom, uop, summary, usable):
 
 
 def products(LK, vS, rsum, stats, BT):
-    from registry import DS, SHARED
+    from common import product_dir
+    from registry import SHARED
     U = pd.read_csv(SHARED / 'units.csv', dtype={'geo_id': str, 'ine_mun_id': str})
     for k in stats:
         lk = LK[LK.measure == k].set_index('geo_id')
@@ -259,12 +261,12 @@ def products(LK, vS, rsum, stats, BT):
         for c in ('ln_L', 'sd', 'common_sd', 'weight', 'identified'):
             P['link_' + c.replace('ln_L', 'ln')] = P.geo_id.map(lk[c])
         P = P.merge(U[['geo_id', 'ine_mun_id', 'mun_name', 'dept', 'fifth']], on='geo_id').sort_values(['geo_id', 'year'])
-        d = DS[f'{SERIES}-reharmonized-{k}']
-        (d.folder / 'data').mkdir(parents=True, exist_ok=True)
-        P.to_csv(d.folder / 'data' / 'panel.csv', index=False, float_format='%.15g')   # 15 digits: the EE check paints link_ln
-        print('wrote', d.folder / 'data' / 'panel.csv', len(P), 'rows', flush=True)
+        out = product_dir(SERIES, k)
+        (out / 'data').mkdir(parents=True, exist_ok=True)
+        P.to_csv(out / 'data' / 'panel.csv', index=False, float_format='%.15g')   # 15 digits: the EE check paints link_ln
+        print('wrote', out / 'data' / 'panel.csv', len(P), 'rows', flush=True)
         # the per-unit link table, and the placebo tasks (the backtest) with persistence as the baseline
-        lk.drop(columns=['measure']).reset_index().to_csv(d.folder / 'data' / 'links.csv', index=False, float_format='%.15g')
+        lk.drop(columns=['measure']).reset_index().to_csv(out / 'data' / 'links.csv', index=False, float_format='%.15g')
         B = BT[BT.measure == k][['geo_id', 'origin', 'fifth', 'err_single_h2']].rename(columns={'origin': 'task', 'err_single_h2': 'err'})
         pers = []
         for b in sorted(B.task.unique()):
@@ -275,8 +277,8 @@ def products(LK, vS, rsum, stats, BT):
             pers.append(pd.DataFrame(dict(geo_id=lk.index, task=b, err_persistence=e)))
         B = B.merge(pd.concat(pers), on=['geo_id', 'task'])
         B.insert(2, 'target_year', B.task + 2)
-        (d.folder / 'validation').mkdir(parents=True, exist_ok=True)
-        B.sort_values(['task', 'geo_id']).to_csv(d.folder / 'validation' / 'placebo_tasks.csv', index=False, float_format='%.15g')
+        (out / 'validation').mkdir(parents=True, exist_ok=True)
+        B.sort_values(['task', 'geo_id']).to_csv(out / 'validation' / 'placebo_tasks.csv', index=False, float_format='%.15g')
 
 
 if __name__ == '__main__':

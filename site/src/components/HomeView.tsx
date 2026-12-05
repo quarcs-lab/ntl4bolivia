@@ -1,25 +1,28 @@
-// Home: a dashboard that plays 33 years of Bolivia at night in one dataset, in six panels (1, the satellite pixels;
-// 2, the municipal values built from them; 3, one municipality over time with its department and Bolivia; 4, the
-// municipalities as a treemap by department, sized by their people; 5, every municipality by department; 6, the
-// ten brightest and dimmest), all driven by one dataset switch, one timeline and one selected municipality (a
-// click in any panel). On a computer the panels form two rows of three; below `xl` they follow one another down the page.
-// The timeline sticks to the bottom of the screen while the dashboard is in view. Then the eight datasets and
-// what the evaluation recommends each for, the seam by brightness fifth, and four ways in.
+// Home: a dashboard that plays 33 years of Bolivia at night in one dataset and statistic, in six panels (1, the
+// satellite pixels; 2, the municipal values built from them; 3, one municipality over time with its department and
+// Bolivia; 4, the municipalities as a treemap by department, sized by their people; 5, every municipality by
+// department; 6, the ten highest and lowest), all driven by one selection (series, kind, statistic), one timeline and
+// one selected municipality (a click in any panel). Every panel reads the statistic's record: its unit and number
+// format, its scale, its fixed colour domain, its department and Bolivia values. On a computer the panels form two
+// rows of three; below `xl` they follow one another down the page. The timeline sticks to the bottom of the screen
+// while the dashboard is in view. Then the four datasets and what the evaluation recommends, the seam by brightness
+// fifth, and four ways in.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { geoContains, geoMercator, geoPath } from 'd3-geo';
 import { CanvasMap, geoms } from './MapView';
 import Search from './Search';
 import Timeline from './Timeline';
 import PopTreemap from './PopTreemap';
-import { TopBottomPanel, RankLine, StripPanel, StripLegend } from './DashPanels';
-import { loadAgg, loadCore, loadEvaluation, loadGeo, loadMeta, epsOf, type Agg, type Core, type Meta } from '../lib/data';
+import { TopBottomPanel, RankLine, StripPanel, StripLegend, isLight, noValueWhy } from './DashPanels';
+import { loadAgg, loadCore, loadEvaluation, loadGeo, loadMeta, type Agg, type Core, type Meta } from '../lib/data';
 import { PlotBox, trajectory, type Series } from './charts';
 import { seamFifths } from './evalCharts';
-import { DatasetSwitch } from './analysis';
+import { Selector, StatNote, useSel, DEFAULT_SEL } from './analysis';
 import { seqScale } from '../lib/scales';
-import { NIGHT, SERIES, DARK0, ACCENT, INK } from '../lib/palette';
-import { DATASETS, DEFAULT_DS, eraOf, isPartial, isRH, seriesOf, weightOf, SERIES_KEYS, type DS, type DatasetId } from '../lib/eras';
-import { recommendedFor, recLabel, PURPOSE, type Evaluation } from '../lib/evaluation';
+import { NIGHT, SERIES, DARK0, UNDEF, ACCENT, INK } from '../lib/palette';
+import { DATASETS, eraOf, isPartial, isRH, seriesOf, SERIES_KEYS, type DS, type DatasetId, type StatId } from '../lib/eras';
+import { epsOf, fmtStat, statName, statsOf, unitOf, varOf } from '../lib/statistics';
+import { recommendedFor, recLabel, type Evaluation } from '../lib/evaluation';
 import { stretchAt, stretchPos, type Stretch } from '../lib/imagery';
 import { asset, link, linkQ } from '../lib/links';
 import { fmt, int, type Lang } from '../lib/format';
@@ -139,13 +142,13 @@ function RasterPanel({ g, man, ds, year, label, sel, onPick, onHover }: { g: Ret
   );
 }
 
-/** Panel 3: the Explorer's trajectory in brief. One municipality on the dataset's measure (with its 95 % interval in
- *  era 1 when reharmonized), its department and Bolivia (the same kind of mean), and a marker on the timeline's year. */
-function UnitPanel({ lang, ds, meta, C, A, unit, year, onUnit }: { lang: Lang; ds: DatasetId; meta: Meta | null; C?: Core; A?: Agg;
+/** Panel 3: the Explorer's trajectory in brief. One municipality on the statistic (with its 95 % interval in era 1
+ *  when reharmonized), its department and Bolivia (the same statistic over their pixels: data/aggregates.csv), and a
+ *  marker on the timeline's year. */
+function UnitPanel({ lang, ds, stat: V, meta, C, A, unit, year, onUnit }: { lang: Lang; ds: DatasetId; stat: StatId; meta: Meta | null; C?: Core; A?: Agg;
   unit: string; year: number; onUnit: (id: string) => void }) {
   const es = lang === 'es', s = t(lang);
   const [log, setLog] = useState(false);
-  const V = meta?.datasets[ds].measure ?? '';
   const i = meta ? meta.units.findIndex((u) => u.i === unit) : -1;
   const u = i >= 0 ? meta!.units[i] : null;
   const dept = u ? meta!.depts.find((d) => d.code === u.d)?.name ?? '' : '';
@@ -160,10 +163,10 @@ function UnitPanel({ lang, ds, meta, C, A, unit, year, onUnit }: { lang: Lang; d
   const j = year - 1992;
   const v = series[0]?.values[j] ?? null, lo = series[0]?.lo?.[j] ?? null, hi = series[0]?.hi?.[j] ?? null;
   const showIvl = v !== null && lo !== null && hi !== null && (lo !== v || hi !== v);
-  const units = meta?.units_text[seriesOf(ds)]?.bright ?? '';
+  const f = (x: number | null) => (meta ? fmtStat(meta, ds, V, x, lang, false) : '');
+  const units = meta ? unitOf(meta, ds, V, lang, true) : '';
   const kind = !u ? '' : u.t === 'municipality' ? (es ? 'municipio' : 'municipality') : u.t === 'tioc' ? 'TIOC' : (es ? 'autonomía indígena' : 'indigenous autonomy');
-  const explore = linkQ('explore', lang, [`unit=${unit}`, ds !== DEFAULT_DS ? `ds=${ds}` : ''].filter(Boolean).join('&'));
-  const pw = weightOf(ds) === 'pw';
+  const explore = linkQ('explore', lang, [`unit=${unit}`, ds !== DEFAULT_SEL.ds ? `ds=${ds}` : '', V !== DEFAULT_SEL.stat ? `stat=${V}` : ''].filter(Boolean).join('&'));
   return (
     <div class="rounded-3xl border border-white/[.08] bg-night p-4 sm:p-5 xl:h-[500px] flex flex-col">
       {!u || !series.length ? <div class="flex-1 min-h-[300px] animate-pulse bg-surface-1/40 rounded-2xl" /> : (
@@ -174,20 +177,20 @@ function UnitPanel({ lang, ds, meta, C, A, unit, year, onUnit }: { lang: Lang; d
               <h3 class="mt-0.5 text-[19px] font-semibold leading-tight"><a class="hover:underline decoration-white/30" href={link('municipality', lang, unit)}>{u.n}</a></h3>
             </div>
             <div class="text-right shrink-0">
-              <div class="text-[24px] font-semibold num leading-none">{fmt(v, lang)}</div>
-              <div class="mt-1 text-[11.5px] text-ink-3 num">{units} · {year}{isPartial(ds, year) ? ` · ${s.badge.partial.toLowerCase()}` : ''}</div>
+              <div class="text-[24px] font-semibold num leading-none">{f(v)}</div>
+              <div class="mt-1 text-[11.5px] text-ink-3 num">{units ? `${units} · ` : ''}{year}{isPartial(ds, year) ? ` · ${s.badge.partial.toLowerCase()}` : ''}</div>
             </div>
           </div>
-          <p class="mt-1.5 min-h-[18px] text-[12px] text-ink-2 num">{showIvl ? `${s.rh.interval}: ${fmt(lo, lang)} – ${fmt(hi, lang)}` : ''}</p>
+          <p class="mt-1.5 min-h-[18px] text-[12px] text-ink-2 num">{showIvl ? `${s.rh.interval}: ${f(lo)} – ${f(hi)}` : ''}</p>
           <div class="mt-1 flex items-center justify-between gap-2">
-            <span class="text-[11.5px] text-ink-3">{pw ? (es ? 'Brillo donde vive la gente' : 'Brightness where people live') : (es ? 'Luz media sobre la tierra' : 'Mean light over land')}</span>
+            <span class="text-[11.5px] text-ink-3">{meta ? statName(meta, V, lang) : ''}</span>
             <div class="seg !p-[2px] text-[11.5px]" role="group" aria-label={es ? 'Escala' : 'Scale'}>
               <button aria-pressed={!log} onClick={() => setLog(false)}>{es ? 'Lineal' : 'Linear'}</button><button aria-pressed={log} onClick={() => setLog(true)}>Log</button></div>
           </div>
           <div class="mt-1 flex-1 min-h-0">
             <PlotBox label={es ? `${u.n}, su departamento y Bolivia, 1992–2024` : `${u.n}, its department and Bolivia, 1992–2024`} height={230}
-              deps={[series, year, log, ds, lang]}
-              build={(w) => trajectory({ ds, lang, years: meta!.years, series, log, width: w, height: 230, unit: meta!.units_text[seriesOf(ds)]?.bright_short,
+              deps={[series, year, log, ds, V, lang]}
+              build={(w) => trajectory({ ds, lang, years: meta!.years, series, log, width: w, height: 230, format: (x) => fmtStat(meta!, ds, V, x, lang),
                 eraLabels: (isRH(ds) ? s.eraRH : s.era)[seriesOf(ds)] as unknown as [string, string], stepLabel: s.step2017, mark: year, endLabels: false })} />
           </div>
           <ul class="mt-2 grid gap-x-6 gap-y-1 text-[12.5px] md:grid-cols-3 xl:grid-cols-1" aria-label={es ? `Leyenda y valores en ${year}` : `Legend and values in ${year}`}>
@@ -195,7 +198,7 @@ function UnitPanel({ lang, ds, meta, C, A, unit, year, onUnit }: { lang: Lang; d
               <li class="grid grid-cols-[22px_minmax(0,1fr)_auto] items-center gap-2">
                 <svg width="22" height="6" aria-hidden="true"><line x1="1" y1="3" x2="21" y2="3" stroke={x.color} stroke-width={x.width ?? 2} stroke-dasharray={x.dash} /></svg>
                 <span class="truncate text-ink-2">{x.label}</span>
-                <span class="num text-ink">{fmt(x.values[j], lang)}</span>
+                <span class="num text-ink">{f(x.values[j])}</span>
               </li>
             ))}
           </ul>
@@ -224,10 +227,11 @@ function HoverChip({ h, w, ht, name, sub, value }: { h: NonNullable<Hover>; w: n
 
 function HeroStage({ lang }: { lang: Lang }) {
   const es = lang === 'es', s = t(lang);
-  const [ds, setDs] = useState<DatasetId>(DEFAULT_DS);
   const [meta, setMeta] = useState<Meta | null>(null);
+  const [sel, setSel] = useSel(meta);
+  const { ds, stat: V } = sel;
   const [topo, setTopo] = useState<any>(null);
-  const [core, setCore] = useState<Partial<Record<DS, Core>>>({});
+  const [core, setCore] = useState<Record<string, Core>>({});
   const [year, setYear] = useState(() => (reducedMotion() ? 2024 : 1992));
   const [want, setWant] = useState(() => !reducedMotion()); // the reader's choice: play or pause
   const [vis, setVis] = useState(true);
@@ -240,31 +244,33 @@ function HeroStage({ lang }: { lang: Lang }) {
   const { man, state, n } = useFrames(ds);
 
   useEffect(() => { Promise.all([loadMeta(), loadGeo()]).then(([m, g]) => { setMeta(m); setTopo(g); }); }, []);
-  useEffect(() => { if (!core[ds]) loadCore(ds).then((c) => setCore((o) => ({ ...o, [ds]: c }))); }, [ds]);
+  const key = `${ds}|${V}`;
+  useEffect(() => { if (meta && !core[key] && meta.datasets[ds].stats.includes(V)) loadCore(meta, ds, V).then((c) => setCore((o) => ({ ...o, [key]: c }))).catch(() => {}); }, [meta, key]);
   useEffect(() => { if (!agg[ds]) loadAgg(ds).then((a) => setAgg((o) => ({ ...o, [ds]: a }))).catch(() => {}); }, [ds]);
   useEffect(() => { // pause while the hero is off screen
     const io = new IntersectionObserver(([e]) => setVis(e.isIntersecting), { threshold: 0.15 });
     io.observe(stage.current!); return () => io.disconnect();
   }, []);
-  const C = core[ds];
+  const C = core[key];
   const ready = !!C && state !== 'loading';
   const playing = want && vis && ready;
-  const V = meta?.datasets[ds].measure ?? '';
+  const st = meta?.stats[V];
+  useEffect(() => { if (st) setStripLog(st.scale === 'log'); }, [V]);
 
   const g = useMemo(() => (topo ? geoms(topo) : null), [topo]);
   const colors = useMemo(() => {
     if (!meta || !C?.data[V]) return {};
-    const vm = meta.datasets[ds].vars[V];
-    const sc = seqScale('log', epsOf(vm), vm.p995 ?? vm.max ?? 1, vm.p005 ?? 0);
+    const vm = varOf(meta, ds, V)!;
+    const sc = seqScale(meta.stats[V].scale, epsOf(vm), vm.p995 ?? vm.max ?? 1, vm.p005 ?? 0, undefined, meta.stats[V].scale === 'linear' ? vm.q9 : null);
     const o: Record<string, string> = {};
     meta.units.forEach((u, i) => (o[u.i] = sc.colorOf(C.data[V][i][year - 1992])));
     return o;
-  }, [meta, C, ds, year]);
+  }, [meta, C, ds, V, year]);
 
   const idx = useMemo(() => (meta ? Object.fromEntries(meta.units.map((u, i) => [u.i, i])) : {}) as Record<string, number>, [meta]);
   const valueAt = (id: string) => {
     const v = C?.data[V]?.[idx[id]]?.[year - 1992];
-    return v === null || v === undefined ? (es ? 'sin valor' : 'no value') : `${fmt(v, lang)} ${meta!.units_text[seriesOf(ds)]?.bright_short ?? ''} · ${year}`;
+    return v === null || v === undefined ? (es ? 'sin valor' : 'no value') : `${fmtStat(meta!, ds, V, v, lang)} · ${year}`;
   };
   const people = (n: number) => `${int(n, lang)} ${es ? 'habitantes (censo 2024)' : 'people (2024 census)'}`;
   const chip = (p: Pane) => {
@@ -287,25 +293,37 @@ function HeroStage({ lang }: { lang: Lang }) {
   const viirs = seriesOf(ds) === 'viirs-like';
   const name = s.ds[seriesOf(ds)];
   const eraNames = (isRH(ds) ? s.eraRH : s.era)[seriesOf(ds)];
-  const st = man?.stretch ? stretchAt(man.stretch, year) : undefined;
-  const tickPos = (v: number) => st ? stretchPos(st, v) : 0;
+  const sch = man?.stretch ? stretchAt(man.stretch, year) : undefined;
+  const tickPos = (v: number) => sch ? stretchPos(sch, v) : 0;
   const pixel = viirs ? '~464 m' : '~928 m';
-  const pw = weightOf(ds) === 'pw';
-  const what = pw ? (es ? 'brillo donde vive la gente' : 'brightness where people live') : (es ? 'luz media sobre la tierra' : 'mean light over land');
+  const pw = st?.family === 'pw';
+  // in running text: lower-case the first letter only ("Mean light over land" → "mean light…"), never an acronym (PW SD, DE PP)
+  const what = meta ? statName(meta, V, lang).replace(/^(\p{Lu})(?=\p{Ll})/u, (c) => c.toLowerCase()) : '';
+  const scaleTxt = st?.scale === 'log' ? (es ? 'escala log' : 'log scale') : (es ? 'clases: novenos de todos los años' : 'classes: ninths of all years');
   const panel = 'relative h-[380px] sm:h-[460px] lg:h-[500px] rounded-3xl overflow-hidden border border-white/[.08] bg-night';
   const legendRow = 'mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 items-center text-[12px]';
+  // the swatches under the ramp: a 0 (observed dark for a level of light) if the statistic reaches 0, and the
+  // unit-years without a value (the CV, the Gini, the mean of the lit pixels of a unit with no light)
+  const vmV = meta ? varOf(meta, ds, V) : undefined;
+  const lightV = !meta || isLight(meta, V);
+  const zeroLab = lightV ? s.legend.dark : st?.unit === 'share' ? (es ? '0 = nada iluminado' : '0 = none lit') : '0';
+  const hasZero = !vmV || (vmV.min ?? 0) <= 0, hasNone = !!vmV && (vmV.missing ?? 0) > 0;
   const ramp = ( // panel 2's colour scale, which panel 4 shares
     <div>
       <div class="flex h-[8px] rounded-sm overflow-hidden">{NIGHT.map((c) => <span class="flex-1" style={{ background: c }} />)}</div>
-      <div class="flex justify-between items-center text-[10px] text-ink-3 mt-0.5"><span>{es ? 'tenue' : 'dim'}</span>
-        <span class="flex items-center gap-1 text-ink-2"><span class="w-2.5 h-2.5 rounded-[2px]" style={{ background: DARK0 }} />{s.legend.dark}</span>
-        <span>{es ? 'brillante' : 'bright'}</span></div>
+      <div class="flex flex-wrap justify-between items-center gap-x-2 text-[10px] text-ink-3 mt-0.5"><span>{lightV ? (es ? 'tenue' : 'dim') : (es ? 'bajo' : 'low')}</span>
+        {/* on a phone the swatches take a line of their own, under the ends of the ramp */}
+        <span class="order-last w-full sm:order-none sm:w-auto flex flex-wrap justify-center gap-x-3">
+          {hasZero && <span class="flex items-center gap-1 text-ink-2"><span class="w-2.5 h-2.5 rounded-[2px]" style={{ background: DARK0 }} />{zeroLab}</span>}
+          {hasNone && <span class="flex items-center gap-1 text-ink-2"><span class="w-2.5 h-2.5 rounded-[2px] border border-white/10" style={{ background: UNDEF }} />{es ? 'sin valor' : 'no value'} ({noValueWhy(meta, V, es)})</span>}
+        </span>
+        <span>{lightV ? (es ? 'brillante' : 'bright') : (es ? 'alto' : 'high')}</span></div>
     </div>
   );
   return (
     <div ref={stage} class="mt-10 grid gap-3">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <DatasetSwitch ds={ds} set={setDs} lang={lang} />
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        {meta ? <Selector meta={meta} sel={sel} set={setSel} lang={lang} /> : <div class="h-[38px]" />}
         <p class="text-[13px] text-ink-3 max-w-[70ch] text-pretty">{es ? 'Mismo conjunto, mismo año, seis miradas: los píxeles (1), los valores municipales calculados a partir de ellos (2), un municipio en el tiempo (3), los municipios según su población (4), cada municipio por departamento (5) y los más y menos iluminados (6). Haga clic en un municipio en cualquier panel para seguirlo.' : 'Same dataset, same year, six views: the pixels (1), the municipal values computed from them (2), one municipality over time (3), the municipalities by population (4), every municipality by department (5) and the brightest and dimmest (6). Click a municipality in any panel to follow it.'}</p>
       </div>
       <div class="grid gap-x-4 gap-y-10 xl:grid-cols-3">
@@ -326,17 +344,17 @@ function HeroStage({ lang }: { lang: Lang }) {
               <span class="chip bg-night/70 w-fit">{s.era[seriesOf(ds)][era - 1]}{isPartial(ds, year) ? ` · ${s.badge.partial}` : ''}</span>
             </div>
           </div>
-          {st && (
+          {sch && (
             <div class={legendRow}>
-              <div class="text-ink-2">{es ? 'Luz en cada píxel' : 'Light in each pixel'}<span class="block text-[10.5px] text-ink-3">{st.units} · {es ? 'escala log' : 'log scale'}</span></div>
+              <div class="text-ink-2">{es ? 'Luz en cada píxel' : 'Light in each pixel'}<span class="block text-[10.5px] text-ink-3">{sch.units} · {es ? 'escala log' : 'log scale'}</span></div>
               <div>
-                <div class="h-[8px] rounded-sm" style={{ background: `linear-gradient(90deg, ${st.stops.map(([p, c]) => `${c} ${p * 100}%`).join(', ')})` }} />
+                <div class="h-[8px] rounded-sm" style={{ background: `linear-gradient(90deg, ${sch.stops.map(([p, c]) => `${c} ${p * 100}%`).join(', ')})` }} />
                 <div class="relative h-[14px] text-[10px] text-ink-3 mt-0.5 num">
-                  {st.ticks.map((v, i) => (
-                    <span class={`absolute whitespace-nowrap ${v === st.lit ? 'text-ink' : ''}`} style={{ left: `${tickPos(v)}%`, transform: i === 0 ? 'none' : i === st.ticks.length - 1 ? 'translateX(-100%)' : 'translateX(-50%)' }}>
-                      {i === st.ticks.length - 1 ? '≥' : ''}{v}{v === st.lit ? (es ? ' iluminado' : ' lit') : ''}</span>
+                  {sch.ticks.map((v, i) => (
+                    <span class={`absolute whitespace-nowrap ${v === sch.lit ? 'text-ink' : ''}`} style={{ left: `${tickPos(v)}%`, transform: i === 0 ? 'none' : i === sch.ticks.length - 1 ? 'translateX(-100%)' : 'translateX(-50%)' }}>
+                      {i === sch.ticks.length - 1 ? '≥' : ''}{v}{v === sch.lit ? (es ? ' iluminado' : ' lit') : ''}</span>
                   ))}
-                  {st.lit != null && <span class="absolute -top-[11px] h-[10px] border-l border-ink" style={{ left: `${tickPos(st.lit)}%` }} />}
+                  {sch.lit != null && <span class="absolute -top-[11px] h-[10px] border-l border-ink" style={{ left: `${tickPos(sch.lit)}%` }} />}
                 </div>
               </div>
             </div>
@@ -356,7 +374,7 @@ function HeroStage({ lang }: { lang: Lang }) {
               <span class="chip bg-night/70 w-fit">{eraNames[era - 1]}</span></div>
           </div>
           <div class={legendRow}>
-            <div class="text-ink-2">{pw ? (es ? 'Brillo donde vive la gente' : 'Brightness where people live') : (es ? 'Luz media sobre la tierra' : 'Mean light over land')}<span class="block text-[10.5px] text-ink-3">{es ? 'escala log' : 'log scale'}</span></div>
+            <div class="text-ink-2">{meta ? statName(meta, V, lang) : ''}<span class="block text-[10.5px] text-ink-3">{scaleTxt}</span></div>
             {ramp}
           </div>
         </figure>
@@ -365,7 +383,7 @@ function HeroStage({ lang }: { lang: Lang }) {
             <span><span class="text-[15px] font-semibold">{es ? 'Un municipio en el tiempo' : 'One municipality over time'}</span>
             <span class="block text-[12.5px] text-ink-3 text-pretty">{es ? 'Con su departamento y Bolivia · haga clic en otro panel para cambiarlo' : 'With its department and Bolivia · click any other panel to change it'}</span></span>
           </figcaption>
-          <UnitPanel lang={lang} ds={ds} meta={meta} C={C} A={agg[ds]} unit={unit} year={year} onUnit={setUnit} />
+          <UnitPanel lang={lang} ds={ds} stat={V} meta={meta} C={C} A={agg[ds]} unit={unit} year={year} onUnit={setUnit} />
         </figure>
         <figure id="hero-p4" class={fig}>
           <figcaption class="mb-2 flex items-baseline gap-2"><span class="num text-[12px] text-ink-3">4</span>
@@ -397,31 +415,32 @@ function HeroStage({ lang }: { lang: Lang }) {
             <span><span class="text-[15px] font-semibold">{es ? 'Cada municipio, por departamento' : 'Every municipality, by department'}</span>
             <span class="block text-[12.5px] text-ink-3 text-pretty">{es ? 'Un punto por municipio · un diagrama de caja por departamento' : 'One dot per municipality · a box plot per department'}</span></span>
           </figcaption>
-          <StripPanel lang={lang} ds={ds} meta={meta} C={C} year={year} unit={unit} onUnit={setUnit} log={stripLog} onLog={setStripLog} />
-          <StripLegend lang={lang} ds={ds} meta={meta} C={C} year={year} unit={unit} onUnit={setUnit} log={stripLog} />
+          <StripPanel lang={lang} ds={ds} stat={V} meta={meta} C={C} year={year} unit={unit} onUnit={setUnit} log={stripLog} onLog={setStripLog} />
+          <StripLegend lang={lang} ds={ds} stat={V} meta={meta} C={C} year={year} unit={unit} onUnit={setUnit} log={stripLog} />
           {selU && <p class="xl:hidden mt-1.5 text-[12px]">{toP3}</p>}
         </figure>
         <figure id="hero-p6" class={fig}>
           <figcaption class="mb-2 flex items-baseline gap-2"><span class="num text-[12px] text-ink-3">6</span>
-            <span><span class="text-[15px] font-semibold">{es ? 'Los más y los menos iluminados' : 'Brightest and dimmest'}</span>
+            <span><span class="text-[15px] font-semibold">{isLight(meta, V) ? (es ? 'Los más y los menos iluminados' : 'Brightest and dimmest') : (es ? 'Los más altos y los más bajos' : 'Highest and lowest')}</span>
             <span class="block text-[12.5px] text-ink-3 text-pretty">{es ? 'Los 10 primeros y los 10 últimos de los 343 · haga clic en una barra' : 'The top 10 and bottom 10 of the 343 · click a bar to select'}</span></span>
           </figcaption>
-          <TopBottomPanel lang={lang} ds={ds} meta={meta} C={C} year={year} unit={unit} onUnit={setUnit} />
-          <RankLine lang={lang} ds={ds} meta={meta} C={C} year={year} unit={unit} onUnit={setUnit} />
+          <TopBottomPanel lang={lang} ds={ds} stat={V} meta={meta} C={C} year={year} unit={unit} onUnit={setUnit} />
+          <RankLine lang={lang} ds={ds} stat={V} meta={meta} C={C} year={year} unit={unit} onUnit={setUnit} />
           {selU && <p class="xl:hidden mt-1.5 text-[12px]">{toP3}</p>}
         </figure>
       </div>
       <div class="sticky bottom-3 z-30 rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,.6)]">
         <Timeline ds={ds} lang={lang} year={year} onYear={setYear} mode="level" keyboard={false} loop playing={playing} want={want} onPlaying={setWant} />
       </div>
+      {meta && <StatNote meta={meta} ds={ds} stat={V} lang={lang} />}
       <p class="text-[13px] text-ink-3 max-w-[90ch] text-pretty">{es
-        ? <>El panel 2 se calcula a partir del panel 1: {pw ? 'la luz de cada píxel se promedia con el peso de la gente que vive en él' : 'la luz de los píxeles de tierra de cada municipio se promedia'}{isRH(ds) ? ', y en la era 1 cada municipio pasa a la escala de la era 2 con su propio factor de enlace, con un intervalo del 95 %' : ''}. El panel 4 da a cada municipio un área proporcional a su población en el censo 2024, dentro de su departamento: las cajas grandes son las ciudades donde vive la mayoría; las pequeñas, los municipios rurales. Los paneles 5 y 6 reparten y ordenan los valores del año; el eje del panel 5 queda fijo para todo el periodo, así los puntos se mueven con los años. Las dos eras vienen de instrumentos distintos: compare el crecimiento dentro de una era. El panel 1 muestra los píxeles tal como los registra la serie; su escala de color va de la luz más tenue al 5 % más brillante de cada era. <a class="text-sand hover:underline" href={link('evaluation', lang)}>Qué conjunto para qué →</a></>
-        : <>Panel 2 is computed from panel 1: {pw ? 'each pixel’s light is weighted by the people who live in it' : 'the light of each municipality’s land pixels is averaged'}{isRH(ds) ? ', and in era 1 each municipality is put on era 2’s scale by its own link factor, with a 95 % interval' : ''}. Panel 4 gives each municipality an area proportional to its people in the 2024 census, inside its department: the big boxes are the cities where most Bolivians live, the small ones the rural municipalities. Panels 5 and 6 spread and rank the year’s values; panel 5’s axis is fixed for the whole period, so the dots move with the years. The two eras come from different instruments: compare growth within one era. Panel 1 shows the pixels as the series records them; its colour scale runs from the faintest light to the brightest 5 % of each era. <a class="text-sand hover:underline" href={link('evaluation', lang)}>Which dataset for what →</a></>}</p>
+        ? <>El panel 2 se calcula a partir del panel 1: {pw ? 'el estadístico de los píxeles de cada municipio, cada uno con el peso de la gente que vive en él (WorldPop 2024)' : 'el estadístico de los píxeles de tierra de cada municipio'}{isRH(ds) ? ', y en la era 1 cada municipio pasa a la escala de la era 2 con el factor de enlace de su familia, con un intervalo del 95 %' : ''}. El panel 3 muestra además el mismo estadístico de su departamento y de Bolivia, calculado sobre sus píxeles. El panel 4 da a cada municipio un área proporcional a su población en el censo 2024, dentro de su departamento: las cajas grandes son las ciudades donde vive la mayoría; las pequeñas, los municipios rurales. Los paneles 5 y 6 reparten y ordenan los valores del año; el eje del panel 5 y los colores quedan fijos para todo el periodo, así los puntos se mueven con los años. Las dos eras vienen de instrumentos distintos: compare el cambio dentro de una era. El panel 1 muestra los píxeles tal como los registra la serie; su escala de color va de la luz más tenue al 5 % más brillante de cada era. <a class="text-sand hover:underline" href={link('evaluation', lang)}>Qué conjunto y estadístico para qué →</a></>
+        : <>Panel 2 is computed from panel 1: {pw ? 'the statistic of each municipality’s pixels, each weighted by the people who live in it (WorldPop 2024)' : 'the statistic of each municipality’s land pixels'}{isRH(ds) ? ', and in era 1 each municipality is put on era 2’s scale by its family’s link factor, with a 95 % interval' : ''}. Panel 3 adds the same statistic for its department and Bolivia, computed over their pixels. Panel 4 gives each municipality an area proportional to its people in the 2024 census, inside its department: the big boxes are the cities where most Bolivians live, the small ones the rural municipalities. Panels 5 and 6 spread and rank the year’s values; panel 5’s axis and the colours are fixed for the whole period, so the dots move with the years. The two eras come from different instruments: compare change within one era. Panel 1 shows the pixels as the series records them; its colour scale runs from the faintest light to the brightest 5 % of each era. <a class="text-sand hover:underline" href={link('evaluation', lang)}>Which dataset and statistic for what →</a></>}</p>
     </div>
   );
 }
 
-/** The eight datasets, by series, with what the evaluation recommends each for. */
+/** The four datasets, by series: their statistics, and what the evaluation recommends each evaluated statistic for. */
 function DatasetGrid({ lang, meta, ev }: { lang: Lang; meta: Meta | null; ev: Evaluation | null }) {
   const es = lang === 'es', s = t(lang);
   return (
@@ -433,16 +452,17 @@ function DatasetGrid({ lang, meta, ev }: { lang: Lang; meta: Meta | null; ev: Ev
           <div class="mt-3 grid gap-2 sm:grid-cols-2">
             {DATASETS.filter((d) => seriesOf(d) === sk).map((d) => {
               const recs = ev ? recommendedFor(ev, d) : [];
+              const n = meta ? statsOf(meta, d).length : 0;
               return (
                 <div class="rounded-xl border border-white/[.08] bg-surface-1/40 p-3 flex flex-col min-w-0">
                   <a href={link('data', lang, d)} class="font-mono text-[12.5px] text-ink hover:underline break-all">{d}</a>
-                  <div class="text-[12.5px] text-ink-2 mt-0.5">{s.kind[isRH(d) ? 'reharmonized' : 'original']} · {s.weight[weightOf(d)]}</div>
+                  <div class="text-[12.5px] text-ink-2 mt-0.5">{s.kind[isRH(d) ? 'reharmonized' : 'original']}{n ? ` · ${n} ${es ? 'estadísticos' : 'statistics'}` : ''}</div>
                   <div class="mt-2 flex flex-wrap gap-1 flex-1 content-start">
-                    {recs.length ? recs.map((r) => <span class="chip !text-[11px] !border-[#7fe3d6]/40 !text-[#bdf2ea]">★ {recLabel(r, lang)}</span>)
+                    {recs.length ? recs.map((r) => <span class="chip !text-[11px] !border-[#7fe3d6]/40 !text-[#bdf2ea]">★ {recLabel(r, lang, true)}</span>)
                       : ev && <span class="chip !text-[11px] text-ink-3">{es ? 'No recomendado para ningún propósito' : 'Not recommended for any purpose'}</span>}
                   </div>
                   <div class="mt-2 flex gap-3 text-[12.5px]">
-                    <a class="text-sand hover:underline" href={linkQ('explore', lang, d === DEFAULT_DS ? '' : `ds=${d}`)}>{es ? 'Explorar' : 'Explore'}</a>
+                    <a class="text-sand hover:underline" href={linkQ('explore', lang, d === DEFAULT_SEL.ds ? '' : `ds=${d}`)}>{es ? 'Explorar' : 'Explore'}</a>
                     <a class="text-sand hover:underline" href={link('data', lang, d)}>{es ? 'Datos' : 'Data'}</a>
                     <a class="text-sand hover:underline" href={link('docs', lang, `${d}/readme`)}>README</a>
                   </div>
@@ -462,8 +482,8 @@ export default function HomeView({ lang }: { lang: Lang }) {
   const [ev, setEv] = useState<Evaluation | null>(null);
   useEffect(() => { loadMeta().then(setMeta).catch(() => {}); loadEvaluation().then(setEv).catch(() => {}); }, []);
   const doors = [
-    { k: es ? 'Investigación' : 'Research', h: es ? 'Ocho conjuntos listos para analizar' : 'Eight analysis-ready datasets',
-      p: es ? 'CSV, Stata y mapas con diccionario, registro de calidad, una evaluación común y un kit que replica todo con un comando.' : 'CSV, Stata and maps with a dictionary, a quality register, a common evaluation and a kit that replicates everything with one command.',
+    { k: es ? 'Investigación' : 'Research', h: es ? 'Cuatro conjuntos listos para analizar' : 'Four analysis-ready datasets',
+      p: es ? 'Muchos estadísticos zonales por municipio, departamento y país, en CSV, Stata y mapas, con diccionario, registro de calidad, una evaluación común y un kit que replica todo con un comando.' : 'Many zonal statistics for every municipality, department and the country, in CSV, Stata and maps, with a dictionary, a quality register, a common evaluation and a kit that replicates everything with one command.',
       href: link('data', lang), cta: es ? 'Descargar los datos' : 'Download the data' },
     { k: es ? 'Políticas públicas' : 'Policy', h: es ? 'Una ficha por municipio' : 'A profile for every municipality',
       p: es ? 'Luz total y su puesto, crecimiento dentro de cada era, censos y el Atlas ODS, en una página.' : 'Total light and its rank, growth within each era, census and the SDG Atlas, on one page.',
@@ -484,20 +504,21 @@ export default function HomeView({ lang }: { lang: Lang }) {
             <h1 class="mt-3 text-[38px] sm:text-[50px] font-semibold tracking-tight leading-[1.05]">
               {es ? <>Dónde se enciende Bolivia, <span class="text-sand">municipio por municipio</span></> : <>Where Bolivia lights up, <span class="text-sand">municipality by municipality</span></>}
             </h1>
-            <dl class="mt-7 grid grid-cols-3 gap-4 max-w-[460px]">
-              {[[343, es ? 'municipios y TIOC' : 'municipalities & TIOCs'], [33, es ? 'años, en dos eras' : 'years, in two eras'], [8, es ? 'conjuntos de datos' : 'datasets']].map(([n, l]) => (
+            <dl class="mt-7 grid grid-cols-4 gap-4 max-w-[560px]">
+              {[[343, es ? 'municipios y TIOC' : 'municipalities & TIOCs'], [33, es ? 'años, en dos eras' : 'years, in two eras'], [4, es ? 'conjuntos de datos' : 'datasets'],
+                [meta?.stat_order.length ?? 37, es ? 'estadísticos zonales' : 'zonal statistics']].map(([n, l]) => (
                 <div><dt class="text-[30px] font-semibold num leading-none">{n}</dt><dd class="text-[12.5px] text-ink-3 mt-1.5">{l}</dd></div>
               ))}
             </dl>
           </div>
           <div>
             <p class="text-[17px] text-ink-2 max-w-[56ch] leading-relaxed">{es
-              ? 'Ocho conjuntos de luces nocturnas satelitales para 343 municipios y territorios indígenas: dos series de luz, cada una original o rearmonizada, en media simple o ponderada por población. Una evaluación común, fijada antes de ejecutarla, dice cuál usar para qué.'
-              : 'Eight datasets of satellite night lights for 343 municipalities and indigenous territories: two light series, each original or reharmonized, as a plain or a population-weighted mean. One common evaluation, fixed before it was run, says which to use for what.'}</p>
+              ? 'Cuatro conjuntos de luces nocturnas satelitales para 343 municipios y territorios indígenas: dos series de luz, cada una original o rearmonizada, con muchos estadísticos zonales (la media simple, la media ponderada por población, el total, los percentiles, el píxel más brillante, la dispersión, la proporción de tierra y de gente con luz). Una evaluación común, fijada antes de ejecutarla, dice cuál de los dos estadísticos principales usar para qué.'
+              : 'Four datasets of satellite night lights for 343 municipalities and indigenous territories: two light series, each original or reharmonized, each with many zonal statistics (the plain mean, the population-weighted mean, the total, percentiles, the brightest pixel, the spread, the share of land and of people lit). One common evaluation, fixed before it was run, says which of the two headline statistics to use for what.'}</p>
             <div class="mt-5 max-w-[440px]"><Search lang={lang} placeholder={es ? 'Busque su municipio: “Sucre”, “Riberalta”, “020101”…' : 'Find your municipality: “Sucre”, “Riberalta”, “020101”…'} /></div>
             <div class="mt-5 flex flex-wrap gap-3">
               <a class="btn btn-primary" href={link('explore', lang)}>{es ? 'Explorar el mapa' : 'Explore the map'} →</a>
-              <a class="btn" href={link('evaluation', lang)}>{es ? 'Qué conjunto para qué' : 'Which dataset for what'}</a>
+              <a class="btn" href={link('evaluation', lang)}>{es ? 'Qué usar para qué' : 'Which to use for what'}</a>
               <a class="btn" href={link('findings', lang)}>{es ? 'Hallazgos' : 'Findings'}</a>
             </div>
           </div>
@@ -506,11 +527,11 @@ export default function HomeView({ lang }: { lang: Lang }) {
       </section>
 
       <section class="mt-20">
-        <div class="eyebrow">{es ? 'Ocho conjuntos, una evaluación' : 'Eight datasets, one evaluation'}</div>
+        <div class="eyebrow">{es ? 'Cuatro conjuntos, una evaluación' : 'Four datasets, one evaluation'}</div>
         <h2 class="mt-2 text-[24px] font-semibold tracking-tight">{es ? 'Qué recomienda la evaluación' : 'What the evaluation recommends'}</h2>
         <p class="mt-3 text-[15px] text-ink-2 leading-relaxed max-w-[86ch]">{es
-          ? <>Los ocho conjuntos se evaluaron con los mismos diez criterios, contra el censo, el Atlas ODS y las propias costuras, con reglas de decisión fijadas antes de ejecutar nada. Para niveles y para crecimiento dentro de una era gana la media simple original en ambas series. Para crecimiento a través de la costura la versión 1.0 no recomienda ningún conjunto: {PURPOSE.S.es.toLowerCase()} no pasa la prueba de la costura con potencia suficiente.</>
-          : <>The eight datasets were evaluated on the same ten criteria, against the census, the SDG Atlas and the seams themselves, with decision rules fixed before anything was run. For levels and for growth within an era the original plain mean wins in both series. For growth across the seam version 1.0 recommends no dataset: none passes the seam test with enough power.</>}</p>
+          ? <>La media simple y la media ponderada por población de los cuatro conjuntos, ocho series en total, se evaluaron con los mismos diez criterios, contra el censo, el Atlas ODS y las propias costuras, con reglas de decisión fijadas antes de ejecutar nada. Para niveles y para crecimiento dentro de una era gana la media simple de los conjuntos originales en ambas series. Para crecimiento a través de la costura no se recomienda ninguna serie: ninguna pasa la prueba de la costura con potencia suficiente. Los demás estadísticos no se evaluaron: son exactos y verificados, y cada uno lleva sus advertencias.</>
+          : <>The plain mean and the population-weighted mean of the four datasets, eight series in all, were evaluated on the same ten criteria, against the census, the SDG Atlas and the seams themselves, with decision rules fixed before anything was run. For levels and for growth within an era the plain mean of the original datasets wins in both series. For growth across the seam no series is recommended: none passes the seam test with enough power. The other statistics were not evaluated: they are exact and checked, and each carries its caveats.</>}</p>
         <div class="mt-5"><DatasetGrid lang={lang} meta={meta} ev={ev} /></div>
         <div class="mt-4 flex flex-wrap gap-2">
           <a class="btn btn-primary !py-1.5 text-[13px]" href={link('evaluation', lang)}>{es ? 'La evaluación completa' : 'The full evaluation'} →</a>
@@ -570,14 +591,14 @@ export default function HomeView({ lang }: { lang: Lang }) {
           <ul class="mt-3 grid gap-2 text-[14px] text-ink-2 list-disc pl-4">
             <li>{es ? 'Mostrar dónde hay luz eléctrica de noche y cómo se extiende.' : 'Show where there is electric light at night, and how it spreads.'}</li>
             <li>{es ? 'Ordenar municipios por su nivel en un año, y comparar su crecimiento dentro de una era.' : 'Rank municipalities by their level in one year, and compare their growth within an era.'}</li>
-            <li>{es ? 'Medir la luz sobre todo el territorio o donde vive la gente.' : 'Measure light over the whole territory, or where people live.'}</li>
+            <li>{es ? 'Medir la luz sobre todo el territorio o donde vive la gente, su nivel, su dispersión y su extensión.' : 'Measure light over the whole territory or where people live: its level, its spread and its extent.'}</li>
           </ul>
         </div>
         <div class="card p-5">
           <div class="eyebrow !text-[#f1dcae]">{es ? 'No pueden' : 'They cannot'}</div>
           <ul class="mt-3 grid gap-2 text-[14px] text-ink-2 list-disc pl-4">
             <li>{es ? 'Sustituir al PIB, al ingreso o a la pobreza: son un indicador indirecto.' : 'Stand in for GDP, income or poverty: they are a proxy.'}</li>
-            <li>{es ? 'Dar un crecimiento fiable de 1992 a 2024: ningún conjunto pasa la prueba de la costura en la versión 1.0. Ni comparar niveles entre las dos series, que usan unidades distintas.' : 'Give a reliable 1992–2024 growth: no dataset passes the seam test in version 1.0. Nor compare levels between the two series, which use different units.'}</li>
+            <li>{es ? 'Dar un crecimiento fiable de 1992 a 2024: ninguna serie pasa la prueba de la costura. Ni comparar niveles entre las dos series, que usan unidades distintas.' : 'Give a reliable 1992–2024 growth: no series passes the seam test. Nor compare levels between the two series, which use different units.'}</li>
             <li>{es ? 'Separar la luz de casas, minas, quemas de gas o carreteras.' : 'Tell apart light from homes, mines, gas flares or roads.'}</li>
           </ul>
         </div>

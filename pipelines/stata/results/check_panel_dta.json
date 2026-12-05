@@ -1,34 +1,18 @@
 {
  "results": {
-  "dmsp-like-original-mean": {
+  "dmsp-like-original": {
    "ok": true,
    "failures": []
   },
-  "viirs-like-original-mean": {
+  "viirs-like-original": {
    "ok": true,
    "failures": []
   },
-  "dmsp-like-original-pw": {
+  "dmsp-like-reharmonized": {
    "ok": true,
    "failures": []
   },
-  "viirs-like-original-pw": {
-   "ok": true,
-   "failures": []
-  },
-  "dmsp-like-reharmonized-mean": {
-   "ok": true,
-   "failures": []
-  },
-  "viirs-like-reharmonized-mean": {
-   "ok": true,
-   "failures": []
-  },
-  "dmsp-like-reharmonized-pw": {
-   "ok": true,
-   "failures": []
-  },
-  "viirs-like-reharmonized-pw": {
+  "viirs-like-reharmonized": {
    "ok": true,
    "failures": []
   }

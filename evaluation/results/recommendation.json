@@ -1,27 +1,27 @@
 {
  "L:dmsp-like": {
-  "choice": "dmsp-like-original-mean",
+  "choice": "dmsp-like-original/ntl_mean",
   "detail": {
    "holm_adjusted_p": {
-    "dmsp-like-original-mean vs dmsp-like-original-pw": 0.052,
-    "dmsp-like-original-mean vs dmsp-like-reharmonized-mean": 0.024,
-    "dmsp-like-original-mean vs dmsp-like-reharmonized-pw": 0.035,
-    "dmsp-like-original-pw vs dmsp-like-reharmonized-mean": 0.153,
-    "dmsp-like-original-pw vs dmsp-like-reharmonized-pw": 0.249,
-    "dmsp-like-reharmonized-mean vs dmsp-like-reharmonized-pw": 0.153
+    "dmsp-like-original/ntl_mean vs dmsp-like-original/ntl_pw": 0.052,
+    "dmsp-like-original/ntl_mean vs dmsp-like-reharmonized/ntl_mean": 0.024,
+    "dmsp-like-original/ntl_mean vs dmsp-like-reharmonized/ntl_pw": 0.035,
+    "dmsp-like-original/ntl_pw vs dmsp-like-reharmonized/ntl_mean": 0.153,
+    "dmsp-like-original/ntl_pw vs dmsp-like-reharmonized/ntl_pw": 0.249,
+    "dmsp-like-reharmonized/ntl_mean vs dmsp-like-reharmonized/ntl_pw": 0.153
    },
    "trail": [
     {
-     "best": "dmsp-like-original-mean",
+     "best": "dmsp-like-original/ntl_mean",
      "step": "primary",
      "tied": [
-      "dmsp-like-original-mean",
-      "dmsp-like-original-pw"
+      "dmsp-like-original/ntl_mean",
+      "dmsp-like-original/ntl_pw"
      ]
     },
     {
      "kept": [
-      "dmsp-like-original-mean"
+      "dmsp-like-original/ntl_mean"
      ],
      "step": "C7"
     }
@@ -29,56 +29,56 @@
   }
  },
  "L:overall": {
-  "choice": "viirs-like-original-mean",
+  "choice": "viirs-like-original/ntl_mean",
   "detail": {
    "holm_adjusted_p": {
-    "dmsp-like-original-mean vs dmsp-like-original-pw": 0.338,
-    "dmsp-like-original-mean vs dmsp-like-reharmonized-mean": 0.112,
-    "dmsp-like-original-mean vs dmsp-like-reharmonized-pw": 0.189,
-    "dmsp-like-original-mean vs viirs-like-original-mean": 1.0,
-    "dmsp-like-original-mean vs viirs-like-original-pw": 0.92,
-    "dmsp-like-original-mean vs viirs-like-reharmonized-mean": 1.0,
-    "dmsp-like-original-mean vs viirs-like-reharmonized-pw": 0.5,
-    "dmsp-like-original-pw vs dmsp-like-reharmonized-mean": 1.0,
-    "dmsp-like-original-pw vs dmsp-like-reharmonized-pw": 1.0,
-    "dmsp-like-original-pw vs viirs-like-original-pw": 1.0,
-    "dmsp-like-original-pw vs viirs-like-reharmonized-mean": 1.0,
-    "dmsp-like-original-pw vs viirs-like-reharmonized-pw": 1.0,
-    "dmsp-like-reharmonized-mean vs dmsp-like-reharmonized-pw": 1.0,
-    "dmsp-like-reharmonized-mean vs viirs-like-reharmonized-mean": 1.0,
-    "dmsp-like-reharmonized-mean vs viirs-like-reharmonized-pw": 1.0,
-    "dmsp-like-reharmonized-pw vs viirs-like-reharmonized-pw": 1.0,
-    "viirs-like-original-mean vs dmsp-like-original-pw": 1.0,
-    "viirs-like-original-mean vs dmsp-like-reharmonized-mean": 1.0,
-    "viirs-like-original-mean vs dmsp-like-reharmonized-pw": 1.0,
-    "viirs-like-original-mean vs viirs-like-original-pw": 1.0,
-    "viirs-like-original-mean vs viirs-like-reharmonized-mean": 1.0,
-    "viirs-like-original-mean vs viirs-like-reharmonized-pw": 1.0,
-    "viirs-like-original-pw vs dmsp-like-reharmonized-mean": 1.0,
-    "viirs-like-original-pw vs dmsp-like-reharmonized-pw": 1.0,
-    "viirs-like-original-pw vs viirs-like-reharmonized-mean": 1.0,
-    "viirs-like-original-pw vs viirs-like-reharmonized-pw": 1.0,
-    "viirs-like-reharmonized-mean vs dmsp-like-reharmonized-pw": 1.0,
-    "viirs-like-reharmonized-mean vs viirs-like-reharmonized-pw": 0.672
+    "dmsp-like-original/ntl_mean vs dmsp-like-original/ntl_pw": 0.338,
+    "dmsp-like-original/ntl_mean vs dmsp-like-reharmonized/ntl_mean": 0.112,
+    "dmsp-like-original/ntl_mean vs dmsp-like-reharmonized/ntl_pw": 0.189,
+    "dmsp-like-original/ntl_mean vs viirs-like-original/ntl_mean": 1.0,
+    "dmsp-like-original/ntl_mean vs viirs-like-original/ntl_pw": 0.92,
+    "dmsp-like-original/ntl_mean vs viirs-like-reharmonized/ntl_mean": 1.0,
+    "dmsp-like-original/ntl_mean vs viirs-like-reharmonized/ntl_pw": 0.5,
+    "dmsp-like-original/ntl_pw vs dmsp-like-reharmonized/ntl_mean": 1.0,
+    "dmsp-like-original/ntl_pw vs dmsp-like-reharmonized/ntl_pw": 1.0,
+    "dmsp-like-original/ntl_pw vs viirs-like-original/ntl_pw": 1.0,
+    "dmsp-like-original/ntl_pw vs viirs-like-reharmonized/ntl_mean": 1.0,
+    "dmsp-like-original/ntl_pw vs viirs-like-reharmonized/ntl_pw": 1.0,
+    "dmsp-like-reharmonized/ntl_mean vs dmsp-like-reharmonized/ntl_pw": 1.0,
+    "dmsp-like-reharmonized/ntl_mean vs viirs-like-reharmonized/ntl_mean": 1.0,
+    "dmsp-like-reharmonized/ntl_mean vs viirs-like-reharmonized/ntl_pw": 1.0,
+    "dmsp-like-reharmonized/ntl_pw vs viirs-like-reharmonized/ntl_pw": 1.0,
+    "viirs-like-original/ntl_mean vs dmsp-like-original/ntl_pw": 1.0,
+    "viirs-like-original/ntl_mean vs dmsp-like-reharmonized/ntl_mean": 1.0,
+    "viirs-like-original/ntl_mean vs dmsp-like-reharmonized/ntl_pw": 1.0,
+    "viirs-like-original/ntl_mean vs viirs-like-original/ntl_pw": 1.0,
+    "viirs-like-original/ntl_mean vs viirs-like-reharmonized/ntl_mean": 1.0,
+    "viirs-like-original/ntl_mean vs viirs-like-reharmonized/ntl_pw": 1.0,
+    "viirs-like-original/ntl_pw vs dmsp-like-reharmonized/ntl_mean": 1.0,
+    "viirs-like-original/ntl_pw vs dmsp-like-reharmonized/ntl_pw": 1.0,
+    "viirs-like-original/ntl_pw vs viirs-like-reharmonized/ntl_mean": 1.0,
+    "viirs-like-original/ntl_pw vs viirs-like-reharmonized/ntl_pw": 1.0,
+    "viirs-like-reharmonized/ntl_mean vs dmsp-like-reharmonized/ntl_pw": 1.0,
+    "viirs-like-reharmonized/ntl_mean vs viirs-like-reharmonized/ntl_pw": 0.672
    },
    "trail": [
     {
-     "best": "dmsp-like-original-mean",
+     "best": "dmsp-like-original/ntl_mean",
      "step": "primary",
      "tied": [
-      "dmsp-like-original-mean",
-      "viirs-like-original-mean",
-      "dmsp-like-original-pw",
-      "viirs-like-original-pw",
-      "dmsp-like-reharmonized-mean",
-      "viirs-like-reharmonized-mean",
-      "dmsp-like-reharmonized-pw",
-      "viirs-like-reharmonized-pw"
+      "dmsp-like-original/ntl_mean",
+      "viirs-like-original/ntl_mean",
+      "dmsp-like-original/ntl_pw",
+      "viirs-like-original/ntl_pw",
+      "dmsp-like-reharmonized/ntl_mean",
+      "viirs-like-reharmonized/ntl_mean",
+      "dmsp-like-reharmonized/ntl_pw",
+      "viirs-like-reharmonized/ntl_pw"
      ]
     },
     {
      "kept": [
-      "viirs-like-original-mean"
+      "viirs-like-original/ntl_mean"
      ],
      "step": "C7"
     }
@@ -86,30 +86,30 @@
   }
  },
  "L:viirs-like": {
-  "choice": "viirs-like-original-mean",
+  "choice": "viirs-like-original/ntl_mean",
   "detail": {
    "holm_adjusted_p": {
-    "viirs-like-original-mean vs viirs-like-original-pw": 0.276,
-    "viirs-like-original-mean vs viirs-like-reharmonized-mean": 0.245,
-    "viirs-like-original-mean vs viirs-like-reharmonized-pw": 0.276,
-    "viirs-like-original-pw vs viirs-like-reharmonized-mean": 0.245,
-    "viirs-like-original-pw vs viirs-like-reharmonized-pw": 0.276,
-    "viirs-like-reharmonized-mean vs viirs-like-reharmonized-pw": 0.168
+    "viirs-like-original/ntl_mean vs viirs-like-original/ntl_pw": 0.276,
+    "viirs-like-original/ntl_mean vs viirs-like-reharmonized/ntl_mean": 0.245,
+    "viirs-like-original/ntl_mean vs viirs-like-reharmonized/ntl_pw": 0.276,
+    "viirs-like-original/ntl_pw vs viirs-like-reharmonized/ntl_mean": 0.245,
+    "viirs-like-original/ntl_pw vs viirs-like-reharmonized/ntl_pw": 0.276,
+    "viirs-like-reharmonized/ntl_mean vs viirs-like-reharmonized/ntl_pw": 0.168
    },
    "trail": [
     {
-     "best": "viirs-like-reharmonized-mean",
+     "best": "viirs-like-reharmonized/ntl_mean",
      "step": "primary",
      "tied": [
-      "viirs-like-original-mean",
-      "viirs-like-original-pw",
-      "viirs-like-reharmonized-mean",
-      "viirs-like-reharmonized-pw"
+      "viirs-like-original/ntl_mean",
+      "viirs-like-original/ntl_pw",
+      "viirs-like-reharmonized/ntl_mean",
+      "viirs-like-reharmonized/ntl_pw"
      ]
     },
     {
      "kept": [
-      "viirs-like-original-mean"
+      "viirs-like-original/ntl_mean"
      ],
      "step": "C7"
     }
@@ -120,10 +120,10 @@
   "choice": null,
   "detail": {
    "failed": {
-    "dmsp-like-original-mean": "C2 power below the gate",
-    "dmsp-like-original-pw": "C2 power below the gate",
-    "dmsp-like-reharmonized-mean": "C2 power below the gate",
-    "dmsp-like-reharmonized-pw": "C2 power below the gate"
+    "dmsp-like-original/ntl_mean": "C2 power below the gate",
+    "dmsp-like-original/ntl_pw": "C2 power below the gate",
+    "dmsp-like-reharmonized/ntl_mean": "C2 power below the gate",
+    "dmsp-like-reharmonized/ntl_pw": "C2 power below the gate"
    },
    "reason": "no dataset passes the seam gate"
   }
@@ -132,46 +132,46 @@
   "choice": null,
   "detail": {
    "failed": {
-    "viirs-like-original-mean": "fails C1, C2 power below the gate",
-    "viirs-like-original-pw": "fails C1",
-    "viirs-like-reharmonized-mean": "C2 power below the gate",
-    "viirs-like-reharmonized-pw": "fails C1"
+    "viirs-like-original/ntl_mean": "fails C1, C2 power below the gate",
+    "viirs-like-original/ntl_pw": "fails C1",
+    "viirs-like-reharmonized/ntl_mean": "C2 power below the gate",
+    "viirs-like-reharmonized/ntl_pw": "fails C1"
    },
    "reason": "no dataset passes the seam gate"
   }
  },
  "W:dmsp-like": {
-  "choice": "dmsp-like-original-mean",
+  "choice": "dmsp-like-original/ntl_mean",
   "detail": {
    "holm_adjusted_p": {
-    "dmsp-like-original-mean vs dmsp-like-original-pw": 1.0,
-    "dmsp-like-original-mean vs dmsp-like-reharmonized-mean": 1.0,
-    "dmsp-like-original-mean vs dmsp-like-reharmonized-pw": 1.0,
-    "dmsp-like-original-pw vs dmsp-like-reharmonized-mean": 1.0,
-    "dmsp-like-original-pw vs dmsp-like-reharmonized-pw": 1.0,
-    "dmsp-like-reharmonized-mean vs dmsp-like-reharmonized-pw": 1.0
+    "dmsp-like-original/ntl_mean vs dmsp-like-original/ntl_pw": 1.0,
+    "dmsp-like-original/ntl_mean vs dmsp-like-reharmonized/ntl_mean": 1.0,
+    "dmsp-like-original/ntl_mean vs dmsp-like-reharmonized/ntl_pw": 1.0,
+    "dmsp-like-original/ntl_pw vs dmsp-like-reharmonized/ntl_mean": 1.0,
+    "dmsp-like-original/ntl_pw vs dmsp-like-reharmonized/ntl_pw": 1.0,
+    "dmsp-like-reharmonized/ntl_mean vs dmsp-like-reharmonized/ntl_pw": 1.0
    },
    "trail": [
     {
-     "best": "dmsp-like-original-mean",
+     "best": "dmsp-like-original/ntl_mean",
      "step": "primary",
      "tied": [
-      "dmsp-like-original-mean",
-      "dmsp-like-original-pw",
-      "dmsp-like-reharmonized-mean",
-      "dmsp-like-reharmonized-pw"
+      "dmsp-like-original/ntl_mean",
+      "dmsp-like-original/ntl_pw",
+      "dmsp-like-reharmonized/ntl_mean",
+      "dmsp-like-reharmonized/ntl_pw"
      ]
     },
     {
      "kept": [
-      "dmsp-like-original-mean",
-      "dmsp-like-reharmonized-mean"
+      "dmsp-like-original/ntl_mean",
+      "dmsp-like-reharmonized/ntl_mean"
      ],
      "step": "C7"
     },
     {
      "kept": [
-      "dmsp-like-original-mean"
+      "dmsp-like-original/ntl_mean"
      ],
      "step": "simpler"
     }
@@ -179,30 +179,30 @@
   }
  },
  "W:viirs-like": {
-  "choice": "viirs-like-original-mean",
+  "choice": "viirs-like-original/ntl_mean",
   "detail": {
    "holm_adjusted_p": {
-    "viirs-like-original-mean vs viirs-like-original-pw": 1.0,
-    "viirs-like-original-mean vs viirs-like-reharmonized-mean": 1.0,
-    "viirs-like-original-mean vs viirs-like-reharmonized-pw": 1.0,
-    "viirs-like-original-pw vs viirs-like-reharmonized-mean": 1.0,
-    "viirs-like-original-pw vs viirs-like-reharmonized-pw": 1.0,
-    "viirs-like-reharmonized-mean vs viirs-like-reharmonized-pw": 1.0
+    "viirs-like-original/ntl_mean vs viirs-like-original/ntl_pw": 1.0,
+    "viirs-like-original/ntl_mean vs viirs-like-reharmonized/ntl_mean": 1.0,
+    "viirs-like-original/ntl_mean vs viirs-like-reharmonized/ntl_pw": 1.0,
+    "viirs-like-original/ntl_pw vs viirs-like-reharmonized/ntl_mean": 1.0,
+    "viirs-like-original/ntl_pw vs viirs-like-reharmonized/ntl_pw": 1.0,
+    "viirs-like-reharmonized/ntl_mean vs viirs-like-reharmonized/ntl_pw": 1.0
    },
    "trail": [
     {
-     "best": "viirs-like-original-pw",
+     "best": "viirs-like-original/ntl_pw",
      "step": "primary",
      "tied": [
-      "viirs-like-original-mean",
-      "viirs-like-original-pw",
-      "viirs-like-reharmonized-mean",
-      "viirs-like-reharmonized-pw"
+      "viirs-like-original/ntl_mean",
+      "viirs-like-original/ntl_pw",
+      "viirs-like-reharmonized/ntl_mean",
+      "viirs-like-reharmonized/ntl_pw"
      ]
     },
     {
      "kept": [
-      "viirs-like-original-mean"
+      "viirs-like-original/ntl_mean"
      ],
      "step": "C7"
     }

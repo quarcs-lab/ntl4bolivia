@@ -13,8 +13,8 @@ export default function Footer({ lang, version }: { lang: Lang; version: string 
         <div class="md:col-span-2">
           <div class="font-semibold text-ink text-[15px]">NTL<span class="text-sand">4</span>Bolivia {version}</div>
           <p class="mt-2 max-w-[56ch]">{s.tagline}. {es
-            ? 'Dos series de luz (VIIRS-like, Cheng et al. 2026; DMSP-like, Chiovelli et al. 2026), originales o rearmonizadas, en media simple o ponderada por población, evaluadas con los mismos criterios, congelados antes de la ejecución.'
-            : 'Two light series (VIIRS-like, Cheng et al. 2026; DMSP-like, Chiovelli et al. 2026), original or reharmonized, as a plain or a population-weighted mean, evaluated on the same criteria, frozen before the run.'}</p>
+            ? 'Dos series de luz (VIIRS-like, Cheng et al. 2026; DMSP-like, Chiovelli et al. 2026), originales o rearmonizadas, con muchos estadísticos zonales por municipio y año; la media simple y la ponderada por población, evaluadas con los mismos criterios, congelados antes de la ejecución.'
+            : 'Two light series (VIIRS-like, Cheng et al. 2026; DMSP-like, Chiovelli et al. 2026), original or reharmonized, with many zonal statistics per municipality and year; the plain and the population-weighted mean evaluated on the same criteria, frozen before the run.'}</p>
           <p class="mt-2 text-ink-3">{es
             ? 'Las luces nocturnas aproximan la actividad humana; no son el PIB ni la pobreza.'
             : 'Night lights are a proxy for human activity; they are not GDP or poverty.'}</p>

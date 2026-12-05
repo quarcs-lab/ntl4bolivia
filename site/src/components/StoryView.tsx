@@ -18,7 +18,8 @@ export type StoryNumbers = { year: number; unit: string; name: string; short: st
   dmsp: { ntl_mean: number; ntl_mean_lit: number; ntl_pw: number; gt63_share: number; share_lit: number };
   contrasts: { id: string; name: string; pw: number; lit: number; mean: number; ratio: number }[];
   median_ratio: number; share_ratio_gt1: number };
-const PW: DatasetId = 'viirs-like-original-pw';
+/** The dataset the story draws on; its PW mean (ntl_pw) colours the map and the trajectory. */
+const PW: DatasetId = 'viirs-like-original';
 
 function rng(seed: number) { return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
 
@@ -146,7 +147,7 @@ function Visual({ step, lang, n, meta, topo, core }: { step: number; lang: Lang;
               </div>
             );
           })}
-          <div class="text-[12px] text-ink-3">{es ? 'Los dos son conjuntos de datos del sitio: la media simple describe el territorio; la ponderada, lo que ven sus residentes.' : 'Both are datasets on this site: the plain mean describes the territory; the PW mean, what its residents see.'}</div>
+          <div class="text-[12px] text-ink-3">{es ? 'Los dos son estadísticos de cada conjunto del sitio: la media simple describe el territorio; la ponderada, lo que ven sus residentes.' : 'Both are statistics of every dataset on this site: the plain mean describes the territory; the PW mean, what its residents see.'}</div>
         </div>
       )}
       {step === 11 && core && meta && (
@@ -198,7 +199,7 @@ export default function StoryView({ lang, n }: { lang: Lang; n: StoryNumbers }) 
   const [topo, setTopo] = useState<any>(null);
   const [core, setCore] = useState<Core | null>(null);
   const refs = useRef<(HTMLElement | null)[]>([]);
-  useEffect(() => { Promise.all([loadMeta(), loadGeo(), loadCore(PW)]).then(([m, g, c]) => { setMeta(m); setTopo(g); setCore(c); }); }, []);
+  useEffect(() => { Promise.all([loadMeta(), loadGeo(), loadMeta().then((m) => loadCore(m, PW, 'ntl_pw'))]).then(([m, g, c]) => { setMeta(m); setTopo(g); setCore(c); }); }, []);
   useEffect(() => {
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) setStep(+(e.target as HTMLElement).dataset.step!); }), { rootMargin: '-45% 0px -45% 0px' });
     refs.current.forEach((r) => r && io.observe(r));
@@ -216,7 +217,7 @@ export default function StoryView({ lang, n }: { lang: Lang; n: StoryNumbers }) 
     ['Dónde vive la gente', `WorldPop ubica a ${int(V.pop_wp_2024, lang)} personas de la unidad en celdas de 100 m, solo donde se detectan edificios (2024). Su población se suma en cada píxel de luz.`],
     ['El brillo que ve un residente', `Cada persona toma el brillo de su píxel. El promedio es ${V.ntl_pw.toFixed(2)} nW: ${f(V.ratio)} veces el brillo de las zonas iluminadas, porque la gente vive donde más brilla.`],
     ['No en todas partes', `La razón varía. En la unidad mediana es ${f(n.median_ratio)}: en la mayoría de los municipios la gente vive en zonas más oscuras que el píxel iluminado promedio.`],
-    ['Media simple o ponderada', `La media simple promedia todos los píxeles de tierra, iluminados o no: ${f(V.ntl_mean)} nW en La Paz, porque casi todo el municipio es montaña oscura. La ponderada da ${f(V.ntl_pw)} nW. Las dos son conjuntos de datos: una describe el territorio, la otra lo que ve un residente.`],
+    ['Media simple o ponderada', `La media simple promedia todos los píxeles de tierra, iluminados o no: ${f(V.ntl_mean)} nW en La Paz, porque casi todo el municipio es montaña oscura. La ponderada da ${f(V.ntl_pw)} nW. Las dos son estadísticos de cada conjunto: una describe el territorio, la otra lo que ve un residente.`],
     ['De un año a 33', 'Repitiendo esto cada año se obtiene el panel 1992–2024. La línea se corta donde cambia la fuente: los años 1992–2011 se reconstruyen desde DMSP, así que el cambio se lee dentro de una era.'],
     ['La serie gemela', `La serie DMSP-like hace lo mismo con píxeles de ~928 m y números digitales. En La Paz ${n.year}, el ${f(n.dmsp.gt63_share * 100)}% de la luz viene de píxeles saturados cuyo valor se modela.`],
     ['Siga explorando', 'Vea la ficha completa, compare municipios en el mapa, pruebe los ejercicios o elija el conjunto de datos para su pregunta.'],
@@ -231,7 +232,7 @@ export default function StoryView({ lang, n }: { lang: Lang; n: StoryNumbers }) 
     ['Where people live', `WorldPop places the unit’s ${int(V.pop_wp_2024, lang)} people in 100 m cells, only where buildings are detected (2024). Their population is summed onto each light pixel.`],
     ['What a resident sees', `Each person takes the brightness of their pixel. The average is ${V.ntl_pw.toFixed(2)} nW: ${f(V.ratio)} times the lit-area brightness, because people live where it is brightest.`],
     ['Not everywhere', `The ratio varies. In the median unit it is ${f(n.median_ratio)}: in most municipalities people live in darker places than the average lit pixel.`],
-    ['Plain or population-weighted', `The plain mean averages every land pixel, lit or not: ${f(V.ntl_mean)} nW for La Paz, because most of the municipality is dark mountain. The population-weighted mean is ${f(V.ntl_pw)} nW. Both are datasets: one describes the territory, the other what a resident sees.`],
+    ['Plain or population-weighted', `The plain mean averages every land pixel, lit or not: ${f(V.ntl_mean)} nW for La Paz, because most of the municipality is dark mountain. The population-weighted mean is ${f(V.ntl_pw)} nW. Both are statistics of every dataset: one describes the territory, the other what a resident sees.`],
     ['From one year to 33', 'Repeat this every year and you get the 1992–2024 panel. The line breaks where the source changes: 1992–2011 is reconstructed from DMSP, so change is read within one era.'],
     ['The twin series', `The DMSP-like series does the same with ~928 m pixels and digital numbers. In La Paz ${n.year}, ${f(n.dmsp.gt63_share * 100)}% of the light comes from saturated pixels whose value is modelled.`],
     ['Keep exploring', 'Open the full profile, compare municipalities on the map, try the exercises, or pick the dataset for your question.'],

@@ -1,4 +1,5 @@
-"""nbstats: the statistics of the validation and anomaly notebooks of the eight NTL4Bolivia datasets.
+"""nbstats: the statistics of the validation and anomaly notebooks of the four NTL4Bolivia datasets: one
+notebook of each kind per evaluated statistic (the plain mean `ntl_mean` and the PW mean `ntl_pw`).
 
 Imported by the executed notebooks (datasets/<id>/notebooks/{validation,anomalies}.ipynb, which put
 pipelines/ and pipelines/notebooks/ on sys.path) and by the builders (build_validation.py, build_anomaly.py
@@ -64,11 +65,14 @@ def rel(path) -> str:
 
 
 # ============================================================================================ data
-def load(dataset_id: str) -> SimpleNamespace:
-    """Everything both notebooks read, aligned on the 343 units in geo_id order."""
+def load(dataset_id: str, statistic: str) -> SimpleNamespace:
+    """Everything both notebooks read, aligned on the 343 units in geo_id order. `statistic`: an evaluated
+    statistic (ntl_mean or ntl_pw); D.M is its column in the dataset's panel (ntl_mean_rh in a reharmonized one)."""
     import geopandas as gpd
-    from registry import DS, REPO, SHARED, YEARS
+    from registry import DS, REPO, SHARED, STATS, YEARS
     d = DS[dataset_id]
+    st = STATS[statistic]
+    assert st.evaluated, f'{statistic} is not an evaluated statistic'
     s = d.series
     P = pd.read_csv(d.folder / 'data' / 'panel.csv', dtype={'geo_id': str, 'ine_mun_id': str})
     U = (pd.read_csv(SHARED / 'units.csv', dtype={'geo_id': str, 'ine_mun_id': str, 'prov_id': str})
@@ -79,7 +83,12 @@ def load(dataset_id: str) -> SimpleNamespace:
     def wide(df, col):
         return df.pivot(index='geo_id', columns='year', values=col).reindex(U.index)[YEARS]
 
-    aux = pd.read_csv(SHARED / f'{s.key}_auxiliaries.csv', dtype={'geo_id': str})
+    # The auxiliary series of the anomaly notebook: columns of the series' ORIGINAL panel (in a reharmonized
+    # dataset too: they keep the source's scale), with the census population.
+    O = P if not d.rh else pd.read_csv(d.twin.folder / 'data' / 'panel.csv', dtype={'geo_id': str})
+    popc_long = pd.read_csv(SHARED / 'bolivia343_population_annual_census.csv', dtype={'geo_id': str})
+    aux = O[['geo_id', 'year', 'ntl_sum', 'n_px_lit', 'ntl_sum_lit', 'ntl_mean_lit', 'share_lit', 'ntl_pc_census']].merge(
+        popc_long[['geo_id', 'year', 'pop_census']], on=['geo_id', 'year'], how='left', validate='1:1')
     cbl = pd.read_csv(SHARED / 'bolivia343_census_benchmarks.csv', dtype={'geo_id': str, 'ine_mun_id': str})
     abl = pd.read_csv(SHARED / 'bolivia343_census_assets.csv', dtype={'geo_id': str, 'ine_mun_id': str})
     at = pd.read_csv(SHARED / 'bolivia343_sdsn_atlas_benchmarks.csv', dtype={'geo_id': str, 'ine_mun_id': str},
@@ -91,11 +100,12 @@ def load(dataset_id: str) -> SimpleNamespace:
     gdf = gdf.set_index('geo_id').reindex(U.index)
     assert gdf.geometry.notna().all()
     D = SimpleNamespace(
-        id=dataset_id, d=d, s=s, M=d.measure, years=list(YEARS), P=P, U=U, wide=wide, X=wide(P, d.measure),
+        id=dataset_id, d=d, s=s, stat=statistic, family=st.family, M=d.col(st), years=list(YEARS), P=P, U=U,
+        wide=wide, X=wide(P, d.col(st)),
         aux=aux, auxw=lambda col: wide(aux, col),
         cb={y: g.set_index('geo_id').reindex(U.index) for y, g in cbl.groupby('census_year')},
         ab={y: g.set_index('geo_id').reindex(U.index) for y, g in abl.groupby('census_year')},
-        popc=wide(pd.read_csv(SHARED / 'bolivia343_population_annual_census.csv', dtype={'geo_id': str}), 'pop_census'),
+        popc=wide(popc_long, 'pop_census'),
         ids=ids, ids_ref=ids_ref, gdp=pd.read_csv(SHARED / 'bolivia_dept_gdp_ine.csv'), gdf=gdf,
         prov=pd.factorize(U.prov_id)[0], area=U.area_geod_km2,
     )
@@ -123,16 +133,41 @@ def era_label(D, y: int) -> str:
 
 
 def dept_weights(D) -> pd.DataFrame:
-    """Weights that turn the unit values into a department value of the same measure: land pixels (plain
-    mean; the series' original-mean panel) or WorldPop 2024 population (PW mean; original-pw panel)."""
-    from registry import DS
-    if D.d.weight == 'mean':
-        src = DS[f'{D.s.key}-original-mean']
-        w = pd.read_csv(src.folder / 'data' / 'panel.csv', dtype={'geo_id': str}, usecols=['geo_id', 'year', 'n_px'])
-        return D.wide(w, 'n_px')
-    src = DS[f'{D.s.key}-original-pw']
-    w = pd.read_csv(src.folder / 'data' / 'panel.csv', dtype={'geo_id': str}, usecols=['geo_id', 'year', 'pop_wp_2024'])
-    return D.wide(w, 'pop_wp_2024')
+    """Weights that turn the unit values into a department value of the same statistic: land pixels (`n_px`,
+    plain mean) or WorldPop 2024 population (`pop_wp_2024`, PW mean); both are columns of every panel."""
+    return D.wide(D.P, 'n_px' if D.family == 'mean' else 'pop_wp_2024')
+
+
+def seam_windows(s, L, step=STEP_YEAR):
+    """The ordinary windows of length L of a series: inside one era, no partial year, not across January 2017
+    (as pipelines/reharmonize/seam_stats.py and the evaluation's C1)."""
+    out = []
+    for e0, e1 in (s.era1, s.era2):
+        for t in range(e0, e1 - L + 1):
+            if set(range(t, t + L + 1)) & set(s.partial_years) or t < step <= t + L:
+                continue
+            out.append((t, t + L))
+    return out
+
+
+def seam_z(P, col, s):
+    """The median unit's log change of `col` across the seam against the ordinary windows: the same numbers as
+    pipelines/reharmonize/seam_stats.py (units at 0 in either year drop out)."""
+    import warnings
+    a, b = s.seam
+    W = seam_windows(s, b - a)
+    M = P.pivot(index='geo_id', columns='year', values=col)
+    Lg = np.log(M.where(M > 0))
+    with warnings.catch_warnings():
+        warnings.simplefilter('ignore', RuntimeWarning)
+        med = lambda t0, t1: float(np.nanmedian(Lg[t1] - Lg[t0]))
+        o = np.array([med(*w) for w in W])
+        x = med(a, b)
+    c = float(np.median(o))
+    mad = 1.4826 * float(np.median(np.abs(o - c)))
+    p = (int(np.sum(np.abs(o - c) >= abs(x - c))) + 1) / (len(o) + 1)
+    return {'seam_median_change': x, 'ordinary_median': c, 'ordinary_mad': mad,
+            'z': (x - c) / mad if mad > 0 else None, 'rank_p': p, 'windows': len(W)}
 
 
 # ============================================================================================ space
@@ -552,12 +587,40 @@ def jsonable(o):
 
 
 def save_summary(D, section: str, S: dict) -> Path:
-    """datasets/<id>/validation/notebook_summary.json: {'dataset', 'title', <section>: S}; each notebook
-    rewrites only its own section."""
+    """datasets/<id>/validation/notebook_summary.json: {'dataset', 'title', 'statistics': {<statistic>:
+    {'column', 'validation', 'anomalies'}}, 'overview'}; each notebook rewrites only its own part (section
+    'overview' belongs to the dataset, the others to D.stat)."""
+    from registry import EVALUATED
     path = D.d.folder / 'validation' / 'notebook_summary.json'
     path.parent.mkdir(parents=True, exist_ok=True)
     cur = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
-    cur.update({'dataset': D.id, 'title': D.d.title, 'measure': D.M})
-    cur[section] = jsonable(S)
-    path.write_text(json.dumps(cur, indent=1, ensure_ascii=False, sort_keys=False) + '\n', encoding='utf-8')
+    out = {'dataset': D.id, 'title': D.d.title, 'statistics': cur.get('statistics', {})}
+    if section == 'overview':
+        out['overview'] = jsonable(S)
+    else:
+        part = out['statistics'].setdefault(D.stat, {})
+        part['column'] = D.M
+        part[section] = jsonable(S)
+        part = {k: part[k] for k in ('column', 'validation', 'anomalies') if k in part}
+        out['statistics'][D.stat] = part
+    out['statistics'] = {k: out['statistics'][k] for k in EVALUATED if k in out['statistics']}
+    if section != 'overview' and 'overview' in cur:
+        out['overview'] = cur['overview']
+    path.write_text(json.dumps(out, indent=1, ensure_ascii=False, sort_keys=False) + '\n', encoding='utf-8')
+    return path
+
+
+def write_anomalies(D, anom: pd.DataFrame) -> Path:
+    """datasets/<id>/validation/anomalies.csv: the flags of both evaluated statistics, `statistic` naming each
+    row's; this notebook replaces only its own statistic's rows (kept in their order; the other's untouched)."""
+    import io
+    from registry import EVALUATED
+    path = D.d.folder / 'validation' / 'anomalies.csv'
+    new = pd.read_csv(io.StringIO(anom.to_csv(index=False, float_format='%.6g')), dtype=str, keep_default_na=False)
+    old = pd.read_csv(path, dtype=str, keep_default_na=False) if path.exists() else new.iloc[:0]
+    if list(old.columns) != list(new.columns):
+        old = new.iloc[:0]
+    out = pd.concat([old[old.statistic != D.stat], new], ignore_index=True)
+    out = out.sort_values('statistic', key=lambda v: v.map(EVALUATED.index), kind='stable')
+    out.to_csv(path, index=False)
     return path

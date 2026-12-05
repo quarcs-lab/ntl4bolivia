@@ -9,7 +9,7 @@
 |---|---|---|---|
 | R0 | the files are the ones released | `shasum` | seconds |
 | R1 | every number in the documents | Python (uv) | a minute |
-| R2 | everything after Earth Engine: panels{% if rh %}, links, rasters{% endif %}, Stata file, documents, notebooks, evaluation | Python (uv), Stata for the `.dta` | {{ 'hours (the emulator)' if rh else 'minutes' }} |
+| R2 | everything after Earth Engine: panels, aggregates{% if rh %}, links, rasters{% endif %}, Stata file, documents, notebooks, evaluation | Python (uv), Stata for the `.dta` | {{ 'hours (the emulator)' if rh else 'minutes' }} |
 | R3 | the Earth Engine reductions and exports | an Earth Engine account with access to the project's assets | hours (batch queue) |
 
 ## 2. Software
@@ -38,35 +38,43 @@ git status --short ../datasets ../evaluation   # expected: panel.dta, codebook.p
 ```
 
 {% if rh %}
-The reharmonization runs within R2: `cd pipelines/reharmonize && uv run python run_{{ 'viirs' if viirs else 'dmsp' }}.py` (the
-emulator and backtests take the most time; their stage cache in `pipelines/work/` lets `--links-only` rerun the link
-step), then `uv run python rasters.py` for the pixel products and their check against the panel. On a fresh clone the
+The reharmonization runs within R2: `cd pipelines/reharmonize && uv run python run_{{ 'viirs' if viirs else 'dmsp' }}.py` fits the two links
+(the emulator and backtests take the most time; their stage cache in `pipelines/work/` lets `--links-only` rerun the
+link step), `uv run python assemble_rh.py` computes every statistic of each family's image and writes this dataset,
+and `uv run python rasters.py` checks the pixel products against every statistic of the panel. On a fresh clone the
 regression gate (`reharmonize/gate.py`: the ported code with the legacy options reproduces the legacy links) is skipped,
 because it needs the legacy packages' aggregation weights, which git does not keep (`legacy/<package>/run_all.sh`
 rebuilds them); the shipped `pipelines/reharmonize/results/gate.json` records its pass.
 {% endif %}
 
+Three checks tie {{ VERSION }} to 1.0, and need no 1.0 files: `uv run python regression/v1_columns.py check` (every 1.0
+column has the same text), `uv run python notebooks/check_v1.py` (the notebooks' numbers for the two evaluated
+statistics) and `uv run python docs/check_v1_claims.py` (every number of 1.0's documents).
+
 ## 4. What to expect
 
-- Panels: identical CSV bytes (values are written with fixed precision{% if rh %}; 15 significant digits for the reharmonized
-  columns{% endif %}).
+- Panels and aggregates: identical CSV bytes (values are written with fixed precision{% if rh %}; 15 significant digits for
+  the reharmonized columns{% endif %}). The zonal engine is exact and deterministic; its check against an independent
+  implementation (`originals/check_zonal.py`) runs every year.
 {% if rh %}
 - Links and pixel products (COGs): identical bytes. The emulators are deterministic: fixed seeds, and the
   DMSP-like emulator's trees are added in a fixed order.
 {% endif %}
-- Earth Engine: the cached reductions are compared with fresh ones value by value (tolerance 1e-9, relative); the
+- Earth Engine: the cached reductions (`datasets/_shared/ee_exports/{{ s.key }}/<year>.json` and `stats/<year>.json`) are
+  compared with fresh ones value by value (tolerance 1e-9, relative), and with the local engine; the
   JavaScript twin must reproduce the Python results within 1e-12 (relative; the largest difference in the shipped run
   is {{ qmax('pipelines/ee/probes/results/js_parity.json', 'by_series_year', 'max_rel_diff', '.1e') }}).
 - The Stata file and the codebook PDF differ in their time stamps only (the PDF prints the time on each page);
   `check_panel_dta.py` compares the Stata file's values.
-- Notebooks: executed afresh, with identical bytes (fixed seeds; cells numbered; each cell's printed output kept as
-  one block).
+- Notebooks (a validation and an anomaly notebook per evaluated statistic, and the statistics notebook): executed
+  afresh, with identical bytes (fixed seeds; cells numbered; each cell's printed output kept as one block).
 
 ## 5. Where things are
 
 | what | where |
 |---|---|
-| the dataset registry | `pipelines/registry.py` |
+| the dataset registry and the statistics | `pipelines/registry.py` |
+| the zonal engine and its independent check | `pipelines/lib/zonal.py`, `pipelines/lib/zonal_ref.py` |
 | Earth Engine (Python, JavaScript) | `pipelines/ee/` |
 | the original datasets | `pipelines/originals/assemble.py` |
 {% if rh %}
@@ -76,4 +84,5 @@ rebuilds them); the shipped `pipelines/reharmonize/results/gate.json` records it
 | the documents | `pipelines/docs/templates/`, `facts.py`, `render.py`, `verify_claims.py` |
 | the Stata file | `pipelines/stata/` |
 | the notebooks | `pipelines/notebooks/` |
-| the evaluation | `evaluation/` |
+| the evaluation | `evaluation/` (amendment 1 in `evaluation/amendments/`) |
+| the checks against 1.0 | `pipelines/regression/`, `pipelines/notebooks/check_v1.py`, `pipelines/docs/check_v1_claims.py` |

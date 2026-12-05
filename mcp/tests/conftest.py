@@ -1,5 +1,8 @@
-"""Fixtures: a local copy of the built website (site/dist, built with SITE_BASE=/ntl4bolivia/) served over HTTP,
-and a real MCP client that starts the server over stdio against it."""
+"""Fixtures: a local copy of the built website served over HTTP under /ntl4bolivia/, and a real MCP client that starts
+the server over stdio against it.
+
+The site folder is site/dist (built with SITE_BASE=/ntl4bolivia/), or the folder named by NTL4B_DIST, e.g.
+NTL4B_DIST=../site/public to test against the data build alone (public/api/ and public/data/ are all the server reads)."""
 import functools
 import http.server
 import json
@@ -13,7 +16,7 @@ import pytest
 from mcp import ClientSession
 from mcp.client.stdio import StdioServerParameters, stdio_client
 
-DIST = Path(__file__).resolve().parents[2] / "site" / "dist"
+DIST = Path(os.environ.get("NTL4B_DIST") or Path(__file__).resolve().parents[2] / "site" / "dist").resolve()
 
 
 @pytest.fixture(scope="session")
@@ -23,8 +26,9 @@ def anyio_backend():
 
 @pytest.fixture(scope="session")
 def site(tmp_path_factory):
-    if not (DIST / "api" / "v1" / "index.json").exists():
-        pytest.skip("build the site first: cd site && npm run data && SITE_BASE=/ntl4bolivia/ npm run build")
+    if not (DIST / "api" / "v2" / "index.json").exists():
+        pytest.skip(f"no built site at {DIST}: cd site && npm run data && SITE_BASE=/ntl4bolivia/ npm run build "
+                    "(or set NTL4B_DIST=../site/public after the data build)")
     root = tmp_path_factory.mktemp("www")
     (root / "ntl4bolivia").symlink_to(DIST)
     h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(root))

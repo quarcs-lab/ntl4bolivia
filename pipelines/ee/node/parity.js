@@ -2,6 +2,7 @@
 // writes the reductions as JSON to stdout, in the layout of pipelines/ee/originals.py's cache.
 // The access token comes from the environment (EE_TOKEN), set by js_parity.py; nothing is stored.
 // Usage: EE_TOKEN=... EE_PROJECT=... node parity.js viirs-like 1992 2013 2024
+//        EE_STATS=1 ... node parity.js ...   (the 2.0 statistics' check: originals.py --stats)
 const ee = require('@google/earthengine');
 const build = require('../ntl_bolivia343.js');
 
@@ -29,7 +30,7 @@ ee.data.setAuthToken('', 'Bearer', token, 3600, [], async () => {
     const api = build(ee);
     const result = {};
     for (const y of years.map(Number)) {
-      const r = api.reductions(series, y);
+      const r = process.env.EE_STATS ? api.statistics(series, y) : api.reductions(series, y);
       const one = {};
       for (const k of Object.keys(r)) {
         let attempt = 0;

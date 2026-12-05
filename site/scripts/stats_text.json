@@ -1,0 +1,436 @@
+{
+ "_about": "The statistics' descriptions and inline caveats (EN/ES) for the website; their names, units and scales come from pipelines/registry.py (STATS). 'limit' is the topic of the QUALITY.md limitation behind the caveat, which each dataset resolves to its own L-code; 'note' says why a statistic the menu rule admits is left to the Explorer's full list (registry.MENU_DESIGN).",
+ "stats": {
+  "n_px": {
+   "limit": "water",
+   "en": {
+    "desc": "The number of the unit's land pixels in the year: its pixels whose centre is in the unit, less permanent water of the year and salt flats. The weight of the plain mean in every aggregate.",
+    "caveat": "It changes when lakes grow or shrink (the water mask is of each year)."
+   },
+   "es": {
+    "desc": "El número de píxeles de tierra de la unidad en el año: sus píxeles cuyo centro está en la unidad, menos el agua permanente del año y los salares. El peso de la media simple en todo agregado.",
+    "caveat": "Cambia cuando los lagos crecen o se reducen (la máscara de agua es la de cada año)."
+   }
+  },
+  "n_px_all": {
+   "limit": "small",
+   "en": {
+    "desc": "The number of the unit's pixels, water and salt flats included: the pixels the population statistics weight.",
+    "caveat": "Small units have few pixels: their statistics move with a handful of pixels."
+   },
+   "es": {
+    "desc": "El número de píxeles de la unidad, con agua y salares: los píxeles que ponderan los estadísticos de población.",
+    "caveat": "Las unidades pequeñas tienen pocos píxeles: sus estadísticos se mueven con un puñado de píxeles."
+   }
+  },
+  "pop_wp_2024": {
+   "limit": "weight",
+   "en": {
+    "desc": "The people WorldPop places in the unit's pixels in 2024, the same in every year: the weight of the population statistics.",
+    "caveat": "A modelled count, fixed at 2024: not the census."
+   },
+   "es": {
+    "desc": "Las personas que WorldPop ubica en los píxeles de la unidad en 2024, las mismas en todos los años: el peso de los estadísticos de población.",
+    "caveat": "Un conteo modelado, fijo en 2024: no es el censo."
+   }
+  },
+  "ntl_mean": {
+   "limit": "zeros",
+   "en": {
+    "desc": "The plain mean of the light over the unit's land pixels: each pixel whose centre is in the unit counts once, a dark pixel as 0; permanent water of the year and salt flats are left out.",
+    "caveat": "The two satellite eras do not match: read change within one era only."
+   },
+   "es": {
+    "desc": "La media simple de la luz sobre los píxeles de tierra de la unidad: cada píxel cuyo centro está en la unidad cuenta una vez, un píxel oscuro como 0; se excluyen el agua permanente del año y los salares.",
+    "caveat": "Las dos eras satelitales no coinciden: lea el cambio solo dentro de una era."
+   }
+  },
+  "ntl_sum": {
+   "limit": "residents",
+   "en": {
+    "desc": "All the light of the unit's land pixels, summed (the plain mean × the land pixels). It adds up across units to departments and the country.",
+    "caveat": "Includes light from gas flares, mines and roads: lights are a proxy for activity, not GDP. Read change within one era only."
+   },
+   "es": {
+    "desc": "Toda la luz de los píxeles de tierra de la unidad, sumada (la media simple × los píxeles de tierra). Se suma entre unidades para obtener departamentos y el país.",
+    "caveat": "Incluye la luz de quemas de gas, minas y carreteras: las luces aproximan la actividad, no son el PIB. Lea el cambio solo dentro de una era."
+   }
+  },
+  "ntl_min": {
+   "limit": "zeros",
+   "en": {
+    "desc": "The light of the unit's darkest land pixel (a dark pixel is 0).",
+    "caveat": "Most land pixels are dark, so it is 0 in most units: it says little."
+   },
+   "es": {
+    "desc": "La luz del píxel de tierra más oscuro de la unidad (un píxel oscuro es 0).",
+    "caveat": "La mayoría de los píxeles de tierra son oscuros, así que vale 0 en la mayoría de las unidades: dice poco."
+   }
+  },
+  "ntl_p10": {
+   "limit": "zeros",
+   "en": {
+    "desc": "The 10th percentile of the light of the unit's land pixels: 10 % of its land pixels are at or below it (an observed pixel value; dark pixels count as 0).",
+    "caveat": "Most land pixels are dark, so it is 0 in most units: it says little."
+   },
+   "es": {
+    "desc": "El percentil 10 de la luz de los píxeles de tierra de la unidad: el 10 % de ellos está en ese valor o por debajo (un valor de píxel observado; los píxeles oscuros cuentan como 0).",
+    "caveat": "La mayoría de los píxeles de tierra son oscuros, así que vale 0 en la mayoría de las unidades: dice poco."
+   }
+  },
+  "ntl_p25": {
+   "limit": "zeros",
+   "en": {
+    "desc": "The 25th percentile of the light of the unit's land pixels: 25 % of its land pixels are at or below it (an observed pixel value; dark pixels count as 0).",
+    "caveat": "Most land pixels are dark, so it is 0 in most units: it says little."
+   },
+   "es": {
+    "desc": "El percentil 25 de la luz de los píxeles de tierra de la unidad: el 25 % de ellos está en ese valor o por debajo (un valor de píxel observado; los píxeles oscuros cuentan como 0).",
+    "caveat": "La mayoría de los píxeles de tierra son oscuros, así que vale 0 en la mayoría de las unidades: dice poco."
+   }
+  },
+  "ntl_p50": {
+   "limit": "zeros",
+   "en": {
+    "desc": "The 50th percentile of the light of the unit's land pixels: 50 % of its land pixels are at or below it (an observed pixel value; dark pixels count as 0).",
+    "caveat": "Most land pixels are dark, so it is 0 in most units: it says little."
+   },
+   "es": {
+    "desc": "El percentil 50 de la luz de los píxeles de tierra de la unidad: el 50 % de ellos está en ese valor o por debajo (un valor de píxel observado; los píxeles oscuros cuentan como 0).",
+    "caveat": "La mayoría de los píxeles de tierra son oscuros, así que vale 0 en la mayoría de las unidades: dice poco."
+   }
+  },
+  "ntl_p75": {
+   "limit": "zeros",
+   "en": {
+    "desc": "The 75th percentile of the light of the unit's land pixels: 75 % of its land pixels are at or below it (an observed pixel value; dark pixels count as 0).",
+    "caveat": "Most land pixels are dark, so it is 0 in most units: it says little."
+   },
+   "es": {
+    "desc": "El percentil 75 de la luz de los píxeles de tierra de la unidad: el 75 % de ellos está en ese valor o por debajo (un valor de píxel observado; los píxeles oscuros cuentan como 0).",
+    "caveat": "La mayoría de los píxeles de tierra son oscuros, así que vale 0 en la mayoría de las unidades: dice poco."
+   }
+  },
+  "ntl_p90": {
+   "limit": "zeros",
+   "en": {
+    "desc": "The 90th percentile of the light of the unit's land pixels: 90 % of its land pixels are at or below it (an observed pixel value; dark pixels count as 0).",
+    "caveat": "Most land pixels are dark, so it is 0 in most units: it says little."
+   },
+   "es": {
+    "desc": "El percentil 90 de la luz de los píxeles de tierra de la unidad: el 90 % de ellos está en ese valor o por debajo (un valor de píxel observado; los píxeles oscuros cuentan como 0).",
+    "caveat": "La mayoría de los píxeles de tierra son oscuros, así que vale 0 en la mayoría de las unidades: dice poco."
+   }
+  },
+  "ntl_p99": {
+   "limit": "zeros",
+   "en": {
+    "desc": "The 99th percentile of the light of the unit's land pixels: 99 % of its land pixels are at or below it (an observed pixel value; dark pixels count as 0).",
+    "caveat": "Its upper tail jumps at the seam, in the reharmonized datasets too (DATA_GUIDE §8.8). Read change within one era only."
+   },
+   "es": {
+    "desc": "El percentil 99 de la luz de los píxeles de tierra de la unidad: el 99 % de ellos está en ese valor o por debajo (un valor de píxel observado; los píxeles oscuros cuentan como 0).",
+    "caveat": "Su cola superior salta en la costura, también en los conjuntos rearmonizados (DATA_GUIDE §8.8). Lea el cambio solo dentro de una era."
+   }
+  },
+  "ntl_max": {
+   "limit": "residents",
+   "en": {
+    "desc": "The light of the unit's brightest land pixel: its brightest place, often a town centre, a mine or a gas flare.",
+    "caveat": "Its upper tail jumps at the seam, in the reharmonized datasets too (DATA_GUIDE §8.8). Read change within one era only."
+   },
+   "es": {
+    "desc": "La luz del píxel de tierra más brillante de la unidad: su lugar más brillante, a menudo el centro de un pueblo, una mina o una quema de gas.",
+    "caveat": "Su cola superior salta en la costura, también en los conjuntos rearmonizados (DATA_GUIDE §8.8). Lea el cambio solo dentro de una era."
+   }
+  },
+  "ntl_pc_census": {
+   "limit": "residents",
+   "en": {
+    "desc": "Total light divided by the census population of the year (interpolated between the 1992, 2001, 2012 and 2024 censuses).",
+    "caveat": "Not a brightness: light per person. Gas fields and mines can make it extreme."
+   },
+   "es": {
+    "desc": "Luz total dividida por la población censal del año (interpolada entre los censos de 1992, 2001, 2012 y 2024).",
+    "caveat": "No es un brillo: es luz por persona. Los campos de gas y las minas pueden volverla extrema."
+   }
+  },
+  "ntl_sd": {
+   "limit": "zeros",
+   "en": {
+    "desc": "The standard deviation of the light of the unit's land pixels: how unequal the light is across its land.",
+    "caveat": "It grows with the level: compare it with the mean, or use the CV. Its upper tail jumps at the seam (DATA_GUIDE §8.8)."
+   },
+   "es": {
+    "desc": "La desviación estándar de la luz de los píxeles de tierra de la unidad: qué tan desigual es la luz en su territorio.",
+    "caveat": "Crece con el nivel: compárela con la media, o use el CV. Su cola superior salta en la costura (DATA_GUIDE §8.8)."
+   }
+  },
+  "ntl_cv": {
+   "limit": "zeros",
+   "en": {
+    "desc": "The coefficient of variation: the standard deviation over the mean of the land pixels. Unitless; blank where the unit is all dark.",
+    "caveat": "A link rescales light, not shape: only in the original datasets."
+   },
+   "es": {
+    "desc": "El coeficiente de variación: la desviación estándar sobre la media de los píxeles de tierra. Sin unidades; en blanco donde la unidad es toda oscura.",
+    "caveat": "Un enlace reescala la luz, no la forma: solo en los conjuntos originales."
+   }
+  },
+  "ntl_gini": {
+   "limit": "zeros",
+   "en": {
+    "desc": "The Gini coefficient of the light of the unit's land pixels, dark ones included: 0 when every pixel is equally lit, near 1 when one pixel has all the light.",
+    "caveat": "Near 1 in most rural units, where a few lit pixels sit among dark land. Only in the original datasets."
+   },
+   "es": {
+    "desc": "El coeficiente de Gini de la luz de los píxeles de tierra de la unidad, con los oscuros: 0 si todos los píxeles tienen la misma luz, cerca de 1 si un solo píxel tiene toda la luz.",
+    "caveat": "Cerca de 1 en la mayoría de las unidades rurales, donde unos pocos píxeles iluminados están entre tierra oscura. Solo en los conjuntos originales."
+   }
+  },
+  "n_px_lit": {
+   "limit": "step",
+   "en": {
+    "desc": "The number of the unit's land pixels lit (VIIRS-like: above 0.4 nW; DMSP-like: above 0 DN).",
+    "caveat": "It jumps when the data source changes and in January 2017: compare within one era. Only in the original datasets: a link cannot rescale a count.",
+    "note": "restates the share of land lit (a count of the same pixels)"
+   },
+   "es": {
+    "desc": "El número de píxeles de tierra de la unidad iluminados (VIIRS-like: más de 0,4 nW; DMSP-like: más de 0 DN).",
+    "caveat": "Salta cuando cambia la fuente de datos y en enero de 2017: compare dentro de una era. Solo en los conjuntos originales: un enlace no reescala un conteo.",
+    "note": "repite la proporción de tierra iluminada (un conteo de los mismos píxeles)"
+   }
+  },
+  "share_lit": {
+   "limit": "step",
+   "en": {
+    "desc": "The share of the unit's land pixels lit (VIIRS-like: above 0.4 nW; DMSP-like: above 0 DN).",
+    "caveat": "It jumps when the data source changes and in January 2017: compare within one era. Only in the original datasets: a link cannot rescale a count."
+   },
+   "es": {
+    "desc": "La proporción de los píxeles de tierra de la unidad iluminados (VIIRS-like: más de 0,4 nW; DMSP-like: más de 0 DN).",
+    "caveat": "Salta cuando cambia la fuente de datos y en enero de 2017: compare dentro de una era. Solo en los conjuntos originales: un enlace no reescala un conteo."
+   }
+  },
+  "ntl_sum_lit": {
+   "limit": "step",
+   "en": {
+    "desc": "The total light of the unit's land pixels lit (VIIRS-like: above 0.4 nW; DMSP-like: above 0 DN).",
+    "caveat": "It jumps when the data source changes and in January 2017: compare within one era. Only in the original datasets: a link cannot rescale a count.",
+    "note": "restates the total light (almost all light is in lit pixels)"
+   },
+   "es": {
+    "desc": "La luz total de los píxeles de tierra de la unidad iluminados (VIIRS-like: más de 0,4 nW; DMSP-like: más de 0 DN).",
+    "caveat": "Salta cuando cambia la fuente de datos y en enero de 2017: compare dentro de una era. Solo en los conjuntos originales: un enlace no reescala un conteo.",
+    "note": "repite la luz total (casi toda la luz está en píxeles iluminados)"
+   }
+  },
+  "ntl_mean_lit": {
+   "limit": "step",
+   "en": {
+    "desc": "The mean light of the unit's land pixels lit (VIIRS-like: above 0.4 nW; DMSP-like: above 0 DN); blank where none is.",
+    "caveat": "Falls when dim new areas light up: read it with the share of land lit. It jumps when the data source changes and in January 2017: compare within one era. Only in the original datasets: a link cannot rescale a count."
+   },
+   "es": {
+    "desc": "La luz media de los píxeles de tierra de la unidad iluminados (VIIRS-like: más de 0,4 nW; DMSP-like: más de 0 DN); en blanco donde no hay ninguno.",
+    "caveat": "Baja cuando se iluminan zonas nuevas y tenues: léala con la proporción de tierra iluminada. Salta cuando cambia la fuente de datos y en enero de 2017: compare dentro de una era. Solo en los conjuntos originales: un enlace no reescala un conteo."
+   }
+  },
+  "n_px_litt": {
+   "limit": "dmsp",
+   "en": {
+    "desc": "The number of the unit's land pixels strictly lit (above DN 9, robust to the DMSP-OLS background).",
+    "caveat": "A stricter threshold does not remove the 2013→2014 change of instrument. DMSP-like only.",
+    "note": "one series only (DMSP-like)"
+   },
+   "es": {
+    "desc": "El número de píxeles de tierra de la unidad claramente iluminados (más de DN 9, robusto al fondo de DMSP-OLS).",
+    "caveat": "Un umbral más estricto no elimina el cambio de instrumento de 2013→2014. Solo DMSP-like.",
+    "note": "una sola serie (DMSP-like)"
+   }
+  },
+  "share_litt": {
+   "limit": "dmsp",
+   "en": {
+    "desc": "The share of the unit's land pixels strictly lit (above DN 9, robust to the DMSP-OLS background).",
+    "caveat": "A stricter threshold does not remove the 2013→2014 change of instrument. DMSP-like only.",
+    "note": "one series only (DMSP-like)"
+   },
+   "es": {
+    "desc": "La proporción de los píxeles de tierra de la unidad claramente iluminados (más de DN 9, robusto al fondo de DMSP-OLS).",
+    "caveat": "Un umbral más estricto no elimina el cambio de instrumento de 2013→2014. Solo DMSP-like.",
+    "note": "una sola serie (DMSP-like)"
+   }
+  },
+  "ntl_sum_litt": {
+   "limit": "dmsp",
+   "en": {
+    "desc": "The total light of the unit's land pixels strictly lit (above DN 9, robust to the DMSP-OLS background).",
+    "caveat": "A stricter threshold does not remove the 2013→2014 change of instrument. DMSP-like only.",
+    "note": "one series only (DMSP-like)"
+   },
+   "es": {
+    "desc": "La luz total de los píxeles de tierra de la unidad claramente iluminados (más de DN 9, robusto al fondo de DMSP-OLS).",
+    "caveat": "Un umbral más estricto no elimina el cambio de instrumento de 2013→2014. Solo DMSP-like.",
+    "note": "una sola serie (DMSP-like)"
+   }
+  },
+  "ntl_mean_litt": {
+   "limit": "dmsp",
+   "en": {
+    "desc": "The mean light of the unit's land pixels strictly lit (above DN 9, robust to the DMSP-OLS background); blank where none is.",
+    "caveat": "A stricter threshold does not remove the 2013→2014 change of instrument. DMSP-like only.",
+    "note": "one series only (DMSP-like)"
+   },
+   "es": {
+    "desc": "La luz media de los píxeles de tierra de la unidad claramente iluminados (más de DN 9, robusto al fondo de DMSP-OLS); en blanco donde no hay ninguno.",
+    "caveat": "Un umbral más estricto no elimina el cambio de instrumento de 2013→2014. Solo DMSP-like.",
+    "note": "una sola serie (DMSP-like)"
+   }
+  },
+  "n_px_gt63": {
+   "limit": "dmsp",
+   "en": {
+    "desc": "The number of the unit's land pixels above DN 63, where raw DMSP saturates and the source models the values.",
+    "caveat": "A stricter threshold does not remove the 2013→2014 change of instrument. DMSP-like only.",
+    "note": "one series only (DMSP-like)"
+   },
+   "es": {
+    "desc": "El número de píxeles de tierra de la unidad por encima de DN 63, donde el DMSP original se satura y la fuente modela los valores.",
+    "caveat": "Un umbral más estricto no elimina el cambio de instrumento de 2013→2014. Solo DMSP-like.",
+    "note": "una sola serie (DMSP-like)"
+   }
+  },
+  "share_gt63": {
+   "limit": "dmsp",
+   "en": {
+    "desc": "The share of the unit's land pixels above DN 63, where raw DMSP saturates and the source models the values.",
+    "caveat": "A stricter threshold does not remove the 2013→2014 change of instrument. DMSP-like only.",
+    "note": "one series only (DMSP-like)"
+   },
+   "es": {
+    "desc": "La proporción de los píxeles de tierra de la unidad por encima de DN 63, donde el DMSP original se satura y la fuente modela los valores.",
+    "caveat": "Un umbral más estricto no elimina el cambio de instrumento de 2013→2014. Solo DMSP-like.",
+    "note": "una sola serie (DMSP-like)"
+   }
+  },
+  "ntl_sum_gt63": {
+   "limit": "dmsp",
+   "en": {
+    "desc": "The total light of the unit's land pixels above DN 63, where raw DMSP saturates and the source models the values.",
+    "caveat": "A stricter threshold does not remove the 2013→2014 change of instrument. DMSP-like only.",
+    "note": "one series only (DMSP-like)"
+   },
+   "es": {
+    "desc": "La luz total de los píxeles de tierra de la unidad por encima de DN 63, donde el DMSP original se satura y la fuente modela los valores.",
+    "caveat": "Un umbral más estricto no elimina el cambio de instrumento de 2013→2014. Solo DMSP-like.",
+    "note": "una sola serie (DMSP-like)"
+   }
+  },
+  "ntl_mean_gt63": {
+   "limit": "dmsp",
+   "en": {
+    "desc": "The mean light of the unit's land pixels above DN 63, where raw DMSP saturates and the source models the values; blank where none is.",
+    "caveat": "A stricter threshold does not remove the 2013→2014 change of instrument. DMSP-like only.",
+    "note": "one series only (DMSP-like)"
+   },
+   "es": {
+    "desc": "La luz media de los píxeles de tierra de la unidad por encima de DN 63, donde el DMSP original se satura y la fuente modela los valores; en blanco donde no hay ninguno.",
+    "caveat": "Un umbral más estricto no elimina el cambio de instrumento de 2013→2014. Solo DMSP-like.",
+    "note": "una sola serie (DMSP-like)"
+   }
+  },
+  "ntl_pw": {
+   "limit": "weight",
+   "en": {
+    "desc": "The population-weighted mean of light: each pixel is weighted by the people WorldPop places in it in 2024, so it is the brightness at the average resident's home.",
+    "caveat": "The weight is where people lived in 2024, in every year: it cannot see migration. Read change within one era only."
+   },
+   "es": {
+    "desc": "La media de la luz ponderada por población: cada píxel pesa según las personas que WorldPop ubica en él en 2024, así que es el brillo en el hogar del residente promedio.",
+    "caveat": "La ponderación es dónde vivía la gente en 2024, en todos los años: no ve la migración. Lea el cambio solo dentro de una era."
+   }
+  },
+  "ntl_pw_p10": {
+   "limit": "weight",
+   "en": {
+    "desc": "The light at the home of the unit's 10th-percentile resident: 10 % of its people (WorldPop 2024) live in pixels at or below it.",
+    "caveat": "Most people of rural units live in dark pixels, so it is often 0."
+   },
+   "es": {
+    "desc": "La luz en el hogar del residente del percentil 10 de la unidad: el 10 % de su gente (WorldPop 2024) vive en píxeles con esa luz o menos.",
+    "caveat": "La mayoría de la gente de las unidades rurales vive en píxeles oscuros, así que a menudo vale 0."
+   }
+  },
+  "ntl_pw_p50": {
+   "limit": "weight",
+   "en": {
+    "desc": "The light at the home of the unit's median resident: 50 % of its people (WorldPop 2024) live in pixels at or below it.",
+    "caveat": "Most people of rural units live in dark pixels, so it is often 0."
+   },
+   "es": {
+    "desc": "La luz en el hogar del residente mediana de la unidad: el 50 % de su gente (WorldPop 2024) vive en píxeles con esa luz o menos.",
+    "caveat": "La mayoría de la gente de las unidades rurales vive en píxeles oscuros, así que a menudo vale 0."
+   }
+  },
+  "ntl_pw_p90": {
+   "limit": "weight",
+   "en": {
+    "desc": "The light at the home of the unit's 90th-percentile resident: 90 % of its people (WorldPop 2024) live in pixels at or below it.",
+    "caveat": "The weight is where people lived in 2024, in every year. Read change within one era only."
+   },
+   "es": {
+    "desc": "La luz en el hogar del residente del percentil 90 de la unidad: el 90 % de su gente (WorldPop 2024) vive en píxeles con esa luz o menos.",
+    "caveat": "La ponderación es dónde vivía la gente en 2024, en todos los años. Lea el cambio solo dentro de una era."
+   }
+  },
+  "ntl_pw_tv": {
+   "limit": "weight",
+   "en": {
+    "desc": "The population-weighted mean with each year's WorldPop people instead of 2024's, 2015–2024 only (Earth Engine): a check of the fixed weight.",
+    "caveat": "Ten years only; the yearly population rasters are not shipped.",
+    "note": "ten years only (2015–2024), and a check of the fixed 2024 weights rather than a measure"
+   },
+   "es": {
+    "desc": "La media ponderada con la población WorldPop de cada año en lugar de la de 2024, solo 2015–2024 (Earth Engine): un control de la ponderación fija.",
+    "caveat": "Solo diez años; los rásteres anuales de población no se publican.",
+    "note": "solo diez años (2015–2024), y un control de la ponderación fija de 2024 más que una medida"
+   }
+  },
+  "ntl_pw_sd": {
+   "limit": "weight",
+   "en": {
+    "desc": "The population-weighted standard deviation of light: how unequal the light is among the unit's people.",
+    "caveat": "It grows with the level: compare it with the PW mean."
+   },
+   "es": {
+    "desc": "La desviación estándar de la luz ponderada por población: qué tan desigual es la luz entre la gente de la unidad.",
+    "caveat": "Crece con el nivel: compárela con la media ponderada."
+   }
+  },
+  "pop_lit": {
+   "limit": "weight",
+   "en": {
+    "desc": "The people (WorldPop 2024) living in the unit's lit pixels (VIIRS-like: above 0.4 nW; DMSP-like: above 0 DN).",
+    "caveat": "Only in the original datasets: a link cannot rescale a count.",
+    "note": "restates the share of people in lit pixels (a count of the same people)"
+   },
+   "es": {
+    "desc": "Las personas (WorldPop 2024) que viven en los píxeles iluminados de la unidad (VIIRS-like: más de 0,4 nW; DMSP-like: más de 0 DN).",
+    "caveat": "Solo en los conjuntos originales: un enlace no reescala un conteo.",
+    "note": "repite la proporción de personas en píxeles iluminados (un conteo de las mismas personas)"
+   }
+  },
+  "pop_share_lit": {
+   "limit": "weight",
+   "en": {
+    "desc": "The share of the unit's people (WorldPop 2024) living in lit pixels (VIIRS-like: above 0.4 nW; DMSP-like: above 0 DN).",
+    "caveat": "It jumps when the data source changes and in January 2017: compare within one era. Only in the original datasets."
+   },
+   "es": {
+    "desc": "La proporción de la gente de la unidad (WorldPop 2024) que vive en píxeles iluminados (VIIRS-like: más de 0,4 nW; DMSP-like: más de 0 DN).",
+    "caveat": "Salta cuando cambia la fuente de datos y en enero de 2017: compare dentro de una era. Solo en los conjuntos originales."
+   }
+  }
+ }
+}

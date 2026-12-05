@@ -5,7 +5,10 @@ compares every reduction, unit and property with the cached Python results (orig
 Engine access token is passed to Node in the environment only.
 Output: ee/probes/results/js_parity.json
 
-Usage:  uv run python ee/js_parity.py [--series S] [years...]   (default: both series, every year 1992-2024)
+With --stats it compares the check of the statistics 2.0 adds (originals.py --stats, the cache in
+ee_exports/<series>/stats/) instead; output ee/probes/results/js_parity_stats.json.
+
+Usage:  uv run python ee/js_parity.py [--stats] [--series S] [years...]   (default: both series, every year 1992-2024)
 """
 import json
 import os
@@ -36,7 +39,7 @@ def token():
 def compare(py, js):
     worst, n, bad = 0.0, 0, []
     for k in py:
-        if k not in ('unweighted', 'pw', 'pop', 'pw_tv'):
+        if k not in ('unweighted', 'pw', 'pop', 'pw_tv', 'area', 'pw2', 'pop_lit'):
             continue
         for gid, props in py[k].items():
             jp = js[k].get(gid, {})
@@ -58,13 +61,16 @@ def compare(py, js):
 
 def main():
     args = sys.argv[1:]
+    stats = '--stats' in args
+    if stats:
+        args.remove('--stats')
     only = None
     if '--series' in args:
         i = args.index('--series')
         only = args[i + 1]
         del args[i:i + 2]
     years = [int(y) for y in args] or list(range(1992, 2025))
-    res_path = HERE / 'probes' / 'results' / 'js_parity.json'
+    res_path = HERE / 'probes' / 'results' / ('js_parity_stats.json' if stats else 'js_parity.json')
     out = json.loads(res_path.read_text())['by_series_year'] if res_path.exists() else {}
     for series in GRIDS:
         if only and series != only:
@@ -72,13 +78,13 @@ def main():
         js = {}
         for i in range(0, len(years), CHUNK):        # chunks, each with a fresh one-hour token
             part = years[i:i + CHUNK]
-            env = dict(os.environ, EE_TOKEN=token(), EE_PROJECT=PROJECT)
+            env = dict(os.environ, EE_TOKEN=token(), EE_PROJECT=PROJECT, **({'EE_STATS': '1'} if stats else {}))
             r = subprocess.run(['node', 'parity.js', series, *map(str, part)], cwd=HERE / 'node', env=env,
                                capture_output=True, text=True, check=True)
             js.update(json.loads(r.stdout))
             print(series, part[0], '-', part[-1], 'reduced by the JS twin', flush=True)
         for y in years:
-            py = json.loads((CACHE / series / f'{y}.json').read_text())
+            py = json.loads((CACHE / series / ('stats' if stats else '') / f'{y}.json').read_text())
             n, worst, bad = compare(py, js[str(y)])
             out[f'{series}:{y}'] = {'values': n, 'max_rel_diff': worst, 'mismatches': len(bad), 'first': bad[:5]}
             print(series, y, n, 'values; max rel diff', worst, '; mismatches', len(bad), flush=True)

@@ -1,103 +1,158 @@
 {% import '_macros.j2' as m %}
-{% set E = 'evaluation/results/' ~ d.id ~ '.json' %}
 # Quality statement and limitations: {{ d.title }} (NTL4Bolivia {{ VERSION }})
 
 {{ m.nav(d, 'QUALITY') }}
 
 What this dataset is good for, how well its construction and its signal were checked, and what it cannot do. The
-evidence is the common evaluation of the eight datasets ([`evaluation/`](../../evaluation/RECOMMENDATION.md)), whose
-criteria were frozen before it ran, and the checks of the build ([AUDIT.md](AUDIT.md)).
+evidence is the common evaluation of the plain mean and the PW mean of the four datasets
+([`evaluation/`](../../evaluation/RECOMMENDATION.md)), whose criteria were frozen before it ran, the checks of the build
+([AUDIT.md](AUDIT.md)) and, for the other statistics, the checks of their computation and a descriptive look at the
+seam (§2.7).
 
 ## 1. Fitness for use
 
-{{ m.verdict(d, rec) }} By purpose, among the four {{ s.label }} datasets:
+{% for h in heads %}
+- {{ m.verdict(d, h, rec) }}
+{% endfor %}
 
-| purpose | recommended {{ s.label }} dataset | this dataset's primary statistic |
-|---|---|---|
-| levels (C5) | {{ m.rec_line('L', s.key, rec) }} | ρ = {{ ev('C5/mean_rho', '.3f') }} |
-| growth within an era (C4) | {{ m.rec_line('W', s.key, rec) }} | ρ = {{ ev('C4/mean_rho', '.3f') }} |
-| growth across the seam (C1, C2, then C3) | {{ m.rec_line('S', s.key, rec) }} | C1 {{ ev('C1/passes', 'pass') }}; C2 power {{ ev('C2/power/0.5', '.2f') }}; ρ = {{ ev('C3/mean_rho', '.3f') }} |
+By purpose, among the four evaluated {{ s.label }} series:
+
+| purpose | recommended {{ s.label }} series |{% for h in heads %} `{{ h.col }}` here |{% endfor +%}
+|---|---|---|---|
+| levels (C5) | {{ m.rec_line('L', s.key, rec) }} |{% for h in heads %} ρ = {{ ev(h.stat, 'C5/mean_rho', '.3f') }} |{% endfor +%}
+| growth within an era (C4) | {{ m.rec_line('W', s.key, rec) }} |{% for h in heads %} ρ = {{ ev(h.stat, 'C4/mean_rho', '.3f') }} |{% endfor +%}
+| growth across the seam (C1, C2, then C3) | {{ m.rec_line('S', s.key, rec) }} |{% for h in heads %} C1 {{ ev(h.stat, 'C1/passes', 'pass') }}; C2 power {{ ev(h.stat, 'C2/power/0.5', '.2f') }}; ρ = {{ ev(h.stat, 'C3/mean_rho', '.3f') }} |{% endfor +%}
 
 ρ is the mean within-department Spearman correlation with the census and atlas benchmarks; "recommended" follows the
-frozen rules (a dataset is better only if the province-cluster bootstrap interval of the difference excludes 0 after
-Holm; ties go to the fewer zeros, then to the simpler dataset). Across the seam, no {{ s.label }} dataset passes the gate
-(C1 and C2) in version {{ VERSION }}, so none is recommended.
+frozen rules (a series is better only if the province-cluster bootstrap interval of the difference excludes 0 after
+Holm; ties go to the fewer zeros, then to the simpler series). Across the seam, no {{ s.label }} series passes the gate
+(C1 and C2), so none is recommended. The other statistics of this dataset were not evaluated: §2.7 says what is known
+about them.
 
 ## 2. Quality dimensions
 
 ### 2.1 Completeness
 
-Every unit has a value in every year ({{ f('rows', 'int') }} unit-years). The value is 0 (no light measured) in
-{{ ev('C7/overall', 'pct1') }} of unit-years (evaluation C7), and the zeros sit in the dark fifths:
+Every unit has a value of every statistic in every year ({{ f('rows', 'int') }} unit-years){% if not rh %}, except the ratios
+whose denominator is 0 (the CV, the Gini and the means of lit pixels where there is no light) and `ntl_pw_tv` before
+2015{% endif %}; the log columns are missing where their statistic is 0. A value of 0 means that no light was measured. For the two evaluated statistics, the share of unit-years at
+0 (evaluation C7), by era and fifth:
 
-| era | fifth 1 | 2 | 3 | 4 | 5 |
-|---|---|---|---|---|---|
-| era 1 ({{ s.era1[0] }}–{{ s.era1[1] }}) |{% for q_ in range(1, 6) %} {{ ev('C7/by_era_fifth/era1/' ~ q_, 'pct0') }} |{% endfor +%}
-| era 2 ({{ s.era2[0] }}–{{ s.era2[1] }}) |{% for q_ in range(1, 6) %} {{ ev('C7/by_era_fifth/era2/' ~ q_, 'pct0') }} |{% endfor +%}
+| statistic | era | fifth 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+{% for h in heads %}
+| `{{ h.col }}` ({{ ev(h.stat, 'C7/overall', 'pct1') }} overall) | era 1 ({{ s.era1[0] }}–{{ s.era1[1] }}) |{% for q_ in range(1, 6) %} {{ ev(h.stat, 'C7/by_era_fifth/era1/' ~ q_, 'pct0') }} |{% endfor +%}
+| | era 2 ({{ s.era2[0] }}–{{ s.era2[1] }}) |{% for q_ in range(1, 6) %} {{ ev(h.stat, 'C7/by_era_fifth/era2/' ~ q_, 'pct0') }} |{% endfor +%}
+{% endfor %}
+
+Many other statistics are 0 more often: the minimum and the lower percentiles of land pixels are 0 in most units
+([DATA_GUIDE.md §7.3](DATA_GUIDE.md#73-statistics-that-say-little-about-most-units)).
 
 ### 2.2 Construction accuracy
 
-The measure is computed in Earth Engine and recomputed by a local twin from the same rasters, masks and unit labels:
-{{ q('pipelines/originals/results/check_local.json', s.key ~ '/n_failures') }} values of the original {{ s.label }} datasets differ by more than 1e-9 (relative).
-{% if rh %}The reharmonized images, built in Earth Engine from the source assets, reduce to the panel within
-{{ qmax('pipelines/ee/probes/results/ee_rh_check.json', 'images/' ~ d.id, 'max_rel', '.1e') }} (relative) in every year.{% endif %} Pixel membership follows Earth Engine's
-rasterization of the boundaries; it differs from an exact point-in-polygon test by one or two pixels in
-{{ q('datasets/_shared/membership/summary.json', ('15s' if viirs else '30s') ~ '/units_differing') }} units (METHODS.md §3.1).
+Every statistic is computed exactly over the unit's member pixels by the local zonal engine and checked three ways
+(METHODS.md §3.4–3.5): against Earth Engine ({{ q('pipelines/originals/results/check_ee.json', s.key ~ '/n_failures') }} values of the 1.0 statistics of the original {{ s.label }}
+dataset differ by more than 1e-9; the minimum, the maximum and the SDs within
+{{ q('pipelines/originals/results/check_ee.json', s.key ~ '/engine_vs_ee_stats/ntl_sd/max_rel', '.1e') }}), against an independent implementation (every statistic, unit,
+department and year: {{ q('pipelines/originals/results/check_zonal.json', 'all_pass', 'pass') }}), and through a JavaScript twin of the Earth Engine graph.
+{% if rh %}The reharmonized images, built in Earth Engine from the source assets, reduce to the panel's linked headlines within
+{{ qmax('pipelines/ee/probes/results/ee_rh_check.json', 'images/' ~ s.key ~ '-reharmonized-mean', 'max_rel', '.1e') }} (mean link) and {{ qmax('pipelines/ee/probes/results/ee_rh_check.json', 'images/' ~ s.key ~ '-reharmonized-pw', 'max_rel', '.1e') }} (PW link), in every year.{% endif %} Pixel
+membership follows Earth Engine's rasterization of the boundaries; it differs from an exact point-in-polygon test by
+one or two pixels in {{ q('datasets/_shared/membership/summary.json', ('15s' if viirs else '30s') ~ '/units_differing') }} units (METHODS.md §3.1).
 
 ### 2.3 External validity: the benchmarks
 
-Within-department Spearman correlations with independent benchmarks (95 % intervals from 2,000 province-cluster
-bootstrap draws):
+Within-department Spearman correlations of the two evaluated statistics with independent benchmarks (95 % intervals
+from 2,000 province-cluster bootstrap draws):
 
-| benchmark | ρ | 95 % interval | units |
+{% for h in heads %}{% set E = evfile(h) %}
+| `{{ h.col }}`: benchmark | ρ | 95 % interval | units |
 |---|---|---|---|
 {% for c, name in [('C5', 'level'), ('C4', 'change within an era'), ('C3', 'change across the seam')] %}
 {% for b in rawq(E, c ~ '/rho') %}
-| {{ name }}: {{ b }} | {{ ev(c ~ '/rho/' ~ b ~ '/rho', '.3f') }} | {{ ev(c ~ '/rho/' ~ b ~ '/ci/0', '.3f') }} to {{ ev(c ~ '/rho/' ~ b ~ '/ci/1', '.3f') }} | {{ ev(c ~ '/rho/' ~ b ~ '/n') }} |
+| {{ name }}: {{ b }} | {{ ev(h.stat, c ~ '/rho/' ~ b ~ '/rho', '.3f') }} | {{ ev(h.stat, c ~ '/rho/' ~ b ~ '/ci/0', '.3f') }} to {{ ev(h.stat, c ~ '/rho/' ~ b ~ '/ci/1', '.3f') }} | {{ ev(h.stat, c ~ '/rho/' ~ b ~ '/n') }} |
 {% endfor %}
 {% endfor %}
 
+{% endfor %}
 Levels track the census and the atlas far better than changes do. Census changes span nine to twelve years and are
 themselves measured with error, and the change of one unit's light between two years is noisy (the validation
-notebook reports unit trends and their residual spread). A weak correlation with census change does not show that
-the light change is wrong, but it limits what a growth regression on this measure can be expected to recover.
+notebooks report unit trends and their residual spread). A weak correlation with census change does not show that
+the light change is wrong, but it limits what a growth regression can be expected to recover.
 
 ### 2.4 Temporal comparability: the seam
 
 Evaluation C1 standardizes the median change across the seam, by fifth, against ordinary windows of the same length
 inside an era (z: distance from their median in units of their median absolute deviation; p: its rank among them):
 
-| fifth | 1 | 2 | 3 | 4 | 5 | gradient 1 − 5 |
-|---|---|---|---|---|---|---|
-| median Δ ln across the seam |{% for q_ in range(1, 6) %} {{ ev('C1/by_fifth/' ~ q_ ~ '/seam_median_change', 'signed2') }} |{% endfor %} |
-| z |{% for q_ in range(1, 6) %} {{ ev('C1/by_fifth/' ~ q_ ~ '/z', '.1f') }} |{% endfor %} {{ ev('C1/gradient/z', '.1f') }} |
-| rank p |{% for q_ in range(1, 6) %} {{ ev('C1/by_fifth/' ~ q_ ~ '/rank_p', '.3f') }} |{% endfor %} {{ ev('C1/gradient/rank_p', '.3f') }} |
+| statistic | | fifth 1 | 2 | 3 | 4 | 5 | gradient 1 − 5 |
+|---|---|---|---|---|---|---|---|
+{% for h in heads %}
+| `{{ h.col }}` | median Δ ln across the seam |{% for q_ in range(1, 6) %} {{ ev(h.stat, 'C1/by_fifth/' ~ q_ ~ '/seam_median_change', 'signed2') }} |{% endfor %} |
+| | z |{% for q_ in range(1, 6) %} {{ ev(h.stat, 'C1/by_fifth/' ~ q_ ~ '/z', '.1f') }} |{% endfor %} {{ ev(h.stat, 'C1/gradient/z', '.1f') }} |
+| | rank p |{% for q_ in range(1, 6) %} {{ ev(h.stat, 'C1/by_fifth/' ~ q_ ~ '/rank_p', '.3f') }} |{% endfor %} {{ ev(h.stat, 'C1/gradient/rank_p', '.3f') }} |
+{% endfor %}
 
-The test {{ ev('C1/passes', 'pass') }} at the 5 % level. Its power (C2) against an injected seam graded from δ in the darkest fifth
-to 0 in the brightest is {{ ev('C2/power/0.25', '.2f') }}, {{ ev('C2/power/0.5', '.2f') }} and {{ ev('C2/power/1.0', '.2f') }} for δ = 0.25, 0.5 and 1.0.
-{% if rawq(E, 'C2/power/0.5') < 0.8 %}At δ = 0.5 that is below the 0.80 the evaluation requires: with {{ ev('C1/ordinary_windows') }} ordinary windows{% if dmsp %} and few lit units in the dark fifths{% endif %}, the test cannot tell a seam
+{% for h in heads %}
+For {{ h.name }} the test {{ ev(h.stat, 'C1/passes', 'pass') }} at the 5 % level. Its power (C2) against an injected seam graded from δ in the
+darkest fifth to 0 in the brightest is {{ ev(h.stat, 'C2/power/0.25', '.2f') }}, {{ ev(h.stat, 'C2/power/0.5', '.2f') }} and {{ ev(h.stat, 'C2/power/1.0', '.2f') }} for δ = 0.25, 0.5 and 1.0.
+{% if rawq(evfile(h), 'C2/power/0.5') < 0.8 %}At δ = 0.5 that is below the 0.80 the evaluation requires: with {{ ev(h.stat, 'C1/ordinary_windows') }} ordinary windows{% if dmsp %} and few lit units in the dark fifths{% endif %}, the test cannot tell a seam
 of that size from noise, so a pass is not evidence of continuity.{% endif +%}
 
+{% endfor %}
 ### 2.5 Agreement between the two series
 
-The rank correlation of this measure's long changes with those of the other series' {{ d.kind }} {{ 'plain mean' if d.weight == 'mean' else 'PW mean' }} ([`{{ counterpart.id }}`](../{{ counterpart.id }}/README.md); evaluation C6):
-{% for w in rawq(E, 'C6/by_window') %}{{ w }}: {{ ev('C6/by_window/' ~ w ~ '/rho', '.2f') }}{{ '; ' if not loop.last }}{% endfor %}.
+The rank correlation of each evaluated statistic's long changes with those of the same statistic of the other
+series' {{ d.kind }} dataset ([`{{ counterpart.id }}`](../{{ counterpart.id }}/README.md); evaluation C6):
+{% for h in heads %}
+- `{{ h.col }}`: {% for w in rawq(evfile(h), 'C6/by_window') %}{{ w }}: {{ ev(h.stat, 'C6/by_window/' ~ w ~ '/rho', '.2f') }}{{ '; ' if not loop.last }}{% endfor %}.
+{% endfor %}
 
 {% if rh %}
 ### 2.6 The intervals
 
-- **Placebo seams (C8).** On the backtest tasks, the method's median absolute error is {{ ev('C8/median_abs_error', '.3f') }}, against
-  {{ ev('C8/median_abs_error_persistence', '.3f') }} for persistence (assuming no change): it {{ 'beats' if rawq(E, 'C8/beats_persistence') else 'does not beat' }} the naive baseline.
+{% for h in heads %}{% set E = evfile(h) %}
+**{{ h.Name }} (`{{ h.col }}`, the {{ 'PW' if h.w == 'pw' else 'mean' }} link).**
+- **Placebo seams (C8).** On the backtest tasks, the method's median absolute error is {{ ev(h.stat, 'C8/median_abs_error', '.3f') }}, against
+  {{ ev(h.stat, 'C8/median_abs_error_persistence', '.3f') }} for persistence (assuming no change): it {{ 'beats' if rawq(E, 'C8/beats_persistence') else 'does not beat' }} the naive baseline.
+{% set cov %}{% for q_ in range(1, 6) %}{{ ev(h.stat, 'C9/coverage_by_fifth/' ~ q_, 'pct1') }}{{ ', ' if not loop.last }}{% endfor %}{% endset %}
 - **Coverage (C9).** Leaving one task out at a time, the 95 % interval of the emulation error covers
-  {% for q_ in range(1, 6) %}{{ ev('C9/coverage_by_fifth/' ~ q_, 'pct1') }}{{ ', ' if not loop.last }}{% endfor %} of the held-out errors in fifths 1 to 5 (threshold 90 %).
+  {{ cov }} of the held-out errors in fifths 1 to 5 (threshold 90 %).
 - **Anchor noise (C10).** The rank correlation of the posterior link with the anchor year's deviation from its
-  neighbours, within fifth, is {{ ev('C10/pooled_within_fifth', '.3f') }}: the link does not mostly reflect a noisy 2013.
+  neighbours, within fifth, is {{ ev(h.stat, 'C10/pooled_within_fifth', '.3f') }}: the link does not mostly reflect a noisy 2013.
 
+{% endfor %}
 These statements are about the emulation part of the link error. The prior used for units that are not identified
-is not tested by them (L01–L02).
+is not tested by them (§3).
 {% endif %}
 
-### 2.7 Provenance and reproducibility
+### 2.7 The statistics that were not evaluated
+
+{% set others = cat | rejectattr('evaluated') | rejectattr('kind', 'equalto', 'size') | list %}
+The frozen evaluation judged only the plain mean and the PW mean (amendment 1 of the criteria). For the other
+{{ others | length }} statistics (the pixel counts and the population that weight the aggregates aside) what is known is:
+- **Their computation is exact and checked** (§2.2): an observed pixel value for the minimum, the percentiles and the
+  maximum; the SDs{% if not rh %}, the CV and the Gini{% endif %} against an independent implementation.
+- **Many say little about most units**: the minimum and the lower percentiles of land pixels are 0 in most units, and
+  the dashboard offers only the statistics that vary ([DATA_GUIDE.md §7.3](DATA_GUIDE.md#73-statistics-that-say-little-about-most-units)).
+- **At the seam** ({{ s.seam[0] }} to {{ s.seam[1] }}), a descriptive check sets each menu statistic's median log change across it against the
+  {{ seam.windows }} ordinary windows of the same length ([DATA_GUIDE.md §8.8](DATA_GUIDE.md#88-the-other-statistics-at-the-seam)):
+{% set b1 %}{% if seam.beyond %}{{ seam.beyond | codes }} {{ 'changes' if seam.beyond | length == 1 else 'change' }} more across the seam than in any ordinary window{% else %}none changes more across the seam than in every ordinary window{% endif %}{% endset %}
+{% set b2 %}{% if seam.within %}{{ seam.within | codes }} {{ 'stays' if seam.within | length == 1 else 'stay' }} within the ordinary range (|z| < 2){% else %}none stays within the ordinary range{% endif %}{% endset %}
+  {{ b1 }};
+  {{ b2 }}.
+{% if rh %}
+{% set fixed = [] %}{% for k, r in seam.rows.items() %}{% if r.within and r.original.rank_p <= 1 / (seam.windows + 1) + 1e-12 %}{% set _ = fixed.append(k) %}{% endif %}{% endfor %}
+{% if fixed %}
+  The links bring {{ fixed | codes }}, beyond every ordinary window in [`{{ twin.id }}`](../{{ twin.id }}/QUALITY.md), within the
+  ordinary range.
+{% endif %}
+  A link was fitted on its family's headline only: it makes that headline continuous, not every statistic it multiplies.
+{% endif %}
+- **Their relation to the benchmarks** was not measured. The validation notebooks describe the two evaluated
+  statistics; `notebooks/statistics.html` shows how all the statistics rank the units relative to each other.
+
+### 2.8 Provenance and reproducibility
 
 Every value can be rebuilt from public inputs with the commands of [REPLICATION.md](REPLICATION.md); the Earth Engine
 results are cached, so the part after Earth Engine needs no account. Every number in the documents is re-derived by
@@ -108,57 +163,60 @@ results are cached, so the part after Earth Engine needs no account. Every numbe
 {% set ns = namespace(n=0) %}
 {% macro L(title, text) %}{% set ns.n = ns.n + 1 %}
 **L{{ '%02d' % ns.n }}. {{ title }}.** {{ text }}
-{% endmacro %}
-{% if d.id == 'viirs-like-reharmonized-pw' %}
-{{ L('A residual seam in the darkest fifth (accepted for 1.0)', 'Across the seam the darkest fifth still steps by ' ~ ev('C1/by_fifth/1/seam_median_change', 'signed2') ~ ' log points (z = ' ~ ev('C1/by_fifth/1/z', '.1f') ~ '), and the gradient between the darkest and brightest fifths remains (z = ' ~ ev('C1/gradient/z', '.1f') ~ '). Only ' ~ f('identified:1') ~ ' of the ' ~ f('fifth_size:1') ~ ' units of that fifth are identified. The others take a prior estimated from brighter units, and the prior does not depend on how dark a unit is within its group, so their links are likely too small. The owner accepted this at checkpoint 3 (DECISIONS.md D15): the evaluation ran on frozen criteria, and refitting after seeing it would tune the method to the test. It is the first candidate for version 1.1 (a darkness covariate in the prior).') }}
-
-{% endif %}
+{%- endmacro %}
 {% if rh %}
-{{ L('Links for units that are not identified', f('prior_only') ~ ' units have no measurable link of their own (in the darkest fifth, ' ~ f('unidentified:1') ~ ' of ' ~ f('fifth_size:1') ~ '). Their link is the prior of their fifth group and department, with the prior\'s variance: the interval is wide, and the level is extrapolated from brighter units.') }}
+{% for h in heads if not rawq(evfile(h), 'C1/passes') %}
+{{ L('A residual seam in the darkest fifth of ' ~ h.name ~ ' (accepted in 1.0, unchanged in ' ~ VERSION ~ ')', 'Across the seam the darkest fifth of `' ~ h.col ~ '` still steps by ' ~ ev(h.stat, 'C1/by_fifth/1/seam_median_change', 'signed2') ~ ' log points (z = ' ~ ev(h.stat, 'C1/by_fifth/1/z', '.1f') ~ '), and the gradient between the darkest and brightest fifths remains (z = ' ~ ev(h.stat, 'C1/gradient/z', '.1f') ~ '). Only ' ~ f('identified:1', '', h.col) ~ ' of the ' ~ f('fifth_size:1') ~ ' units of that fifth have an identified ' ~ h.lk ~ ' link. The others take a prior estimated from brighter units, and the prior does not depend on how dark a unit is within its group, so their links are likely too small. The owner accepted this at checkpoint 3 of version 1.0 (DECISIONS.md D15): the evaluation ran on frozen criteria, and refitting after seeing it would tune the method to the test. Version ' ~ VERSION ~ ' keeps the 1.0 links unchanged. The people statistics of this dataset share the PW link, and with it this seam.') }}
 
-{{ L('The error model is calibrated on emulation errors', 'The intervals carry the emulator\'s error (calibrated on ' ~ ('backtests within era 1' if viirs else 'tasks within the derived era') ~ ') and both sides\' year noise in 2013. Whether the ' ~ ('reconstruction' if viirs else 'DMSP-OLS') ~ ' and the ' ~ ('VIIRS' if viirs else 'derived') ~ ' series measure the same thing in the same way across 2013 cannot be tested with these data; a systematic difference by brightness would bias the links of a whole fifth (the common error `link_common_sd` covers only its task-to-task part).') }}
+{% endfor %}
+{{ L('Links for units that are not identified', f('prior_only', '', heads[0].col) ~ ' units have no measurable mean link of their own and ' ~ f('prior_only', '', heads[1].col) ~ ' no PW link (in the darkest fifth, ' ~ f('unidentified:1', '', heads[0].col) ~ ' and ' ~ f('unidentified:1', '', heads[1].col) ~ ' of ' ~ f('fifth_size:1') ~ '). Their link is the prior of their fifth group and department, with the prior\'s variance: the interval is wide, and the level is extrapolated from brighter units.') }}
 
-{{ L('Aggregates', 'The links of units in one fifth share a common error; for a sum or average over many units, the link error does not average out below `link_common_sd`.') }}
+{{ L('The error model is calibrated on emulation errors', 'The intervals carry the emulator\'s error (calibrated on ' ~ ('backtests within era 1' if viirs else 'tasks within the derived era') ~ ') and both sides\' year noise in 2013. Whether the ' ~ ('reconstruction' if viirs else 'DMSP-OLS') ~ ' and the ' ~ ('VIIRS' if viirs else 'derived') ~ ' series measure the same thing in the same way across 2013 cannot be tested with these data; a systematic difference by brightness would bias the links of a whole fifth (the common error `link_common_sd_<family>` covers only its task-to-task part).') }}
+
+{{ L('Aggregates', 'The links of units in one fifth share a common error; for a sum or average over many units, the link error does not average out below `link_common_sd_<family>`.') }}
+
+{{ L('The other statistics are linked, not tested', 'Each statistic other than the two headlines is multiplied by its family\'s link, fitted on the headline. Its continuity across the seam was not part of the evaluation, and it carries no interval in the panel (the factor exp(±1.96 `link_sd_<family>`) applies to it as to the headline). ' ~ ('In the descriptive check, ' ~ (seam.beyond | codes) ~ (' changes' if seam.beyond | length == 1 else ' change') ~ ' more across the seam than in any ordinary window: do not read ' ~ ('its' if seam.beyond | length == 1 else 'their') ~ ' change across the seam as growth.' if seam.beyond else 'In the descriptive check no statistic changes more across the seam than in every ordinary window, but that check is not a test with known power.') ~ ' Counts, lit shares, the CV and the Gini cannot be linked and are only in the original dataset.') }}
 
 {% else %}
-{{ L('The seam', s.label ~ ' changes satellite between ' ~ s.seam[0] ~ ' and ' ~ s.seam[1] ~ ', and the change depends on brightness (§2.4). Changes across the seam are not growth; a unit fixed effect does not remove a brightness-dependent break. Use growth within an era, or a reharmonized dataset with its interval.') }}
+{{ L('The seam', s.label ~ ' changes satellite between ' ~ s.seam[0] ~ ' and ' ~ s.seam[1] ~ ', and the change depends on brightness (§2.4). Changes across the seam are not growth, for any statistic; a unit fixed effect does not remove a brightness-dependent break. Use growth within an era, or the reharmonized dataset with its interval.') }}
+
+{{ L('The other statistics were not evaluated', 'Only the plain mean and the PW mean were judged against the benchmarks and at the seam. ' ~ ('In the descriptive check, ' ~ (seam.beyond | codes) ~ (' changes' if seam.beyond | length == 1 else ' change') ~ ' more across the seam than in any ordinary window.' if seam.beyond else 'In the descriptive check no statistic changes more across the seam than in every ordinary window.') ~ ' The lit-pixel statistics depend on a fixed threshold, which the two eras\' sensors do not see alike.') }}
 
 {% endif %}
-{{ L('The January 2017 step', 'The VIIRS input changed in January 2017; dim units step up. ' ~ ('Corrected at the pixel (c0, F); the correction is an estimate.' if rh and viirs else ('Corrected by a unit factor (`adj_2017`), itself emulated; set to 1 where the emulated total is near 0.' if rh else 'Not corrected: use a dummy for 2017–2024, or windows that do not cross 2017.'))) }}
+{{ L('The January 2017 step', 'The VIIRS input changed in January 2017; dim units step up. ' ~ ('Corrected at the pixel (c0, F); the correction is an estimate.' if rh and viirs else ('Corrected by a unit factor of each family (`adj_2017_mean`, `adj_2017_pw`), itself emulated; set to 1 where the emulated total is near 0.' if rh else 'Not corrected: use a dummy for 2017–2024, or windows that do not cross 2017.'))) }}
 
-{{ L('Zeros', f('zero_share', 'pct1') ~ ' of unit-years are 0. Logs drop them, so a log growth rate uses a selected sample; a constant added before the log makes the result depend on the constant.') }}
+{{ L('Zeros', '`' ~ heads[0].col ~ '` is 0 in ' ~ f('zero_share', 'pct1', heads[0].col) ~ ' of unit-years and `' ~ heads[1].col ~ '` in ' ~ f('zero_share', 'pct1', heads[1].col) ~ '; many other statistics more often. Logs drop the zeros, so a log growth rate uses a selected sample; a constant added before the log makes the result depend on the constant.') }}
 
 {% if viirs %}
 {{ L('Nine-month years', '1992 and 2012 average April–December. 1992 is low against 1993.') }}
 
-{{ L('The reconstructed era is partly a model', 'The 1992–2011 values were produced by a network trained on 2013 that also sees Landsat reflectance and impervious surface; part of their variation across units comes from land cover rather than light.') }}
+{{ L('The reconstructed era is partly a model', 'The 1992–2011 values were produced by a network trained on 2013 that also sees Landsat reflectance and impervious surface; part of their variation across units comes from land cover rather than light, and the network\'s output need not reproduce the spread or the extremes of a unit\'s pixels as VIIRS records them.') }}
 
 {% else %}
-{{ L('DMSP-OLS', 'Era 1 values are inter-calibrated, blooming-corrected and de-top-coded DMSP-OLS DN: dim places are often 0, and values above 63 come from the top-coding correction.' ~ (' The 2009 composite is repaired (METHODS.md §4.1).' if rh else ' The 2009 composite is top-coded in some bright cores.')) }}
+{{ L('DMSP-OLS', 'Era 1 values are inter-calibrated, blooming-corrected and de-top-coded DMSP-OLS DN: dim places are often 0, values above 63 come from the top-coding correction, and values are integers, so the maximum and the upper percentiles move in steps.' ~ (' The 2009 composite is repaired (METHODS.md §4.1).' if rh else ' The 2009 composite is top-coded in some bright cores.')) }}
 
 {{ L('2024', 'The source paper validates the derived series for 1992–2023; 2024 comes from the same model, beyond that span.') }}
 
 {% endif %}
-{% if pw %}
-{{ L('A fixed, modelled weight', 'The weight is WorldPop 2024 in every year: the measure is the light where people live in 2024. WorldPop is itself a model built partly from satellite data, so the weight and the light are not independent.') }}
+{{ L('A fixed, modelled people weight', 'The people statistics weight by WorldPop 2024 in every year: they describe the light where people live in 2024. WorldPop is itself a model built partly from satellite data, so the weight and the light are not independent.') }}
 
-{% else %}
-{{ L('The mask moves with water', 'Where lakes and reservoirs change, the averaged area changes (`flag_mask_change` in the original dataset). The water mask ends with JRC in 2021 and is carried to 2022–2024.') }}
+{{ L('The mask moves with water', 'Where lakes and reservoirs change, the area of the area statistics changes (`flag_mask_change`' ~ (' in the original dataset' if rh else '') ~ '). The water mask ends with JRC in 2021 and is carried to 2022–2024.') }}
 
-{% endif %}
-{{ L('Light without residents', 'Industrial sites, mines, gas fields, airports and roads emit light; per-person use of light needs care (`flag_light_pc10` in the shared auxiliaries).') }}
+{{ L('Light without residents', 'Industrial sites, mines, gas fields, airports and roads emit light; the area statistics count it fully, and per-person use of light needs care (`flag_light_pc10`' ~ (' in the original dataset' if rh else '') ~ ').') }}
 
-{{ L('Small units', 'The smallest unit holds ' ~ q('pipelines/ee/probes/results/p1_membership.json', s.key ~ '/min_pixels_unit_ee') ~ ' pixels; a few pixels can move its mean.') }}
+{{ L('Small units', 'The smallest unit holds ' ~ q('pipelines/ee/probes/results/p1_membership.json', s.key ~ '/min_pixels_unit_ee') ~ ' pixels; a few pixels can move its statistics, the maximum and the upper percentiles most.') }}
 
-## 4. Open questions for version 1.1
+## 4. Open questions for a later version
 
-{% if d.id == 'viirs-like-reharmonized-pw' %}
-1. A prior that depends on a unit's darkness within its group (L01).
-{% endif %}
+{% set qs = [] %}
 {% if rh %}
-{{ '2' if d.id == 'viirs-like-reharmonized-pw' else '1' }}. A test of the link's level for dark units that does not rely on the emulator (for instance, units whose light is known to be
-   stable across 2011–2014).
+{% for h in heads if not rawq(evfile(h), 'C1/passes') %}{% set _ = qs.append('A ' ~ h.lk ~ ' link whose prior depends on a unit\'s darkness within its group (the residual seam of ' ~ h.name ~ ', §3).') %}{% endfor %}
+{% set _ = qs.append('A test of the links\' level for dark units that does not rely on the emulator (for instance, units whose light is known to be stable across 2011–2014).') %}
+{% set _ = qs.append('Links fitted for other statistics than the two headlines (a tail statistic, the maximum, does not follow the mean across the seam), with an evaluation written before they are fitted.') %}
 {% else %}
-1. Whether a brightness-dependent correction of the seam can be validated without the emulator (the reharmonized
-   datasets' approach).
+{% set _ = qs.append('Whether a brightness-dependent correction of the seam can be validated without the emulator (the reharmonized dataset\'s approach).') %}
+{% set _ = qs.append('An evaluation of other statistics than the two headlines, with criteria written before it is run.') %}
 {% endif %}
+{% for x in qs %}
+{{ loop.index }}. {{ x }}
+{% endfor %}

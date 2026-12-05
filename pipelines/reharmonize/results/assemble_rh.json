@@ -1,0 +1,92 @@
+{
+ "meta": {
+  "step": "assemble_rh",
+  "written_utc": "2026-12-05T03:56:14Z",
+  "python": "3.14.4",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scipy": "1.18.1",
+  "scikit_learn": "1.9.1",
+  "rasterio": "1.5.2"
+ },
+ "results": {
+  "viirs-like": {
+   "run_vs_engine": {
+    "ntl_mean": 2.0117527910309772e-14,
+    "ntl_pw": 9.105251949549242e-15
+   },
+   "identity": {
+    "ntl_mean": 1.991635263120668e-14,
+    "ntl_sum": 1.9782853986560132e-14,
+    "ntl_min": 0.0,
+    "ntl_p10": 0.0,
+    "ntl_p25": 0.0,
+    "ntl_p50": 0.0,
+    "ntl_p75": 0.0,
+    "ntl_p90": 0.0,
+    "ntl_p99": 0.0,
+    "ntl_max": 0.0,
+    "ntl_sd": 1.1070959442583568e-11,
+    "ntl_pw": 7.539693741587941e-15,
+    "ntl_pw_p10": 0.0,
+    "ntl_pw_p50": 0.0,
+    "ntl_pw_p90": 0.0,
+    "ntl_pw_sd": 8.675524905400821e-15
+   },
+   "aggregates_vs_weighted_units": {
+    "dept:ntl_mean": 1.9833111090499587e-12,
+    "dept:ntl_pw": 2.7394626454543828e-14,
+    "nation:ntl_mean": 3.1627075085467885e-12,
+    "nation:ntl_pw": 5.1784631228918916e-14
+   },
+   "failures": [],
+   "panel": [
+    11319,
+    49
+   ],
+   "aggregates": [
+    330,
+    27
+   ]
+  },
+  "dmsp-like": {
+   "run_vs_engine": {
+    "ntl_mean": 1.539319971754034e-14,
+    "ntl_pw": 7.515407145174491e-15
+   },
+   "identity": {
+    "ntl_mean": 1.3526645993578628e-14,
+    "ntl_sum": 1.3281467690076088e-14,
+    "ntl_min": 0.0,
+    "ntl_p10": 0.0,
+    "ntl_p25": 0.0,
+    "ntl_p50": 0.0,
+    "ntl_p75": 0.0,
+    "ntl_p90": 0.0,
+    "ntl_p99": 0.0,
+    "ntl_max": 0.0,
+    "ntl_sd": 2.121043275033474e-12,
+    "ntl_pw": 3.815079325532586e-15,
+    "ntl_pw_p10": 0.0,
+    "ntl_pw_p50": 0.0,
+    "ntl_pw_p90": 0.0,
+    "ntl_pw_sd": 4.9032818662539535e-15
+   },
+   "aggregates_vs_weighted_units": {
+    "dept:ntl_mean": 8.097030448913369e-14,
+    "dept:ntl_pw": 4.2301880174497265e-14,
+    "nation:ntl_mean": 6.282698424775836e-14,
+    "nation:ntl_pw": 2.905751675784234e-14
+   },
+   "failures": [],
+   "panel": [
+    11319,
+    50
+   ],
+   "aggregates": [
+    330,
+    26
+   ]
+  }
+ }
+}

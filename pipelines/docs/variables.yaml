@@ -1,13 +1,21 @@
-# The variables of the eight NTL4Bolivia datasets and of datasets/_shared: one entry per column.
-# pipelines/docs/variables.py renders from this file
-#   datasets/<id>/data/variables.csv      (the dictionary of the dataset's panel, links and placebo files)
+# The variables of the four NTL4Bolivia datasets and of datasets/_shared: one entry per column.
+# pipelines/docs/variables.py renders from this file and from pipelines/registry.py (the statistics)
+#   datasets/<id>/data/variables.csv      (the dictionary of the dataset's panel, aggregates, links, placebo
+#                                          and anomaly files)
 #   datasets/_shared/variables.csv        (the shared files)
 #   the Stata labels, formats, value labels and notes of datasets/<id>/data/panel.dta
 #   the dictionary sections of DATA_GUIDE.md
 #
-# files:    where the column appears: panel | links | placebo | anomalies | auxiliaries | units
-# applies:  (optional) the datasets it applies to, by series / kind / weight; all must match
-# label:    the Stata variable label (at most 80 characters after substitution)
+# variables:  the columns that are not statistics.
+#   files:    where the column appears: panel | aggregates | links | placebo | anomalies | units | dta
+#   applies:  (optional) the datasets it applies to, by series and kind; all must match
+#   family:   (optional) true: one column per link family of a reharmonized dataset; the name holds {w}
+#             (mean, pw) and the text may use {w}, {fam} (the mean link, the PW link), {head} (ntl_mean_rh,
+#             ntl_pw_rh), {headdesc} (plain mean over land, population-weighted mean), {orig} (ntl_mean, ntl_pw)
+#   label:    the Stata variable label (at most 80 characters after substitution)
+# statistics: one entry per statistic of registry.STATS (same id). The column is the id in an original
+#   dataset and the id + _rh in a reharmonized one (registry.Dataset.col); label_rh is its label there, and
+#   variables.py appends rh_note to its definition. Placeholders: {q} the percentile, {thr} the lit threshold.
 # Placeholders, filled per dataset: {S} series label, {U} unit of light, {px} pixel, {e1} {e2} era years,
 #   {e1n} {e2n} era names, {seam} the years compared across the seam, {c0} {F} the VIIRS-like 2017
 #   offset and floor, {src} the source of the series, {sid} the series key (viirs-like, dmsp-like).
@@ -22,6 +30,27 @@ value_labels:
   fifth: {1: '1 darkest', 2: '2', 3: '3', 4: '4', 5: '5 brightest'}
   unit_type: {1: 'municipality', 2: 'indigenous autonomy', 3: 'TIOC'}
 
+# The reharmonized statistics: appended to the definition of each statistic in a reharmonized dataset.
+rh_note: >-
+  Reharmonized: the same statistic of the {fam}'s image (rasters/{w}/, one per year): in era 1 ({e1}) each
+  pixel is the era-1 source{e1rh} times the unit's link exp(`link_ln_{w}`), so that era 1 is on the era-2
+  scale; in era 2 ({e2}) each pixel is {e2rh}. In era 1 its 95 % interval is the value times
+  exp(-1.96 `link_sd_{w}`) to exp(+1.96 `link_sd_{w}`) (the panel carries it for `{head}` only).
+rh_headline: >-
+  The link was fitted on this statistic, and the common evaluation judges it (evaluation/CRITERIA.md).
+  Computed by the reharmonization (pipelines/reharmonize) and checked against the zonal engine on the
+  rasters and against Earth Engine's image of the family.
+# The source of an original dataset's statistic, unless its entry has note_original: Earth Engine for
+# registry.FROM_EE, the local zonal engine for the rest.
+ee_note: >-
+  Computed in Earth Engine, as in NTL4Bolivia 1.0, and checked against the local zonal engine.
+engine_note: >-
+  Computed by the local zonal engine (pipelines/lib/zonal.py) and checked against an independent
+  implementation and, for the minimum, the maximum and the SDs, against Earth Engine (METHODS.md).
+rh_other: >-
+  The link was fitted on `{head}`, not on this statistic: this statistic was not evaluated, and its
+  continuity across the seam was not tested (QUALITY.md).
+
 variables:
 # ---------------------------------------------------------------------------------------------- identifiers
 - name: mun_id
@@ -33,7 +62,7 @@ variables:
     The INE 2024 code (`ine_mun_id`) as a number, unique for each of the 343 units. In the Stata file only,
     so that `xtset mun_id year` works; the format %06.0f shows the leading zero.
 - name: geo_id
-  files: [panel, links, placebo, auxiliaries, units, anomalies]
+  files: [panel, links, placebo, units, anomalies]
   type: string
   format: '%11s'
   label: 'Unit key BO-dd-pp-mm (SDSN Bolivia 2025; merge key to boundaries)'
@@ -41,23 +70,43 @@ variables:
     The SDSN Bolivia 2025 key of the unit, BO-dd-pp-mm (department, province, municipality in SDSN order,
     not INE order). The boundary files carry the same key: merge geometry on it. 343 units: 335
     municipalities, 5 indigenous autonomies and 3 indigenous originary peasant territories (TIOC).
+- name: level
+  files: [aggregates]
+  type: string
+  label: 'Aggregate level: dept (one of nine departments) or nation (Bolivia)'
+  definition: >-
+    dept for a department, nation for Bolivia. Every statistic of the row is computed over the zone's own
+    pixels (the union of its units' pixels), exactly as for a unit: a department's `ntl_mean` is the
+    plain mean over all its land pixels, its percentiles are those of all its pixels. The plain and PW means
+    equal the `n_px`- and `pop_wp_2024`-weighted averages of the units' values; the other statistics are not
+    averages of the units'.
+- name: zone
+  files: [aggregates]
+  type: string
+  label: 'Zone code: INE department code (1-9) or BO'
+  definition: The department's INE code (`dept_code` of datasets/_shared/units.csv), or BO for Bolivia.
+- name: name
+  files: [aggregates]
+  type: string
+  label: 'Zone name: the department, or Bolivia'
+  definition: The department's name, or Bolivia.
 - name: year
-  files: [panel, auxiliaries]
+  files: [panel, aggregates]
   type: integer
   format: '%4.0f'
   label: 'Calendar year of the annual composite'
   definition: The year of the annual light composite, 1992 to 2024.
 - name: era
-  files: [panel, auxiliaries]
+  files: [panel, aggregates]
   type: integer
   format: '%1.0f'
   value_label: era
   label: 'Satellite era: 1 = {e1n} ({e1}), 2 = {e2n} ({e2})'
   definition: >-
     The era of the {S} series: 1 = {e1n}, {e1}; 2 = {e2n}, {e2}. The two eras come from different satellites;
-    in the original datasets a change across {seam} mixes growth with the change of source.
+    in the original dataset a change across {seam} mixes growth with the change of source.
 - name: viirs_phase
-  files: [panel, auxiliaries]
+  files: [panel, aggregates]
   applies: {series: [viirs-like]}
   type: integer
   format: '%1.0f'
@@ -68,7 +117,7 @@ variables:
     2 = VIIRS 2017-2024, when the source changed its VIIRS input (a step in January 2017, largest in dim
     units).
 - name: vnl_phase
-  files: [panel, auxiliaries]
+  files: [panel, aggregates]
   applies: {series: [dmsp-like]}
   type: integer
   format: '%1.0f'
@@ -78,7 +127,7 @@ variables:
     The input phase of the DMSP-like series: 0 = DMSP-OLS (1992-2013); 1 = derived from VIIRS 2014-2016;
     2 = derived from VIIRS 2017-2024, when the VIIRS input changed (a step in January 2017).
 - name: partial_year
-  files: [panel, auxiliaries]
+  files: [panel, aggregates]
   applies: {series: [viirs-like]}
   type: integer
   format: '%1.0f'
@@ -88,298 +137,187 @@ variables:
     1 in 1992 and 2012, whose VIIRS-like composites cover April to December only; 0 otherwise. Avoid them
     as endpoints of a growth rate (use 1993 and 2013).
 
-# ---------------------------------------------------------------------------------------------- original, plain mean
-- name: ntl_mean
-  files: [panel]
-  applies: {kind: [original], weight: [mean]}
-  type: float
-  format: '%10.4f'
-  label: 'Mean light over land pixels, {U} (EE mean reducer; dark = 0)'
-  units: '{U}'
-  definition: >-
-    The plain mean of the {S} light value over the unit's land pixels: the {px} pixels whose centre is in
-    the unit and that are neither permanent water in that year (JRC Yearly Water Classification, at least
-    half of the pixel's observed area; carried from the last observed year; 2021 used for 2022-2024) nor
-    salt flat (a fixed mask: MODIS albedo at least 0.35, NDVI below 0.10, slope below 0.5 degrees, above
-    3,500 m, on at least half the pixel). Each pixel counts once; a dark pixel counts as 0. Computed in
-    Earth Engine with `ee.Reducer.mean().unweighted()` and checked against a local twin. Total light is
-    `ntl_mean` x `n_px`.
-- name: n_px
-  files: [panel]
-  applies: {kind: [original], weight: [mean]}
-  type: integer
-  format: '%8.0f'
-  label: 'Land pixels averaged in ntl_mean (centre in unit; water, salt out)'
-  units: pixels
-  definition: >-
-    The number of {px} pixels averaged in `ntl_mean`: centre in the unit, not water in that year, not salt
-    flat. It moves over time only with the water mask.
-- name: n_px_all
-  files: [panel]
-  applies: {kind: [original]}
-  type: integer
-  format: '%8.0f'
-  label: 'All pixels whose centre is in the unit (no mask)'
-  units: pixels
-  definition: >-
-    The number of {px} pixels whose centre is in the unit, before any mask: the members over which the
-    population-weighted mean is taken. Constant over years.
+# ---------------------------------------------------------------------------------------------- original: flags, logs
 - name: flag_mask_change
   files: [panel]
-  applies: {kind: [original], weight: [mean]}
+  applies: {kind: [original]}
   type: integer
   format: '%1.0f'
   value_label: yesno
   label: '1 = water mask moved n_px by more than 1 % since the year before'
   definition: >-
     1 if the unit's land-pixel count `n_px` differs from the previous year's by more than 1 % (water
-    appearing or receding); 0 otherwise and in 1992. A change in `ntl_mean` in a flagged year may partly be a change of the averaged area.
+    appearing or receding); 0 otherwise and in 1992. A change in an area statistic in a flagged year may
+    partly be a change of the area.
+- name: flag_light_pc10
+  files: [panel]
+  applies: {kind: [original]}
+  type: integer
+  format: '%1.0f'
+  value_label: yesno
+  label: '1 = light per person above 10 x the national ratio that year'
+  definition: >-
+    1 if `ntl_pc_census` exceeds ten times the national ratio of light to census population that year:
+    light without matching residents, such as industrial sites.
 - name: ln_ntl_mean
   files: [panel]
-  applies: {kind: [original], weight: [mean]}
+  applies: {kind: [original]}
   type: float
   format: '%9.4f'
   label: 'ln(ntl_mean); missing where ntl_mean = 0'
   definition: The natural logarithm of `ntl_mean`, missing where it is 0 (a pure log, no constant added).
-
-# ---------------------------------------------------------------------------------------------- original, PW mean
-- name: ntl_pw
-  files: [panel]
-  applies: {kind: [original], weight: [pw]}
-  type: float
-  format: '%10.4f'
-  label: 'Population-weighted mean light, {U} (WorldPop 2024 weight, fixed)'
-  units: '{U}'
-  definition: >-
-    The population-weighted mean of the {S} light value over the {px} pixels whose centre is in the unit:
-    sum of w x light over sum of w, where w is WorldPop R2025A 2024 population summed into each light
-    pixel (edge cells split by area). The weight is fixed at 2024 for every year, so the measure moves
-    only with light. No water or salt mask: unpopulated pixels have no weight. Computed in Earth Engine with
-    `ee.Reducer.mean().splitWeights()` and checked against a local twin.
-- name: ntl_pw_tv
-  files: [panel]
-  applies: {kind: [original], weight: [pw]}
-  type: float
-  format: '%10.4f'
-  label: 'PW mean light with the same year''s WorldPop weight (2015-2024 only), {U}'
-  units: '{U}'
-  definition: >-
-    As `ntl_pw`, but weighted by WorldPop R2025A population of the same year; 2015 to 2024 only (WorldPop
-    R2025A starts in 2015), missing before. A check of the fixed weight, not a second headline.
-- name: pop_wp_2024
-  files: [panel]
-  applies: {kind: [original], weight: [pw]}
-  type: float
-  format: '%12.1f'
-  label: 'WorldPop 2024 population on the unit''s light pixels (sum of weights)'
-  units: persons
-  definition: >-
-    The sum of the weights of `ntl_pw`: WorldPop R2025A 2024 population on the light pixels whose centre is
-    in the unit. It is not census population (for that, see `pop_census` in the shared auxiliaries).
 - name: ln_ntl_pw
   files: [panel]
-  applies: {kind: [original], weight: [pw]}
+  applies: {kind: [original]}
   type: float
   format: '%9.4f'
   label: 'ln(ntl_pw); missing where ntl_pw = 0'
   definition: The natural logarithm of `ntl_pw`, missing where it is 0.
 
-# ---------------------------------------------------------------------------------------------- reharmonized
-- name: ntl_mean_rh
+# ---------------------------------------------------------------------------------------------- reharmonized: per link family
+- name: 'ntl_{w}_rh_lo'
   files: [panel]
-  applies: {kind: [reharmonized], weight: [mean]}
+  applies: {kind: [reharmonized]}
+  family: true
   type: float
   format: '%10.4f'
-  label: 'Reharmonized mean light over land pixels, {U} (era 1 linked to era 2)'
+  label: 'Lower end of the 95 % interval of {head} (era 1; = value in era 2)'
   units: '{U}'
   definition: >-
-    The plain mean over land pixels (as `ntl_mean` of {sid}-original-mean) of the reharmonized pixel values.
-    Era 2 ({e2}) is the era-2 source with its pixel corrections; era 1 ({e1}) is the era-1 source times the
-    unit's link exp(`link_ln`), so that a change across {seam} is on one scale. See METHODS.md.
-- name: ntl_pw_rh
+    Era 1: the era-1 {headdesc} times exp(`link_ln_{w}` - 1.96 x `link_sd_{w}`), the lower end of a 95 %
+    interval that carries the uncertainty of the link. Era 2: equal to `{head}` (era 2 is not linked).
+- name: 'ntl_{w}_rh_hi'
   files: [panel]
-  applies: {kind: [reharmonized], weight: [pw]}
+  applies: {kind: [reharmonized]}
+  family: true
   type: float
   format: '%10.4f'
-  label: 'Reharmonized PW mean light, {U} (era 1 linked to era 2)'
+  label: 'Upper end of the 95 % interval of {head} (era 1; = value in era 2)'
   units: '{U}'
   definition: >-
-    The population-weighted mean (as `ntl_pw` of {sid}-original-pw, WorldPop 2024 weight) of the reharmonized
-    pixel values. Era 2 ({e2}) is the era-2 source with its pixel corrections; era 1 ({e1}) is the era-1
-    source times the unit's link exp(`link_ln`). See METHODS.md.
-- name: ntl_mean_rh_lo
+    Era 1: the era-1 {headdesc} times exp(`link_ln_{w}` + 1.96 x `link_sd_{w}`). Era 2: equal to `{head}`.
+- name: 'ntl_{w}_rh_rs'
   files: [panel]
-  applies: {kind: [reharmonized], weight: [mean]}
+  applies: {series: [viirs-like], kind: [reharmonized]}
+  family: true
   type: float
   format: '%10.4f'
-  label: 'Lower end of the 95 % interval of ntl_mean_rh (era 1; = value in era 2)'
-  units: '{U}'
-  definition: >-
-    Era 1: the era-1 mean times exp(`link_ln` - 1.96 x `link_sd`), the lower end of a 95 % interval that
-    carries the uncertainty of the link. Era 2: equal to `ntl_mean_rh` (era 2 is not linked).
-- name: ntl_mean_rh_hi
-  files: [panel]
-  applies: {kind: [reharmonized], weight: [mean]}
-  type: float
-  format: '%10.4f'
-  label: 'Upper end of the 95 % interval of ntl_mean_rh (era 1; = value in era 2)'
-  units: '{U}'
-  definition: >-
-    Era 1: the era-1 mean times exp(`link_ln` + 1.96 x `link_sd`). Era 2: equal to `ntl_mean_rh`.
-- name: ntl_pw_rh_lo
-  files: [panel]
-  applies: {kind: [reharmonized], weight: [pw]}
-  type: float
-  format: '%10.4f'
-  label: 'Lower end of the 95 % interval of ntl_pw_rh (era 1; = value in era 2)'
-  units: '{U}'
-  definition: >-
-    Era 1: the era-1 PW mean times exp(`link_ln` - 1.96 x `link_sd`). Era 2: equal to `ntl_pw_rh`.
-- name: ntl_pw_rh_hi
-  files: [panel]
-  applies: {kind: [reharmonized], weight: [pw]}
-  type: float
-  format: '%10.4f'
-  label: 'Upper end of the 95 % interval of ntl_pw_rh (era 1; = value in era 2)'
-  units: '{U}'
-  definition: >-
-    Era 1: the era-1 PW mean times exp(`link_ln` + 1.96 x `link_sd`). Era 2: equal to `ntl_pw_rh`.
-- name: ntl_mean_rh_rs
-  files: [panel]
-  applies: {series: [viirs-like], kind: [reharmonized], weight: [mean]}
-  type: float
-  format: '%10.4f'
-  label: 'The series on the reconstruction''s scale: era 1 unlinked, era 2 / link'
+  label: '{head} on the reconstruction''s scale: era 1 unlinked, era 2 / link'
   units: '{U} (reconstruction scale)'
   definition: >-
-    The same series expressed on the era-1 (reconstruction) scale instead: era 1 is the reconstruction's
-    own mean (no link), era 2 is `ntl_mean_rh` divided by exp(`link_ln`). Growth within an era equals that
-    of `ntl_mean_rh`; only the level of era 2 differs.
-- name: ntl_pw_rh_rs
-  files: [panel]
-  applies: {series: [viirs-like], kind: [reharmonized], weight: [pw]}
-  type: float
-  format: '%10.4f'
-  label: 'The series on the reconstruction''s scale: era 1 unlinked, era 2 / link'
-  units: '{U} (reconstruction scale)'
-  definition: >-
-    As `ntl_pw_rh`, expressed on the era-1 (reconstruction) scale: era 1 is the reconstruction's own PW
-    mean, era 2 is `ntl_pw_rh` divided by exp(`link_ln`).
-- name: ntl_mean_rh_ds
-  files: [panel]
-  applies: {series: [dmsp-like], kind: [reharmonized], weight: [mean]}
-  type: float
-  format: '%10.4f'
-  label: 'The series on the DMSP scale: era 1 unlinked (2009 repaired), era 2 / link'
-  units: 'DN (DMSP scale)'
-  definition: >-
-    The same series on the era-1 (DMSP-OLS) scale: era 1 is the DMSP mean (2009 repaired, no link), era 2 is
-    `ntl_mean_rh` divided by exp(`link_ln`).
-- name: ntl_pw_rh_ds
-  files: [panel]
-  applies: {series: [dmsp-like], kind: [reharmonized], weight: [pw]}
-  type: float
-  format: '%10.4f'
-  label: 'The series on the DMSP scale: era 1 unlinked (2009 repaired), era 2 / link'
-  units: 'DN (DMSP scale)'
-  definition: >-
-    As `ntl_pw_rh` on the era-1 (DMSP-OLS) scale: era 1 is the DMSP PW mean (2009 repaired, no link), era 2 is
-    `ntl_pw_rh` divided by exp(`link_ln`).
-- name: adj_2017
+    `{head}` expressed on the era-1 (reconstruction) scale instead: era 1 is the reconstruction's own
+    {headdesc} (no link), era 2 is `{head}` divided by exp(`link_ln_{w}`). Growth within an era equals that
+    of `{head}`; only the level of era 2 differs.
+- name: 'ntl_{w}_rh_ds'
   files: [panel]
   applies: {series: [dmsp-like], kind: [reharmonized]}
+  family: true
   type: float
-  format: '%6.4f'
-  label: 'Unit factor for the January 2017 input step (1 before 2017)'
+  format: '%10.4f'
+  label: '{head} on the DMSP scale: era 1 unlinked (2009 repaired), era 2 / link'
+  units: 'DN (DMSP scale)'
   definition: >-
-    From 2017, the unit's factor that removes the January 2017 step of the derived series: the ratio of
-    the emulated mean with and without the VIIRS-like offset c0 = {c0} nW (emulator trained on 2014); set to
-    1 where the emulated total is below 1 DN x pixel, and at least 0.5 elsewhere. 1 before 2017.
-- name: flag_rh_dark
+    `{head}` on the era-1 (DMSP-OLS) scale: era 1 is the DMSP {headdesc} (2009 repaired, no link), era 2 is
+    `{head}` divided by exp(`link_ln_{w}`).
+- name: 'flag_rh_dark_{w}'
   files: [panel]
   applies: {kind: [reharmonized]}
+  family: true
   type: integer
   format: '%1.0f'
   value_label: yesno
-  label: '1 = era-1 source mean is 0 here, so the value is 0 x link = 0'
+  label: '1 = era-1 source {headdesc} is 0 here, so {head} = 0 x link = 0'
   definition: >-
-    1 in era-1 unit-years whose era-1 source mean is 0: the reharmonized value is then 0 (0 times the link),
-    a lower bound rather than a measurement of the unit's light. 0 elsewhere.
-- name: ln_ntl_mean_rh
+    1 in era-1 unit-years whose era-1 source {headdesc} is 0: `{head}` is then 0 (0 times the {fam}), a
+    lower bound rather than a measurement of the unit's light; so are the family's other statistics. 0
+    elsewhere.
+- name: 'ln_ntl_{w}_rh'
   files: [panel]
-  applies: {kind: [reharmonized], weight: [mean]}
+  applies: {kind: [reharmonized]}
+  family: true
   type: float
   format: '%9.4f'
-  label: 'ln(ntl_mean_rh); missing where it is 0'
-  definition: The natural logarithm of `ntl_mean_rh`, missing where it is 0.
-- name: ln_ntl_pw_rh
-  files: [panel]
-  applies: {kind: [reharmonized], weight: [pw]}
-  type: float
-  format: '%9.4f'
-  label: 'ln(ntl_pw_rh); missing where it is 0'
-  definition: The natural logarithm of `ntl_pw_rh`, missing where it is 0.
-- name: link_ln
+  label: 'ln({head}); missing where it is 0'
+  definition: The natural logarithm of `{head}`, missing where it is 0.
+- name: 'link_ln_{w}'
   files: [panel]
   applies: {kind: [reharmonized]}
+  family: true
   type: float
   format: '%9.5f'
-  label: 'Unit link ln L (posterior; era 1 x exp(link_ln) is on the era-2 scale)'
+  label: 'The unit''s {fam}, ln L (posterior; constant over years)'
   definition: >-
-    The unit's link on the log scale: the posterior (empirical-Bayes, t random effect) of ln L, the log
-    ratio of the era-2 to the era-1 measure in the 2013 anchor year. Constant over years. `links.csv`
-    gives its parts (`ln_L_hat`, `prior`, `weight`).
-- name: link_sd
+    The unit's {fam} on the log scale: the posterior (empirical-Bayes, t random effect) of ln L, the log
+    ratio of the era-2 to the era-1 {headdesc} in the 2013 anchor year. Era 1 of every statistic of the
+    family is the era-1 source times exp(`link_ln_{w}`). Constant over years; `links.csv` (rows with family
+    = {w}) gives its parts (`ln_L_hat`, `prior`, `weight`).
+- name: 'link_sd_{w}'
   files: [panel]
   applies: {kind: [reharmonized]}
+  family: true
   type: float
   format: '%9.5f'
-  label: 'Total s.d. of link_ln (posterior and common error); 95 % = +-1.96 sd'
+  label: 'Total s.d. of link_ln_{w} (posterior and common error); 95 % = +-1.96 sd'
   definition: >-
-    The total standard deviation of the link: the square root of the posterior variance plus the common
-    error of the unit's fifth (`link_common_sd` squared). The era-1 interval is exp(`link_ln` +- 1.96 x
-    `link_sd`).
-- name: link_common_sd
+    The total standard deviation of the {fam}: the square root of the posterior variance plus the common
+    error of the unit's fifth (`link_common_sd_{w}` squared). The era-1 interval of a statistic of the
+    family is its value times exp(+-1.96 x `link_sd_{w}`).
+- name: 'link_common_sd_{w}'
   files: [panel]
   applies: {kind: [reharmonized]}
+  family: true
   type: float
   format: '%9.5f'
-  label: 'Common-error s.d. of the unit''s fifth (shared, does not average out)'
+  label: 'Common-error s.d. of the {fam} in the unit''s fifth (does not average out)'
   definition: >-
-    The part of the link error shared by all units of a fifth (the s.d. of the fifth's median error across
+    The part of the {fam}'s error shared by all units of a fifth (the s.d. of the fifth's median error across
     backtest tasks). It does not average out when units are aggregated: for a total over many units of one
     fifth, the link error is at least this.
-- name: link_weight
+- name: 'link_weight_{w}'
   files: [panel]
   applies: {kind: [reharmonized]}
+  family: true
   type: float
   format: '%6.4f'
-  label: 'Weight on the unit''s own raw link (0 = prior only, not identified)'
+  label: 'Weight on the unit''s own raw {fam} (0 = prior only, not identified)'
   definition: >-
-    The shrinkage weight w on the unit's own raw link `ln_L_hat`; 1 - w goes to the prior predicted from its
-    fifth group and department. 0 for units not identified (`link_identified` = 0).
-- name: link_identified
+    The shrinkage weight on the unit's own raw link `ln_L_hat`; the rest goes to the prior predicted from its
+    fifth group and department. 0 for units not identified (`link_identified_{w}` = 0).
+- name: 'link_identified_{w}'
   files: [panel]
   applies: {kind: [reharmonized]}
+  family: true
   type: integer
   format: '%1.0f'
   value_label: yesno
-  label: '1 = own link measured (both sides usable in the anchor year)'
+  label: '1 = own {fam} measured (both sides usable in the anchor year)'
   definition: >-
-    1 if the unit's own raw link could be measured: on both sides of the anchor, mean x pixels at least 1
-    {U} x pixel and at least 2 lit pixels (the VIIRS-like side may use its first usable year of 2014-2016).
-    0: the link is the prior only, predicted from brighter units of its group; its interval is wide and its
-    level may be biased for very dark units (QUALITY.md).
+    1 if the unit's own raw {fam} could be measured: on both sides of the anchor, the {headdesc} x pixels at
+    least 1 {U} x pixel and at least 2 lit pixels (the VIIRS-like side may use its first usable year of
+    2014-2016). 0: the link is the prior only, predicted from brighter units of its group; its interval is
+    wide and its level may be biased for very dark units (QUALITY.md).
+- name: 'adj_2017_{w}'
+  files: [panel]
+  applies: {series: [dmsp-like], kind: [reharmonized]}
+  family: true
+  type: float
+  format: '%6.4f'
+  label: 'Unit factor of the {fam} for the January 2017 input step (1 before 2017)'
+  definition: >-
+    From 2017, the unit's factor that removes the January 2017 step of the derived series, for the {fam}'s
+    image: the ratio of the emulated {headdesc} with and without the VIIRS-like offset c0 = {c0} nW (emulator
+    trained on 2014); set to 1 where the emulated total is below 1 DN x pixel, and at least 0.5 elsewhere. 1
+    before 2017.
 - name: fifth
   files: [panel, links, placebo, units]
   type: integer
   format: '%1.0f'
   value_label: fifth
-  label: 'Common fifth of brightness (1 = darkest; viirs-like-original-pw 2009-2011)'
+  label: 'Common fifth of brightness (1 = darkest; VIIRS-like PW mean 2009-2011)'
   definition: >-
-    The unit's fifth of brightness, the same in all eight datasets: quintiles of the mean of
-    viirs-like-original-pw over 2009-2011 (69, 69, 68, 69, 68 units), ties at zero broken by `geo_id`.
-    Used for error scales, shrinkage groups and the evaluation.
+    The unit's fifth of brightness, the same in all four datasets: quintiles of the mean of the PW mean of
+    viirs-like-original (`ntl_pw`) over 2009-2011 (69, 69, 68, 69, 68 units), ties at zero broken by
+    `geo_id`. Used for error scales, shrinkage groups and the evaluation.
 
 # ---------------------------------------------------------------------------------------------- names (panel)
 - name: ine_mun_id
@@ -400,6 +338,15 @@ variables:
   format: '%10s'
   label: 'Department'
   definition: The department (one of nine) the unit belongs to.
+- name: family
+  files: [links, placebo]
+  type: string
+  label: 'Link family: mean (fitted on the plain mean) or pw (on the PW mean)'
+  definition: >-
+    Which link the row belongs to: mean, the link fitted on the plain mean over land (`ntl_mean_rh` and the
+    family's other area statistics); pw, the link fitted on the population-weighted mean (`ntl_pw_rh` and the
+    other population statistics). NTL4Bolivia 1.0 published each family's rows as a dataset of its own; the
+    rows are unchanged.
 
 # ---------------------------------------------------------------------------------------------- links.csv
 - name: a_viirs
@@ -408,7 +355,7 @@ variables:
   type: float
   label: 'Anchor, VIIRS side: ln m(V*) in 2013 (or its first usable year, shifted)'
   definition: >-
-    The VIIRS-side anchor: ln of the dataset's measure of the corrected VIIRS image V* in 2013. A unit not
+    The VIIRS-side anchor: ln of the family's headline statistic (`ntl_mean` or `ntl_pw`) of the corrected VIIRS image V* in 2013. A unit not
     usable in 2013 takes its first usable year t of 2014-2016, less its fifth's median change from 2013 to t.
     Missing if no year is usable.
 - name: a_recon
@@ -417,7 +364,8 @@ variables:
   type: float
   label: 'Anchor, reconstruction side: ln m of the reconstruction emulated to 2013'
   definition: >-
-    The reconstruction-side anchor: ln of the measure of the reconstruction emulated from 2011 to 2013.
+    The reconstruction-side anchor: ln of the family's headline statistic of the reconstruction emulated from 2011
+    to 2013.
     Missing if not usable.
 - name: viirs_year_used
   files: [links]
@@ -439,14 +387,16 @@ variables:
   type: float
   label: 'Anchor, derived side: ln m of the emulated DMSP-like image in 2013'
   definition: >-
-    The derived-side anchor: ln of the dataset's measure of the DMSP-like image emulated from VIIRS 2013 (the
+    The derived-side anchor: ln of the family's headline statistic of the DMSP-like image emulated from VIIRS 2013 (the
     emulator trained on 2014). Missing if not usable.
 - name: a_dmsp
   files: [links]
   applies: {series: [dmsp-like]}
   type: float
   label: 'Anchor, DMSP side: ln m(DMSP-OLS 2013)'
-  definition: The DMSP-side anchor, ln of the measure of the DMSP-OLS 2013 composite. Missing if not usable.
+  definition: >-
+    The DMSP-side anchor, ln of the family's headline statistic of the DMSP-OLS 2013 composite. Missing if not
+    usable.
 - name: ln_L_hat
   files: [links]
   type: float
@@ -531,7 +481,9 @@ variables:
   files: [placebo]
   type: float
   label: 'Error of the method: ln predicted - ln true (missing if not usable)'
-  definition: The log error of the emulated measure against the true one in the target year, where both are usable.
+  definition: >-
+    The log error of the family's emulated headline statistic against the true one in the target year, where both
+    are usable.
 - name: err_persistence
   files: [placebo]
   type: float
@@ -539,104 +491,6 @@ variables:
   definition: >-
     The log error of the naive prediction that nothing changed (VIIRS-like: the origin year's value for the
     target year; DMSP-like: the next year's value), where both are usable.
-
-# ---------------------------------------------------------------------------------------------- shared auxiliaries
-- name: ntl_sum
-  files: [auxiliaries]
-  type: float
-  label: 'Total light over land pixels: ntl_mean x n_px, {U} x pixel'
-  units: '{U} x pixel'
-  definition: The sum of the light value over the unit's land pixels (the plain mean's members); `ntl_mean` x `n_px`.
-- name: n_px_lit
-  files: [auxiliaries]
-  type: integer
-  label: 'Lit land pixels (value above the lit threshold)'
-  units: pixels
-  definition: >-
-    Land pixels whose value is above the lit threshold (VIIRS-like: above 0.4 nW; DMSP-like: above 0 DN).
-- name: ntl_sum_lit
-  files: [auxiliaries]
-  type: float
-  label: 'Light summed over lit land pixels'
-  definition: The sum of the light value over the lit land pixels.
-- name: ntl_mean_lit
-  files: [auxiliaries]
-  type: float
-  label: 'Mean light of lit land pixels (missing if none)'
-  definition: '`ntl_sum_lit` / `n_px_lit`; missing where no land pixel is lit.'
-- name: share_lit
-  files: [auxiliaries]
-  type: float
-  label: 'Share of land pixels that are lit'
-  definition: '`n_px_lit` / `n_px`.'
-- name: n_px_litt
-  files: [auxiliaries]
-  applies: {series: [dmsp-like]}
-  type: integer
-  label: 'Land pixels above 9 DN'
-  definition: Land pixels whose value is above 9 DN (a stricter lit threshold, robust to the DMSP-OLS background).
-- name: ntl_sum_litt
-  files: [auxiliaries]
-  applies: {series: [dmsp-like]}
-  type: float
-  label: 'Light summed over land pixels above 9 DN'
-  definition: The sum over land pixels above 9 DN.
-- name: ntl_mean_litt
-  files: [auxiliaries]
-  applies: {series: [dmsp-like]}
-  type: float
-  label: 'Mean light of land pixels above 9 DN (missing if none)'
-  definition: '`ntl_sum_litt` / `n_px_litt`.'
-- name: share_litt
-  files: [auxiliaries]
-  applies: {series: [dmsp-like]}
-  type: float
-  label: 'Share of land pixels above 9 DN'
-  definition: '`n_px_litt` / `n_px`.'
-- name: n_px_gt63
-  files: [auxiliaries]
-  applies: {series: [dmsp-like]}
-  type: integer
-  label: 'Land pixels above 63 DN (above the DMSP-OLS top code)'
-  definition: Land pixels whose value is above 63 DN, the DMSP-OLS top code (possible only in the derived era).
-- name: ntl_sum_gt63
-  files: [auxiliaries]
-  applies: {series: [dmsp-like]}
-  type: float
-  label: 'Light summed over land pixels above 63 DN'
-  definition: The sum over land pixels above 63 DN.
-- name: ntl_mean_gt63
-  files: [auxiliaries]
-  applies: {series: [dmsp-like]}
-  type: float
-  label: 'Mean light of land pixels above 63 DN (missing if none)'
-  definition: '`ntl_sum_gt63` / `n_px_gt63`.'
-- name: share_gt63
-  files: [auxiliaries]
-  applies: {series: [dmsp-like]}
-  type: float
-  label: 'Share of land pixels above 63 DN'
-  definition: '`n_px_gt63` / `n_px`.'
-- name: pop_census
-  files: [auxiliaries]
-  type: float
-  label: 'Census population, interpolated between censuses (INE 1992-2024)'
-  units: persons
-  definition: >-
-    INE census population (censuses of 1992, 2001, 2012 and 2024), interpolated geometrically between the
-    census dates and evaluated at 1 July of each year (`bolivia343_population_annual_census.csv`).
-- name: ntl_pc_census
-  files: [auxiliaries]
-  type: float
-  label: 'Total light per person (census population): ntl_sum / pop_census'
-  definition: '`ntl_sum` / `pop_census`: light per person with the census population (not WorldPop).'
-- name: flag_light_pc10
-  files: [auxiliaries]
-  type: integer
-  label: '1 = light per person above 10 x the national ratio that year'
-  definition: >-
-    1 if `ntl_pc_census` exceeds ten times the national ratio of light to census population that year:
-    light without matching residents, such as industrial sites.
 
 # ---------------------------------------------------------------------------------------------- units.csv
 - name: mun_name_ascii
@@ -672,13 +526,14 @@ variables:
   definition: The first two levels of `geo_id`; the province, used as the cluster in bootstraps.
 
 # ---------------------------------------------------------------- validation/anomalies.csv (anomaly notebook)
-- name: measure
+- name: statistic
   files: [anomalies]
   type: string
-  label: 'The measure flagged (the dataset''s own measure)'
+  label: 'The evaluated statistic flagged: ntl_mean or ntl_pw'
   definition: >-
-    The column of data/panel.csv on which the flag was found; always the dataset's own measure (the
-    notebook also screens three series-wide auxiliaries, but only to corroborate).
+    The statistic on which the flag was found: `ntl_mean` (the plain mean) or `ntl_pw` (the PW mean); their columns
+    in data/panel.csv end in `_rh` in a reharmonized dataset. Each has its own anomaly notebook, which also screens
+    three series-wide auxiliaries, but only to corroborate.
 - name: year
   files: [anomalies]
   type: integer
@@ -749,3 +604,200 @@ variables:
   definition: >-
     Free text: the detector and its result (for a break, the slopes before and after), and the
     auxiliary series that also flag the unit.
+
+# ---------------------------------------------------------------------------------------------- statistics
+# One entry per statistic of pipelines/registry.py (STATS), in any order; type, format and units default to the
+# registry's (integer for counts; its stata_format; units from its unit kind).
+statistics:
+  n_px:
+    format: '%8.0f'
+    label: 'Land pixels (centre in the unit; not water that year, not salt flat)'
+    definition: >-
+      The number of the unit's land pixels: {px} pixels whose centre is in the unit that are neither
+      permanent water in that year (JRC Yearly Water Classification, at least half of the pixel's observed
+      area; carried from the last observed year; 2021 used for 2022-2024) nor salt flat (a fixed mask: MODIS
+      albedo at least 0.35, NDVI below 0.10, slope below 0.5 degrees, above 3,500 m, on at least half the
+      pixel). The members of every area statistic, and the weight that averages `ntl_mean` over units. It
+      moves over time only with the water mask.
+  n_px_all:
+    format: '%8.0f'
+    label: 'All pixels whose centre is in the unit (no mask)'
+    definition: >-
+      The number of {px} pixels whose centre is in the unit, before any mask: the members of the
+      population-weighted statistics. Constant over years.
+  pop_wp_2024:
+    format: '%12.1f'
+    label: 'WorldPop 2024 population on the unit''s light pixels (sum of weights)'
+    definition: >-
+      The sum of the weights of the population-weighted statistics: WorldPop R2025A 2024 population summed
+      into each light pixel (edge cells split by area), over the pixels whose centre is in the unit; the weight
+      that averages `ntl_pw` over units. Not census population (for that, `pop_census` in
+      datasets/_shared/bolivia343_population_annual_census.csv).
+
+  # level, area -------------------------------------------------------------------------------------
+  ntl_mean:
+    format: '%10.4f'
+    label: 'Mean light over land pixels, {U} (dark pixels = 0)'
+    label_rh: 'Reharmonized mean light over land pixels, {U} (mean link)'
+    definition: >-
+      The plain mean of the {S} light value over the unit's land pixels (`n_px`): each pixel counts once and
+      a dark pixel counts as 0; `ntl_sum` / `n_px`.
+    note_original: >-
+      Computed in Earth Engine with `ee.Reducer.mean().unweighted()`, as in NTL4Bolivia 1.0, and checked
+      against the local zonal engine.
+  ntl_sum:
+    label: 'Total light over land pixels, {U} x pixel'
+    label_rh: 'Reharmonized total light over land pixels, {U} x pixel (mean link)'
+    definition: >-
+      The sum of the light value over the unit's land pixels: `ntl_mean` x `n_px`. It grows with the unit's
+      size; to compare units, use `ntl_mean` or `ntl_pc_census`.
+  ntl_min:
+    label: 'Darkest land pixel (minimum), {U}'
+    label_rh: 'Reharmonized darkest land pixel (minimum), {U} (mean link)'
+    definition: >-
+      The smallest light value among the unit's land pixels. It is 0 in almost every unit: most units have
+      at least one dark pixel (DATA_GUIDE.md).
+  ntl_p10: &quantile
+    label: '10th percentile of land pixels, {U}'
+    label_rh: 'Reharmonized 10th percentile of land pixels, {U} (mean link)'
+    definition: >-
+      The {q}th percentile of the light value over the unit's land pixels: the k-th smallest value, with
+      k = ceil({q} x n / 100) and n = `n_px` (Hyndman and Fan's type 1: always an observed pixel value, no
+      interpolation). Most land pixels of most units are dark, so the lower percentiles are 0 in most units
+      (DATA_GUIDE.md).
+  ntl_p25:
+    <<: *quantile
+    label: '25th percentile of land pixels, {U}'
+    label_rh: 'Reharmonized 25th percentile of land pixels, {U} (mean link)'
+  ntl_p50:
+    <<: *quantile
+    label: 'Median land pixel (50th percentile), {U}'
+    label_rh: 'Reharmonized median land pixel, {U} (mean link)'
+  ntl_p75:
+    <<: *quantile
+    label: '75th percentile of land pixels, {U}'
+    label_rh: 'Reharmonized 75th percentile of land pixels, {U} (mean link)'
+  ntl_p90:
+    <<: *quantile
+    label: '90th percentile of land pixels, {U}'
+    label_rh: 'Reharmonized 90th percentile of land pixels, {U} (mean link)'
+  ntl_p99:
+    <<: *quantile
+    label: '99th percentile of land pixels, {U}'
+    label_rh: 'Reharmonized 99th percentile of land pixels, {U} (mean link)'
+  ntl_max:
+    label: 'Brightest land pixel (maximum), {U}'
+    label_rh: 'Reharmonized brightest land pixel (maximum), {U} (mean link)'
+    definition: >-
+      The largest light value among the unit's land pixels: the brightest place of the unit.
+  ntl_pc_census:
+    label: 'Total light per person (census population): ntl_sum / pop_census'
+    label_rh: 'Reharmonized total light per person (census): ntl_sum_rh / pop_census'
+    definition: >-
+      `ntl_sum` divided by `pop_census`, the INE census population interpolated between censuses
+      (datasets/_shared/bolivia343_population_annual_census.csv): light per person with the census
+      population, not WorldPop.
+    note_original: Its `ntl_sum` is Earth Engine's, as in NTL4Bolivia 1.0.
+
+  # spread, area ------------------------------------------------------------------------------------
+  ntl_sd:
+    label: 'Standard deviation of light over land pixels, {U}'
+    label_rh: 'Reharmonized SD of light over land pixels, {U} (mean link)'
+    definition: >-
+      The standard deviation of the light value over the unit's land pixels, in the population form (the sum
+      of squared deviations from `ntl_mean` divided by n = `n_px`, not n - 1); 0 for a unit whose land
+      pixels are all equally bright.
+  ntl_cv:
+    label: 'Coefficient of variation of land pixels: ntl_sd / ntl_mean'
+    definition: >-
+      `ntl_sd` / `ntl_mean`: the spread of the unit's land pixels relative to their mean. Missing where
+      `ntl_mean` is 0.
+  ntl_gini:
+    label: 'Gini of light over land pixels (0 = even; near 1 = in one pixel)'
+    definition: >-
+      The Gini coefficient of the light value over the unit's land pixels, dark pixels included as 0: the sum
+      over i of (2i - n - 1) x(i), divided by n times the sum of x, where x(i) is the i-th smallest of the n
+      = `n_px` values. 0 if every land pixel is equally bright; close to 1 if one pixel holds almost all the
+      light. Missing where the unit's light sums to 0.
+
+  # extent, area: one group per lit threshold of the series ----------------------------------------
+  n_px_lit: &n_lit
+    label: 'Land pixels {thr}'
+    definition: >-
+      The number of the unit's land pixels whose value is {thr}.
+  share_lit: &share_lit
+    label: 'Share of land pixels {thr}'
+    definition: >-
+      The share of the unit's land pixels whose value is {thr}: the count of such pixels over `n_px`.
+  ntl_sum_lit: &sum_lit
+    label: 'Light summed over land pixels {thr}'
+    definition: >-
+      The sum of the light value over the unit's land pixels whose value is {thr}.
+  ntl_mean_lit: &mean_lit
+    label: 'Mean light of land pixels {thr} (missing if none)'
+    definition: >-
+      The mean light of the unit's land pixels whose value is {thr}: their sum over their count. Missing
+      where no land pixel is {thr}.
+  n_px_litt: *n_lit
+  share_litt: *share_lit
+  ntl_sum_litt: *sum_lit
+  ntl_mean_litt: *mean_lit
+  n_px_gt63: *n_lit
+  share_gt63: *share_lit
+  ntl_sum_gt63: *sum_lit
+  ntl_mean_gt63: *mean_lit
+
+  # level, people -----------------------------------------------------------------------------------
+  ntl_pw:
+    format: '%10.4f'
+    label: 'Population-weighted mean light, {U} (WorldPop 2024 weight, fixed)'
+    label_rh: 'Reharmonized PW mean light, {U} (PW link)'
+    definition: >-
+      The population-weighted mean of the {S} light value over the {px} pixels whose centre is in the unit:
+      the sum of w x light over the sum of w, where w is WorldPop R2025A 2024 population summed into each light
+      pixel (edge cells split by area). The weight is fixed at 2024 for every year, so the statistic moves
+      only with light. No water or salt mask: unpopulated pixels have no weight.
+    note_original: >-
+      Computed in Earth Engine with `ee.Reducer.mean().splitWeights()`, as in NTL4Bolivia 1.0, and checked
+      against the local zonal engine.
+  ntl_pw_p10: &pw_quantile
+    label: 'Light of the 10th-percentile person, {U} (WorldPop 2024)'
+    label_rh: 'Reharmonized light of the 10th-percentile person, {U} (PW link)'
+    definition: >-
+      The light of the {q}th-percentile resident: the smallest light value x among the unit's pixels such
+      that the WorldPop 2024 population on pixels at or below x is at least {q} % of the unit's population
+      (`pop_wp_2024`); the lower weighted quantile, ties in light ordered by pixel. An observed pixel value.
+  ntl_pw_p50:
+    <<: *pw_quantile
+    label: 'Light of the median person, {U} (WorldPop 2024)'
+    label_rh: 'Reharmonized light of the median person, {U} (PW link)'
+  ntl_pw_p90:
+    <<: *pw_quantile
+    label: 'Light of the 90th-percentile person, {U} (WorldPop 2024)'
+    label_rh: 'Reharmonized light of the 90th-percentile person, {U} (PW link)'
+  ntl_pw_tv:
+    format: '%10.4f'
+    label: 'PW mean light with the same year''s WorldPop weight (2015-2024 only), {U}'
+    definition: >-
+      As `ntl_pw`, but weighted by WorldPop R2025A population of the same year; 2015 to 2024 only (WorldPop
+      R2025A starts in 2015), missing before, and missing in aggregates.csv (Earth Engine reduced the units
+      only). A check of the fixed weight, not a second headline.
+    note_original: Computed in Earth Engine only (the yearly population rasters are not shipped).
+
+  # spread and extent, people -----------------------------------------------------------------------
+  ntl_pw_sd:
+    label: 'Population-weighted SD of light among residents, {U}'
+    label_rh: 'Reharmonized PW SD of light among residents, {U} (PW link)'
+    definition: >-
+      The population-weighted standard deviation of the light value over the unit's pixels: the square root
+      of the sum of w x (light - `ntl_pw`) squared over the sum of w, with the weights of `ntl_pw`. How
+      unequal the light is among the unit's residents.
+  pop_lit:
+    label: 'WorldPop 2024 population on pixels {thr}'
+    definition: >-
+      The WorldPop 2024 population on the unit's pixels whose value is {thr} (all member pixels, no mask, as
+      `ntl_pw`).
+  pop_share_lit:
+    label: 'Share of people (WorldPop 2024) on pixels {thr}'
+    definition: >-
+      `pop_lit` / `pop_wp_2024`: the share of the unit's residents who live on a pixel whose value is {thr}.

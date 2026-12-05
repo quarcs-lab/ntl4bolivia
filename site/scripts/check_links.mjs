@@ -59,7 +59,7 @@ for (const f of html) {
   const s = readFileSync(f, 'utf8');
   if (/<meta http-equiv="refresh"/.test(s) && /noindex/.test(s)) { /* notices still checked */ }
   for (const m of s.matchAll(/\s(?:href|src)="([^"]+)"/g)) {
-    const h = m[1].replace(/&amp;/g, '&');
+    const h = m[1].replace(/&amp;|&#38;|&#x26;/gi, '&');   // an escaped & of a query string is not an anchor
     if (h.includes('{') || h.startsWith('#') && h.length === 1) continue;
     check(f, h);
   }

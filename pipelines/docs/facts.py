@@ -2,29 +2,39 @@
 
 Two kinds of fact:
   computed   from the dataset's own files (panel.csv, links.csv) and datasets/_shared, by a small key
-             grammar (below); verify_claims.py re-derives each with separate code (the csv module, no pandas)
+             grammar (below) and a column of the panel; verify_claims.py re-derives each with separate code
+             (the csv module, no pandas)
   quoted     a value read from a results file of the pipeline or the evaluation (a JSON path);
              verify_claims.py checks the printed text against that file
+
+A computed fact about a statistic names its column (`col`: ntl_mean, ntl_pw_p90, ntl_mean_rh, ...); the
+column's family (mean: area, land pixels; pw: people, WorldPop 2024) chooses the aggregation weight (n_px or
+pop_wp_2024) and, in a reharmonized dataset, the link columns (link_ln_<family>, flag_rh_dark_<family>,
+adj_2017_<family>; links.csv rows with family = <family>). Keys that describe the dataset (rows, n_px_min,
+...) take no column.
 
 Key grammar of computed facts (Y a year, q a fifth 1-5, a b years):
   rows  units  always_lit  zero_share  zero_share:e1  zero_share:e2  zero_units:Y
   median:Y  median:Y:q  max:Y  max_unit:Y  dlog_median:a:b  dlog_median:a:b:q  dlog_n:a:b
-  mean datasets   n_px_min  n_px_min_unit  n_px_median  mask_flag_unit_years  mask_flag_units
-  PW datasets     pop_wp_total  tv_mad:Y
-  reharmonized    identified  identified:q  unidentified:q  fifth_size:q  link_sd_median:q  link_ratio_median:q  dark_unit_years
+  no column       rows  units  fifth_size:q  n_px_min  n_px_min_unit  n_px_median  mask_flag_unit_years  mask_flag_units
+                  pop_wp_total  tv_mad:Y (ntl_pw_tv against ntl_pw: original datasets)
+  reharmonized    identified  identified:q  unidentified:q  link_sd_median:q  link_ratio_median:q  dark_unit_years
                   dark_units  interval_factor_median:q  prior_only
   DMSP-like RH    adj_median:Y  adj_one_unit_years  adj_floor_unit_years
   VIIRS-like RH   anchor_later  anchor_none
-  original datasets (aggregates weight each unit by n_px, plain mean, or by pop_wp_2024, PW mean;
+  aggregates (each unit weighted by n_px, area statistics, or by pop_wp_2024, people statistics; for the
+  plain mean and the PW mean this is the exact department or national statistic of data/aggregates.csv;
   a ranking breaks ties by geo_id; k = 1 is the largest)
                   rank_unit:Y:k  rank_value:Y:k  national:Y  national_dlog:a:b  dept_rank:Y:k  dept_value:Y:k
-                  dept_dlog_rank:a:b:k  dept_dlog_value:a:b:k  top_share:Y:n (plain mean: share of n_px-weighted light
-                  in the n units with the most of it)
+                  dept_dlog_rank:a:b:k  dept_dlog_value:a:b:k  top_share:Y:n (area statistics: share of n_px-weighted
+                  light in the n units with the most of it)
 """
 import json
 import math
 from functools import cached_property
 from pathlib import Path
+
+import sys
 
 import numpy as np
 import pandas as pd
@@ -32,6 +42,16 @@ import pandas as pd
 from fmt import fmtv
 
 REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / 'pipelines'))
+from registry import HEADLINE, STATS  # noqa: E402
+
+NO_COLUMN = ('rows', 'units', 'n_px_min', 'n_px_min_unit', 'n_px_median', 'mask_flag_unit_years', 'mask_flag_units',
+             'pop_wp_total', 'tv_mad', 'fifth_size')
+
+
+def family(col):
+    """The family of a panel column of a statistic: 'mean' (area) or 'pw' (people)."""
+    return STATS[col[:-3] if col.endswith('_rh') else col].family
 
 
 class Facts:
@@ -53,25 +73,23 @@ class Facts:
     def K(self):
         return pd.read_csv(self.d.folder / 'data' / 'links.csv', dtype={'geo_id': str})
 
-    def wide(self, col=None):
-        return self.P.pivot(index='geo_id', columns='year', values=col or self.d.measure)
+    def wide(self, col):
+        return self.P.pivot(index='geo_id', columns='year', values=col)
 
     def era_years(self, e):
         s = self.d.series
         a, b = s.era1 if e == 1 else s.era2
         return list(range(a, b + 1))
 
-    def weights(self):
-        """The aggregation weight of each unit-year: n_px (plain mean) or pop_wp_2024 (PW mean); original datasets only."""
-        if self.d.kind != 'original':
-            raise KeyError('aggregates are defined for the original datasets only')
-        return self.P.n_px if self.d.weight == 'mean' else self.P.pop_wp_2024
+    def weights(self, col):
+        """The aggregation weight of each unit-year: n_px (area statistics) or pop_wp_2024 (people statistics)."""
+        return self.P.n_px if family(col) == 'mean' else self.P.pop_wp_2024
 
-    def aggregate(self, by, year):
+    def aggregate(self, by, year, col):
         """Sum(m * w) / Sum(w) by `by` (None: the country) in one year, over unit-years with a value."""
-        P = self.P.assign(w=self.weights())
-        x = P[(P.year == year) & P[self.d.measure].notna()]
-        x = x.assign(mw=x[self.d.measure] * x.w)
+        P = self.P.assign(w=self.weights(col))
+        x = P[(P.year == year) & P[col].notna()]
+        x = x.assign(mw=x[col] * x.w)
         if by is None:
             return float(x.mw.sum() / x.w.sum())
         g = x.groupby(by)[['mw', 'w']].sum()
@@ -84,15 +102,16 @@ class Facts:
         return order[k - 1] if k > 0 else order[k]
 
     # ------------------------------------------------------------------------------------ computed facts
-    def compute(self, key):
-        P, m = self.P, self.d.measure
+    def compute(self, key, col=None):
+        P, m = self.P, col
         k = key.split(':')
         name, args = k[0], [int(x) for x in k[1:]]
-        W = self.wide()
-        if name == 'rows':
-            return len(P)
-        if name == 'units':
-            return int(P.geo_id.nunique())
+        if (name in NO_COLUMN) != (col is None):
+            raise KeyError(f'{key}: ' + ('takes no column' if col else 'needs a column'))
+        if name in NO_COLUMN:
+            return self._dataset_fact(name, args)
+        w = family(col)
+        W = self.wide(col)
         if name == 'always_lit':
             return int((W > 0).all(axis=1).sum())
         if name == 'zero_share':
@@ -117,6 +136,71 @@ class Facts:
                 ok &= f == args[2]
             dl = np.log(W[b][ok]) - np.log(W[a][ok])
             return float(dl.median()) if name == 'dlog_median' else int(ok.sum())
+        if name in ('rank_unit', 'rank_value'):
+            x = P[(P.year == args[0]) & P[m].notna()].set_index('geo_id')
+            g, v = self.ranked(x[m], args[1])
+            return f'{x.at[g, "mun_name"]} ({x.at[g, "dept"]})' if name == 'rank_unit' else float(v)
+        if name == 'national':
+            return self.aggregate(None, args[0], col)
+        if name == 'national_dlog':
+            return float(np.log(self.aggregate(None, args[1], col)) - np.log(self.aggregate(None, args[0], col)))
+        if name in ('dept_rank', 'dept_value'):
+            d, v = self.ranked(self.aggregate('dept', args[0], col), args[1])
+            return d if name == 'dept_rank' else float(v)
+        if name in ('dept_dlog_rank', 'dept_dlog_value'):
+            dl = np.log(self.aggregate('dept', args[1], col)) - np.log(self.aggregate('dept', args[0], col))
+            d, v = self.ranked(dl, args[2])
+            return d if name == 'dept_dlog_rank' else float(v)
+        if name == 'rho_head':                 # Spearman, across units in a year, with the family's headline
+            x = P[P.year == args[0]]
+            h = self.d.col(HEADLINE[w])
+            ok = x[m].notna() & x[h].notna()
+            return float(x.loc[ok, m].rank().corr(x.loc[ok, h].rank()))
+        if name == 'top_share':
+            if w != 'mean':
+                raise KeyError('top_share is defined for the area statistics only')
+            x = P[P.year == args[0]]
+            tot = (x[m] * x.n_px).fillna(0)
+            return float(tot.sort_values(ascending=False).head(args[1]).sum() / tot.sum())
+        if not self.d.rh:
+            raise KeyError(f'{key}: a fact of the reharmonized datasets')
+        L = P.drop_duplicates('geo_id').set_index('geo_id')
+        ident, sd, ln = L[f'link_identified_{w}'], L[f'link_sd_{w}'], L[f'link_ln_{w}']
+        if name == 'identified':
+            return int((ident == 1).sum()) if not args else int(((ident == 1) & (L.fifth == args[0])).sum())
+        if name == 'unidentified':
+            return int(((ident == 0) & (L.fifth == args[0])).sum())
+        if name == 'prior_only':
+            return int((ident == 0).sum())
+        if name == 'link_sd_median':
+            return float(sd[L.fifth == args[0]].median())
+        if name == 'link_ratio_median':
+            return float(np.exp(ln[L.fifth == args[0]]).median())
+        if name == 'interval_factor_median':
+            return float(np.exp(1.959963984540054 * sd[L.fifth == args[0]]).median())
+        if name == 'dark_unit_years':
+            return int(P[f'flag_rh_dark_{w}'].sum())
+        if name == 'dark_units':
+            return int(P[P[f'flag_rh_dark_{w}'] == 1].geo_id.nunique())
+        if name == 'adj_median':
+            return float(P[P.year == args[0]][f'adj_2017_{w}'].median())
+        if name == 'adj_one_unit_years':
+            return int(((P.year >= 2017) & (P[f'adj_2017_{w}'] == 1)).sum())
+        if name == 'adj_floor_unit_years':
+            return int(((P.year >= 2017) & (P[f'adj_2017_{w}'] == 0.5)).sum())
+        K = self.K[self.K.family == w]
+        if name == 'anchor_later':
+            return int(K.viirs_year_used.isin([2014, 2015, 2016]).sum())
+        if name == 'anchor_none':
+            return int((K.viirs_year_used == 0).sum())
+        raise KeyError(key)
+
+    def _dataset_fact(self, name, args):
+        P = self.P
+        if name == 'rows':
+            return len(P)
+        if name == 'units':
+            return int(P.geo_id.nunique())
         if name == 'n_px_min':
             return int(P.n_px.min())
         if name == 'n_px_min_unit':
@@ -132,63 +216,16 @@ class Facts:
         if name == 'tv_mad':
             x = P[(P.year == args[0]) & (P.ntl_pw > 0) & (P.ntl_pw_tv > 0)]
             return float(np.median(np.abs(np.log(x.ntl_pw_tv) - np.log(x.ntl_pw))))
-        if name in ('rank_unit', 'rank_value'):
-            x = P[(P.year == args[0]) & P[m].notna()].set_index('geo_id')
-            g, v = self.ranked(x[m], args[1])
-            return f'{x.at[g, "mun_name"]} ({x.at[g, "dept"]})' if name == 'rank_unit' else float(v)
-        if name == 'national':
-            return self.aggregate(None, args[0])
-        if name == 'national_dlog':
-            return float(np.log(self.aggregate(None, args[1])) - np.log(self.aggregate(None, args[0])))
-        if name in ('dept_rank', 'dept_value'):
-            d, v = self.ranked(self.aggregate('dept', args[0]), args[1])
-            return d if name == 'dept_rank' else float(v)
-        if name in ('dept_dlog_rank', 'dept_dlog_value'):
-            dl = np.log(self.aggregate('dept', args[1])) - np.log(self.aggregate('dept', args[0]))
-            d, v = self.ranked(dl, args[2])
-            return d if name == 'dept_dlog_rank' else float(v)
-        if name == 'top_share':
-            if self.d.weight != 'mean':
-                raise KeyError('top_share is defined for the plain-mean datasets only')
-            x = P[P.year == args[0]]
-            tot = (x[m] * x.n_px).fillna(0)
-            return float(tot.sort_values(ascending=False).head(args[1]).sum() / tot.sum())
-        L = P.drop_duplicates('geo_id').set_index('geo_id')
-        if name == 'identified':
-            return int((L.link_identified == 1).sum()) if not args else int(((L.link_identified == 1) & (L.fifth == args[0])).sum())
         if name == 'fifth_size':
-            return int((L.fifth == args[0]).sum())
-        if name == 'unidentified':
-            return int(((L.link_identified == 0) & (L.fifth == args[0])).sum())
-        if name == 'prior_only':
-            return int((L.link_identified == 0).sum())
-        if name == 'link_sd_median':
-            return float(L[L.fifth == args[0]].link_sd.median())
-        if name == 'link_ratio_median':
-            return float(np.exp(L[L.fifth == args[0]].link_ln).median())
-        if name == 'interval_factor_median':
-            return float(np.exp(1.959963984540054 * L[L.fifth == args[0]].link_sd).median())
-        if name == 'dark_unit_years':
-            return int(P.flag_rh_dark.sum())
-        if name == 'dark_units':
-            return int(P[P.flag_rh_dark == 1].geo_id.nunique())
-        if name == 'adj_median':
-            return float(P[P.year == args[0]].adj_2017.median())
-        if name == 'adj_one_unit_years':
-            return int(((P.year >= 2017) & (P.adj_2017 == 1)).sum())
-        if name == 'adj_floor_unit_years':
-            return int(((P.year >= 2017) & (P.adj_2017 == 0.5)).sum())
-        if name == 'anchor_later':
-            return int(self.K.viirs_year_used.isin([2014, 2015, 2016]).sum())
-        if name == 'anchor_none':
-            return int((self.K.viirs_year_used == 0).sum())
-        raise KeyError(key)
+            return int((P.drop_duplicates('geo_id').fifth == args[0]).sum())
+        raise KeyError(name)
 
     # ------------------------------------------------------------------------------------ the template API
-    def f(self, key, spec=''):
-        """A computed fact, formatted, and logged as a claim."""
-        text = fmtv(self.compute(key), spec)
-        self.log.append(dict(document=self.doc, key=key, kind='computed', spec=spec, text=text, source=''))
+    def f(self, key, spec='', col=None):
+        """A computed fact (of the column `col`, if the key is about a statistic), formatted, and logged as a claim."""
+        text = fmtv(self.compute(key, col), spec)
+        self.log.append(dict(document=self.doc, key=key, column=col or '', kind='computed', spec=spec, text=text,
+                             source=''))
         return text
 
     def q(self, file, path, spec=''):
@@ -197,24 +234,25 @@ class Facts:
         for p in path.split('/'):
             v = v[int(p)] if isinstance(v, list) else v[p]
         text = fmtv(v, spec)
-        self.log.append(dict(document=self.doc, key=path, kind='quoted', spec=spec, text=text, source=file))
+        self.log.append(dict(document=self.doc, key=path, column='', kind='quoted', spec=spec, text=text, source=file))
         return text
 
     def qmax(self, file, path, field, spec=''):
         """A quoted fact: the largest `field` over the entries of the JSON object at `path`."""
         v = self.rawq(file, path)
         text = fmtv(max(x[field] for x in v.values()), spec)
-        self.log.append(dict(document=self.doc, key=f'max of {path}/*/{field}', kind='quoted', spec=spec, text=text,
-                             source=file))
+        self.log.append(dict(document=self.doc, key=f'max of {path}/*/{field}', column='', kind='quoted', spec=spec,
+                             text=text, source=file))
         return text
 
-    def ev(self, path, spec='', dataset=None):
-        """A quoted fact of the common evaluation: evaluation/results/<dataset>.json."""
-        return self.q(f'evaluation/results/{dataset or self.d.id}.json', path, spec)
+    def ev(self, stat, path, spec='', dataset=None):
+        """A quoted fact of the common evaluation of a statistic (ntl_mean or ntl_pw) of a dataset:
+        evaluation/results/<dataset>/<statistic>.json."""
+        return self.q(f'evaluation/results/{dataset or self.d.id}/{stat}.json', path, spec)
 
-    def raw(self, key):
+    def raw(self, key, col=None):
         """A computed value for the template's own logic (not printed, so not a claim)."""
-        return self.compute(key)
+        return self.compute(key, col)
 
     def rawq(self, file, path):
         v = json.loads((REPO / file).read_text())
@@ -225,7 +263,7 @@ class Facts:
     def claims(self):
         seen, out = set(), []
         for c in self.log:
-            k = (c['document'], c['kind'], c['source'], c['key'], c['spec'])
+            k = (c['document'], c['kind'], c['source'], c['key'], c['column'], c['spec'])
             if k not in seen:
                 seen.add(k)
                 out.append(c)

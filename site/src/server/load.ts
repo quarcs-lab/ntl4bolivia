@@ -1,10 +1,10 @@
-// Build-time access to the generated web data (public/app-data/v2) and the download catalogue.
+// Build-time access to the generated web data (public/app-data/v3) and the download catalogue.
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { normAgg, type Agg, type Bands, type Core, type Meta } from '../lib/data';
-import type { DS, DatasetId } from '../lib/eras';
+import { bounds, normAgg, scaled, type Agg, type AggFile, type Core, type LinkFile, type Meta, type StatFile, type UnitFile } from '../lib/data';
+import { isRH, type DatasetId, type StatId } from '../lib/eras';
 
-const APP = resolve(process.cwd(), 'public/app-data/v2');
+const APP = resolve(process.cwd(), 'public/app-data/v3');
 const cache = new Map<string, any>();
 const read = <T,>(p: string): T => {
   if (!cache.has(p)) {
@@ -15,14 +15,26 @@ const read = <T,>(p: string): T => {
   return cache.get(p);
 };
 export const meta = () => read<Meta>('meta.json');
-export const core = (k: DS) => read<Core>(`ds/${k}/core.json`);
-export const agg = (k: DS): Agg => normAgg(read<any>(`ds/${k}/agg.json`));
-export const bands = (k: DS) => read<Bands>(`ds/${k}/bands.json`);
+export const statFile = (ds: DatasetId, stat: StatId) => read<StatFile>(`ds/${ds}/stat/${stat}.json`);
+export const link = (ds: DatasetId) => read<LinkFile>(`ds/${ds}/link.json`);
+export const agg = (ds: DatasetId): Agg => { const k = `agg:${ds}`; if (!cache.has(k)) cache.set(k, normAgg(read<AggFile>(`ds/${ds}/agg.json`))); return cache.get(k); };
+/** Statistics of a dataset as a Core, as lib/data.ts loadCore gives them in the browser. */
+export function core(ds: DatasetId, stats: StatId[]): Core {
+  const M = meta(), want = stats.filter((s) => M.datasets[ds].stats.includes(s));
+  const L = isRH(ds) ? link(ds) : null;
+  const c: Core = { ds, years: M.years, stats: want, data: {}, bands: {}, ...(L ? { lo: {}, hi: {}, link: { mean: L.mean, pw: L.pw } } : {}) };
+  for (const s of want) {
+    const f = statFile(ds, s);
+    c.data[s] = f.data; c.bands[s] = f.bands;
+    if (L && scaled(M.stats[s])) [c.lo![s], c.hi![s]] = bounds(ds, f.data, L[M.stats[s].family]);
+  }
+  return c;
+}
 export const summary = (ds: DatasetId) => read<any>(`ds/${ds}/summary.json`);
 export const evaluation = () => read<any>('evaluation.json');
 export const story = () => read<any>('story.json');
 export const topo = () => read<any>('geo.topojson');
-export const unitFile = (id: string) => read<any>(`unit/${id}.json`);
+export const unitFile = (id: string) => read<UnitFile>(`unit/${id}.json`);
 export type CatalogFile = { path: string; ds: string; group: string; format: string; bytes: number; sha256: string; rows: number | null; cols: number | null;
   title: { en: string; es: string } };
 export const catalog = () => {

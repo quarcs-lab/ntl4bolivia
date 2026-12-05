@@ -9,8 +9,8 @@ const es = lang === 'es';
   <div class="pt-6 pb-4 flex flex-wrap items-end gap-x-6 gap-y-2">
     <h1 class="text-[28px] font-semibold tracking-tight">{es ? 'Explorar el mapa' : 'Explore the map'}</h1>
     <p class="text-ink-2 text-[14px] max-w-[70ch]">{es
-      ? 'Elija una serie, una medida y un año. Los niveles se comparan dentro de una era; las líneas se cortan donde cambia la fuente de datos.'
-      : 'Pick a series, a measure and a year. Levels are compared within one era; lines break where the data source changes.'}</p>
+      ? 'Elija una serie, original o rearmonizada, un estadístico y un año. Los niveles se comparan dentro de una era; las líneas se cortan donde cambia la fuente de datos.'
+      : 'Pick a series, original or reharmonized, a statistic and a year. Levels are compared within one era; lines break where the data source changes.'}</p>
   </div>
   <Explorer client:only="preact" lang={lang} />
 </Base>

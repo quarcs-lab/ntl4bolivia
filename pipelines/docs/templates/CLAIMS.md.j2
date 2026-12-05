@@ -5,16 +5,18 @@
 
 Every number printed in this dataset's documents, where it comes from, and how it is checked. Two kinds:
 - **computed**: from this dataset's files and `datasets/_shared/`, by the key shown (grammar in
-  `pipelines/docs/facts.py`); `verify_claims.py` re-derives each one with separate code (the csv module, no pandas)
-  and compares the printed text.
+  `pipelines/docs/facts.py`) and, for a fact about a statistic, the column it is computed on; `verify_claims.py`
+  re-derives each one with separate code (the csv module, no pandas) and compares the printed text.
 - **quoted**: a value in a results file of the pipeline or the evaluation (file and path shown); `verify_claims.py`
   reads the file and compares the printed text.
 
 Run: `cd pipelines && uv run python docs/verify_claims.py {{ d.id }}`. The machine-readable list is
 `validation/claims.json`. {{ claims | length }} claims.
 
-| # | document | kind | key or path | source | as printed |
-|---|---|---|---|---|---|
+Every number of 1.0's documents is also reproduced by the {{ VERSION }} files (`pipelines/docs/check_v1_claims.py`).
+
+| # | document | kind | key or path | column | source | as printed |
+|---|---|---|---|---|---|---|
 {% for c in claims %}
-| {{ loop.index }} | {{ c.document }} | {{ c.kind }} | `{{ c.key }}` | {{ ('`' ~ c.source ~ '`') if c.source else 'dataset files' }} | {{ c.text }} |
+| {{ loop.index }} | {{ c.document }} | {{ c.kind }} | `{{ c.key }}` | {{ ('`' ~ c.column ~ '`') if c.column else '' }} | {{ ('`' ~ c.source ~ '`') if c.source else 'dataset files' }} | {{ c.text }} |
 {% endfor %}

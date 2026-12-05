@@ -1,4 +1,4 @@
-"""The variable dictionary (variables.yaml), rendered for each dataset and for datasets/_shared.
+"""The variable dictionary (variables.yaml and registry.STATS), rendered for each dataset and for datasets/_shared.
 
     uv run python docs/variables.py            write datasets/<id>/data/variables.csv and datasets/_shared/variables.csv
     uv run python docs/variables.py --check    fail if a shipped column has no entry, or a file would change
@@ -16,40 +16,97 @@ import yaml
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from registry import DS, SERIES, SHARED  # noqa: E402
+from registry import DS, FAMILIES, FROM_EE, HEADLINE, SERIES, SHARED, STATS  # noqa: E402
 
 Y = yaml.safe_load((HERE / 'variables.yaml').read_text())
 RH = HERE.parent / 'reharmonize' / 'results'
-FILES = {'panel': 'data/panel.csv', 'links': 'data/links.csv', 'placebo': 'validation/placebo_tasks.csv',
-         'anomalies': 'validation/anomalies.csv'}
-SHARED_FILES = {'units': 'units.csv', 'auxiliaries': '{series}_auxiliaries.csv'}
+FILES = {'panel': 'data/panel.csv', 'aggregates': 'data/aggregates.csv', 'links': 'data/links.csv',
+         'placebo': 'validation/placebo_tasks.csv', 'anomalies': 'validation/anomalies.csv'}
+SHARED_FILES = {'units': 'units.csv'}
+STAT_FILES = ('panel', 'aggregates')
 COLUMNS = ['file', 'position', 'variable', 'type', 'format', 'label', 'value_label', 'units', 'definition']
+UNITS = {'bright': '{U}', 'sum': '{U} x pixel', 'pc': '{U} x pixel per person', 'count': 'pixels',
+         'persons': 'persons', 'share': 'share (0-1)', 'ratio': ''}
+FAMILY = {'mean': dict(fam='mean link', head='ntl_mean_rh', headdesc='plain mean over land', orig='ntl_mean'),
+          'pw': dict(fam='PW link', head='ntl_pw_rh', headdesc='population-weighted mean', orig='ntl_pw')}
 
 
-def context(series):
+def context(series, w=None):
     s = SERIES[series]
     vl = json.loads((RH / 'viirs_like.json').read_text())['results']
-    return dict(S=s.label, sid=s.key, U=s.unit, px=s.pixel, src=s.source,
-                e1=f'{s.era1[0]}-{s.era1[1]}', e2=f'{s.era2[0]}-{s.era2[1]}',
-                e1n=s.era_names[0], e2n=s.era_names[1], seam=f'{s.seam[0]} to {s.seam[1]}',
-                c0=f"{vl['c0']:.6f}", F=f"{vl['floor']:g}",
-                partial=' and '.join(map(str, s.partial_years)) or 'none')
+    c0, F = f"{vl['c0']:.6f}", f"{vl['floor']:g}"
+    ctx = dict(S=s.label, sid=s.key, U=s.unit, px=s.pixel, src=s.source,
+               e1=f'{s.era1[0]}-{s.era1[1]}', e2=f'{s.era2[0]}-{s.era2[1]}',
+               e1n=s.era_names[0], e2n=s.era_names[1], seam=f'{s.seam[0]} to {s.seam[1]}',
+               c0=c0, F=F, partial=' and '.join(map(str, s.partial_years)) or 'none', q='', thr='')
+    if w:
+        ctx.update(FAMILY[w], w=w)
+        if series == 'viirs-like':
+            ctx.update(e1rh='', e2rh=f'the VIIRS value with the January 2017 offset c0 = {c0} nW removed from 2017 '
+                                     f'(max(V - c0, 0)) and every value below the floor F = {F} nW set to 0, the same '
+                                     f'pixels in both families (the original dataset has neither correction)')
+        else:
+            ctx.update(e1rh=' (2009 repaired)', e2rh=f"the derived value, times the unit's `adj_2017_{w}` from 2017 "
+                                                    f"(1 before)")
+    return ctx
 
 
-def applies(v, series, kind=None, weight=None):
+def threshold(series, k):
+    s = SERIES[series]
+    return f'above {s.lit[k]:g} {s.unit_short}'
+
+
+def applies(v, series, kind=None):
     a = v.get('applies', {})
-    return ((series in a.get('series', [series])) and (kind is None or kind in a.get('kind', [kind]))
-            and (weight is None or weight in a.get('weight', [weight])))
+    return (series in a.get('series', [series])) and (kind is None or kind in a.get('kind', [kind]))
 
 
 def fill(v, ctx):
     out = dict(v)
-    for k in ('label', 'definition', 'units'):
+    for k in ('name', 'label', 'definition', 'units'):
         if out.get(k):
             out[k] = ' '.join(str(out[k]).format(**ctx).split())
     if len(out['label']) > 80:
-        raise SystemExit(f"label of {v['name']} is {len(out['label'])} characters (Stata allows 80): {out['label']}")
+        raise SystemExit(f"label of {out['name']} is {len(out['label'])} characters (Stata allows 80): {out['label']}")
     return out
+
+
+def stat_entry(st, series, kind):
+    """The dictionary entry of a statistic in a dataset of `series` and `kind` (its column: registry's col)."""
+    y = Y['statistics'][st.id]
+    rh = kind == 'reharmonized' and st.kind != 'size'
+    ctx = context(series, st.family if rh else None)
+    ctx.update(q=st.q, thr=threshold(series, st.threshold) if st.threshold else '')
+    definition = y['definition']
+    if not rh and st.kind != 'size':
+        definition += ' ' + y.get('note_original', Y['ee_note'] if st.id in FROM_EE else Y['engine_note'])
+    if rh:
+        definition += ' ' + Y['rh_note'] + ' ' + (Y['rh_headline'] if st.id == HEADLINE[st.family] else Y['rh_other'])
+    v = dict(name=st.id + ('_rh' if rh else ''), type='integer' if st.unit == 'count' else 'float',
+             format=y.get('format', st.stata_format), units=UNITS[st.unit], definition=definition,
+             label=y['label_rh'] if rh else y['label'])
+    return fill(v, ctx)
+
+
+def catalogue(file, series, kind):
+    """{column: entry} of the columns that may appear in `file` of a dataset of `series` and `kind`."""
+    by = {}
+    for v in Y['variables']:
+        if file not in v['files'] or not applies(v, series, kind):
+            continue
+        if v.get('family'):
+            for w in FAMILIES:
+                e = fill(v, context(series, w))
+                by[e['name']] = e
+        else:
+            e = fill(v, context(series))
+            by[e['name']] = e
+    if file in STAT_FILES and kind:
+        for st in STATS.values():
+            if series in st.series and (kind == 'original' or st.rh):
+                e = stat_entry(st, series, kind)
+                by[e['name']] = e
+    return by
 
 
 def header(path):
@@ -57,25 +114,22 @@ def header(path):
         return next(csv.reader(f))
 
 
-def _entries(cols, file, series, kind, weight, where):
-    by = {v['name']: v for v in Y['variables'] if file in v['files'] and applies(v, series, kind, weight)}
+def _entries(cols, file, series, kind, where):
+    by = catalogue(file, series, kind)
     missing = [c for c in cols if c not in by]
     if missing:
         raise SystemExit(f'{where}: no dictionary entry for {missing}')
-    ctx = context(series)
-    return [fill(by[c], ctx) for c in cols]
+    return [by[c] for c in cols]
 
 
 def entries(d, file):
     """The variables of one of a dataset's files, in the file's column order."""
-    path = d.folder / FILES[file]
-    return _entries(header(path), file, d.series.key, d.kind, d.weight, f'{d.id}/{FILES[file]}')
+    return _entries(header(d.folder / FILES[file]), file, d.series.key, d.kind, f'{d.id}/{FILES[file]}')
 
 
 def dta_entries(d):
     """The .dta's variables: mun_id first, then the panel's columns."""
-    ctx = context(d.series.key)
-    mun = fill(next(v for v in Y['variables'] if v['name'] == 'mun_id'), ctx)
+    mun = fill(next(v for v in Y['variables'] if v['name'] == 'mun_id'), context(d.series.key))
     return [mun] + entries(d, 'panel')
 
 
@@ -89,7 +143,7 @@ def value_label(v, series):
     return name, {int(k): str(t) for k, t in vl.items()}
 
 
-def rows(d=None, series=None):
+def rows(d=None):
     out = []
     if d is not None:
         for file, rel in FILES.items():
@@ -98,11 +152,8 @@ def rows(d=None, series=None):
                     out.append(_row(rel, i, v, d.series.key))
     else:
         for file, rel in SHARED_FILES.items():
-            for s in ([None] if '{series}' not in rel else list(SERIES)):
-                r = rel.format(series=s)
-                cols = header(SHARED / r)
-                for i, v in enumerate(_entries(cols, file, s or 'viirs-like', None, None, r), 1):
-                    out.append(_row(r, i, v, s or 'viirs-like'))
+            for i, v in enumerate(_entries(header(SHARED / rel), file, 'viirs-like', None, rel), 1):
+                out.append(_row(rel, i, v, 'viirs-like'))
     return out
 
 
@@ -145,7 +196,21 @@ def stata_labels(d):
     return '\n'.join(out) + '\n'
 
 
+def check_catalogue():
+    """Every statistic has an entry; every label fits Stata (80 characters) and every name (32)."""
+    missing = [s for s in STATS if s not in Y['statistics']]
+    extra = [s for s in Y['statistics'] if s not in STATS]
+    if missing or extra:
+        raise SystemExit(f'variables.yaml statistics: missing {missing}, not in the registry {extra}')
+    for d in DS.values():
+        for file in FILES:
+            for name in catalogue(file, d.series.key, d.kind):
+                if len(name) > 32:
+                    raise SystemExit(f'{d.id}: {name} is longer than 32 characters (Stata)')
+
+
 def main(check=False):
+    check_catalogue()
     targets = {d.folder / 'data' / 'variables.csv': rows(d) for d in DS.values()}
     targets[SHARED / 'variables.csv'] = rows()
     changed = []

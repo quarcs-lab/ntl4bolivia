@@ -1,9 +1,10 @@
-// "Open in GeoLibre": a GeoLibre project (https://geolibre.app, the open-source GIS in the browser) per dataset,
-// on the dataset's own measure, written to public/geolibre/<dataset id>.geolibre.json (and .es.geolibre.json).
+// "Open in GeoLibre": a GeoLibre project (https://geolibre.app, the open-source GIS in the browser) per dataset and
+// evaluated statistic (the plain mean, ntl_mean, and the PW mean, ntl_pw: the two the wide maps carry), written to
+// public/geolibre/<dataset id>.<mean|pw>.geolibre.json (and .es.geolibre.json).
 // The site opens one with https://web.geolibre.app/?url=<encoded project URL>&welcome=0.
 //
 // Each project loads the dataset's wide GeoJSON download (maps/<stem>_wide.geojson: one feature per municipality,
-// a property per year), fetched by GeoLibre from the website, as two layers of the measure inside era 2
+// a property per statistic and year), fetched by GeoLibre from the website, as two layers of the statistic inside era 2
 // (VIIRS-like 2013 | 2024, DMSP-like 2014 | 2024) opened side by side with GeoLibre's swipe. Never across a
 // seam: in the original datasets that would compare two instruments.
 //
@@ -16,7 +17,7 @@
 // Run after `npm run data`:  node scripts/geolibre.mjs
 // Base URL: GEOLIBRE_SITE, or SITE_URL + SITE_BASE, default https://quarcs-lab.github.io/ntl4bolivia/
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -31,8 +32,10 @@ const SITE = slash(process.env.GEOLIBRE_SITE
   || `${(process.env.SITE_URL || 'https://quarcs-lab.github.io').replace(/\/$/, '')}${slash(process.env.SITE_BASE || '/ntl4bolivia/')}`);
 
 export const GEOLIBRE_APP = 'https://web.geolibre.app/';
-export const projectPath = (ds, lang = 'en') => `geolibre/${ds}${lang === 'en' ? '' : `.${lang}`}.geolibre.json`;
-export const openUrl = (site, ds, lang = 'en') => `${GEOLIBRE_APP}?url=${encodeURIComponent(slash(site) + projectPath(ds, lang))}&welcome=0`;
+/** The two statistics with a project: one per family. */
+export const STATS = { mean: 'ntl_mean', pw: 'ntl_pw' };
+export const projectPath = (ds, fam, lang = 'en') => `geolibre/${ds}.${fam}${lang === 'en' ? '' : `.${lang}`}.geolibre.json`;
+export const openUrl = (site, ds, fam, lang = 'en') => `${GEOLIBRE_APP}?url=${encodeURIComponent(slash(site) + projectPath(ds, fam, lang))}&welcome=0`;
 
 const PROJECT_VERSION = '0.2.0';
 const YEARS = { 'viirs-like': [2013, 2024], 'dmsp-like': [2014, 2024] };   // inside era 2
@@ -42,10 +45,8 @@ const TEXT = {
 };
 
 // ---------------------------------------------------------------- inputs
-const meta = read(resolve(PUB, 'app-data/v2/meta.json'));
+const meta = read(resolve(PUB, 'app-data/v3/meta.json'));
 const catalog = read(resolve(PUB, 'data/catalog.json'));
-const measuresJson = read(resolve(SITE_DIR, 'scripts/measures.json'));
-const measures = Array.isArray(measuresJson) ? measuresJson : measuresJson.measures;
 const paletteTs = readFileSync(resolve(SITE_DIR, 'src/lib/palette.ts'), 'utf8');
 const NIGHT = JSON.parse(paletteTs.match(/export const NIGHT = (\[[^\]]+\])/)[1].replace(/'/g, '"'));
 const DARK0 = paletteTs.match(/export const DARK0 = '(#[0-9a-f]{6})'/)[1];
@@ -81,12 +82,12 @@ const bboxOf = (features) => {
 const decimalsFor = (p995) => (p995 >= 1000 ? 0 : p995 >= 10 ? 1 : p995 >= 1 ? 2 : 4);
 
 // ---------------------------------------------------------------- one project
-function project({ ds, lang, geojson, dataUrl }) {
-  const D = meta.datasets[ds], v = D.measure, ser = meta.series[D.series], vm = D.vars[v];
-  const S = { years: YEARS[D.series], name: `${ser.label}, ${D.kind}, ${D.weight === 'pw' ? 'PW' : 'plain'} mean`, source: ser.source };
-  const m = measures.find((x) => x.id === v);
-  if (!vm || !m) fail(`${ds}: ${v} is not in meta.json / measures.json`);
-  if (m.scale !== 'log') fail(`${v}: only log measures are written (scale ${m.scale})`);
+function project({ ds, fam, lang, geojson, dataUrl }) {
+  const D = meta.datasets[ds], st = STATS[fam], ser = meta.series[D.series], vm = D.vars[st], m = meta.stats[st];
+  if (!vm || !m) fail(`${ds}: ${st} is not in meta.json`);
+  const v = vm.col;   // the column in the dataset's files (reharmonized: ntl_mean_rh, ntl_pw_rh)
+  const S = { years: YEARS[D.series], name: `${ser.label}, ${D.kind}`, source: ser.source };
+  if (m.scale !== 'log') fail(`${st}: only log statistics are written (scale ${m.scale})`);
   const eps = vm.eps ?? vm.eps_auto;
   if (!(eps > 0) || !(vm.p995 > 0)) fail(`${ds} ${v}: eps ${eps}, p995 ${vm.p995}`);
   const [y0, y1] = S.years;
@@ -100,7 +101,7 @@ function project({ ds, lang, geojson, dataUrl }) {
   const layer = (year) => {
     const column = `${v}_${year}`;
     return {
-      id: `${ds}-${v}-${year}`,
+      id: `${ds}-${st}-${year}`,
       name: `${S.name} · ${name}, ${year}`,
       type: 'geojson',
       source: { type: 'geojson', data: dataUrl },
@@ -151,6 +152,7 @@ function project({ ds, lang, geojson, dataUrl }) {
 }
 
 // ---------------------------------------------------------------- write
+rmSync(OUT, { recursive: true, force: true });   // no 1.0 project lingers
 mkdirSync(OUT, { recursive: true });
 let n = 0;
 for (const ds of meta.order) {
@@ -160,8 +162,8 @@ for (const ds of meta.order) {
   if (geojson.features.length !== 343) fail(`${entry.path}: ${geojson.features.length} features, expected 343`);
   if (!geojson.features.every((f) => typeof f.properties.ine_mun_id === 'string' && f.properties.ine_mun_id.length === 6)) fail(`${entry.path}: ine_mun_id is not 6-digit text`);
   const dataUrl = `${SITE}data/${entry.path}`;
-  for (const lang of ['en', 'es']) {
-    writeFileSync(resolve(PUB, projectPath(ds, lang)), `${JSON.stringify(project({ ds, lang, geojson, dataUrl }), null, 1)}\n`);
+  for (const fam of Object.keys(STATS)) for (const lang of ['en', 'es']) {
+    writeFileSync(resolve(PUB, projectPath(ds, fam, lang)), `${JSON.stringify(project({ ds, fam, lang, geojson, dataUrl }), null, 1)}\n`);
     n += 1;
   }
 }

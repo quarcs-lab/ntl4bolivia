@@ -54,7 +54,7 @@ export default function rehypeDocLinks() {
     };
 
     const used = new Set();
-    let inDict = false;   // inside DATA_GUIDE §7, the variable dictionary
+    let inDict = false;   // inside DATA_GUIDE §7 (the statistics and the variable dictionary)
     const anchorOf = (node) => {
       // QUALITY: a paragraph opening with **L03. …**
       if (node.tagName === 'p' && fm.doc === 'quality') {
@@ -80,7 +80,7 @@ export default function rehypeDocLinks() {
       if (a && !used.has(a[0])) { used.add(a[0]); node.properties.id = a[0]; skip = a[1]; }
       const kids = [];
       for (const child of node.children) {
-        if (child.tagName === 'h2' && fm.doc === 'data-guide') inDict = /^7\.\s*Variable dictionary/.test(text(child).trim());
+        if (child.tagName === 'h2' && fm.doc === 'data-guide') inDict = /^7\.\s*(The statistics|Variable dictionary)/.test(text(child).trim());
         if (child === skip) { kids.push(child); continue; }
         if (child.type === 'text') { const r = linkText(child); r ? kids.push(...r) : kids.push(child); continue; }
         if (child.type !== 'element') { kids.push(child); continue; }

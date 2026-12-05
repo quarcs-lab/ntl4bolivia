@@ -1,349 +1,349 @@
 dataset,criterion,statistic,value
-dmsp-like-original-mean,C1,passes,True
-dmsp-like-original-mean,C1,z_fifth1,
-dmsp-like-original-mean,C1,z_fifth2,3.01157
-dmsp-like-original-mean,C1,z_fifth3,1.28264
-dmsp-like-original-mean,C1,z_fifth4,-0.107191
-dmsp-like-original-mean,C1,z_fifth5,-1.94806
-dmsp-like-original-mean,C1,z_gradient,
-dmsp-like-original-mean,C2,power_delta0.25,0.1
-dmsp-like-original-mean,C2,power_delta0.5,0.1
-dmsp-like-original-mean,C2,power_delta1.0,0.2
-dmsp-like-original-mean,C3,mean_rho,0.195098
-dmsp-like-original-mean,C3,mean_rho_lo,0.107078
-dmsp-like-original-mean,C3,mean_rho_hi,0.273151
-dmsp-like-original-mean,C3,rho elec_rate 2012-2024,0.334223
-dmsp-like-original-mean,C3,rho ln_pop_census 2012-2024,-0.0270528
-dmsp-like-original-mean,C3,rho asset_index 2012-2024,0.278123
-dmsp-like-original-mean,C4,mean_rho,0.149033
-dmsp-like-original-mean,C4,mean_rho_lo,0.0511549
-dmsp-like-original-mean,C4,mean_rho_hi,0.236146
-dmsp-like-original-mean,C4,rho elec_rate 1992-2001,0.28402
-dmsp-like-original-mean,C4,rho ln_pop_census 1992-2001,0.0575556
-dmsp-like-original-mean,C4,rho elec_rate 2001-2012,0.330827
-dmsp-like-original-mean,C4,rho ln_pop_census 2001-2012,-0.138457
-dmsp-like-original-mean,C4,rho asset_index 2001-2012,0.211219
-dmsp-like-original-mean,C5,mean_rho,0.675489
-dmsp-like-original-mean,C5,mean_rho_lo,0.593905
-dmsp-like-original-mean,C5,mean_rho_hi,0.739271
-dmsp-like-original-mean,C5,rho elec_rate 2001,0.70267
-dmsp-like-original-mean,C5,rho ln_pop_density 2001,0.767562
-dmsp-like-original-mean,C5,rho asset_index 2001,0.679808
-dmsp-like-original-mean,C5,rho elec_rate 2012,0.673588
-dmsp-like-original-mean,C5,rho ln_pop_density 2012,0.805996
-dmsp-like-original-mean,C5,rho asset_index 2012,0.685066
-dmsp-like-original-mean,C5,rho ids 2012,0.559071
-dmsp-like-original-mean,C5,rho elec_rate 2024,0.565615
-dmsp-like-original-mean,C5,rho ln_pop_density 2024,0.799089
-dmsp-like-original-mean,C5,rho asset_index 2024,0.631502
-dmsp-like-original-mean,C5,rho ids 2024,0.56041
-dmsp-like-original-mean,C6,mean_rho,0.683325
-dmsp-like-original-mean,C7,overall,0.440498
-viirs-like-original-mean,C1,passes,False
-viirs-like-original-mean,C1,z_fifth1,12.7847
-viirs-like-original-mean,C1,z_fifth2,5.25155
-viirs-like-original-mean,C1,z_fifth3,-1.04472
-viirs-like-original-mean,C1,z_fifth4,-1.89242
-viirs-like-original-mean,C1,z_fifth5,-0.349756
-viirs-like-original-mean,C1,z_gradient,7.72333
-viirs-like-original-mean,C2,power_delta0.25,0.24
-viirs-like-original-mean,C2,power_delta0.5,0.76
-viirs-like-original-mean,C2,power_delta1.0,1
-viirs-like-original-mean,C3,mean_rho,-0.00226146
-viirs-like-original-mean,C3,mean_rho_lo,-0.0764016
-viirs-like-original-mean,C3,mean_rho_hi,0.0660241
-viirs-like-original-mean,C3,rho elec_rate 2001-2012,0.12832
-viirs-like-original-mean,C3,rho ln_pop_census 2001-2012,-0.138728
-viirs-like-original-mean,C3,rho asset_index 2001-2012,0.00362305
-viirs-like-original-mean,C4,mean_rho,0.019336
-viirs-like-original-mean,C4,mean_rho_lo,-0.0619852
-viirs-like-original-mean,C4,mean_rho_hi,0.102204
-viirs-like-original-mean,C4,rho elec_rate 1992-2001,0.12881
-viirs-like-original-mean,C4,rho ln_pop_census 1992-2001,-0.090138
-viirs-like-original-mean,C5,mean_rho,0.64742
-viirs-like-original-mean,C5,mean_rho_lo,0.568478
-viirs-like-original-mean,C5,mean_rho_hi,0.712715
-viirs-like-original-mean,C5,rho elec_rate 2001,0.712731
-viirs-like-original-mean,C5,rho ln_pop_density 2001,0.64601
-viirs-like-original-mean,C5,rho asset_index 2001,0.699268
-viirs-like-original-mean,C5,rho elec_rate 2012,0.63768
-viirs-like-original-mean,C5,rho ln_pop_density 2012,0.780733
-viirs-like-original-mean,C5,rho asset_index 2012,0.637229
-viirs-like-original-mean,C5,rho ids 2012,0.512926
-viirs-like-original-mean,C5,rho elec_rate 2024,0.560973
-viirs-like-original-mean,C5,rho ln_pop_density 2024,0.857583
-viirs-like-original-mean,C5,rho asset_index 2024,0.586251
-viirs-like-original-mean,C5,rho ids 2024,0.490239
-viirs-like-original-mean,C6,mean_rho,0.683325
-viirs-like-original-mean,C7,overall,0.0372824
-dmsp-like-original-pw,C1,passes,True
-dmsp-like-original-pw,C1,z_fifth1,
-dmsp-like-original-pw,C1,z_fifth2,1.78157
-dmsp-like-original-pw,C1,z_fifth3,1.21845
-dmsp-like-original-pw,C1,z_fifth4,-1.14463
-dmsp-like-original-pw,C1,z_fifth5,-2.98277
-dmsp-like-original-pw,C1,z_gradient,
-dmsp-like-original-pw,C2,power_delta0.25,0.1
-dmsp-like-original-pw,C2,power_delta0.5,0.1
-dmsp-like-original-pw,C2,power_delta1.0,0.266667
-dmsp-like-original-pw,C3,mean_rho,0.212455
-dmsp-like-original-pw,C3,mean_rho_lo,0.116243
-dmsp-like-original-pw,C3,mean_rho_hi,0.297083
-dmsp-like-original-pw,C3,rho elec_rate 2012-2024,0.38408
-dmsp-like-original-pw,C3,rho ln_pop_census 2012-2024,-0.0534526
-dmsp-like-original-pw,C3,rho asset_index 2012-2024,0.306737
-dmsp-like-original-pw,C4,mean_rho,0.130573
-dmsp-like-original-pw,C4,mean_rho_lo,0.0367516
-dmsp-like-original-pw,C4,mean_rho_hi,0.222387
-dmsp-like-original-pw,C4,rho elec_rate 1992-2001,0.31689
-dmsp-like-original-pw,C4,rho ln_pop_census 1992-2001,0.0289593
-dmsp-like-original-pw,C4,rho elec_rate 2001-2012,0.320791
-dmsp-like-original-pw,C4,rho ln_pop_census 2001-2012,-0.199518
-dmsp-like-original-pw,C4,rho asset_index 2001-2012,0.185745
-dmsp-like-original-pw,C5,mean_rho,0.627444
-dmsp-like-original-pw,C5,mean_rho_lo,0.526067
-dmsp-like-original-pw,C5,mean_rho_hi,0.699753
-dmsp-like-original-pw,C5,rho elec_rate 2001,0.663463
-dmsp-like-original-pw,C5,rho ln_pop_density 2001,0.543534
-dmsp-like-original-pw,C5,rho asset_index 2001,0.745204
-dmsp-like-original-pw,C5,rho elec_rate 2012,0.627268
-dmsp-like-original-pw,C5,rho ln_pop_density 2012,0.546045
-dmsp-like-original-pw,C5,rho asset_index 2012,0.720907
-dmsp-like-original-pw,C5,rho ids 2012,0.581974
-dmsp-like-original-pw,C5,rho elec_rate 2024,0.57398
-dmsp-like-original-pw,C5,rho ln_pop_density 2024,0.528838
-dmsp-like-original-pw,C5,rho asset_index 2024,0.752254
-dmsp-like-original-pw,C5,rho ids 2024,0.618419
-dmsp-like-original-pw,C6,mean_rho,0.593569
-dmsp-like-original-pw,C7,overall,0.444651
-viirs-like-original-pw,C1,passes,False
-viirs-like-original-pw,C1,z_fifth1,38.9011
-viirs-like-original-pw,C1,z_fifth2,19.0708
-viirs-like-original-pw,C1,z_fifth3,4.30635
-viirs-like-original-pw,C1,z_fifth4,3.14781
-viirs-like-original-pw,C1,z_fifth5,2.4799
-viirs-like-original-pw,C1,z_gradient,32.345
-viirs-like-original-pw,C2,power_delta0.25,0.64
-viirs-like-original-pw,C2,power_delta0.5,1
-viirs-like-original-pw,C2,power_delta1.0,1
-viirs-like-original-pw,C3,mean_rho,0.0632938
-viirs-like-original-pw,C3,mean_rho_lo,-0.00128596
-viirs-like-original-pw,C3,mean_rho_hi,0.126074
-viirs-like-original-pw,C3,rho elec_rate 2001-2012,0.354424
-viirs-like-original-pw,C3,rho ln_pop_census 2001-2012,-0.105296
-viirs-like-original-pw,C3,rho asset_index 2001-2012,-0.0592466
-viirs-like-original-pw,C4,mean_rho,0.0208472
-viirs-like-original-pw,C4,mean_rho_lo,-0.0634078
-viirs-like-original-pw,C4,mean_rho_hi,0.0960369
-viirs-like-original-pw,C4,rho elec_rate 1992-2001,0.12024
-viirs-like-original-pw,C4,rho ln_pop_census 1992-2001,-0.0785457
-viirs-like-original-pw,C5,mean_rho,0.619113
-viirs-like-original-pw,C5,mean_rho_lo,0.542011
-viirs-like-original-pw,C5,mean_rho_hi,0.683764
-viirs-like-original-pw,C5,rho elec_rate 2001,0.747861
-viirs-like-original-pw,C5,rho ln_pop_density 2001,0.459337
-viirs-like-original-pw,C5,rho asset_index 2001,0.781825
-viirs-like-original-pw,C5,rho elec_rate 2012,0.649648
-viirs-like-original-pw,C5,rho ln_pop_density 2012,0.452295
-viirs-like-original-pw,C5,rho asset_index 2012,0.731543
-viirs-like-original-pw,C5,rho ids 2012,0.618005
-viirs-like-original-pw,C5,rho elec_rate 2024,0.575942
-viirs-like-original-pw,C5,rho ln_pop_density 2024,0.473868
-viirs-like-original-pw,C5,rho asset_index 2024,0.742795
-viirs-like-original-pw,C5,rho ids 2024,0.577124
-viirs-like-original-pw,C6,mean_rho,0.593569
-viirs-like-original-pw,C7,overall,0.0601643
-dmsp-like-reharmonized-mean,C1,passes,True
-dmsp-like-reharmonized-mean,C1,z_fifth1,
-dmsp-like-reharmonized-mean,C1,z_fifth2,2.63858
-dmsp-like-reharmonized-mean,C1,z_fifth3,0.313609
-dmsp-like-reharmonized-mean,C1,z_fifth4,0.225615
-dmsp-like-reharmonized-mean,C1,z_fifth5,0.683199
-dmsp-like-reharmonized-mean,C1,z_gradient,
-dmsp-like-reharmonized-mean,C2,power_delta0.25,0.1
-dmsp-like-reharmonized-mean,C2,power_delta0.5,0.1
-dmsp-like-reharmonized-mean,C2,power_delta1.0,0.2
-dmsp-like-reharmonized-mean,C3,mean_rho,0.198212
-dmsp-like-reharmonized-mean,C3,mean_rho_lo,0.111022
-dmsp-like-reharmonized-mean,C3,mean_rho_hi,0.277708
-dmsp-like-reharmonized-mean,C3,rho elec_rate 2012-2024,0.303455
-dmsp-like-reharmonized-mean,C3,rho ln_pop_census 2012-2024,0.00429692
-dmsp-like-reharmonized-mean,C3,rho asset_index 2012-2024,0.286883
-dmsp-like-reharmonized-mean,C4,mean_rho,0.149033
-dmsp-like-reharmonized-mean,C4,mean_rho_lo,0.0511549
-dmsp-like-reharmonized-mean,C4,mean_rho_hi,0.236146
-dmsp-like-reharmonized-mean,C4,rho elec_rate 1992-2001,0.28402
-dmsp-like-reharmonized-mean,C4,rho ln_pop_census 1992-2001,0.0575556
-dmsp-like-reharmonized-mean,C4,rho elec_rate 2001-2012,0.330827
-dmsp-like-reharmonized-mean,C4,rho ln_pop_census 2001-2012,-0.138457
-dmsp-like-reharmonized-mean,C4,rho asset_index 2001-2012,0.211219
-dmsp-like-reharmonized-mean,C5,mean_rho,0.663607
-dmsp-like-reharmonized-mean,C5,mean_rho_lo,0.579225
-dmsp-like-reharmonized-mean,C5,mean_rho_hi,0.728892
-dmsp-like-reharmonized-mean,C5,rho elec_rate 2001,0.682273
-dmsp-like-reharmonized-mean,C5,rho ln_pop_density 2001,0.754979
-dmsp-like-reharmonized-mean,C5,rho asset_index 2001,0.653977
-dmsp-like-reharmonized-mean,C5,rho elec_rate 2012,0.658534
-dmsp-like-reharmonized-mean,C5,rho ln_pop_density 2012,0.796151
-dmsp-like-reharmonized-mean,C5,rho asset_index 2012,0.662861
-dmsp-like-reharmonized-mean,C5,rho ids 2012,0.532337
-dmsp-like-reharmonized-mean,C5,rho elec_rate 2024,0.566557
-dmsp-like-reharmonized-mean,C5,rho ln_pop_density 2024,0.785141
-dmsp-like-reharmonized-mean,C5,rho asset_index 2024,0.640171
-dmsp-like-reharmonized-mean,C5,rho ids 2024,0.566696
-dmsp-like-reharmonized-mean,C6,mean_rho,0.669269
-dmsp-like-reharmonized-mean,C7,overall,0.440498
-dmsp-like-reharmonized-mean,C8,median_abs_error,0.0713726
-dmsp-like-reharmonized-mean,C8,median_abs_error_persistence,0.135036
-dmsp-like-reharmonized-mean,C8,beats_persistence,True
-dmsp-like-reharmonized-mean,C9,coverage_fifth1,0.93617
-dmsp-like-reharmonized-mean,C9,coverage_fifth2,0.94586
-dmsp-like-reharmonized-mean,C9,coverage_fifth3,0.949438
-dmsp-like-reharmonized-mean,C9,coverage_fifth4,0.941667
-dmsp-like-reharmonized-mean,C9,coverage_fifth5,0.949346
-dmsp-like-reharmonized-mean,C9,meets_threshold,True
-dmsp-like-reharmonized-mean,C10,pooled_within_fifth_rho,0.0320688
-viirs-like-reharmonized-mean,C1,passes,True
-viirs-like-reharmonized-mean,C1,z_fifth1,1.8491
-viirs-like-reharmonized-mean,C1,z_fifth2,-0.111462
-viirs-like-reharmonized-mean,C1,z_fifth3,-0.727365
-viirs-like-reharmonized-mean,C1,z_fifth4,-1.00651
-viirs-like-reharmonized-mean,C1,z_fifth5,0.807586
-viirs-like-reharmonized-mean,C1,z_gradient,1.15368
-viirs-like-reharmonized-mean,C2,power_delta0.25,0.2
-viirs-like-reharmonized-mean,C2,power_delta0.5,0.64
-viirs-like-reharmonized-mean,C2,power_delta1.0,1
-viirs-like-reharmonized-mean,C3,mean_rho,0.0254444
-viirs-like-reharmonized-mean,C3,mean_rho_lo,-0.0438755
-viirs-like-reharmonized-mean,C3,mean_rho_hi,0.0884159
-viirs-like-reharmonized-mean,C3,rho elec_rate 2001-2012,0.0631937
-viirs-like-reharmonized-mean,C3,rho ln_pop_census 2001-2012,-0.0755305
-viirs-like-reharmonized-mean,C3,rho asset_index 2001-2012,0.08867
-viirs-like-reharmonized-mean,C4,mean_rho,0.019336
-viirs-like-reharmonized-mean,C4,mean_rho_lo,-0.0619852
-viirs-like-reharmonized-mean,C4,mean_rho_hi,0.102204
-viirs-like-reharmonized-mean,C4,rho elec_rate 1992-2001,0.12881
-viirs-like-reharmonized-mean,C4,rho ln_pop_census 1992-2001,-0.090138
-viirs-like-reharmonized-mean,C5,mean_rho,0.654419
-viirs-like-reharmonized-mean,C5,mean_rho_lo,0.579807
-viirs-like-reharmonized-mean,C5,mean_rho_hi,0.716391
-viirs-like-reharmonized-mean,C5,rho elec_rate 2001,0.703137
-viirs-like-reharmonized-mean,C5,rho ln_pop_density 2001,0.695561
-viirs-like-reharmonized-mean,C5,rho asset_index 2001,0.66951
-viirs-like-reharmonized-mean,C5,rho elec_rate 2012,0.652731
-viirs-like-reharmonized-mean,C5,rho ln_pop_density 2012,0.775276
-viirs-like-reharmonized-mean,C5,rho asset_index 2012,0.662842
-viirs-like-reharmonized-mean,C5,rho ids 2012,0.533192
-viirs-like-reharmonized-mean,C5,rho elec_rate 2024,0.562927
-viirs-like-reharmonized-mean,C5,rho ln_pop_density 2024,0.853747
-viirs-like-reharmonized-mean,C5,rho asset_index 2024,0.593691
-viirs-like-reharmonized-mean,C5,rho ids 2024,0.495993
-viirs-like-reharmonized-mean,C6,mean_rho,0.669269
-viirs-like-reharmonized-mean,C7,overall,0.0374591
-viirs-like-reharmonized-mean,C8,median_abs_error,0.17244
-viirs-like-reharmonized-mean,C8,median_abs_error_persistence,0.230613
-viirs-like-reharmonized-mean,C8,beats_persistence,True
-viirs-like-reharmonized-mean,C9,coverage_fifth1,0.942857
-viirs-like-reharmonized-mean,C9,coverage_fifth2,0.950904
-viirs-like-reharmonized-mean,C9,coverage_fifth3,0.950237
-viirs-like-reharmonized-mean,C9,coverage_fifth4,0.949833
-viirs-like-reharmonized-mean,C9,coverage_fifth5,0.945701
-viirs-like-reharmonized-mean,C9,meets_threshold,True
-viirs-like-reharmonized-mean,C10,pooled_within_fifth_rho,0.0798384
-dmsp-like-reharmonized-pw,C1,passes,True
-dmsp-like-reharmonized-pw,C1,z_fifth1,
-dmsp-like-reharmonized-pw,C1,z_fifth2,0.976643
-dmsp-like-reharmonized-pw,C1,z_fifth3,0.953973
-dmsp-like-reharmonized-pw,C1,z_fifth4,0.111966
-dmsp-like-reharmonized-pw,C1,z_fifth5,0.593718
-dmsp-like-reharmonized-pw,C1,z_gradient,
-dmsp-like-reharmonized-pw,C2,power_delta0.25,0.1
-dmsp-like-reharmonized-pw,C2,power_delta0.5,0.1
-dmsp-like-reharmonized-pw,C2,power_delta1.0,0.266667
-dmsp-like-reharmonized-pw,C3,mean_rho,0.191673
-dmsp-like-reharmonized-pw,C3,mean_rho_lo,0.102158
-dmsp-like-reharmonized-pw,C3,mean_rho_hi,0.274672
-dmsp-like-reharmonized-pw,C3,rho elec_rate 2012-2024,0.381703
-dmsp-like-reharmonized-pw,C3,rho ln_pop_census 2012-2024,-0.083325
-dmsp-like-reharmonized-pw,C3,rho asset_index 2012-2024,0.27664
-dmsp-like-reharmonized-pw,C4,mean_rho,0.130573
-dmsp-like-reharmonized-pw,C4,mean_rho_lo,0.0367516
-dmsp-like-reharmonized-pw,C4,mean_rho_hi,0.222387
-dmsp-like-reharmonized-pw,C4,rho elec_rate 1992-2001,0.31689
-dmsp-like-reharmonized-pw,C4,rho ln_pop_census 1992-2001,0.0289593
-dmsp-like-reharmonized-pw,C4,rho elec_rate 2001-2012,0.320791
-dmsp-like-reharmonized-pw,C4,rho ln_pop_census 2001-2012,-0.199518
-dmsp-like-reharmonized-pw,C4,rho asset_index 2001-2012,0.185745
-dmsp-like-reharmonized-pw,C5,mean_rho,0.622722
-dmsp-like-reharmonized-pw,C5,mean_rho_lo,0.522675
-dmsp-like-reharmonized-pw,C5,mean_rho_hi,0.697089
-dmsp-like-reharmonized-pw,C5,rho elec_rate 2001,0.66097
-dmsp-like-reharmonized-pw,C5,rho ln_pop_density 2001,0.548276
-dmsp-like-reharmonized-pw,C5,rho asset_index 2001,0.736129
-dmsp-like-reharmonized-pw,C5,rho elec_rate 2012,0.631835
-dmsp-like-reharmonized-pw,C5,rho ln_pop_density 2012,0.551418
-dmsp-like-reharmonized-pw,C5,rho asset_index 2012,0.700299
-dmsp-like-reharmonized-pw,C5,rho ids 2012,0.554208
-dmsp-like-reharmonized-pw,C5,rho elec_rate 2024,0.571774
-dmsp-like-reharmonized-pw,C5,rho ln_pop_density 2024,0.525513
-dmsp-like-reharmonized-pw,C5,rho asset_index 2024,0.750977
-dmsp-like-reharmonized-pw,C5,rho ids 2024,0.618543
-dmsp-like-reharmonized-pw,C6,mean_rho,0.532366
-dmsp-like-reharmonized-pw,C7,overall,0.444651
-dmsp-like-reharmonized-pw,C8,median_abs_error,0.0589635
-dmsp-like-reharmonized-pw,C8,median_abs_error_persistence,0.0982423
-dmsp-like-reharmonized-pw,C8,beats_persistence,True
-dmsp-like-reharmonized-pw,C9,coverage_fifth1,0.95122
-dmsp-like-reharmonized-pw,C9,coverage_fifth2,0.948718
-dmsp-like-reharmonized-pw,C9,coverage_fifth3,0.945283
-dmsp-like-reharmonized-pw,C9,coverage_fifth4,0.941667
-dmsp-like-reharmonized-pw,C9,coverage_fifth5,0.95098
-dmsp-like-reharmonized-pw,C9,meets_threshold,True
-dmsp-like-reharmonized-pw,C10,pooled_within_fifth_rho,-0.0140322
-viirs-like-reharmonized-pw,C1,passes,False
-viirs-like-reharmonized-pw,C1,z_fifth1,3.51985
-viirs-like-reharmonized-pw,C1,z_fifth2,-0.333384
-viirs-like-reharmonized-pw,C1,z_fifth3,-0.4366
-viirs-like-reharmonized-pw,C1,z_fifth4,-0.138503
-viirs-like-reharmonized-pw,C1,z_fifth5,-0.150115
-viirs-like-reharmonized-pw,C1,z_gradient,3.27402
-viirs-like-reharmonized-pw,C2,power_delta0.25,0.52
-viirs-like-reharmonized-pw,C2,power_delta0.5,1
-viirs-like-reharmonized-pw,C2,power_delta1.0,1
-viirs-like-reharmonized-pw,C3,mean_rho,0.0496285
-viirs-like-reharmonized-pw,C3,mean_rho_lo,-0.0207383
-viirs-like-reharmonized-pw,C3,mean_rho_hi,0.112363
-viirs-like-reharmonized-pw,C3,rho elec_rate 2001-2012,0.154018
-viirs-like-reharmonized-pw,C3,rho ln_pop_census 2001-2012,-0.0528587
-viirs-like-reharmonized-pw,C3,rho asset_index 2001-2012,0.0477266
-viirs-like-reharmonized-pw,C4,mean_rho,0.0208472
-viirs-like-reharmonized-pw,C4,mean_rho_lo,-0.0634078
-viirs-like-reharmonized-pw,C4,mean_rho_hi,0.0960369
-viirs-like-reharmonized-pw,C4,rho elec_rate 1992-2001,0.12024
-viirs-like-reharmonized-pw,C4,rho ln_pop_census 1992-2001,-0.0785457
-viirs-like-reharmonized-pw,C5,mean_rho,0.612683
-viirs-like-reharmonized-pw,C5,mean_rho_lo,0.534874
-viirs-like-reharmonized-pw,C5,mean_rho_hi,0.677795
-viirs-like-reharmonized-pw,C5,rho elec_rate 2001,0.709896
-viirs-like-reharmonized-pw,C5,rho ln_pop_density 2001,0.43013
-viirs-like-reharmonized-pw,C5,rho asset_index 2001,0.754529
-viirs-like-reharmonized-pw,C5,rho elec_rate 2012,0.657687
-viirs-like-reharmonized-pw,C5,rho ln_pop_density 2012,0.458788
-viirs-like-reharmonized-pw,C5,rho asset_index 2012,0.742761
-viirs-like-reharmonized-pw,C5,rho ids 2012,0.624113
-viirs-like-reharmonized-pw,C5,rho elec_rate 2024,0.573234
-viirs-like-reharmonized-pw,C5,rho ln_pop_density 2024,0.47176
-viirs-like-reharmonized-pw,C5,rho asset_index 2024,0.740798
-viirs-like-reharmonized-pw,C5,rho ids 2024,0.575812
-viirs-like-reharmonized-pw,C6,mean_rho,0.532366
-viirs-like-reharmonized-pw,C7,overall,0.0604294
-viirs-like-reharmonized-pw,C8,median_abs_error,0.199598
-viirs-like-reharmonized-pw,C8,median_abs_error_persistence,0.235362
-viirs-like-reharmonized-pw,C8,beats_persistence,True
-viirs-like-reharmonized-pw,C9,coverage_fifth1,0.944928
-viirs-like-reharmonized-pw,C9,coverage_fifth2,0.947721
-viirs-like-reharmonized-pw,C9,coverage_fifth3,0.951651
-viirs-like-reharmonized-pw,C9,coverage_fifth4,0.944259
-viirs-like-reharmonized-pw,C9,coverage_fifth5,0.94457
-viirs-like-reharmonized-pw,C9,meets_threshold,True
-viirs-like-reharmonized-pw,C10,pooled_within_fifth_rho,0.0405385
+dmsp-like-original/ntl_mean,C1,passes,True
+dmsp-like-original/ntl_mean,C1,z_fifth1,
+dmsp-like-original/ntl_mean,C1,z_fifth2,3.01157
+dmsp-like-original/ntl_mean,C1,z_fifth3,1.28264
+dmsp-like-original/ntl_mean,C1,z_fifth4,-0.107191
+dmsp-like-original/ntl_mean,C1,z_fifth5,-1.94806
+dmsp-like-original/ntl_mean,C1,z_gradient,
+dmsp-like-original/ntl_mean,C2,power_delta0.25,0.1
+dmsp-like-original/ntl_mean,C2,power_delta0.5,0.1
+dmsp-like-original/ntl_mean,C2,power_delta1.0,0.2
+dmsp-like-original/ntl_mean,C3,mean_rho,0.195098
+dmsp-like-original/ntl_mean,C3,mean_rho_lo,0.107078
+dmsp-like-original/ntl_mean,C3,mean_rho_hi,0.273151
+dmsp-like-original/ntl_mean,C3,rho elec_rate 2012-2024,0.334223
+dmsp-like-original/ntl_mean,C3,rho ln_pop_census 2012-2024,-0.0270528
+dmsp-like-original/ntl_mean,C3,rho asset_index 2012-2024,0.278123
+dmsp-like-original/ntl_mean,C4,mean_rho,0.149033
+dmsp-like-original/ntl_mean,C4,mean_rho_lo,0.0511549
+dmsp-like-original/ntl_mean,C4,mean_rho_hi,0.236146
+dmsp-like-original/ntl_mean,C4,rho elec_rate 1992-2001,0.28402
+dmsp-like-original/ntl_mean,C4,rho ln_pop_census 1992-2001,0.0575556
+dmsp-like-original/ntl_mean,C4,rho elec_rate 2001-2012,0.330827
+dmsp-like-original/ntl_mean,C4,rho ln_pop_census 2001-2012,-0.138457
+dmsp-like-original/ntl_mean,C4,rho asset_index 2001-2012,0.211219
+dmsp-like-original/ntl_mean,C5,mean_rho,0.675489
+dmsp-like-original/ntl_mean,C5,mean_rho_lo,0.593905
+dmsp-like-original/ntl_mean,C5,mean_rho_hi,0.739271
+dmsp-like-original/ntl_mean,C5,rho elec_rate 2001,0.70267
+dmsp-like-original/ntl_mean,C5,rho ln_pop_density 2001,0.767562
+dmsp-like-original/ntl_mean,C5,rho asset_index 2001,0.679808
+dmsp-like-original/ntl_mean,C5,rho elec_rate 2012,0.673588
+dmsp-like-original/ntl_mean,C5,rho ln_pop_density 2012,0.805996
+dmsp-like-original/ntl_mean,C5,rho asset_index 2012,0.685066
+dmsp-like-original/ntl_mean,C5,rho ids 2012,0.559071
+dmsp-like-original/ntl_mean,C5,rho elec_rate 2024,0.565615
+dmsp-like-original/ntl_mean,C5,rho ln_pop_density 2024,0.799089
+dmsp-like-original/ntl_mean,C5,rho asset_index 2024,0.631502
+dmsp-like-original/ntl_mean,C5,rho ids 2024,0.56041
+dmsp-like-original/ntl_mean,C6,mean_rho,0.683325
+dmsp-like-original/ntl_mean,C7,overall,0.440498
+viirs-like-original/ntl_mean,C1,passes,False
+viirs-like-original/ntl_mean,C1,z_fifth1,12.7847
+viirs-like-original/ntl_mean,C1,z_fifth2,5.25155
+viirs-like-original/ntl_mean,C1,z_fifth3,-1.04472
+viirs-like-original/ntl_mean,C1,z_fifth4,-1.89242
+viirs-like-original/ntl_mean,C1,z_fifth5,-0.349756
+viirs-like-original/ntl_mean,C1,z_gradient,7.72333
+viirs-like-original/ntl_mean,C2,power_delta0.25,0.24
+viirs-like-original/ntl_mean,C2,power_delta0.5,0.76
+viirs-like-original/ntl_mean,C2,power_delta1.0,1
+viirs-like-original/ntl_mean,C3,mean_rho,-0.00226146
+viirs-like-original/ntl_mean,C3,mean_rho_lo,-0.0764016
+viirs-like-original/ntl_mean,C3,mean_rho_hi,0.0660241
+viirs-like-original/ntl_mean,C3,rho elec_rate 2001-2012,0.12832
+viirs-like-original/ntl_mean,C3,rho ln_pop_census 2001-2012,-0.138728
+viirs-like-original/ntl_mean,C3,rho asset_index 2001-2012,0.00362305
+viirs-like-original/ntl_mean,C4,mean_rho,0.019336
+viirs-like-original/ntl_mean,C4,mean_rho_lo,-0.0619852
+viirs-like-original/ntl_mean,C4,mean_rho_hi,0.102204
+viirs-like-original/ntl_mean,C4,rho elec_rate 1992-2001,0.12881
+viirs-like-original/ntl_mean,C4,rho ln_pop_census 1992-2001,-0.090138
+viirs-like-original/ntl_mean,C5,mean_rho,0.64742
+viirs-like-original/ntl_mean,C5,mean_rho_lo,0.568478
+viirs-like-original/ntl_mean,C5,mean_rho_hi,0.712715
+viirs-like-original/ntl_mean,C5,rho elec_rate 2001,0.712731
+viirs-like-original/ntl_mean,C5,rho ln_pop_density 2001,0.64601
+viirs-like-original/ntl_mean,C5,rho asset_index 2001,0.699268
+viirs-like-original/ntl_mean,C5,rho elec_rate 2012,0.63768
+viirs-like-original/ntl_mean,C5,rho ln_pop_density 2012,0.780733
+viirs-like-original/ntl_mean,C5,rho asset_index 2012,0.637229
+viirs-like-original/ntl_mean,C5,rho ids 2012,0.512926
+viirs-like-original/ntl_mean,C5,rho elec_rate 2024,0.560973
+viirs-like-original/ntl_mean,C5,rho ln_pop_density 2024,0.857583
+viirs-like-original/ntl_mean,C5,rho asset_index 2024,0.586251
+viirs-like-original/ntl_mean,C5,rho ids 2024,0.490239
+viirs-like-original/ntl_mean,C6,mean_rho,0.683325
+viirs-like-original/ntl_mean,C7,overall,0.0372824
+dmsp-like-original/ntl_pw,C1,passes,True
+dmsp-like-original/ntl_pw,C1,z_fifth1,
+dmsp-like-original/ntl_pw,C1,z_fifth2,1.78157
+dmsp-like-original/ntl_pw,C1,z_fifth3,1.21845
+dmsp-like-original/ntl_pw,C1,z_fifth4,-1.14463
+dmsp-like-original/ntl_pw,C1,z_fifth5,-2.98277
+dmsp-like-original/ntl_pw,C1,z_gradient,
+dmsp-like-original/ntl_pw,C2,power_delta0.25,0.1
+dmsp-like-original/ntl_pw,C2,power_delta0.5,0.1
+dmsp-like-original/ntl_pw,C2,power_delta1.0,0.266667
+dmsp-like-original/ntl_pw,C3,mean_rho,0.212455
+dmsp-like-original/ntl_pw,C3,mean_rho_lo,0.116243
+dmsp-like-original/ntl_pw,C3,mean_rho_hi,0.297083
+dmsp-like-original/ntl_pw,C3,rho elec_rate 2012-2024,0.38408
+dmsp-like-original/ntl_pw,C3,rho ln_pop_census 2012-2024,-0.0534526
+dmsp-like-original/ntl_pw,C3,rho asset_index 2012-2024,0.306737
+dmsp-like-original/ntl_pw,C4,mean_rho,0.130573
+dmsp-like-original/ntl_pw,C4,mean_rho_lo,0.0367516
+dmsp-like-original/ntl_pw,C4,mean_rho_hi,0.222387
+dmsp-like-original/ntl_pw,C4,rho elec_rate 1992-2001,0.31689
+dmsp-like-original/ntl_pw,C4,rho ln_pop_census 1992-2001,0.0289593
+dmsp-like-original/ntl_pw,C4,rho elec_rate 2001-2012,0.320791
+dmsp-like-original/ntl_pw,C4,rho ln_pop_census 2001-2012,-0.199518
+dmsp-like-original/ntl_pw,C4,rho asset_index 2001-2012,0.185745
+dmsp-like-original/ntl_pw,C5,mean_rho,0.627444
+dmsp-like-original/ntl_pw,C5,mean_rho_lo,0.526067
+dmsp-like-original/ntl_pw,C5,mean_rho_hi,0.699753
+dmsp-like-original/ntl_pw,C5,rho elec_rate 2001,0.663463
+dmsp-like-original/ntl_pw,C5,rho ln_pop_density 2001,0.543534
+dmsp-like-original/ntl_pw,C5,rho asset_index 2001,0.745204
+dmsp-like-original/ntl_pw,C5,rho elec_rate 2012,0.627268
+dmsp-like-original/ntl_pw,C5,rho ln_pop_density 2012,0.546045
+dmsp-like-original/ntl_pw,C5,rho asset_index 2012,0.720907
+dmsp-like-original/ntl_pw,C5,rho ids 2012,0.581974
+dmsp-like-original/ntl_pw,C5,rho elec_rate 2024,0.57398
+dmsp-like-original/ntl_pw,C5,rho ln_pop_density 2024,0.528838
+dmsp-like-original/ntl_pw,C5,rho asset_index 2024,0.752254
+dmsp-like-original/ntl_pw,C5,rho ids 2024,0.618419
+dmsp-like-original/ntl_pw,C6,mean_rho,0.593569
+dmsp-like-original/ntl_pw,C7,overall,0.444651
+viirs-like-original/ntl_pw,C1,passes,False
+viirs-like-original/ntl_pw,C1,z_fifth1,38.9011
+viirs-like-original/ntl_pw,C1,z_fifth2,19.0708
+viirs-like-original/ntl_pw,C1,z_fifth3,4.30635
+viirs-like-original/ntl_pw,C1,z_fifth4,3.14781
+viirs-like-original/ntl_pw,C1,z_fifth5,2.4799
+viirs-like-original/ntl_pw,C1,z_gradient,32.345
+viirs-like-original/ntl_pw,C2,power_delta0.25,0.64
+viirs-like-original/ntl_pw,C2,power_delta0.5,1
+viirs-like-original/ntl_pw,C2,power_delta1.0,1
+viirs-like-original/ntl_pw,C3,mean_rho,0.0632938
+viirs-like-original/ntl_pw,C3,mean_rho_lo,-0.00128596
+viirs-like-original/ntl_pw,C3,mean_rho_hi,0.126074
+viirs-like-original/ntl_pw,C3,rho elec_rate 2001-2012,0.354424
+viirs-like-original/ntl_pw,C3,rho ln_pop_census 2001-2012,-0.105296
+viirs-like-original/ntl_pw,C3,rho asset_index 2001-2012,-0.0592466
+viirs-like-original/ntl_pw,C4,mean_rho,0.0208472
+viirs-like-original/ntl_pw,C4,mean_rho_lo,-0.0634078
+viirs-like-original/ntl_pw,C4,mean_rho_hi,0.0960369
+viirs-like-original/ntl_pw,C4,rho elec_rate 1992-2001,0.12024
+viirs-like-original/ntl_pw,C4,rho ln_pop_census 1992-2001,-0.0785457
+viirs-like-original/ntl_pw,C5,mean_rho,0.619113
+viirs-like-original/ntl_pw,C5,mean_rho_lo,0.542011
+viirs-like-original/ntl_pw,C5,mean_rho_hi,0.683764
+viirs-like-original/ntl_pw,C5,rho elec_rate 2001,0.747861
+viirs-like-original/ntl_pw,C5,rho ln_pop_density 2001,0.459337
+viirs-like-original/ntl_pw,C5,rho asset_index 2001,0.781825
+viirs-like-original/ntl_pw,C5,rho elec_rate 2012,0.649648
+viirs-like-original/ntl_pw,C5,rho ln_pop_density 2012,0.452295
+viirs-like-original/ntl_pw,C5,rho asset_index 2012,0.731543
+viirs-like-original/ntl_pw,C5,rho ids 2012,0.618005
+viirs-like-original/ntl_pw,C5,rho elec_rate 2024,0.575942
+viirs-like-original/ntl_pw,C5,rho ln_pop_density 2024,0.473868
+viirs-like-original/ntl_pw,C5,rho asset_index 2024,0.742795
+viirs-like-original/ntl_pw,C5,rho ids 2024,0.577124
+viirs-like-original/ntl_pw,C6,mean_rho,0.593569
+viirs-like-original/ntl_pw,C7,overall,0.0601643
+dmsp-like-reharmonized/ntl_mean,C1,passes,True
+dmsp-like-reharmonized/ntl_mean,C1,z_fifth1,
+dmsp-like-reharmonized/ntl_mean,C1,z_fifth2,2.63858
+dmsp-like-reharmonized/ntl_mean,C1,z_fifth3,0.313609
+dmsp-like-reharmonized/ntl_mean,C1,z_fifth4,0.225615
+dmsp-like-reharmonized/ntl_mean,C1,z_fifth5,0.683199
+dmsp-like-reharmonized/ntl_mean,C1,z_gradient,
+dmsp-like-reharmonized/ntl_mean,C2,power_delta0.25,0.1
+dmsp-like-reharmonized/ntl_mean,C2,power_delta0.5,0.1
+dmsp-like-reharmonized/ntl_mean,C2,power_delta1.0,0.2
+dmsp-like-reharmonized/ntl_mean,C3,mean_rho,0.198212
+dmsp-like-reharmonized/ntl_mean,C3,mean_rho_lo,0.111022
+dmsp-like-reharmonized/ntl_mean,C3,mean_rho_hi,0.277708
+dmsp-like-reharmonized/ntl_mean,C3,rho elec_rate 2012-2024,0.303455
+dmsp-like-reharmonized/ntl_mean,C3,rho ln_pop_census 2012-2024,0.00429692
+dmsp-like-reharmonized/ntl_mean,C3,rho asset_index 2012-2024,0.286883
+dmsp-like-reharmonized/ntl_mean,C4,mean_rho,0.149033
+dmsp-like-reharmonized/ntl_mean,C4,mean_rho_lo,0.0511549
+dmsp-like-reharmonized/ntl_mean,C4,mean_rho_hi,0.236146
+dmsp-like-reharmonized/ntl_mean,C4,rho elec_rate 1992-2001,0.28402
+dmsp-like-reharmonized/ntl_mean,C4,rho ln_pop_census 1992-2001,0.0575556
+dmsp-like-reharmonized/ntl_mean,C4,rho elec_rate 2001-2012,0.330827
+dmsp-like-reharmonized/ntl_mean,C4,rho ln_pop_census 2001-2012,-0.138457
+dmsp-like-reharmonized/ntl_mean,C4,rho asset_index 2001-2012,0.211219
+dmsp-like-reharmonized/ntl_mean,C5,mean_rho,0.663607
+dmsp-like-reharmonized/ntl_mean,C5,mean_rho_lo,0.579225
+dmsp-like-reharmonized/ntl_mean,C5,mean_rho_hi,0.728892
+dmsp-like-reharmonized/ntl_mean,C5,rho elec_rate 2001,0.682273
+dmsp-like-reharmonized/ntl_mean,C5,rho ln_pop_density 2001,0.754979
+dmsp-like-reharmonized/ntl_mean,C5,rho asset_index 2001,0.653977
+dmsp-like-reharmonized/ntl_mean,C5,rho elec_rate 2012,0.658534
+dmsp-like-reharmonized/ntl_mean,C5,rho ln_pop_density 2012,0.796151
+dmsp-like-reharmonized/ntl_mean,C5,rho asset_index 2012,0.662861
+dmsp-like-reharmonized/ntl_mean,C5,rho ids 2012,0.532337
+dmsp-like-reharmonized/ntl_mean,C5,rho elec_rate 2024,0.566557
+dmsp-like-reharmonized/ntl_mean,C5,rho ln_pop_density 2024,0.785141
+dmsp-like-reharmonized/ntl_mean,C5,rho asset_index 2024,0.640171
+dmsp-like-reharmonized/ntl_mean,C5,rho ids 2024,0.566696
+dmsp-like-reharmonized/ntl_mean,C6,mean_rho,0.669269
+dmsp-like-reharmonized/ntl_mean,C7,overall,0.440498
+dmsp-like-reharmonized/ntl_mean,C8,median_abs_error,0.0713726
+dmsp-like-reharmonized/ntl_mean,C8,median_abs_error_persistence,0.135036
+dmsp-like-reharmonized/ntl_mean,C8,beats_persistence,True
+dmsp-like-reharmonized/ntl_mean,C9,coverage_fifth1,0.93617
+dmsp-like-reharmonized/ntl_mean,C9,coverage_fifth2,0.94586
+dmsp-like-reharmonized/ntl_mean,C9,coverage_fifth3,0.949438
+dmsp-like-reharmonized/ntl_mean,C9,coverage_fifth4,0.941667
+dmsp-like-reharmonized/ntl_mean,C9,coverage_fifth5,0.949346
+dmsp-like-reharmonized/ntl_mean,C9,meets_threshold,True
+dmsp-like-reharmonized/ntl_mean,C10,pooled_within_fifth_rho,0.0320688
+viirs-like-reharmonized/ntl_mean,C1,passes,True
+viirs-like-reharmonized/ntl_mean,C1,z_fifth1,1.8491
+viirs-like-reharmonized/ntl_mean,C1,z_fifth2,-0.111462
+viirs-like-reharmonized/ntl_mean,C1,z_fifth3,-0.727365
+viirs-like-reharmonized/ntl_mean,C1,z_fifth4,-1.00651
+viirs-like-reharmonized/ntl_mean,C1,z_fifth5,0.807586
+viirs-like-reharmonized/ntl_mean,C1,z_gradient,1.15368
+viirs-like-reharmonized/ntl_mean,C2,power_delta0.25,0.2
+viirs-like-reharmonized/ntl_mean,C2,power_delta0.5,0.64
+viirs-like-reharmonized/ntl_mean,C2,power_delta1.0,1
+viirs-like-reharmonized/ntl_mean,C3,mean_rho,0.0254444
+viirs-like-reharmonized/ntl_mean,C3,mean_rho_lo,-0.0438755
+viirs-like-reharmonized/ntl_mean,C3,mean_rho_hi,0.0884159
+viirs-like-reharmonized/ntl_mean,C3,rho elec_rate 2001-2012,0.0631937
+viirs-like-reharmonized/ntl_mean,C3,rho ln_pop_census 2001-2012,-0.0755305
+viirs-like-reharmonized/ntl_mean,C3,rho asset_index 2001-2012,0.08867
+viirs-like-reharmonized/ntl_mean,C4,mean_rho,0.019336
+viirs-like-reharmonized/ntl_mean,C4,mean_rho_lo,-0.0619852
+viirs-like-reharmonized/ntl_mean,C4,mean_rho_hi,0.102204
+viirs-like-reharmonized/ntl_mean,C4,rho elec_rate 1992-2001,0.12881
+viirs-like-reharmonized/ntl_mean,C4,rho ln_pop_census 1992-2001,-0.090138
+viirs-like-reharmonized/ntl_mean,C5,mean_rho,0.654419
+viirs-like-reharmonized/ntl_mean,C5,mean_rho_lo,0.579807
+viirs-like-reharmonized/ntl_mean,C5,mean_rho_hi,0.716391
+viirs-like-reharmonized/ntl_mean,C5,rho elec_rate 2001,0.703137
+viirs-like-reharmonized/ntl_mean,C5,rho ln_pop_density 2001,0.695561
+viirs-like-reharmonized/ntl_mean,C5,rho asset_index 2001,0.66951
+viirs-like-reharmonized/ntl_mean,C5,rho elec_rate 2012,0.652731
+viirs-like-reharmonized/ntl_mean,C5,rho ln_pop_density 2012,0.775276
+viirs-like-reharmonized/ntl_mean,C5,rho asset_index 2012,0.662842
+viirs-like-reharmonized/ntl_mean,C5,rho ids 2012,0.533192
+viirs-like-reharmonized/ntl_mean,C5,rho elec_rate 2024,0.562927
+viirs-like-reharmonized/ntl_mean,C5,rho ln_pop_density 2024,0.853747
+viirs-like-reharmonized/ntl_mean,C5,rho asset_index 2024,0.593691
+viirs-like-reharmonized/ntl_mean,C5,rho ids 2024,0.495993
+viirs-like-reharmonized/ntl_mean,C6,mean_rho,0.669269
+viirs-like-reharmonized/ntl_mean,C7,overall,0.0374591
+viirs-like-reharmonized/ntl_mean,C8,median_abs_error,0.17244
+viirs-like-reharmonized/ntl_mean,C8,median_abs_error_persistence,0.230613
+viirs-like-reharmonized/ntl_mean,C8,beats_persistence,True
+viirs-like-reharmonized/ntl_mean,C9,coverage_fifth1,0.942857
+viirs-like-reharmonized/ntl_mean,C9,coverage_fifth2,0.950904
+viirs-like-reharmonized/ntl_mean,C9,coverage_fifth3,0.950237
+viirs-like-reharmonized/ntl_mean,C9,coverage_fifth4,0.949833
+viirs-like-reharmonized/ntl_mean,C9,coverage_fifth5,0.945701
+viirs-like-reharmonized/ntl_mean,C9,meets_threshold,True
+viirs-like-reharmonized/ntl_mean,C10,pooled_within_fifth_rho,0.0798384
+dmsp-like-reharmonized/ntl_pw,C1,passes,True
+dmsp-like-reharmonized/ntl_pw,C1,z_fifth1,
+dmsp-like-reharmonized/ntl_pw,C1,z_fifth2,0.976643
+dmsp-like-reharmonized/ntl_pw,C1,z_fifth3,0.953973
+dmsp-like-reharmonized/ntl_pw,C1,z_fifth4,0.111966
+dmsp-like-reharmonized/ntl_pw,C1,z_fifth5,0.593718
+dmsp-like-reharmonized/ntl_pw,C1,z_gradient,
+dmsp-like-reharmonized/ntl_pw,C2,power_delta0.25,0.1
+dmsp-like-reharmonized/ntl_pw,C2,power_delta0.5,0.1
+dmsp-like-reharmonized/ntl_pw,C2,power_delta1.0,0.266667
+dmsp-like-reharmonized/ntl_pw,C3,mean_rho,0.191673
+dmsp-like-reharmonized/ntl_pw,C3,mean_rho_lo,0.102158
+dmsp-like-reharmonized/ntl_pw,C3,mean_rho_hi,0.274672
+dmsp-like-reharmonized/ntl_pw,C3,rho elec_rate 2012-2024,0.381703
+dmsp-like-reharmonized/ntl_pw,C3,rho ln_pop_census 2012-2024,-0.083325
+dmsp-like-reharmonized/ntl_pw,C3,rho asset_index 2012-2024,0.27664
+dmsp-like-reharmonized/ntl_pw,C4,mean_rho,0.130573
+dmsp-like-reharmonized/ntl_pw,C4,mean_rho_lo,0.0367516
+dmsp-like-reharmonized/ntl_pw,C4,mean_rho_hi,0.222387
+dmsp-like-reharmonized/ntl_pw,C4,rho elec_rate 1992-2001,0.31689
+dmsp-like-reharmonized/ntl_pw,C4,rho ln_pop_census 1992-2001,0.0289593
+dmsp-like-reharmonized/ntl_pw,C4,rho elec_rate 2001-2012,0.320791
+dmsp-like-reharmonized/ntl_pw,C4,rho ln_pop_census 2001-2012,-0.199518
+dmsp-like-reharmonized/ntl_pw,C4,rho asset_index 2001-2012,0.185745
+dmsp-like-reharmonized/ntl_pw,C5,mean_rho,0.622722
+dmsp-like-reharmonized/ntl_pw,C5,mean_rho_lo,0.522675
+dmsp-like-reharmonized/ntl_pw,C5,mean_rho_hi,0.697089
+dmsp-like-reharmonized/ntl_pw,C5,rho elec_rate 2001,0.66097
+dmsp-like-reharmonized/ntl_pw,C5,rho ln_pop_density 2001,0.548276
+dmsp-like-reharmonized/ntl_pw,C5,rho asset_index 2001,0.736129
+dmsp-like-reharmonized/ntl_pw,C5,rho elec_rate 2012,0.631835
+dmsp-like-reharmonized/ntl_pw,C5,rho ln_pop_density 2012,0.551418
+dmsp-like-reharmonized/ntl_pw,C5,rho asset_index 2012,0.700299
+dmsp-like-reharmonized/ntl_pw,C5,rho ids 2012,0.554208
+dmsp-like-reharmonized/ntl_pw,C5,rho elec_rate 2024,0.571774
+dmsp-like-reharmonized/ntl_pw,C5,rho ln_pop_density 2024,0.525513
+dmsp-like-reharmonized/ntl_pw,C5,rho asset_index 2024,0.750977
+dmsp-like-reharmonized/ntl_pw,C5,rho ids 2024,0.618543
+dmsp-like-reharmonized/ntl_pw,C6,mean_rho,0.532366
+dmsp-like-reharmonized/ntl_pw,C7,overall,0.444651
+dmsp-like-reharmonized/ntl_pw,C8,median_abs_error,0.0589635
+dmsp-like-reharmonized/ntl_pw,C8,median_abs_error_persistence,0.0982423
+dmsp-like-reharmonized/ntl_pw,C8,beats_persistence,True
+dmsp-like-reharmonized/ntl_pw,C9,coverage_fifth1,0.95122
+dmsp-like-reharmonized/ntl_pw,C9,coverage_fifth2,0.948718
+dmsp-like-reharmonized/ntl_pw,C9,coverage_fifth3,0.945283
+dmsp-like-reharmonized/ntl_pw,C9,coverage_fifth4,0.941667
+dmsp-like-reharmonized/ntl_pw,C9,coverage_fifth5,0.95098
+dmsp-like-reharmonized/ntl_pw,C9,meets_threshold,True
+dmsp-like-reharmonized/ntl_pw,C10,pooled_within_fifth_rho,-0.0140322
+viirs-like-reharmonized/ntl_pw,C1,passes,False
+viirs-like-reharmonized/ntl_pw,C1,z_fifth1,3.51985
+viirs-like-reharmonized/ntl_pw,C1,z_fifth2,-0.333384
+viirs-like-reharmonized/ntl_pw,C1,z_fifth3,-0.4366
+viirs-like-reharmonized/ntl_pw,C1,z_fifth4,-0.138503
+viirs-like-reharmonized/ntl_pw,C1,z_fifth5,-0.150115
+viirs-like-reharmonized/ntl_pw,C1,z_gradient,3.27402
+viirs-like-reharmonized/ntl_pw,C2,power_delta0.25,0.52
+viirs-like-reharmonized/ntl_pw,C2,power_delta0.5,1
+viirs-like-reharmonized/ntl_pw,C2,power_delta1.0,1
+viirs-like-reharmonized/ntl_pw,C3,mean_rho,0.0496285
+viirs-like-reharmonized/ntl_pw,C3,mean_rho_lo,-0.0207383
+viirs-like-reharmonized/ntl_pw,C3,mean_rho_hi,0.112363
+viirs-like-reharmonized/ntl_pw,C3,rho elec_rate 2001-2012,0.154018
+viirs-like-reharmonized/ntl_pw,C3,rho ln_pop_census 2001-2012,-0.0528587
+viirs-like-reharmonized/ntl_pw,C3,rho asset_index 2001-2012,0.0477266
+viirs-like-reharmonized/ntl_pw,C4,mean_rho,0.0208472
+viirs-like-reharmonized/ntl_pw,C4,mean_rho_lo,-0.0634078
+viirs-like-reharmonized/ntl_pw,C4,mean_rho_hi,0.0960369
+viirs-like-reharmonized/ntl_pw,C4,rho elec_rate 1992-2001,0.12024
+viirs-like-reharmonized/ntl_pw,C4,rho ln_pop_census 1992-2001,-0.0785457
+viirs-like-reharmonized/ntl_pw,C5,mean_rho,0.612683
+viirs-like-reharmonized/ntl_pw,C5,mean_rho_lo,0.534874
+viirs-like-reharmonized/ntl_pw,C5,mean_rho_hi,0.677795
+viirs-like-reharmonized/ntl_pw,C5,rho elec_rate 2001,0.709896
+viirs-like-reharmonized/ntl_pw,C5,rho ln_pop_density 2001,0.43013
+viirs-like-reharmonized/ntl_pw,C5,rho asset_index 2001,0.754529
+viirs-like-reharmonized/ntl_pw,C5,rho elec_rate 2012,0.657687
+viirs-like-reharmonized/ntl_pw,C5,rho ln_pop_density 2012,0.458788
+viirs-like-reharmonized/ntl_pw,C5,rho asset_index 2012,0.742761
+viirs-like-reharmonized/ntl_pw,C5,rho ids 2012,0.624113
+viirs-like-reharmonized/ntl_pw,C5,rho elec_rate 2024,0.573234
+viirs-like-reharmonized/ntl_pw,C5,rho ln_pop_density 2024,0.47176
+viirs-like-reharmonized/ntl_pw,C5,rho asset_index 2024,0.740798
+viirs-like-reharmonized/ntl_pw,C5,rho ids 2024,0.575812
+viirs-like-reharmonized/ntl_pw,C6,mean_rho,0.532366
+viirs-like-reharmonized/ntl_pw,C7,overall,0.0604294
+viirs-like-reharmonized/ntl_pw,C8,median_abs_error,0.199598
+viirs-like-reharmonized/ntl_pw,C8,median_abs_error_persistence,0.235362
+viirs-like-reharmonized/ntl_pw,C8,beats_persistence,True
+viirs-like-reharmonized/ntl_pw,C9,coverage_fifth1,0.944928
+viirs-like-reharmonized/ntl_pw,C9,coverage_fifth2,0.947721
+viirs-like-reharmonized/ntl_pw,C9,coverage_fifth3,0.951651
+viirs-like-reharmonized/ntl_pw,C9,coverage_fifth4,0.944259
+viirs-like-reharmonized/ntl_pw,C9,coverage_fifth5,0.94457
+viirs-like-reharmonized/ntl_pw,C9,meets_threshold,True
+viirs-like-reharmonized/ntl_pw,C10,pooled_within_fifth_rho,0.0405385

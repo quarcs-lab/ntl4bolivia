@@ -12,8 +12,8 @@ import MethodsView, { type LinkStats } from '../components/MethodsView';
 import EvaluationView from '../components/EvaluationView';
 import { getEntry } from 'astro:content';
 import { mergeGlossary, primerRows, ES_MEANING } from '../lib/glossary';
-import { meta, catalog, evaluation, core } from '../server/load';
-import { DATASETS, isRH, type DatasetId } from '../lib/eras';
+import { meta, catalog, evaluation, link as linkFile } from '../server/load';
+import { DATASETS, isRH, type DatasetId, type Family } from '../lib/eras';
 import type { Lang } from '../lib/format';
 const { lang, page } = Astro.props as { lang: Lang; page: string };
 const es = lang === 'es';
@@ -23,12 +23,12 @@ const titles: Record<string, [string, string]> = {
   methods: ['Methods', 'Métodos'], evaluation: ['Evaluation: which dataset for which purpose', 'Evaluación: qué conjunto para qué propósito'],
 };
 const descriptions: Record<string, [string, string]> = {
-  rankings: ['Rank Bolivia’s 343 municipalities and nine departments by night light in any year 1992–2024, in any of the eight datasets.', 'Ordene los 343 municipios y nueve departamentos de Bolivia por luz nocturna en cualquier año 1992–2024, en cualquiera de los ocho conjuntos.'],
+  rankings: ['Rank Bolivia’s 343 municipalities and nine departments by night light in any year 1992–2024, in any of the four datasets and by any statistic.', 'Ordene los 343 municipios y nueve departamentos de Bolivia por luz nocturna en cualquier año 1992–2024, en cualquiera de los cuatro conjuntos y con cualquier estadístico.'],
   compare: ['How far the VIIRS-like and DMSP-like series agree, municipality by municipality: rank correlations by year and change within each era.', 'Cuánto coinciden las series VIIRS-like y DMSP-like, municipio por municipio: correlaciones de rangos por año y cambio dentro de cada era.'],
   validation: ['How each dataset’s light lines up with census population, electricity, household assets, the SDSN municipal Atlas and department GDP.', 'Cómo se alinea la luz de cada conjunto con la población censal, la electricidad, los bienes de los hogares, el Atlas municipal de SDSN y el PIB departamental.'],
   anomalies: ['Spikes, dips, level shifts, trend changes and spatial outliers in each dataset, unit by unit: statistical leads, not events.', 'Picos, caídas, cambios de nivel, cambios de tendencia y atípicos espaciales en cada conjunto, unidad por unidad: pistas estadísticas, no eventos.'],
-  methods: ['How the eight NTL4Bolivia datasets are made: from satellite pixels to municipal values, and how the reharmonized datasets link two satellite eras.', 'Cómo se hacen los ocho conjuntos de NTL4Bolivia: de los píxeles satelitales a valores municipales, y cómo los rearmonizados enlazan dos eras satelitales.'],
-  evaluation: ['Which of the eight datasets to use for levels, growth within an era and growth across the seam, by ten criteria frozen before the run.', 'Cuál de los ocho conjuntos usar para niveles, crecimiento dentro de una era y crecimiento a través de la costura, según diez criterios congelados antes de ejecutar.'],
+  methods: ['How the four NTL4Bolivia datasets and their zonal statistics are made: from satellite pixels to municipal values, and how the reharmonized datasets link two satellite eras.', 'Cómo se hacen los cuatro conjuntos de NTL4Bolivia y sus estadísticos zonales: de los píxeles satelitales a valores municipales, y cómo los rearmonizados enlazan dos eras satelitales.'],
+  evaluation: ['Which dataset and statistic (the mean or the PW mean) to use for levels, growth within an era and growth across the seam, by ten criteria frozen before the run.', 'Qué conjunto y estadístico (la media o la media ponderada) usar para niveles, crecimiento dentro de una era y crecimiento a través de la costura, según diez criterios congelados antes de ejecutar.'],
 };
 const M = meta();
 const dsTitles = Object.fromEntries(DATASETS.map((d) => [d, M.datasets[d].title[lang]])) as Record<DatasetId, string>;
@@ -36,20 +36,25 @@ const ev = ['methods', 'evaluation', 'which'].includes(page) ? evaluation() : nu
 const kitFile = page === 'methods' ? catalog().files.find((f) => f.ds === 'replication' && f.format === 'zip') : null;
 if (page === 'methods' && !kitFile) throw new Error('catalog: the replication kit is missing (npm run data builds it)');
 const kit = kitFile ? { path: kitFile.path, bytes: kitFile.bytes, sha256: kitFile.sha256 } : null;
-let stats: Partial<Record<DatasetId, LinkStats>> = {};
+const links: Partial<Record<DatasetId, Record<Family, LinkStats>>> = {};
 if (page === 'methods') {
   for (const d of DATASETS.filter(isRH)) {
-    const L = (core(d) as any).link;
-    if (!L) throw new Error(`methods: ${d} has no link arrays in core.json`);
-    const sd = [...L.sd].filter((x: number | null) => x !== null).sort((a: number, b: number) => a - b);
-    stats[d] = { identified: L.id.filter((x: number) => x === 1).length, dark: L.dark.flat().filter((x: number) => x === 1).length, sdMedian: sd[Math.floor(sd.length / 2)] };
+    const F = linkFile(d);
+    const one = (L: { sd: number[]; id: number[]; dark: number[][] }): LinkStats => {
+      const sd = [...L.sd].filter((x) => x !== null).sort((a, b) => a - b);
+      return { identified: L.id.filter((x) => x === 1).length, dark: L.dark.flat().filter((x) => x === 1).length, sdMedian: sd[Math.floor(sd.length / 2)] };
+    };
+    if (!F.mean || !F.pw) throw new Error(`methods: ${d}/link.json lacks a family`);
+    links[d] = { mean: one(F.mean), pw: one(F.pw) };
   }
 }
+const counts = Object.fromEntries(DATASETS.map((d) => [d, M.datasets[d].stats.length])) as Record<DatasetId, number>;
+const catalogue = M.stat_order.map((x) => M.stats[x]);
 const active = (page === 'which' || page === 'glossary' ? 'learn' : page) as any;
 let glossary = null;
 if (page === 'glossary') {
   const body = async (ds: string) => (await getEntry('techdocs', `${ds}/primer`))?.body ?? '';
-  glossary = mergeGlossary({ 'viirs-like': primerRows(await body('viirs-like-original-pw')), 'dmsp-like': primerRows(await body('dmsp-like-original-pw')) });
+  glossary = mergeGlossary({ 'viirs-like': primerRows(await body('viirs-like-original')), 'dmsp-like': primerRows(await body('dmsp-like-original')) });
   if (glossary.length < 10) throw new Error('glossary: the PRIMER table "The words, in one table" did not parse');
   const stale = glossary.flatMap((e) => e.meanings).filter((m) => !ES_MEANING[m.md]);
   if (es && stale.length) console.warn(`glossary: ${stale.length} PRIMER meanings have no Spanish translation (shown in English):\n  ${stale.map((m) => m.md).join('\n  ')}`);
@@ -68,7 +73,7 @@ const desc = descriptions[page]?.[es ? 1 : 0];
       </div>
     </noscript>
   )}
-  {page === 'which' && <WhichDataset lang={lang} measures={M.measures} ev={ev!} titles={dsTitles} />}
+  {page === 'which' && <WhichDataset lang={lang} meta={M} ev={ev!} titles={dsTitles} />}
   {page === 'cite' && <CiteView client:idle lang={lang} datasets={M.datasets} series={M.series} />}
   {(page === 'learn' || page === 'docs') && <Hub lang={lang} kind={page as any} titles={dsTitles} />}
   {page === 'rankings' && <RankingsView client:only="preact" lang={lang} />}
@@ -77,6 +82,6 @@ const desc = descriptions[page]?.[es ? 1 : 0];
   {page === 'anomalies' && <AnomaliesView client:only="preact" lang={lang} />}
   {page === 'glossary' && <GlossaryView client:idle lang={lang} entries={glossary} />}
   {page === 'about' && <AboutView lang={lang} built={catalog().built} version={M.version} />}
-  {page === 'methods' && <MethodsView lang={lang} ev={ev!} series={M.series} titles={dsTitles} measures={Object.fromEntries(DATASETS.map((d) => [d, M.datasets[d].measure])) as any} stats={stats} kit={kit} />}
+  {page === 'methods' && <MethodsView lang={lang} ev={ev!} series={M.series} titles={dsTitles} counts={counts} catalogue={catalogue} links={links} kit={kit} />}
   {page === 'evaluation' && <EvaluationView client:visible lang={lang} ev={ev!} titles={dsTitles} />}
 </Base>

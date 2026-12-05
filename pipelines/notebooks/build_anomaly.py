@@ -1,8 +1,9 @@
-"""Builds, executes and exports datasets/<id>/notebooks/anomalies.ipynb (and .html) for the eight datasets,
-and writes datasets/<id>/validation/anomalies.csv.
+"""Builds, executes and exports datasets/<id>/notebooks/anomalies_<statistic>.ipynb (and .html) for the four
+datasets and their two evaluated statistics (ntl_mean, ntl_pw), and writes their rows of
+datasets/<id>/validation/anomalies.csv.
 
     cd pipelines && unset VIRTUAL_ENV
-    uv run python notebooks/build_anomaly.py --dataset viirs-like-original-pw
+    uv run python notebooks/build_anomaly.py --dataset viirs-like-original --statistic ntl_pw
     uv run python notebooks/build_anomaly.py --all
 
 The notebook describes the space-time behaviour of the dataset's own measure: the year-on-year changes
@@ -15,7 +16,7 @@ flag the same unit within a year is its corroboration.
 Ported from legacy/ntl-popweighted-bolivia-adm3-{viirs,dmsp}-like/tools/build_anomaly_notebook.py and
 anomaly_notebook_narrative.py, with the legacy thresholds; what changed is listed in nbstats.py. The text is
 rendered by anomaly_text.py from the numbers the notebook writes to
-datasets/<id>/validation/notebook_summary.json ('anomalies').
+datasets/<id>/validation/notebook_summary.json ('statistics' / <statistic> / 'anomalies').
 """
 from anomaly_text import render
 from nbbuild import Book, main
@@ -45,12 +46,13 @@ import nbstats as ns
 
 DATASET = HERE.parent.name
 assert DATASET == '{{dataset}}'
+STATISTIC = '{{statistic}}'
 pd.set_option('display.width', 200); pd.set_option('display.max_columns', 30)
 pd.set_option('display.float_format', ns.fmt_float); pd.set_option('display.max_rows', 80)
 plt.rcParams.update({'figure.dpi': 80, 'axes.spines.top': False, 'axes.spines.right': False, 'axes.titlesize': 10,
                      'axes.labelsize': 9, 'xtick.labelsize': 8, 'ytick.labelsize': 8, 'legend.fontsize': 8})
 
-D = ns.load(DATASET)
+D = ns.load(DATASET, STATISTIC)
 ns.spatial(D)
 M, s, U = D.M, D.s, D.U
 YEARS = D.years
@@ -77,18 +79,18 @@ S = {'params': {'seed': ns.SEED, 'z_spike': Z_SPIKE, 'z_spatial': Z_SPATIAL, 'mi
                 'partial': list(D.partial), 'era1': list(s.era1), 'era2': list(s.era2), 'seam': list(s.seam),
                 'era_names': list(s.era_names), 'full1': [F1[0], F1[-1]], 'full2': [F2[0], F2[-1]],
                 'first_year': YEARS[0], 'last_year': YEARS[-1], 'n_units': len(U), 'unit': s.unit,
-                'source': s.source, 'label': s.label, 'kind': D.d.kind, 'weight': D.d.weight}}
-print(f'{D.d.title} ({DATASET}): headline measure `{M}`, in {s.unit}')
+                'source': s.source, 'label': s.label, 'kind': D.d.kind, 'weight': D.family}}
+print(f'{D.d.title} ({DATASET}): statistic {STATISTIC}, column `{M}`, in {s.unit}')
 print('windows:', ', '.join(WINDOWS), '| seam years', sorted(SEAM_YEARS), '| step years', sorted(STEP_YEARS),
       '| sensor-2009 years', sorted(SENSOR_2009_YEARS) or 'none')
 '''
 
 SERIES = r'''
-# The four series: the dataset's own measure and three auxiliaries of the same light series
-# (datasets/_shared/<series>_auxiliaries.csv). Light per person divides the series' total light by the
+# The four series: the notebook's statistic and three auxiliaries of the same light series (columns of the
+# series' original panel, datasets/<series>-original/data/panel.csv). Light per person divides the series' total light by the
 # CENSUS population interpolated between the censuses (pop_census), never by WorldPop 2024.
 AUX = ['ntl_pc_census', 'ntl_mean_lit', 'share_lit']
-SERIES = {M: 'the headline measure', 'ntl_pc_census': 'total light per person (census population)',
+SERIES = {M: "the notebook's statistic", 'ntl_pc_census': 'total light per person (census population)',
           'ntl_mean_lit': 'mean light of lit land pixels', 'share_lit': 'share of land pixels that are lit'}
 wide = {M: D.X, **{c: D.auxw(c) for c in AUX}}
 nlit = D.auxw('n_px_lit')
@@ -505,13 +507,13 @@ cc = [corro(g, y) for g, y in zip(own.geo_id, own.year)]
 own['corroboration'] = [c[0] for c in cc]
 own['detail'] = [d0 + ('; also flagged within one year in: ' + ', '.join(c[1]) if c[1] else '; no auxiliary flags the unit within one year')
                  for d0, c in zip(own.detail, cc)]
-COLS = ['geo_id', 'ine_mun_id', 'mun_name', 'dept', 'measure', 'year', 'era', 'window', 'anomaly_type', 'score', 'effect',
+own['statistic'] = STATISTIC
+COLS = ['geo_id', 'ine_mun_id', 'mun_name', 'dept', 'statistic', 'year', 'era', 'window', 'anomaly_type', 'score', 'effect',
         'context_tag', 'corroboration', 'detail']
 anom = (own.join(U[['ine_mun_id', 'mun_name', 'dept']], on='geo_id')[COLS]
            .sort_values(['geo_id', 'window', 'year', 'anomaly_type']).reset_index(drop=True))
-OUT = D.d.folder / 'validation' / 'anomalies.csv'
-anom.to_csv(OUT, index=False, float_format='%.6g')
-print(f'wrote {ns.rel(OUT)}: {len(anom)} rows (flags of {M}) on {anom.geo_id.nunique()} units')
+OUT = ns.write_anomalies(D, anom)
+print(f'wrote {ns.rel(OUT)}: {len(anom)} rows (flags of {M}, statistic = {STATISTIC}) on {anom.geo_id.nunique()} units')
 
 kind = anom.anomaly_type.str.replace(r' \(.*\)$', '', regex=True)
 TAGS = ['seam', 'partial-year', 'system-step', 'sensor-2009', 'dark/zero', 'low-signal', 'small-unit', 'window-edge']
@@ -582,10 +584,10 @@ print('wrote', ns.rel(path))
 '''
 
 
-def build(d):
+def build(d, stat):
     b = Book()
     b.md('title')
-    b.code(SETUP, dataset=d.id)
+    b.code(SETUP, dataset=d.id, statistic=stat)
     b.md('series')
     b.code(SERIES)
     b.md('series_after')

@@ -1,23 +1,25 @@
-"""The reharmonized datasets in Earth Engine: built from the source assets, two constants and per-unit
-factors painted on the unit labels; no product raster is uploaded.
+"""The reharmonized images in Earth Engine: built from the source assets, two constants and per-unit
+factors painted on the unit labels; no product raster is uploaded. Each reharmonized dataset has two images
+per year, one per link family (the mean link and the PW link); NTL4Bolivia 1.0 published each family as a
+dataset, and the public collections keep those names (ntl4bolivia/rh/<series>-reharmonized-<family>).
 
     viirs-like-reharmonized-{mean,pw}                       (15", the VIIRS-like source V_t)
-      1992-2011   V_t x L_i                                   L_i = exp(link_ln) of the dataset's measure
+      1992-2011   V_t x L_i                                   L_i = exp(link_ln_<family>)
       2012-2016   V*_t = V_t, then 0 below F
       2017-2024   V*_t = max(V_t - c0, 0) where V_t > 0, then 0 below F
     dmsp-like-reharmonized-{mean,pw}                        (30", the DMSP-like source D_t / X_t)
       1992-2013   D*_t x L_i                                  D*_2009 = max(D, sqrt(D_2008 D_2010)) where
                                                               D >= 45 and max(D_2008, D_2010) >= 55
       2014-2016   X_t
-      2017-2024   X_t x adj_i,t                               adj_2017 of the dataset's measure
+      2017-2024   X_t x adj_i,t                               adj_2017_<family>
 
 L_i and adj_i,t are painted with remap on the ingested labels (ntl4bolivia/units/units_<grid>: each
 light pixel labelled with the unit Earth Engine counts it in; outside every unit the image is masked).
 Reduced with the originals' reducers (ee/originals.py): the plain mean over the year's land, or the PW
-mean with WorldPop 2024. Every value must equal the local panel (datasets/<id>/data/panel.csv):
-|EE - local| <= 1e-9 x max(1, |local|).
+mean with WorldPop 2024. Every value must equal the local panel's headline of the family (ntl_mean_rh,
+ntl_pw_rh in datasets/<series>-reharmonized/data/panel.csv): |EE - local| <= 1e-9 x max(1, |local|).
 
-    uv run python ee/reharmonized_ee.py check [--datasets id,...] [--years 1992-2024] [--force]
+    uv run python ee/reharmonized_ee.py check [--datasets family id,...] [--years 1992-2024] [--force]
     uv run python ee/reharmonized_ee.py export      the images as public ImageCollections
                                                     ntl4bolivia/rh/<dataset id>, one image per year
     uv run python ee/reharmonized_ee.py status
@@ -25,10 +27,11 @@ mean with WorldPop 2024. Every value must equal the local panel (datasets/<id>/d
     uv run python ee/reharmonized_ee.py compare-cogs   the assets lie on the COGs' grids (all); pixels equal, margin masked (sample years)
     uv run python ee/reharmonized_ee.py acl            every asset is readable by all Earth Engine users
 
-Results: datasets/_shared/ee_exports/<dataset id>/<year>.json, ee/probes/results/ee_rh_check.json
+Results: datasets/_shared/ee_exports/<family id>/<year>.json, ee/probes/results/ee_rh_check.json
 """
 import json
 import sys
+from dataclasses import dataclass
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
@@ -42,9 +45,36 @@ from auth import OUT_ROOT, init  # noqa: E402
 ee = init()
 from grid import GRIDS  # noqa: E402
 from originals import AUX, CACHE, PW_REDUCER, UNW_REDUCER, land, light, reduce  # noqa: E402
+from rasters import path as cog_path  # noqa: E402
 from registry import DS  # noqa: E402
 
-RH = [d for d in DS.values() if d.kind == 'reharmonized']
+
+@dataclass(frozen=True)
+class Family:
+    """One link family of a reharmonized dataset: `id` names its Earth Engine collection and cache (the 1.0
+    dataset that published it); its factors and headline are the family's columns of the dataset's panel."""
+    d: object
+    weight: str                     # 'mean' or 'pw'
+    version = '1.0'                 # the images are 1.0's
+
+    @property
+    def id(self):
+        return f'{self.d.series.key}-reharmonized-{self.weight}'
+
+    @property
+    def series(self):
+        return self.d.series
+
+    @property
+    def folder(self):
+        return self.d.folder
+
+    @property
+    def measure(self):
+        return f'ntl_{self.weight}_rh'
+
+
+RH = [Family(d, w) for d in DS.values() if d.rh for w in ('mean', 'pw')]
 LABELS = f'{OUT_ROOT}/units'
 ASSETS = f'{OUT_ROOT}/rh'
 TOL = 1e-9
@@ -81,7 +111,7 @@ def image(d, year, P, gids):
     if d.series.key == 'viirs-like':
         x = light('viirs-like', year)
         if year <= 2011:
-            return x.multiply(paint(d, np.exp(py.link_ln), gids)).rename('ntl')
+            return x.multiply(paint(d, np.exp(py[f'link_ln_{d.weight}']), gids)).rename('ntl')
         if year >= STEP:
             x = x.subtract(c0).max(0).where(x.lte(0), 0)
         g = GRIDS[d.series.key]
@@ -92,8 +122,8 @@ def image(d, year, P, gids):
         d8, d10 = light('dmsp-like', 2008), light('dmsp-like', 2010)
         x = x.where(x.gte(LO).And(d8.max(d10).gte(TOP)), x.max(d8.multiply(d10).sqrt()))
     if year <= 2013:
-        return x.multiply(paint(d, np.exp(py.link_ln), gids)).rename('ntl')
-    return x.multiply(paint(d, py.adj_2017, gids)).rename('ntl')
+        return x.multiply(paint(d, np.exp(py[f'link_ln_{d.weight}']), gids)).rename('ntl')
+    return x.multiply(paint(d, py[f'adj_2017_{d.weight}'], gids)).rename('ntl')
 
 
 def reduce_rh(d, img):
@@ -233,7 +263,7 @@ def compare_cogs():
             aid = f'{ASSETS}/{d.id}/{d.id.replace("-", "_")}_{y}'
             band = ee.data.getAsset(aid)['bands'][0]
             t, dim = band['grid']['affineTransform'], band['grid']['dimensions']
-            cog = d.folder / 'rasters' / f'{d.stem}_{y}.tif'
+            cog = cog_path(d.series.key, d.weight, y)
             with rasterio.open(cog) as r:
                 T, W, H, crs = r.transform, r.width, r.height, r.crs.to_string()
                 arr = r.read(1) if y in SAMPLE else None

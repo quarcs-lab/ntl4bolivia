@@ -1,21 +1,22 @@
-// Anomalies: each dataset's space-time screen (its anomaly notebook: spikes, dips, level shifts, trend
-// changes, spatial outliers in the dataset's measure), filtered and mapped. Statistical leads to look into,
+// Anomalies: each dataset's space-time screen of its two evaluated statistics (the anomaly notebook of the mean or
+// the PW mean: spikes, dips, level shifts, trend changes, spatial outliers), filtered and mapped. Statistical leads to look into,
 // not events: a context tag (seam, 2017 step, dark, low signal, small unit, window edge, 2009 sensor) explains
 // a flag away before it is a candidate.
 import { useMemo, useState } from 'preact/hooks';
 import * as Plot from '@observablehq/plot';
 import MapView from './MapView';
 import { PlotBox } from './charts';
-import { useFiles, useMeta, tr, DatasetSwitch, Card, PageHead, Loading, Th, useDS } from './analysis';
+import { useFiles, useMeta, tr, Selector, Card, PageHead, Loading, Th, useSel } from './analysis';
 import { eraOf, eraBreak, eraRange, isRH, seriesOf, STEP_2017, YEARS } from '../lib/eras';
 import { INK, NIGHT, DARK0, SERIES, ACCENT } from '../lib/palette';
 import { fmt, type Lang } from '../lib/format';
 import { t as ui } from '../i18n/ui';
 import { asset, link } from '../lib/links';
-import type { Core } from '../lib/data';
+import { statPath, type StatFile } from '../lib/data';
+import { fmtStat, isEvaluated, statName } from '../lib/statistics';
 
-type An = { measure: string; cols: string[]; types: string[]; windows: string[]; tags: string[]; rows: [number, number, number, number, number, number, number, number, string, string][] };
-type Files = { an: An; core: Core; topo: any; sum: any };
+type An = { stat: string; col: string; cols: string[]; types: string[]; windows: string[]; tags: string[]; rows: [number, number, number, number, number, number, number, number, string, string][] };
+type Files = { an: An; x: StatFile; topo: any; sum: any };
 const GROUPS = ['level shift', 'trend change', 'spike', 'dip', 'spatial'] as const;
 const GCOL: Record<string, string> = { 'level shift': '#338ced', 'trend change': '#d28e05', spike: '#dc4a63', dip: '#9887ef', spatial: '#0aac23' };
 const BREAKS = [1, 2, 3, 4, 6, 8, 11, 15];
@@ -25,13 +26,14 @@ const tipStyle = { fill: '#122b30', stroke: 'rgba(255,255,255,.18)', textPadding
 export default function AnomaliesView({ lang }: { lang: Lang }) {
   const t = tr(lang);
   const meta = useMeta();
-  const [ds, setDs] = useDS();
+  const [selection, setSelection] = useSel(meta, undefined, isEvaluated);
+  const { ds, stat } = selection;
   const [grp, setGrp] = useState<string>('all');
   const [cand, setCand] = useState(true);
   const [minC, setMinC] = useState(1);
   const [eraF, setEraF] = useState<0 | 1 | 2>(0);
   const [sel, setSel] = useState<number | null>(null);
-  const { data } = useFiles<Files>({ an: `ds/${ds}/anomalies.json`, core: `ds/${ds}/core.json`, topo: 'geo.topojson', sum: `ds/${ds}/summary.json` }, [ds]);
+  const { data } = useFiles<Files>({ an: `ds/${ds}/anomalies/${stat}.json`, x: statPath(ds, stat), topo: 'geo.topojson', sum: `ds/${ds}/summary.json` }, [ds, stat]);
 
   const T = useMemo(() => {
     if (!data) return null;
@@ -57,8 +59,8 @@ export default function AnomaliesView({ lang }: { lang: Lang }) {
   meta.units.forEach((u, i) => { const n = counts.get(i) ?? 0; let k = 0; while (k < BREAKS.length && n >= BREAKS[k]) k++; colors[u.i] = n === 0 ? DARK0 : NIGHT[Math.min(NIGHT.length - 1, k)]; });
   const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 25);
   const selU = sel !== null ? meta.units[sel] : null;
-  const measure = data?.an.measure ?? meta.datasets[ds].measure;
-  const mm = meta.measures.find((x) => x.id === measure);
+  const measure = stat;
+  const mm = meta.stats[stat];
   const gName: Record<string, string> = { 'level shift': t('level shift', 'cambio de nivel'), 'trend change': t('trend change', 'cambio de tendencia'), spike: t('spike', 'pico'), dip: t('dip', 'caída'), spatial: t('spatial outlier', 'atípico espacial') };
   const tagName: Record<string, string> = { seam: t('seam', 'costura'), 'system-step': t('2017 step', 'cambio 2017'), 'dark/zero': t('dark', 'sin luz'), 'low-signal': t('low signal', 'señal baja'),
     'small-unit': t('small unit', 'unidad pequeña'), 'window-edge': t('window edge', 'borde de ventana'), candidate: t('candidate', 'candidato'), 'sensor-2009': t('2009 sensor', 'sensor 2009') };
@@ -66,15 +68,16 @@ export default function AnomaliesView({ lang }: { lang: Lang }) {
   const [s0] = eraBreak(ds);
   const sk = seriesOf(ds);
   const eraName = (e: 1 | 2) => `${(isRH(ds) ? ui(lang).eraRH : ui(lang).era)[sk][e - 1]} ${eraRange(ds, e).join('–')}`;
-  const F = data?.sum?.anomalies?.flags;
-  const notebook = asset(`data/${ds}/notebooks/anomalies.html`);
+  const F = data?.sum?.statistics?.[stat]?.anomalies?.flags;
+  const notebook = asset(`data/${ds}/notebooks/anomalies_${stat}.html`);
+  const companions = F?.all_series ? Object.keys(F.all_series).filter((x) => x !== stat) : [];
 
   return (
     <div>
       <PageHead eyebrow={t('Analyze', 'Analizar')} title={t('Anomalies: statistical leads, not events', 'Anomalías: pistas estadísticas, no eventos')}
-        lead={t('Each dataset was screened unit by unit for spikes, dips, level shifts, trend changes and spatial outliers in its measure. A flag is a place and year worth a closer look, not a finding: check it against local knowledge and the imagery before reading anything into it.',
-          'Cada conjunto se revisó unidad por unidad buscando picos, caídas, cambios de nivel, cambios de tendencia y atípicos espaciales en su medida. Una señal es un lugar y año que vale la pena mirar, no un hallazgo: contrástela con el conocimiento local y las imágenes antes de interpretarla.')}>
-        <DatasetSwitch ds={ds} set={(d) => { setDs(d); setSel(null); }} lang={lang} />
+        lead={t('Each dataset was screened unit by unit for spikes, dips, level shifts, trend changes and spatial outliers in its two evaluated statistics, the mean and the PW mean. A flag is a place and year worth a closer look, not a finding: check it against local knowledge and the imagery before reading anything into it.',
+          'Cada conjunto se revisó unidad por unidad buscando picos, caídas, cambios de nivel, cambios de tendencia y atípicos espaciales en sus dos estadísticos evaluados, la media y la media ponderada. Una señal es un lugar y año que vale la pena mirar, no un hallazgo: contrástela con el conocimiento local y las imágenes antes de interpretarla.')}>
+        <Selector meta={meta} sel={selection} set={(x) => { setSelection(x); setSel(null); }} lang={lang} only={isEvaluated} />
         <a class="btn" href={notebook}>{t('The anomaly notebook (executed)', 'El cuaderno de anomalías (ejecutado)')} ↗</a>
       </PageHead>
       <div class="-mt-2 mb-4 flex flex-wrap items-center gap-2.5">
@@ -86,14 +89,14 @@ export default function AnomaliesView({ lang }: { lang: Lang }) {
           <option value={0}>{t('Both eras', 'Ambas eras')}</option><option value={1}>{eraName(1)}</option><option value={2}>{eraName(2)}</option>
         </select>
         <select class="ctl" value={minC} onChange={(e) => setMinC(+(e.target as HTMLSelectElement).value)} aria-label={t('Corroboration', 'Corroboración')}>
-          {[1, 2, 3, 4].map((c) => <option value={c}>{c === 1 ? t('Any corroboration', 'Cualquier corroboración') : t(`≥ ${c} measures agree`, `≥ ${c} medidas coinciden`)}</option>)}
+          {[1, 2, 3, 4].map((c) => <option value={c}>{c === 1 ? t('Any corroboration', 'Cualquier corroboración') : t(`≥ ${c} statistics agree`, `≥ ${c} estadísticos coinciden`)}</option>)}
         </select>
         <label class="inline-flex items-center gap-2 text-[13px] text-ink-2"><input type="checkbox" checked={cand} onChange={(e) => setCand((e.target as HTMLInputElement).checked)} />{t('Candidates only', 'Solo candidatos')}</label>
       </div>
       {!data || !T ? <Loading lang={lang} /> : (
         <div class="grid gap-4">
-          {F && <p class="text-[13px] text-ink-2">{t(`The screen of ${measure}: ${F.rows} flags over all windows in ${F.units} units, ${meta.datasets[ds].anomalies.candidates} of them candidates (no context tag).`,
-            `La búsqueda en ${measure}: ${F.rows} señales en todas las ventanas en ${F.units} unidades, ${meta.datasets[ds].anomalies.candidates} de ellas candidatas (sin etiqueta de contexto).`)}</p>}
+          {F && <p class="text-[13px] text-ink-2">{t(`The screen of ${statName(meta, stat, lang)} (${measure}): ${F.rows} flags over all windows in ${F.units} units, ${meta.datasets[ds].anomalies[stat]?.candidates ?? F.candidates} of them candidates (no context tag).`,
+            `La búsqueda en ${statName(meta, stat, lang)} (${measure}): ${F.rows} señales en todas las ventanas en ${F.units} unidades, ${meta.datasets[ds].anomalies[stat]?.candidates ?? F.candidates} de ellas candidatas (sin etiqueta de contexto).`)}</p>}
           <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
             <div class="card overflow-hidden min-w-0">
               <div class="relative h-[420px] sm:h-[520px]">
@@ -124,7 +127,7 @@ export default function AnomaliesView({ lang }: { lang: Lang }) {
           {selU && (
             <Card title={<a class="hover:underline" href={link('municipality', lang, selU.i)}>{selU.n}</a>} sub={`${t('flags marked on its series', 'señales marcadas en su serie')} · ${mm?.[lang].name ?? measure}`}>
               <PlotBox label={`${selU.n}: ${measure}`} height={220} deps={[ds, sel, lang, shown]} build={(w) => {
-                const vals = data.core.data[measure]?.[sel!] ?? [];
+                const vals = data.x.data[sel!] ?? [];
                 const line = vals.map((v, j) => ({ y: YEARS[j], v, e: eraOf(ds, YEARS[j]) })).filter((r) => r.v !== null && (r.v as number) > 0);
                 const flShown = new Set(shown.filter((f) => f.u === sel).map((f) => `${f.y}|${f.type}`));
                 if (!line.length && !unitFlags.length) return null;
@@ -164,7 +167,8 @@ export default function AnomaliesView({ lang }: { lang: Lang }) {
           <Card title={t('How to read a flag', 'Cómo leer una señal')}>
             <ul class="mt-2 grid gap-1.5 text-[13.5px] text-ink-2 list-disc pl-5">
               <li>{t('A context tag explains a flag away: it falls at the change of instrument, at the January 2017 step or (DMSP-like) at the 2009 sensor change, the unit is dark, has few lit pixels or is very small, or the break is at the edge of the window. A flag with no tag is a candidate.', 'Una etiqueta de contexto explica la señal: cae en el cambio de instrumento, en el cambio de enero de 2017 o (DMSP-like) en el cambio de sensor de 2009, la unidad está a oscuras, tiene pocos píxeles iluminados o es muy pequeña, o el quiebre está en el borde de la ventana. Una señal sin etiqueta es un candidato.')}</li>
-              <li>{t('Corroboration counts how many measures of the series (the dataset’s measure and the series auxiliaries) flag the same unit within one year.', 'La corroboración cuenta cuántas medidas de la serie (la del conjunto y los auxiliares de la serie) marcan la misma unidad en un plazo de un año.')}</li>
+              <li>{t(`Corroboration counts how many statistics of the dataset flag the same unit within one year: the screened one and its companions${companions.length ? ` (${companions.map((x) => statName(meta, x, lang)).join(', ')})` : ''}.`,
+                `La corroboración cuenta cuántos estadísticos del conjunto marcan la misma unidad en un plazo de un año: el analizado y sus acompañantes${companions.length ? ` (${companions.map((x) => statName(meta, x, lang)).join(', ')})` : ''}.`)}</li>
               <li>{t('A flag is counted once per kind and year, even when several screening windows found it.', 'Una señal se cuenta una vez por tipo y año, aunque varias ventanas de búsqueda la hayan encontrado.')}</li>
             </ul>
           </Card>

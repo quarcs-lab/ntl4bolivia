@@ -1,5 +1,5 @@
-"""Where the data comes from: the NTL4Bolivia website (its JSON API and the dataset CSVs), downloaded on first use,
-checked against the published SHA-256 checksums, cached on disk, and loaded into an in-memory DuckDB database.
+"""Where the data comes from: the NTL4Bolivia website (its JSON API at api/v2/ and the dataset CSVs), downloaded on
+first use, checked against the published SHA-256 checksums, cached on disk, and loaded into an in-memory DuckDB database.
 
 Environment:
   NTL4B_BASE    the website's base URL (default https://quarcs-lab.github.io/ntl4bolivia/); a local preview works too
@@ -18,15 +18,22 @@ from pathlib import Path
 import duckdb
 import httpx
 
-from . import DATA_VERSION
+from . import DATA_VERSION, __version__
 
 BASE = os.environ.get("NTL4B_BASE", "https://quarcs-lab.github.io/ntl4bolivia/").rstrip("/") + "/"
 CACHE = Path(os.environ.get("NTL4B_CACHE") or Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "ntl4bolivia")
 logging.getLogger("httpx").setLevel(logging.WARNING)   # stdout is the MCP channel; keep stderr quiet too
-SERIES = ("viirs-like", "dmsp-like")
+API = "api/v2/"
 SHARED = {"census": "shared/bolivia343_census_benchmarks.csv", "assets": "shared/bolivia343_census_assets.csv",
-          "atlas": "shared/bolivia343_sdsn_atlas_benchmarks.csv",
-          "aux_viirs-like": "shared/viirs-like_auxiliaries.csv", "aux_dmsp-like": "shared/dmsp-like_auxiliaries.csv"}
+          "atlas": "shared/bolivia343_sdsn_atlas_benchmarks.csv", "census_annual": "shared/bolivia343_population_annual_census.csv"}
+Z = 1.96          # the panels' 95 % factor: lo, hi = value x exp(-/+ 1.96 link_sd)
+KEYS = "types={'geo_id': 'VARCHAR', 'ine_mun_id': 'VARCHAR'}"     # text keys (an INE code keeps its leading zero)
+ZONE = "types={'zone': 'VARCHAR'}"
+ANOM = "types={'geo_id': 'VARCHAR', 'ine_mun_id': 'VARCHAR', 'window': 'VARCHAR', 'context_tag': 'VARCHAR', 'detail': 'VARCHAR'}"
+
+
+class DataVersionError(RuntimeError):
+    """The website serves another version of NTL4Bolivia than this server reads."""
 
 
 def url(path: str) -> str:
@@ -38,6 +45,11 @@ def fold(s: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKD", s or "") if not unicodedata.combining(c)).lower().strip()
 
 
+def ident(name: str) -> str:
+    """A column name as a quoted SQL identifier."""
+    return '"' + name.replace('"', '""') + '"'
+
+
 class Store:
     """The downloaded files and the database. Thread-safe lazy loading; one instance per server."""
 
@@ -45,10 +57,12 @@ class Store:
         self.base = base.rstrip("/") + "/"
         self.cache = Path(cache) / DATA_VERSION
         self._lock = threading.Lock()
+        self._catalog_lock = threading.Lock()
         self._json: dict[str, object] = {}
         self._db: duckdb.DuckDBPyConnection | None = None
         self._catalog: dict[str, dict] | None = None
-        self.client = httpx.Client(timeout=120, follow_redirects=True, headers={"User-Agent": "ntl4bolivia-mcp/1.0"})
+        self._build = ""          # SHA-256 of the website's data/catalog.json: which build the cached JSON and documents are from
+        self.client = httpx.Client(timeout=120, follow_redirects=True, headers={"User-Agent": f"ntl4bolivia-mcp/{__version__}"})
 
     # ------------------------------------------------------------------------------------------ files
     def fetch(self, path: str, sha256: str | None = None, refresh: bool = False) -> Path:
@@ -76,22 +90,57 @@ class Store:
                 h.update(b)
         return h.hexdigest()
 
+    def current(self, path: str) -> Path:
+        """A JSON file or document (no published checksum): from the cache if it was fetched from the website's current
+        build (data/catalog.json changes with every build), else downloaded again; the cached copy when offline."""
+        self.catalog()
+        dest = self.cache / path
+        stamp = dest.with_name(dest.name + ".build")
+        if dest.exists() and stamp.exists() and stamp.read_text() == self._build:
+            return dest
+        try:
+            p = self.fetch(path, refresh=True)
+        except httpx.TransportError:
+            if dest.exists():
+                return dest
+            raise
+        stamp.write_text(self._build)
+        return p
+
     def json(self, path: str):
         if path not in self._json:
-            self._json[path] = json.loads(self.fetch(path).read_text(encoding="utf-8"))
+            self._json[path] = json.loads(self.current(path).read_text(encoding="utf-8"))
         return self._json[path]
 
     def text(self, path: str) -> str:
-        return self.fetch(path).read_text(encoding="utf-8")
+        return self.current(path).read_text(encoding="utf-8")
+
+    def check_version(self, served) -> None:
+        if str(served) != DATA_VERSION:
+            raise DataVersionError(
+                f"The website {self.base} serves NTL4Bolivia {served}; this MCP server ({__version__}) reads {DATA_VERSION}. "
+                f"Install the server that matches the website: see {self.base}ai/ (its wheel is under {self.base}mcp/).")
 
     def catalog(self) -> dict[str, dict]:
-        if self._catalog is None:
-            c = json.loads(self.fetch("data/catalog.json", refresh=True).read_text(encoding="utf-8"))
-            if c.get("version") != DATA_VERSION:
-                raise RuntimeError(f"the website serves NTL4Bolivia {c.get('version')}; this server reads {DATA_VERSION}. "
-                                   "Install the server version that matches the website.")
-            self._catalog = {f["path"]: f for f in c["files"]}
+        """data/catalog.json, fetched once per process (the cached copy when offline): the version check, the
+        checksums of the data files, and the build stamp of the cached JSON and documents."""
+        with self._catalog_lock:
+            if self._catalog is None:
+                self._catalog = self._read_catalog()
         return self._catalog
+
+    def _read_catalog(self) -> dict[str, dict]:
+        path = "data/catalog.json"
+        try:
+            raw = self.fetch(path, refresh=True).read_bytes()
+        except httpx.TransportError:
+            if not (self.cache / path).exists():
+                raise
+            raw = (self.cache / path).read_bytes()
+        c = json.loads(raw)
+        self.check_version(c.get("version"))
+        self._build = hashlib.sha256(raw).hexdigest()
+        return {f["path"]: f for f in c["files"]}
 
     def data_file(self, rel: str) -> Path:
         """A file of the download catalogue (path relative to /data/), checked against its SHA-256."""
@@ -101,17 +150,37 @@ class Store:
         return self.fetch(f"data/{rel}", e["sha256"])
 
     # ------------------------------------------------------------------------------------------ metadata
+    def index(self) -> dict:
+        ix = self.json(API + "index.json")
+        self.check_version(ix.get("version"))
+        return ix
+
     def datasets(self) -> list[dict]:
-        return self.json("api/v1/datasets.json")["datasets"]
+        self.index()
+        return self.json(API + "datasets.json")["datasets"]
+
+    def dataset_ids(self) -> list[str]:
+        return [d["id"] for d in self.datasets()]
 
     def dataset(self, i: str) -> dict:
-        ids = [d["id"] for d in self.datasets()]
+        ids = self.dataset_ids()
         if i not in ids:
+            v1 = self.json(API + "datasets.json").get("v1", {})
+            if i in v1:
+                m = v1[i]
+                raise ValueError(f"'{i}' is a dataset id of NTL4Bolivia 1.0. In {DATA_VERSION} it is the statistic {m['stat']} "
+                                 f"of the dataset {m['dataset']}: pass dataset='{m['dataset']}', statistic='{m['stat']}'.")
             raise ValueError(f"unknown dataset '{i}'; one of: {', '.join(ids)}")
-        return self.json(f"api/v1/datasets/{i}.json")
+        return self.json(f"{API}datasets/{i}.json")
+
+    def statistics(self) -> dict[str, dict]:
+        return {s["id"]: s for s in self.json(API + "statistics.json")["statistics"]}
 
     def units(self) -> list[dict]:
-        return self.json("api/v1/units.json")["units"]
+        return self.json(API + "units.json")["units"]
+
+    def evaluation(self) -> dict:
+        return self.json(API + "evaluation.json")
 
     # ------------------------------------------------------------------------------------------ database
     @property
@@ -124,56 +193,91 @@ class Store:
     def _load(self) -> duckdb.DuckDBPyConnection:
         con = duckdb.connect(":memory:")
         con.execute("SET threads TO 2")
-        ds = self.datasets()
-        q = lambda p: str(p).replace("'", "''")  # noqa: E731
-        parts = []
+        ds = [self.dataset(d["id"]) for d in self.datasets()]
+        S = self.statistics()
+        q = lambda p: "'" + str(p).replace("'", "''") + "'"  # noqa: E731
+
+        con.execute("CREATE TABLE statistics (statistic VARCHAR, family VARCHAR, kind VARCHAR, unit VARCHAR, scale VARCHAR, "
+                    "reharmonized VARCHAR, evaluated BOOLEAN, menu BOOLEAN, label VARCHAR, definition VARCHAR)")
+        con.executemany("INSERT INTO statistics VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        [(s["id"], s["family"], s["kind"], s["unit"], s["scale"], s["reharmonized"], s["evaluated"], s["menu"],
+                          s["label"], s["definition"]) for s in S.values()])
+        con.execute("CREATE TABLE datasets (dataset VARCHAR, series VARCHAR, kind VARCHAR, title VARCHAR, era1_start INTEGER, "
+                    "era1_end INTEGER, era2_start INTEGER, era2_end INTEGER, seam_start INTEGER, seam_end INTEGER, light_unit VARCHAR)")
+        con.executemany("INSERT INTO datasets VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        [(d["id"], d["series"], d["kind"], d["title"], d["eras"][0]["from"], d["eras"][0]["to"], d["eras"][1]["from"],
+                          d["eras"][1]["to"], d["seam"][0], d["seam"][1], d["unit"]) for d in ds])
+        con.execute("CREATE TABLE dataset_statistics (dataset VARCHAR, statistic VARCHAR, \"column\" VARCHAR, unit VARCHAR)")
+        con.executemany("INSERT INTO dataset_statistics VALUES (?, ?, ?, ?)",
+                        [(d["id"], s["id"], s["column"], S[s["id"]]["units"].get(d["series"])) for d in ds for s in d["statistics"]])
+
+        con.execute("CREATE TABLE panels (dataset VARCHAR, geo_id VARCHAR, year INTEGER, era INTEGER, statistic VARCHAR, "
+                    "value DOUBLE, lo DOUBLE, hi DOUBLE)")
+        con.execute("CREATE TABLE aggregates (dataset VARCHAR, level VARCHAR, zone VARCHAR, name VARCHAR, year INTEGER, "
+                    "statistic VARCHAR, value DOUBLE)")
+        con.execute("CREATE TABLE flags (dataset VARCHAR, geo_id VARCHAR, year INTEGER, flag VARCHAR, value INTEGER)")
+        con.execute("CREATE TABLE links (dataset VARCHAR, geo_id VARCHAR, family VARCHAR, link_ln DOUBLE, link_sd DOUBLE, "
+                    "link_common_sd DOUBLE, identified INTEGER, fifth INTEGER)")
+        con.execute("CREATE TABLE anomalies (dataset VARCHAR, statistic VARCHAR, geo_id VARCHAR, year INTEGER, era VARCHAR, "
+                    "\"window\" VARCHAR, anomaly_type VARCHAR, score DOUBLE, effect DOUBLE, context_tag VARCHAR, corroboration INTEGER, "
+                    "detail VARCHAR)")
         for d in ds:
-            p = self.data_file(f"{d['id']}/data/panel.csv")
-            m = d["measure"]
-            rh = d["kind"] == "reharmonized"
-            lohi = f"{m}_lo AS lo, {m}_hi AS hi, flag_rh_dark AS dark" if rh else "NULL::DOUBLE AS lo, NULL::DOUBLE AS hi, NULL::INTEGER AS dark"
-            part = "partial_year" if d["series"] == "viirs-like" else "0"
-            parts.append(f"SELECT '{d['id']}' AS dataset, '{d['series']}' AS series, '{d['kind']}' AS kind, '{d['weight']}' AS weight, "
-                         f"geo_id, year::INTEGER AS year, era::INTEGER AS era, {part}::INTEGER AS partial_year, {m}::DOUBLE AS value, {lohi} "
-                         f"FROM read_csv('{q(p)}', header=true, all_varchar=false, types={{'geo_id': 'VARCHAR', 'ine_mun_id': 'VARCHAR'}})")
-        con.execute("CREATE TABLE panels AS " + " UNION ALL ".join(parts))
-        links = []
-        for d in ds:
-            if d["kind"] == "reharmonized":
-                p = self.data_file(f"{d['id']}/data/panel.csv")
-                links.append(f"SELECT DISTINCT '{d['id']}' AS dataset, geo_id, link_ln, link_sd, link_common_sd, link_identified::INTEGER AS identified, fifth::INTEGER AS fifth "
-                             f"FROM read_csv('{q(p)}', header=true, types={{'geo_id': 'VARCHAR', 'ine_mun_id': 'VARCHAR'}})")
-        con.execute("CREATE TABLE links AS " + " UNION ALL ".join(links))
-        w = []
-        for s in SERIES:
-            pm = self.data_file(f"{s}-original-mean/data/panel.csv")
-            pp = self.data_file(f"{s}-original-pw/data/panel.csv")
-            w.append(f"SELECT '{s}' AS series, a.geo_id, a.year::INTEGER AS year, a.n_px::DOUBLE AS n_px, b.pop_wp_2024::DOUBLE AS pop_wp_2024 "
-                     f"FROM read_csv('{q(pm)}', header=true, types={{'geo_id': 'VARCHAR', 'ine_mun_id': 'VARCHAR'}}) a "
-                     f"JOIN read_csv('{q(pp)}', header=true, types={{'geo_id': 'VARCHAR', 'ine_mun_id': 'VARCHAR'}}) b USING (geo_id, year)")
-        con.execute("CREATE TABLE weights AS " + " UNION ALL ".join(w))
+            i, rh = d["id"], d["kind"] == "reharmonized"
+            p = self.data_file(f"{i}/data/panel.csv")
+            con.execute(f"CREATE TEMP TABLE raw AS SELECT * FROM read_csv({q(p)}, header=true, {KEYS})")
+            cols = {r[0] for r in con.execute("DESCRIBE raw").fetchall()}
+            parts = []
+            for s in d["statistics"]:
+                st, col = S[s["id"]], s["column"]
+                v = f"{ident(col)}::DOUBLE"
+                if rh and st["reharmonized"] == "scaled":
+                    if f"{col}_lo" in cols:     # the headlines: the panel's own bounds
+                        lo, hi = f"{ident(col + '_lo')}::DOUBLE", f"{ident(col + '_hi')}::DOUBLE"
+                    else:                       # any other scaled statistic: the same rule
+                        sd = ident(f"link_sd_{st['family']}")
+                        lo = f"CASE WHEN era = 1 THEN {v} * exp(-{Z} * {sd}) ELSE {v} END"
+                        hi = f"CASE WHEN era = 1 THEN {v} * exp({Z} * {sd}) ELSE {v} END"
+                else:
+                    lo = hi = "NULL::DOUBLE"
+                parts.append(f"SELECT '{i}', geo_id, year::INTEGER, era::INTEGER, '{s['id']}', {v}, {lo}, {hi} FROM raw")
+            con.execute("INSERT INTO panels " + " UNION ALL ".join(parts))
+            flags = sorted(c for c in cols if c.startswith("flag_"))
+            if flags:
+                con.execute("INSERT INTO flags " + " UNION ALL ".join(
+                    f"SELECT '{i}', geo_id, year::INTEGER, '{f}', {ident(f)}::INTEGER FROM raw" for f in flags))
+            if rh:
+                con.execute("INSERT INTO links " + " UNION ALL ".join(
+                    f"SELECT '{i}', geo_id, '{f}', link_ln_{f}, link_sd_{f}, link_common_sd_{f}, link_identified_{f}::INTEGER, "
+                    f"fifth::INTEGER FROM raw WHERE year = (SELECT min(year) FROM raw)" for f in ("mean", "pw")))
+            con.execute("DROP TABLE raw")
+            a = self.data_file(f"{i}/data/aggregates.csv")
+            con.execute(f"CREATE TEMP TABLE raw AS SELECT * FROM read_csv({q(a)}, header=true, {ZONE})")
+            con.execute("INSERT INTO aggregates " + " UNION ALL ".join(
+                f"SELECT '{i}', level, zone, name, year::INTEGER, '{s['id']}', {ident(s['column'])}::DOUBLE FROM raw"
+                for s in d["statistics"]))
+            con.execute("DROP TABLE raw")
+            an = self.data_file(f"{i}/validation/anomalies.csv")
+            con.execute(f"INSERT INTO anomalies SELECT '{i}', statistic, geo_id, year::INTEGER, era, \"window\", anomaly_type, score, "
+                        f"effect, context_tag, corroboration::INTEGER, detail FROM read_csv({q(an)}, header=true, {ANOM})")
         U = self.units()
         con.execute("CREATE TABLE units (geo_id VARCHAR, ine_mun_id VARCHAR, name VARCHAR, name_ascii VARCHAR, dept VARCHAR, dept_code INTEGER, "
                     "unit_type VARCHAR, area_km2 DOUBLE, province VARCHAR, fifth INTEGER)")
         con.executemany("INSERT INTO units VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                         [(u["geo_id"], u["ine_mun_id"], u["name"], u["name_ascii"], u["dept"], u["dept_code"], u["unit_type"],
                           u["area_km2"], u["province"], u["fifth"]) for u in U])
-        aux = []
-        for s in SERIES:
-            p = self.data_file(SHARED[f"aux_{s}"])
-            aux.append(f"SELECT '{s}' AS series, geo_id, year::INTEGER AS year, ntl_sum, ntl_pc_census, share_lit, ntl_mean_lit, pop_census, flag_light_pc10 "
-                       f"FROM read_csv('{q(p)}', header=true, types={{'geo_id': 'VARCHAR'}})")
-        con.execute("CREATE TABLE auxiliaries AS " + " UNION ALL ".join(aux))
-        c, a, t = (self.data_file(SHARED[k]) for k in ("census", "assets", "atlas"))
+        c, a, t, pa = (self.data_file(SHARED[k]) for k in ("census", "assets", "atlas", "census_annual"))
         con.execute(f"CREATE TABLE census AS SELECT geo_id, census_year::INTEGER AS year, pop_census, elec_rate, elec_grid_rate "
-                    f"FROM read_csv('{q(c)}', header=true, types={{'geo_id': 'VARCHAR', 'ine_mun_id': 'VARCHAR'}})")
+                    f"FROM read_csv({q(c)}, header=true, {KEYS})")
         con.execute(f"CREATE TABLE census_assets AS SELECT geo_id, census_year::INTEGER AS year, asset_index, electricity, internet, fridge, tv, computer "
-                    f"FROM read_csv('{q(a)}', header=true, types={{'geo_id': 'VARCHAR', 'ine_mun_id': 'VARCHAR'}})")
+                    f"FROM read_csv({q(a)}, header=true, {KEYS})")
+        con.execute(f"CREATE TABLE census_annual AS SELECT geo_id, year::INTEGER AS year, pop_census::DOUBLE AS pop_census "
+                    f"FROM read_csv({q(pa)}, header=true, {KEYS})")
         con.execute(f"CREATE TABLE atlas AS SELECT geo_id, indicator, title, atlas_year::INTEGER AS year, value::DOUBLE AS value, sdg, expected_sign "
-                    f"FROM read_csv('{q(t)}', header=true, types={{'geo_id': 'VARCHAR', 'ine_mun_id': 'VARCHAR', 'ref_period': 'VARCHAR'}})")
+                    f"FROM read_csv({q(t)}, header=true, types={{'geo_id': 'VARCHAR', 'ine_mun_id': 'VARCHAR', 'ref_period': 'VARCHAR'}})")
         n = con.execute("SELECT count(*) FROM panels").fetchone()[0]
-        if n != len(ds) * 343 * 33:
-            raise RuntimeError(f"panels: {n} rows, expected {len(ds) * 343 * 33}")
+        want = sum(len(d["statistics"]) for d in ds) * 343 * 33
+        if n != want:
+            raise RuntimeError(f"panels: {n} rows, expected {want}")
         # from here on the database is read-only to SQL: no files, no network, no settings changes
         con.execute("SET enable_external_access = false")
         con.execute("SET lock_configuration = true")
@@ -187,14 +291,25 @@ class Store:
 
 
 TABLES = {
-    "panels": "One row per dataset, unit and year (8 x 343 x 33): dataset, series, kind, weight, geo_id, year, era, partial_year, "
-              "value (the dataset's measure), lo and hi (95 % interval, reharmonized datasets, era 1), dark (1 = dark era-1 source).",
-    "links": "Reharmonized datasets: the unit's link (link_ln, link_sd, link_common_sd), whether it was identified, and its fifth.",
-    "weights": "Aggregation weights by series, unit and year: n_px (land pixels, plain mean) and pop_wp_2024 (WorldPop 2024, PW mean).",
+    "panels": "Long: one row per dataset, unit, year and statistic (the four datasets x 343 units x 33 years x each dataset's "
+              "statistics): dataset, geo_id, year, era, statistic, value, lo and hi (reharmonized datasets, statistics that scale "
+              "with light: the 95 % interval, value x exp(-/+1.96 link_sd of the statistic's family) in era 1, the value in era 2; "
+              "NULL elsewhere). Always filter on dataset AND statistic.",
+    "aggregates": "Long: the 9 departments (level 'dept', zone = INE code '1'-'9') and Bolivia (level 'nation', zone 'BO') x 33 "
+                  "years x each dataset's statistics: dataset, level, zone, name, year, statistic, value. Each value is the statistic "
+                  "over all the zone's member pixels.",
+    "statistics": "The 37 statistics: statistic, family (mean = land pixels, pw = people), kind (level, spread, extent, size), unit, "
+                  "scale, reharmonized ('scaled', 'unchanged', 'original only'), evaluated, menu, label, definition.",
+    "dataset_statistics": "Which statistics each dataset carries: dataset, statistic, column (in its data/panel.csv), unit.",
+    "datasets": "The four datasets: dataset, series, kind, title, era1_start, era1_end, era2_start, era2_end, seam_start, seam_end, light_unit.",
+    "links": "Reharmonized datasets: each unit's two links (family mean, pw): link_ln, link_sd, link_common_sd, identified, fifth.",
+    "flags": "Long: the panels' flags by dataset, unit and year: flag_mask_change, flag_light_pc10 (original datasets), "
+             "flag_rh_dark_mean, flag_rh_dark_pw (reharmonized: 1 = the era-1 source is 0, so the value is 0 x link).",
+    "anomalies": "The anomaly flags of the two evaluated statistics (validation/anomalies.csv): dataset, statistic, geo_id, year, era, "
+                 "window, anomaly_type, score, effect, context_tag, corroboration, detail.",
     "units": "The 343 units: geo_id, ine_mun_id, name, name_ascii, dept, dept_code, unit_type, area_km2, province, fifth (1 = darkest).",
-    "auxiliaries": "Series-wide auxiliaries by series, unit and year: ntl_sum (total light), ntl_pc_census, share_lit, ntl_mean_lit, "
-                   "pop_census (annual, interpolated between censuses), flag_light_pc10.",
     "census": "Census benchmarks by unit and census year (1992, 2001, 2012, 2024): pop_census, elec_rate, elec_grid_rate.",
     "census_assets": "Census household assets by unit and census year: asset_index, electricity, internet, fridge, tv, computer.",
+    "census_annual": "Census population by unit and year, interpolated between censuses: geo_id, year, pop_census.",
     "atlas": "SDSN Bolivia atlas indicators, long: geo_id, indicator, title, year, value, sdg, expected_sign (index_sdg is the IDS).",
 }

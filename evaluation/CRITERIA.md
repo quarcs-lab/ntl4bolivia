@@ -89,3 +89,48 @@ what failed (C1 or C2), and the scorecard still reports C3 for every dataset (ow
 - `evaluation/results/*.json`: every number behind them.
 
 A one-command rerun (`uv run python evaluation/run.py`) must reproduce these files byte for byte.
+
+## Amendment 1 (2026-12-05): the eight datasets are the two linked statistics of four datasets
+
+**Status: FROZEN 2026-12-05 (owner, checkpoint 2 of NTL4Bolivia 2.0).** The text above is unchanged:
+its first 7,402 bytes keep the SHA-256 frozen on 2026-12-04, recorded in `criteria.lock` with this
+amendment's own hashes. The machine-readable form is `evaluation/amendments/2026-12-05.yaml`.
+
+NTL4Bolivia 2.0 publishes four datasets, each with many zonal statistics per unit and year, instead of eight
+datasets with one statistic each. Each of the eight evaluated above is one statistic of a 2.0 dataset,
+with the same values in the same files:
+
+| frozen label (§1, `criteria.yaml`) | 2.0 dataset | statistic | column |
+|---|---|---|---|
+| `dmsp-like-original-mean` | `dmsp-like-original` | `ntl_mean` (plain mean over land) | `ntl_mean` |
+| `dmsp-like-original-pw` | `dmsp-like-original` | `ntl_pw` (population-weighted mean) | `ntl_pw` |
+| `viirs-like-original-mean` | `viirs-like-original` | `ntl_mean` | `ntl_mean` |
+| `viirs-like-original-pw` | `viirs-like-original` | `ntl_pw` | `ntl_pw` |
+| `dmsp-like-reharmonized-mean` | `dmsp-like-reharmonized` | `ntl_mean`, on the mean link | `ntl_mean_rh` |
+| `dmsp-like-reharmonized-pw` | `dmsp-like-reharmonized` | `ntl_pw`, on the PW link | `ntl_pw_rh` |
+| `viirs-like-reharmonized-mean` | `viirs-like-reharmonized` | `ntl_mean`, on the mean link | `ntl_mean_rh` |
+| `viirs-like-reharmonized-pw` | `viirs-like-reharmonized` | `ntl_pw`, on the PW link | `ntl_pw_rh` |
+
+**What changes.**
+- **Labels.** The outputs name each evaluated object `<dataset>/<statistic>`, for example
+  `viirs-like-original/ntl_pw`, and its numbers are in `evaluation/results/<dataset>/<statistic>.json`.
+  `criteria.yaml` keeps the frozen labels and their order, which fix the Holm families, the `simpler`
+  order and the ties; `run.py` computes with them and writes the new names.
+- **Where C8–C10 read.** A reharmonized dataset's `validation/placebo_tasks.csv` and `data/links.csv` hold
+  the rows of both links, with a first column `family` (`mean` or `pw`). Each reharmonized label reads its
+  own family's rows, which are 1.0's rows, unchanged.
+
+**What does not change.** The criteria, their parameters, the decision rules, the seed and every number.
+`run.py` checks this each time it runs: with the frozen labels put back, every output is byte-identical to
+the 1.0 evaluation, whose SHA-256s are in `evaluation/amendments/2026-12-05.v1.sha256`.
+
+**Not evaluated.** Every other statistic of the four datasets (the minimum, the quantiles, the maximum, the
+SD, the CV, the Gini, the lit shares, the population-weighted quantiles and SD, and the rest) is not
+evaluated by these criteria, and the documents and the website say so wherever one appears. In particular,
+a reharmonized dataset's other statistics use the link fitted on its family's headline (the plain mean or
+the PW mean). Whether that link makes, say, the maximum or the 99th percentile continuous across the seam
+was not tested by these criteria. A descriptive check outside them (`pipelines/reharmonize/seam_stats.py`, its
+numbers in `pipelines/reharmonize/results/seam_stats.json`) shows that it does not in VIIRS-like: at the seam,
+the median unit's change in the maximum, the 99th percentile and the SD lies further from the ordinary
+changes in the reharmonized dataset than in the original, while the PW link brings the population-weighted
+90th percentile and SD in line with ordinary changes.

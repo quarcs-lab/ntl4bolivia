@@ -1,24 +1,48 @@
 ---
-// A notice for a URL of the site before NTL4Bolivia 1.0 (noindex): where its content is now. With `to`, the page
-// also redirects there.
+// A notice for an old URL (noindex): where its content is now. Before 1.0 the site had four packages (archived in
+// legacy/); NTL4Bolivia 1.0 had eight datasets, each now a statistic of a 2.0 dataset (lib/legacy.ts).
 import Base from '../layouts/Base.astro';
-import { LEGACY_TREE } from '../lib/legacy';
+import { LEGACY_TREE, V1_RELEASE, newDoc, type Old } from '../lib/legacy';
+import { link, linkQ } from '../lib/links';
+import { meta } from '../server/load';
 import type { Lang } from '../lib/format';
-const { lang, title, links, to, pkg } = Astro.props as { lang: Lang; title: string; links: [string, string][]; to?: string; pkg?: string };
+// Two uses: an old dataset address (old: a 1.0 id or a pre-1.0 package; data or a document), or a moved page of the
+// site (title, links and, with `to`, a redirect there).
+const { lang, old, slug, doc, title: given, links: givenLinks, to } = Astro.props as
+  { lang: Lang; old?: Old; slug?: string; doc?: string; title?: string; links?: [string, string][]; to?: string };
 const es = lang === 'es';
+const M = meta();
+const dsTitle = old ? M.datasets[old.ds].title[lang] : '';
+const stat = old?.from === 'v1' ? M.stats[old.stat][lang].name : '';
+const links: [string, string][] = !old ? (givenLinks ?? []) : doc
+  ? [[link('docs', lang, newDoc(old.ds, doc)), `${dsTitle} · ${doc}`], [link('docs', lang), es ? 'Toda la documentación' : 'All the documentation']]
+  : [[link('data', lang, old.ds), dsTitle],
+     ...(old.from === 'v1' ? [[linkQ('explore', lang, `ds=${old.ds}&stat=${old.stat}`), `${es ? 'Explorar' : 'Explore'}: ${old.ds} · ${stat}`] as [string, string]] : []),
+     [link('data', lang), es ? 'Todos los datos' : 'All the data']];
+const title = given ?? `${doc ? (es ? 'Documentación' : 'Documentation') : (es ? 'Datos' : 'Data')}: ${es ? 'esta dirección se movió' : 'this address has moved'}`;
 ---
 <Base lang={lang} title={title} noindex>
   {to && <meta slot="head" http-equiv="refresh" content={`0; url=${to}`} />}
   <div class="pt-14 max-w-[760px]">
     <div class="eyebrow">{es ? 'Esta página se movió' : 'This page has moved'}</div>
     <h1 class="mt-2 text-[32px] font-semibold tracking-tight">{title}</h1>
-    <p class="mt-3 text-[15.5px] text-ink-2">{es
-      ? 'NTL4Bolivia 1.0 reemplaza los cuatro paquetes anteriores por ocho conjuntos de datos, construidos con un mismo proceso y evaluados con los mismos criterios. Esta dirección era del sitio anterior.'
-      : 'NTL4Bolivia 1.0 replaces the four earlier packages with eight datasets, built by one pipeline and evaluated on the same criteria. This address belonged to the earlier site.'}</p>
+    {!old ? <p class="mt-3 text-[15.5px] text-ink-2">{es
+        ? 'NTL4Bolivia 2.0 reúne sus datos en cuatro conjuntos, cada uno con muchos estadísticos zonales. El contenido de esta dirección está ahora en:'
+        : 'NTL4Bolivia 2.0 brings its data together in four datasets, each with many zonal statistics. The content of this address is now at:'}</p>
+    : old.from === 'v1'
+      ? <p class="mt-3 text-[15.5px] text-ink-2">{es
+          ? <>NTL4Bolivia 2.0 reúne los ocho conjuntos de la versión 1.0 en cuatro, cada uno con muchos estadísticos zonales. El conjunto 1.0 <code class="font-mono text-ink">{slug}</code> es ahora el estadístico <code class="font-mono text-ink">{old.stat}</code> ({stat}) del conjunto <code class="font-mono text-ink">{old.ds}</code>, con todos sus valores sin cambios.</>
+          : <>NTL4Bolivia 2.0 brings the eight datasets of version 1.0 together in four, each with many zonal statistics. The 1.0 dataset <code class="font-mono text-ink">{slug}</code> is now the statistic <code class="font-mono text-ink">{old.stat}</code> ({stat}) of the dataset <code class="font-mono text-ink">{old.ds}</code>, with every value unchanged.</>}</p>
+      : <p class="mt-3 text-[15.5px] text-ink-2">{es
+          ? 'NTL4Bolivia reemplazó los cuatro paquetes anteriores por conjuntos de datos construidos con un mismo proceso y evaluados con los mismos criterios. Esta dirección era del sitio anterior.'
+          : 'NTL4Bolivia replaced the four earlier packages with datasets built by one pipeline and evaluated on the same criteria. This address belonged to the earlier site.'}</p>}
     <ul class="mt-6 grid gap-2">
       {links.map(([href, label]) => <li><a class="card p-4 flex justify-between items-center hover:border-white/25" href={href}><span>{label}</span><span class="text-sand">→</span></a></li>)}
     </ul>
-    <p class="mt-6 text-[14px] text-ink-3">{es ? 'Los paquetes anteriores siguen disponibles, sin cambios, en el archivo del repositorio: ' : 'The earlier packages remain available, unchanged, in the repository’s archive: '}
-      <a class="text-sand hover:underline" href={pkg ? `${LEGACY_TREE}/${pkg}` : LEGACY_TREE}>{pkg ? `legacy/${pkg}` : 'legacy/'}</a>.</p>
+    {!old ? null : old.from === 'v1'
+      ? <p class="mt-6 text-[14px] text-ink-3">{es ? 'Los paquetes de la versión 1.0 siguen disponibles, sin cambios, en la publicación ' : 'The version 1.0 packages remain available, unchanged, in the GitHub release '}
+          <a class="text-sand hover:underline" href={V1_RELEASE}>v1.0</a>.</p>
+      : <p class="mt-6 text-[14px] text-ink-3">{es ? 'Los paquetes anteriores siguen disponibles, sin cambios, en el archivo del repositorio: ' : 'The earlier packages remain available, unchanged, in the repository’s archive: '}
+          <a class="text-sand hover:underline" href={`${LEGACY_TREE}/${old.pkg}`}>{`legacy/${old.pkg}`}</a>.</p>}
   </div>
 </Base>

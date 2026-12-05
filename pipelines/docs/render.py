@@ -1,4 +1,4 @@
-"""Render the documents of the eight datasets from pipelines/docs/templates/.
+"""Render the documents of the four datasets from pipelines/docs/templates/.
 
     uv run python docs/render.py            write datasets/<id>/{README,DATA_GUIDE,...}.md, CLAIMS.md,
                                             validation/claims.json, CITATION.cff, references.bib, LICENSE.md;
@@ -7,7 +7,9 @@
     uv run python docs/render.py --check    fail if any rendered file differs from the one on disk
 
 Every number in a document comes from facts.py (`f`, `q`, `ev` in the templates); each one used is a
-claim, listed in CLAIMS.md and in validation/claims.json for verify_claims.py.
+claim, listed in CLAIMS.md and in validation/claims.json for verify_claims.py. A computed fact about a statistic
+names its column: f(key, spec, col). The templates speak of the two evaluated statistics through `heads` (the
+plain mean and the PW mean: their column here, family and name) and of all statistics through `cat`.
 """
 import json
 import sys
@@ -17,31 +19,109 @@ import jinja2
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
-from facts import REPO, Facts  # noqa: E402
-from registry import DS, SERIES, VERSION  # noqa: E402
+from facts import NO_COLUMN, REPO, Facts  # noqa: E402
+from registry import DS, EVALUATED, MENU_DESIGN, MENU_RULE, RELEASED, SERIES, STATS, V1, VERSION  # noqa: E402
 from variables import entries, rows, value_label  # noqa: E402
 
 DOCS = ['README', 'DATA_GUIDE', 'METHODS', 'QUALITY', 'DECISIONS', 'CHANGELOG', 'REPLICATION', 'PRIMER',
         'EXERCISES', 'AUDIT']
 EXTRA = {'CITATION.cff': 'CITATION.cff.j2', 'LICENSE.md': 'LICENSE.md.j2'}
 BIB = HERE / 'references.bib'           # shipped verbatim in every dataset
-RELEASE_DATE = '2026-12-04'
+RELEASE_DATE = RELEASED
+NAME = {'ntl_mean': ('the plain mean', 'The plain mean'), 'ntl_pw': ('the PW mean', 'The PW mean')}
+SEAM = 'pipelines/reharmonize/results/seam_stats.json'
 
 ENV = jinja2.Environment(loader=jinja2.FileSystemLoader(HERE / 'templates'), undefined=jinja2.StrictUndefined,
                          trim_blocks=True, lstrip_blocks=True, keep_trailing_newline=True)
+
+
+def codes(ids):
+    """A list of names as Markdown code, joined: `a`, `b` and `c`."""
+    ids = [f'`{k}`' for k in ids]
+    return '' if not ids else ids[0] if len(ids) == 1 else ', '.join(ids[:-1]) + ' and ' + ids[-1]
+
+
+ENV.filters['codes'] = codes
+
+
+def heads(d):
+    """The two evaluated statistics of a dataset, as the templates use them."""
+    return [dict(stat=k, col=d.col(k), w=STATS[k].family, lk='PW' if STATS[k].family == 'pw' else 'mean',
+                 name=NAME[k][0], Name=NAME[k][1]) for k in EVALUATED]
+
+
+def catalogue(d):
+    """Every statistic of a dataset with its column and its dictionary entry."""
+    lab = {v['name']: v for v in entries(d, 'panel')}
+    return [dict(id=st.id, col=d.col(st), family='area' if st.family == 'mean' else 'people', kind=st.kind,
+                 unit=st.unit, menu=st.menu, evaluated=st.evaluated, source=st.source, rh=st.rh,
+                 label=lab[d.col(st)]['label'], units=lab[d.col(st)].get('units', ''),
+                 definition=lab[d.col(st)]['definition']) for st in d.stats()]
+
+
+def seam_info(d):
+    """The descriptive seam check of the dataset's statistics (reharmonize/seam_stats.py): per statistic its z, its
+    rank p, and whether the seam lies beyond every ordinary window (p = 1 / (windows + 1)) or within the ordinary
+    range (|z| < 2)."""
+    J = json.loads((REPO / SEAM).read_text())['results'][d.series.key]
+    W = J['ordinary_windows']
+    out = {}
+    for k, v in J['by_statistic'].items():
+        r = dict(v[d.kind])
+        r['beyond'] = r['rank_p'] <= 1 / (W + 1) + 1e-12
+        r['within'] = r['z'] is not None and abs(r['z']) < 2 and not r['beyond']
+        r['original'] = v['original']
+        out[k] = r
+    return dict(windows=W, rows=out, beyond=[k for k, r in out.items() if r['beyond']],
+                within=[k for k, r in out.items() if r['within']],
+                between=[k for k, r in out.items() if not r['beyond'] and not r['within']],
+                path=lambda k, f: f'results/{d.series.key}/by_statistic/{k}/{d.kind}/{f}', file=SEAM)
+
+
+V1_COLUMNS = REPO / 'pipelines' / 'regression' / 'v1_columns.sha256'
+
+
+def v1_map(d):
+    """Where each column of 1.0's files is in this dataset (CHANGELOG), from the lock of regression/v1_columns.py,
+    which checks that each has the same text: one entry per (1.0 file, 2.0 file, rows), with the columns that kept
+    their name and those renamed."""
+    groups = {}
+    for line in V1_COLUMNS.read_text().splitlines():
+        _, _, _, v1, _, v2, *f = line.split()
+        (v1f, v1c), (v2f, v2c) = v1.rsplit(':', 1), v2.rsplit(':', 1)
+        aux = v1f == f'datasets/_shared/{d.series.key}_auxiliaries.csv' and not d.rh
+        if not (v2f.startswith(f'datasets/{d.id}/') or aux):
+            continue
+        rows_ = next((t[1:-1] for t in f if t.startswith('[')), '')
+        g = groups.setdefault((v1f, v2f, rows_), dict(old=v1f.removeprefix('datasets/'),
+                                                      new=v2f.removeprefix(f'datasets/{d.id}/'), rows=rows_,
+                                                      same=[], renamed=[]))
+        if v1c == v2c:
+            if v1c not in g['same']:
+                g['same'].append(v1c)
+        else:
+            g['renamed'].append((v1c, v2c))
+    return list(groups.values())
 
 
 def context(d, F):
     s = d.series
     other = [x for x in DS.values() if x.id != d.id]
     rec = json.loads((REPO / 'evaluation' / 'results' / 'recommendation.json').read_text())
-    return dict(d=d, s=s, rh=d.kind == 'reharmonized', pw=d.weight == 'pw', viirs=s.key == 'viirs-like',
-                dmsp=s.key == 'dmsp-like', f=F.f, q=F.q, qmax=F.qmax, ev=F.ev, raw=F.raw, rawq=F.rawq, VERSION=VERSION,
-                DATE=RELEASE_DATE, DS=DS, SERIES=SERIES, other=other, rec=rec,
-                twin=DS[f"{s.key}-{'reharmonized' if d.kind == 'original' else 'original'}-{d.weight}"],
-                sibling=DS[f"{s.key}-{d.kind}-{'pw' if d.weight == 'mean' else 'mean'}"],
-                counterpart=DS[f"{'dmsp-like' if s.key == 'viirs-like' else 'viirs-like'}-{d.kind}-{d.weight}"],
-                panel_vars=entries(d, 'panel'), dict_rows=rows(d), value_label=value_label,
+    cat = catalogue(d)
+    mine = {st.id for st in d.stats()}
+    return dict(d=d, s=s, rh=d.rh, viirs=s.key == 'viirs-like', dmsp=s.key == 'dmsp-like',
+                f=F.f, q=F.q, qmax=F.qmax, ev=F.ev, raw=F.raw, rawq=F.rawq, VERSION=VERSION,
+                DATE=RELEASE_DATE, DS=DS, SERIES=SERIES, STATS=STATS, other=other, rec=rec, twin=d.twin,
+                counterpart=DS[f"{'dmsp-like' if s.key == 'viirs-like' else 'viirs-like'}-{d.kind}"],
+                heads=heads(d), cat=cat, n_area=sum(c['family'] == 'area' for c in cat),
+                n_people=sum(c['family'] == 'people' for c in cat),
+                nonscaling=[st.id for st in d.twin.stats() if st.id not in mine and st.source != 'ee'] if d.rh else [],
+                evfile=lambda h: f"evaluation/results/{d.id}/{h['stat']}.json", seam=seam_info(d),
+                MENU_RULE=MENU_RULE, MENU_DESIGN=MENU_DESIGN, V1=V1, v1map=v1_map(d), v1ids=[k for k, m in V1.items() if m['dataset'] == d.id],
+                v1new=[c['id'] for c in cat if c['col'] not in {x for g in v1_map(d) for x in g['same'] + [o for o, _ in g['renamed']]}],
+                panel_vars=entries(d, 'panel'), agg_vars=entries(d, 'aggregates'), dict_rows=rows(d),
+                value_label=value_label,
                 a1=s.era1[0] + (1 if 1992 in s.partial_years else 0),
                 b2=s.era2[0] + (1 if s.era2[0] in s.partial_years else 0))
 
@@ -56,6 +136,9 @@ def render_dataset(d):
     for fname, tpl in EXTRA.items():
         F.doc = fname
         out[fname] = ENV.get_template(tpl).render(**ctx)
+    if d.rh:
+        F.doc = 'rasters/README.md'
+        out['rasters/README.md'] = ENV.get_template('RASTERS_README.md.j2').render(**ctx)
     out['references.bib'] = BIB.read_text(encoding='utf-8')
     claims = F.claims()
     F.doc = 'CLAIMS.md'
@@ -65,37 +148,43 @@ def render_dataset(d):
     return out
 
 
-ALIAS = dict(VO='viirs-like-original-mean', VP='viirs-like-original-pw', VRM='viirs-like-reharmonized-mean',
-             VRP='viirs-like-reharmonized-pw', DO='dmsp-like-original-mean', DP='dmsp-like-original-pw',
-             DRM='dmsp-like-reharmonized-mean', DRP='dmsp-like-reharmonized-pw')
+# The eight evaluated series of findings.yaml (1.0's aliases): (dataset, statistic) and the statistic's column
+_PAIRS = dict(VO=('viirs-like-original', 'ntl_mean'), VP=('viirs-like-original', 'ntl_pw'),
+              VRM=('viirs-like-reharmonized', 'ntl_mean'), VRP=('viirs-like-reharmonized', 'ntl_pw'),
+              DO=('dmsp-like-original', 'ntl_mean'), DP=('dmsp-like-original', 'ntl_pw'),
+              DRM=('dmsp-like-reharmonized', 'ntl_mean'), DRP=('dmsp-like-reharmonized', 'ntl_pw'))
+ALIAS = {k: dict(ds=ds, stat=st, col=DS[ds].col(st), label=f'{ds}/{st}') for k, (ds, st) in _PAIRS.items()}
 FINDINGS_JSON = HERE / 'results' / 'findings.json'
 
 
-def render_findings():
+def render_findings(planned=()):
     """FINDINGS.md and findings.json: each finding's statement and caveats rendered with the facts of the datasets it
-    names; every number is a claim with its dataset, re-derived by verify_claims.py findings."""
+    names; every number is a claim with its dataset, re-derived by verify_claims.py findings. A source must exist, or
+    be among the files rendered with it (`planned`)."""
     import yaml
     spec = yaml.safe_load((HERE / 'findings.yaml').read_text(encoding='utf-8'))
     F = {i: Facts(d) for i, d in DS.items()}
     log, cur = [], {}
 
     def add(c, dataset):
-        log.append(dict(finding=cur['id'], dataset=dataset, **{k: c[k] for k in ('key', 'kind', 'spec', 'text', 'source')}))
+        log.append(dict(finding=cur['id'], dataset=dataset,
+                        **{k: c[k] for k in ('key', 'column', 'kind', 'spec', 'text', 'source')}))
         return c['text']
 
-    def f(ds, key, spec=''):
-        F[ds].doc = 'FINDINGS.md'
-        F[ds].f(key, spec)
-        return add(F[ds].log[-1], ds)
+    def f(a, key, spec='', col=None):
+        """A computed fact of an evaluated series `a` (an alias), on its column or on `col` of its dataset."""
+        F[a['ds']].doc = 'FINDINGS.md'
+        F[a['ds']].f(key, spec, None if key.split(':')[0] in NO_COLUMN else (col or a['col']))
+        return add(F[a['ds']].log[-1], a['ds'])
 
-    def ev(ds, path, spec=''):
-        F[ds].doc = 'FINDINGS.md'
-        F[ds].ev(path, spec)
-        return add(F[ds].log[-1], '')
+    def ev(a, path, spec=''):
+        F[a['ds']].doc = 'FINDINGS.md'
+        F[a['ds']].ev(a['stat'], path, spec)
+        return add(F[a['ds']].log[-1], '')
 
     def q(file, path, spec=''):
-        F['viirs-like-original-mean'].q(file, path, spec)
-        return add(F['viirs-like-original-mean'].log[-1], '')
+        F['viirs-like-original'].q(file, path, spec)
+        return add(F['viirs-like-original'].log[-1], '')
 
     ctx = dict(f=f, ev=ev, q=q, **ALIAS)
     out = []
@@ -105,16 +194,18 @@ def render_findings():
         statement = ' '.join(ENV.from_string(x['statement']).render(**ctx).split())
         caveats = [' '.join(ENV.from_string(c).render(**ctx).split()) for c in x.get('caveats') or []]
         for ds in x['datasets']:
-            assert ds in DS, f"{x['id']}: unknown dataset {ds}"
+            dset, _, st = ds.partition('/')
+            assert dset in DS and (not st or st in STATS), f"{x['id']}: unknown dataset or series {ds}"
         for s_ in x['sources']:
-            assert (REPO / s_.split('#')[0]).exists(), f"{x['id']}: source {s_} does not exist"
-        numbers = [dict(key=c['key'], dataset=c['dataset'] or None, source=c['source'] or None, text=c['text'])
-                   for c in log[n0:]]
+            src = REPO / s_.split('#')[0]
+            assert src.exists() or src in planned, f"{x['id']}: source {s_} does not exist"
+        numbers = [dict(key=c['key'], dataset=c['dataset'] or None, column=c['column'] or None,
+                        source=c['source'] or None, text=c['text']) for c in log[n0:]]
         out.append(dict(id=x['id'], topic=x['topic'], title=x['title'], statement=statement, numbers=numbers,
                         datasets=x['datasets'], sources=x['sources'], caveats=caveats))
     seen, claims = set(), []
     for c in log:
-        k = (c['finding'], c['dataset'], c['source'], c['key'], c['spec'])
+        k = (c['finding'], c['dataset'], c['column'], c['source'], c['key'], c['spec'])
         if k not in seen:
             seen.add(k)
             claims.append(c)
@@ -140,7 +231,7 @@ def main(check=False):
         for rel, text in render_dataset(d).items():
             targets[d.folder / rel] = text
     targets.update(render_shared())
-    targets.update(render_findings())
+    targets.update(render_findings(planned=set(targets)))
     for p, text in targets.items():
         if not p.exists() or p.read_text(encoding='utf-8') != text:
             changed.append(str(p.relative_to(REPO)))

@@ -1,10 +1,12 @@
 name: Website
 
-# Builds NTL4Bolivia 1.0 (site/: Astro; the data build in site/scripts/; the MCP server in mcp/) and, once launched,
-# deploys it to GitHub Pages. Every push to main builds it, which checks: the year-rule tests and the notebooks; the
-# data's integrity (each dataset's SHA256SUMS, the shared files, the source rasters, the evaluation) and the
-# cross-file identities; the replication kit; every internal link (pages, anchors, llms.txt, the API, the Markdown
-# copies); the MCP server against the built site; and the size budget.
+# Builds NTL4Bolivia 2.0 (site/: Astro; the data build in site/scripts/; the MCP server in mcp/) and, once launched,
+# deploys it to GitHub Pages. 2.0 has four datasets ({viirs,dmsp}-like-{original,reharmonized}), each with many zonal
+# statistics. Every push to main builds it, which checks: the year-rule tests and the notebooks; the data's integrity
+# (the SHA256SUMS of the four datasets, with the reharmonized pixel rasters, and of the shared files; the source
+# rasters; the evaluation's frozen criteria and amendment) and the cross-file identities; the replication kit; every
+# internal link (pages, anchors, llms.txt, the API, the Markdown copies); the MCP server against the built site; and
+# the size budget.
 # Deploying needs two things, set at launch: Settings > Pages > Source = GitHub Actions, and the
 # repository variable PAGES_DEPLOY = true. Until then the deploy job is skipped and nothing goes live.
 
@@ -34,8 +36,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-          # legacy/ and audit/ are not needed, except the six legacy files the replication kit carries;
-          # WorldPop (pipelines/inputs/worldpop) is only read by the Earth Engine steps
+          # legacy/ and audit/ are not needed, except the six legacy files the replication kit carries (what
+          # pipelines/run_all.sh --downstream reads: the two legacy panels, the two legacy link tables and the
+          # step-2017 result, and legacy/README.md for the release scan); WorldPop (pipelines/inputs/worldpop) is
+          # only read by the Earth Engine steps.
+          # No step needs git history or the v1.0 tag: the 1.0 checks read their committed fingerprints
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
