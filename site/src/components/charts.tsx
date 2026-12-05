@@ -58,8 +58,11 @@ export function trajectory(o: { ds: DS; lang: Lang; years: number[]; series: Ser
   const ivl = rows.filter((r) => ok(r.lo) && ok(r.hi) && (r.lo !== r.v || r.hi !== r.v));
   for (const r of ivl) { hi = Math.max(hi, r.hi as number); lo = Math.min(lo, r.lo as number); }
   const bandRows = (o.bands || []).map((b) => ({ ...b, era: zOf(b.year) }));
-  if (bandRows.length) { for (const b of bandRows) { if (b.p90 !== null) hi = Math.max(hi, b.p90); if (b.p10 !== null && (!log || b.p10 > 0)) lo = Math.min(lo, b.p10); } }
-  if (log) lo = Math.max(lo, hi / 2000); // keep three to four decades: the bands' dark tail is clipped, not the series
+  let blo = Infinity;
+  for (const b of bandRows) { if (b.p90 !== null) hi = Math.max(hi, b.p90); if (b.p10 !== null && (!log || b.p10 > 0)) blo = Math.min(blo, b.p10); }
+  // On a log scale the bands' dark tail is cut at three to four decades below the top; the series always fit (a dim
+  // unit's line drawn below the axis would cover the legend)
+  if (blo < Infinity) lo = Math.min(lo, log ? Math.max(blo, hi / 2000) : blo);
   const narrow = o.width < 560;
   const ends = o.endLabels !== false && !narrow;
   const mR = ends ? 110 : 14;
@@ -131,10 +134,17 @@ function labelMarks(last: any[], log: boolean, dom: number[], h: number) {
 /** The height `rankBars` draws for n rows of height rowH (for the box that holds it). */
 export const rowsHeight = (n: number, rowH = 24) => n * rowH + 16;
 
+/** Click selects, so a mouse press does not make Plot's tip "sticky" (frozen until the next click, which then selects
+ *  nothing): the press stops at the chart. Touch taps never stick. */
+function noSticky(p: Element) {
+  p.addEventListener('pointerdown', (e) => { if ((e as PointerEvent).pointerType === 'mouse') e.stopImmediatePropagation(); }, { capture: true });
+}
+
 /** Ranked horizontal bars (one series → one colour). Click selects. `rowH` and `fontSize` make a compact list
- *  (Home's panel 6: ten rows a list); the defaults are the Explorer's. */
+ *  (Home's panel 6: ten rows a list); the defaults are the Explorer's. `fade` dims the bars that are not selected.
+ *  The right margin grows with the longest value label, so "0.0000574 nW" stays inside a phone-width panel. */
 export function rankBars(o: { rows: { id: string; name: string; sub?: string; v: number | null }[]; color: string; width: number; lang: Lang; unit?: string;
-  format?: (v: number) => string; onPick?: (id: string) => void; selected?: string | null; diverging?: boolean; rowH?: number; fontSize?: number }) {
+  format?: (v: number) => string; onPick?: (id: string) => void; selected?: string | null; diverging?: boolean; rowH?: number; fontSize?: number; fade?: number }) {
   const rows = o.rows.filter((r) => r.v !== null && Number.isFinite(r.v));
   if (!rows.length) return null;
   const f = o.format ?? ((v: number) => fmt(v, o.lang, o.unit));
@@ -142,51 +152,80 @@ export function rankBars(o: { rows: { id: string; name: string; sub?: string; v:
   const h = rowsHeight(rows.length, rh);
   const b = base(o.width, h);
   const p = Plot.plot({
-    ...b, style: { ...b.style, fontSize: `${fs}px` }, marginLeft: Math.min(190, o.width * 0.46), marginRight: 64, marginTop: 4, marginBottom: 8, insetLeft: o.diverging ? 52 : 0,
+    ...b, style: { ...b.style, fontSize: `${fs}px` }, marginLeft: Math.min(190, o.width * 0.46),
+    marginRight: Math.max(64, Math.ceil(Math.max(...rows.map((r) => f(r.v as number).length)) * (fs - 0.5) * 0.6) + 10), marginTop: 4, marginBottom: 8, insetLeft: o.diverging ? 52 : 0,
     x: { axis: null, domain: o.diverging ? undefined : [0, (Math.max(...rows.map((r) => r.v as number)) || 1) * 1.02] }, // all zero: bars of no length, not half
     y: { domain: rows.map((r) => r.id), tickFormat: (id: string) => { const r = rows.find((q) => q.id === id)!; return r.name.length > 26 ? r.name.slice(0, 25) + '…' : r.name; }, label: null, tickSize: 0 },
     marks: [
-      Plot.barX(rows, { y: 'id', x: 'v', fill: (d) => (d.id === o.selected ? ACCENT : o.color), insetTop: inset, insetBottom: inset, rx: 3 }),
+      Plot.barX(rows, { y: 'id', x: 'v', fill: (d) => (d.id === o.selected ? ACCENT : o.color), fillOpacity: (d) => (d.id === o.selected ? 1 : o.fade ?? 1),
+        insetTop: inset, insetBottom: inset, rx: 3 }),
       Plot.text(rows.filter((d) => (d.v as number) >= 0), { y: 'id', x: 'v', text: (d) => f(d.v as number), dx: 5, textAnchor: 'start', fill: INK[2], fontSize: fs - 0.5 }),
       Plot.text(rows.filter((d) => (d.v as number) < 0), { y: 'id', x: 'v', text: (d) => f(d.v as number), dx: -5, textAnchor: 'end', fill: INK[2], fontSize: fs - 0.5 }),
       Plot.tip(rows, Plot.pointerY({ y: 'id', x: 'v', ...tipStyle, title: (d) => `${d.name}${d.sub ? ` · ${d.sub}` : ''}\n${f(d.v as number)}` })),
     ],
   });
-  if (o.onPick) { p.addEventListener('click', () => { const v = (p as any).value; if (v) o.onPick!(v.id); }); (p as any).style.cursor = 'pointer'; }
+  if (o.onPick) {
+    // the row under the click, name and value included (the tip's pointer misses a name far from a long bar)
+    const ys = (p as any).scale('y'), bw: number = ys.bandwidth, pad = ((ys.step ?? bw) - bw) / 2;
+    noSticky(p);
+    p.addEventListener('click', (e) => {
+      const r = p.getBoundingClientRect(), y = ((e as MouseEvent).clientY - r.top) * (h / (r.height || h));
+      const id = (ys.domain as string[]).find((d) => { const y0 = ys.apply(d); return y >= y0 - pad && y < y0 + bw + pad; }) ?? (p as any).value?.id;
+      if (id) o.onPick!(id);
+    });
+    (p as any).style.cursor = 'pointer';
+  }
   return p;
 }
 
+/** A box plot's numbers for sorted values: quartiles (type 7; between two positive values on a log scale the
+ *  interpolation is geometric, so the box is the one a log axis shows) and Tukey's whiskers, the furthest values within
+ *  1.5 × the interquartile range (on log values when the scale is log and the box is above 0). Values at 0 count. */
+export function boxStats(v: number[], log: boolean) {
+  const q = (p: number) => { const h = (v.length - 1) * p, i = Math.floor(h), a = v[i], b = v[Math.min(i + 1, v.length - 1)], t = h - i;
+    return log && a > 0 && b > 0 ? a * (b / a) ** t : a + (b - a) * t; };
+  const q1 = q(0.25), q2 = q(0.5), q3 = q(0.75);
+  const [f1, f2] = log && q1 > 0 ? [q1 * (q1 / q3) ** 1.5, q3 * (q3 / q1) ** 1.5] : [q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1)];
+  return { q1, q2, q3, lo: v.find((x) => x >= f1)!, hi: [...v].reverse().find((x) => x <= f2)! };
+}
+
 /** One dot per municipality, by department, for one year; the department median as a tick. A fixed `domain` keeps the
- *  axis still while the years change (Home); `height` fills a panel. With `box`, a semi-transparent box plot lies over
- *  each department's dots: the box from the 25th to the 75th percentile, the median, and whiskers to the furthest
- *  values within 1.5 × the interquartile range (Tukey). Quantiles interpolate linearly, on log values when the scale
- *  is log, so the box is the one the axis shows. */
+ *  axis still while the years change (Home; values beyond it sit at its edge); `height` fills a panel. With `box`, a
+ *  semi-transparent box plot lies over each department's dots (`boxStats`). With `zeros` (Home), the units at 0 are
+ *  rings at the axis's left edge, on a log scale too, and the boxes count them: in an early DMSP-like year most of a
+ *  department is dark, and a box of the lit units alone would hide it. */
 export function deptStrip(o: { rows: { id: string; name: string; dept: string; v: number | null }[]; depts: string[]; color: string; log: boolean; width: number;
-  lang: Lang; unit?: string; selected?: string | null; onPick?: (id: string) => void; height?: number; domain?: [number, number]; box?: boolean }) {
-  const rows = o.rows.filter((r) => r.v !== null && Number.isFinite(r.v) && (!o.log || (r.v as number) > 0));
+  lang: Lang; unit?: string; selected?: string | null; onPick?: (id: string) => void; height?: number; domain?: [number, number]; box?: boolean;
+  zeros?: boolean; darkLabel?: string }) {
+  const pin = !!o.zeros;
+  const all = o.rows.filter((r) => r.v !== null && Number.isFinite(r.v));
+  const rows = all.filter((r) => !o.log || pin || (r.v as number) > 0);
   if (!rows.length) return null;
   const H = o.height ?? o.depts.length * 30 + 40;
+  const pos = all.filter((r) => (r.v as number) > 0).map((r) => r.v as number);
+  const edge = o.domain ? o.domain[0] : o.log ? (pos.length ? Math.min(...pos) / 1.5 : 1) : 0;
+  const X = (v: number) => (o.log ? Math.max(v, edge) : v); // where a value is drawn: 0 at the log axis's edge
+  const dots = rows.map((r) => ({ ...r, x: X(r.v as number) }));
+  const lit = dots.filter((r) => !(pin && r.v === 0)), dark = pin ? dots.filter((r) => r.v === 0) : [];
   const byDept = (d: string) => rows.filter((r) => r.dept === d).map((r) => r.v as number).sort((a, b) => a - b);
-  const tr = o.log ? Math.log : (v: number) => v, un = o.log ? Math.exp : (v: number) => v;
-  const q = (s: number[], p: number) => { const h = (s.length - 1) * p, i = Math.floor(h); return s[i] + (s[Math.min(i + 1, s.length - 1)] - s[i]) * (h - i); };
   const boxes = !o.box ? [] : o.depts.map((d) => {
-    const v = byDept(d).map(tr);
+    const v = byDept(d);
     if (v.length < 4) return null;
-    const q1 = q(v, 0.25), q2 = q(v, 0.5), q3 = q(v, 0.75), k = 1.5 * (q3 - q1);
-    const lo = v.find((x) => x >= q1 - k)!, hi = [...v].reverse().find((x) => x <= q3 + k)!;
-    return { dept: d, n: v.length, q1: un(q1), q2: un(q2), q3: un(q3), lo: un(lo), hi: un(hi) };
+    const b = boxStats(v, o.log);
+    return { dept: d, q1: X(b.q1), q2: X(b.q2), q3: X(b.q3), lo: X(b.lo), hi: X(b.hi) };
   }).filter((b): b is NonNullable<typeof b> => b !== null);
   const med = o.box ? boxes.map((b) => ({ dept: b.dept, v: b.q2 }))
-    : o.depts.map((d) => { const v = byDept(d); return { dept: d, v: v.length ? v[Math.floor((v.length - 1) / 2)] : null }; });
+    : o.depts.map((d) => { const v = byDept(d); return { dept: d, v: v.length ? X(v[Math.floor((v.length - 1) / 2)]) : null }; });
   const bw = ((H - 20 - 26) / o.depts.length) * 0.9; // the band's height, for the box's insets
-  const sel = rows.filter((r) => r.id === o.selected);
+  const sel = dots.filter((r) => r.id === o.selected);
   const whisker = { stroke: INK[1], strokeOpacity: 0.55, strokeWidth: 1.2 };
   const p = Plot.plot({
     ...base(o.width, H), marginLeft: 92, marginRight: 16, marginBottom: 26,
-    x: { type: o.log ? 'log' : 'linear', grid: true, label: null, tickFormat: (v: number) => fmt(v, o.lang), ticks: 5, tickSize: 0, ...(o.domain ? { domain: o.domain } : {}) },
+    x: { type: o.log ? 'log' : 'linear', grid: true, label: null, tickFormat: (v: number) => fmt(v, o.lang), ticks: 5, tickSize: 0, ...(o.domain ? { domain: o.domain, clamp: true } : {}) },
     y: { domain: o.depts, label: null, tickSize: 0 },
     marks: [
-      Plot.dot(rows, { x: 'v', y: 'dept', r: 3.2, fill: o.color, fillOpacity: 0.5 }),
+      Plot.dot(lit, { x: 'x', y: 'dept', r: 3.2, fill: o.color, fillOpacity: 0.5 }),
+      Plot.dot(dark, { x: 'x', y: 'dept', r: 3.2, stroke: o.color, strokeOpacity: 0.8, strokeWidth: 1.2, fill: 'none' }),
       ...(o.box ? [
         Plot.ruleY(boxes, { y: 'dept', x1: 'lo', x2: 'q1', ...whisker }),
         Plot.ruleY(boxes, { y: 'dept', x1: 'q3', x2: 'hi', ...whisker }),
@@ -196,10 +235,11 @@ export function deptStrip(o: { rows: { id: string; name: string; dept: string; v
           insetTop: bw * 0.2, insetBottom: bw * 0.2, rx: 2 }),
       ] : []),
       Plot.tickX(med.filter((m) => m.v !== null), { x: 'v', y: 'dept', stroke: INK[1], strokeWidth: 2, ...(o.box ? { insetTop: bw * 0.12, insetBottom: bw * 0.12 } : {}) }),
-      Plot.dot(sel, { x: 'v', y: 'dept', r: 6.5, stroke: ACCENT, strokeWidth: 2.2, fill: 'none' }),
-      Plot.tip(rows, Plot.pointer({ x: 'v', y: 'dept', ...tipStyle, title: (d) => `${d.name}\n${fmt(d.v as number, o.lang, o.unit)}` })),
+      Plot.dot(sel, { x: 'x', y: 'dept', r: 6.5, stroke: ACCENT, strokeWidth: 2.2, fill: 'none' }),
+      Plot.tip(dots, Plot.pointer({ x: 'x', y: 'dept', ...tipStyle,
+        title: (d) => `${d.name}\n${fmt(d.v as number, o.lang, o.unit)}${d.v === 0 && o.darkLabel ? ` · ${o.darkLabel}` : ''}` })),
     ],
   });
-  if (o.onPick) p.addEventListener('click', () => { const v = (p as any).value; if (v) o.onPick!(v.id); });
+  if (o.onPick) { noSticky(p); p.addEventListener('click', () => { const v = (p as any).value; if (v) o.onPick!(v.id); }); }
   return p;
 }

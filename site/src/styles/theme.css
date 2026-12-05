@@ -38,10 +38,6 @@ body { font-family: var(--font-sans); font-feature-settings: "tnum" 1, "cv11" 1;
 .seg button { font-size: 13px; padding: .35rem .7rem; border-radius: 8px; color: var(--color-ink-2); }
 .seg button[aria-pressed="true"] { background: var(--color-surface-3); color: var(--color-ink); }
 /* Edition tabs (reharmonized | original): an underline tab bar, distinct from the .seg switches */
-.tabs { display: inline-flex; gap: 2px; border-bottom: 1px solid rgb(255 255 255 / .1); }
-.tabs button { font-size: 13.5px; padding: .45rem .85rem; color: var(--color-ink-2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
-.tabs button:hover { color: var(--color-ink); }
-.tabs button[aria-selected="true"] { color: var(--color-ink); border-bottom-color: var(--color-sand, #e7c27d); font-weight: 600; }
 .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--color-ink-3); font-weight: 600; }
 .kicker-viirs { color: var(--color-sand); } .kicker-dmsp { color: var(--color-turq); }
 select.ctl, input.ctl { background: var(--color-surface-1); border: 1px solid rgb(255 255 255 / .12); border-radius: 10px;

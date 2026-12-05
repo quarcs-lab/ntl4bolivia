@@ -2,7 +2,7 @@
 // night background. Colours travel as feature-state, so changing year never re-uploads geometry.
 // If WebGL is unavailable (or the map fails to load), a d3-geo canvas map with the same props
 // takes over; it draws the same colours but does not zoom.
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { feature } from 'topojson-client';
 import { geoMercator, geoPath } from 'd3-geo';
 import { ACCENT, COMPARE, UNDEF } from '../lib/palette';
@@ -23,6 +23,8 @@ export type MapProps = {
   height?: string;
   fallbackLabel?: string;
   interactive?: boolean;
+  /** the canvas's accessible name (default: English) */
+  ariaLabel?: string;
 };
 
 const BBOX: [[number, number], [number, number]] = [[-69.7, -22.95], [-57.4, -9.62]];
@@ -102,29 +104,35 @@ function CanvasMap(p: MapProps & { g: ReturnType<typeof geoms> }) {
     const ro = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight }));
     ro.observe(el); return () => ro.disconnect();
   }, []);
+  // the projected outlines depend on the size and level only: computed once, not on every redraw (the home hero
+  // redraws the map every year while it plays)
+  const shapes = useMemo(() => {
+    const path = geoPath(geoMercator().fitExtent([[12, 12], [size.w - 12, size.h - 12]], p.g.nation));
+    const coll = p.level === 'mun' ? p.g.mun : p.level === 'dept' ? p.g.dept : p.g.nation;
+    return {
+      fills: coll.features.map((f: any) => ({ key: keyOf(p.level, f), path: new Path2D(path(f) || ''), level: p.level })),
+      depts: p.g.dept.features.map((f: any) => new Path2D(path(f) || '')),
+    };
+  }, [size.w, size.h, p.level, p.g]);
   useEffect(() => {
     const cv = ref.current!, dpr = window.devicePixelRatio || 1;
     cv.width = size.w * dpr; cv.height = size.h * dpr;
     const ctx = cv.getContext('2d')!; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const proj = geoMercator().fitExtent([[12, 12], [size.w - 12, size.h - 12]], p.g.nation);
-    const path = geoPath(proj);
-    const coll = p.level === 'mun' ? p.g.mun : p.level === 'dept' ? p.g.dept : p.g.nation;
     ctx.fillStyle = '#071417'; ctx.fillRect(0, 0, size.w, size.h);
-    paths.current = coll.features.map((f: any) => {
-      const key = keyOf(p.level, f), pth = new Path2D(path(f) || '');
+    paths.current = shapes.fills;
+    for (const { key, path: pth } of shapes.fills) {
       ctx.fillStyle = p.colors[key] ?? UNDEF; ctx.fill(pth);
       if (p.undef?.has(key)) { ctx.save(); ctx.clip(pth); ctx.strokeStyle = 'rgba(169,190,187,.5)'; ctx.lineWidth = 1;
         for (let x = -size.h; x < size.w; x += 7) { ctx.beginPath(); ctx.moveTo(x, size.h); ctx.lineTo(x + size.h, 0); ctx.stroke(); } ctx.restore(); }
-      return { key, path: pth, level: p.level };
-    });
+    }
     ctx.lineWidth = 0.5; ctx.strokeStyle = '#071417';
-    if (p.level === 'mun') for (const f of p.g.mun.features) ctx.stroke(new Path2D(path(f) || ''));
+    if (p.level === 'mun') for (const f of shapes.fills) ctx.stroke(f.path);
     ctx.lineWidth = 0.9; ctx.strokeStyle = 'rgba(242,247,246,.42)';
-    for (const f of p.g.dept.features) ctx.stroke(new Path2D(path(f) || ''));
+    for (const d of shapes.depts) ctx.stroke(d);
     const sel = paths.current.find((x) => x.key === p.selected);
     if (sel) { ctx.lineWidth = 2.4; ctx.strokeStyle = ACCENT; ctx.stroke(sel.path); }
     (p.compare || []).forEach((k, i) => { const c = paths.current.find((x) => x.key === k); if (c) { ctx.lineWidth = 2; ctx.strokeStyle = COMPARE[(i + 1) % COMPARE.length]; ctx.stroke(c.path); } });
-  }, [size, p.colors, p.level, p.selected, p.undef, p.compare]);
+  }, [shapes, p.colors, p.level, p.selected, p.undef, p.compare]);
   const hit = (e: MouseEvent) => {
     const r = ref.current!.getBoundingClientRect(), ctx = ref.current!.getContext('2d')!;
     const x = e.clientX - r.left, y = e.clientY - r.top, dpr = window.devicePixelRatio || 1;
@@ -135,7 +143,7 @@ function CanvasMap(p: MapProps & { g: ReturnType<typeof geoms> }) {
   };
   return (
     <canvas ref={ref} style={{ width: '100%', height: '100%', display: 'block', cursor: p.interactive === false ? 'default' : 'pointer' }}
-      role="img" aria-label="Map of Bolivia's municipalities"
+      role="img" aria-label={p.ariaLabel ?? "Map of Bolivia's municipalities"}
       onMouseMove={(e) => { if (p.interactive === false) return; const { f, x, y } = hit(e); p.onHover?.(f ? f.key : null, x, y); }}
       onMouseLeave={() => p.onHover?.(null, 0, 0)}
       onClick={(e) => { if (p.interactive === false) return; const { f } = hit(e); if (f) p.onPick?.(f.key); }} />

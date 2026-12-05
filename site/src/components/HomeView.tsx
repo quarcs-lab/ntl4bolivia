@@ -2,7 +2,7 @@
 // 2, the municipal values built from them; 3, one municipality over time with its department and Bolivia; 4, the
 // municipalities as a treemap by department, sized by their people; 5, every municipality by department; 6, the
 // ten brightest and dimmest), all driven by one dataset switch, one timeline and one selected municipality (a
-// click in any panel). On a computer the panels form two rows of three; below `xl` tabs show one panel at a time.
+// click in any panel). On a computer the panels form two rows of three; below `xl` they follow one another down the page.
 // The timeline sticks to the bottom of the screen while the dashboard is in view. Then the eight datasets and
 // what the evaluation recommends each for, the seam by brightness fifth, and four ways in.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -39,10 +39,6 @@ const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('
 const HERO_UNIT = '070101';
 type Hover = { id: string; x: number; y: number; p: Pane } | null;
 type Pane = 1 | 2 | 4;
-/** The hero's panels, as tabs below `xl` (number, English, Spanish). */
-type Tab = 1 | 2 | 3 | 4 | 5 | 6;
-const TABS: [Tab, string, string][] = [[1, 'Satellite', 'Satélite'], [2, 'Dataset', 'Conjunto'], [3, 'Over time', 'En el tiempo'],
-  [4, 'Population', 'Población'], [5, 'Distribution', 'Distribución'], [6, 'Top & bottom', 'Extremos']];
 
 /** The series' manifest and its 33 playback frames, decoded ahead of time. */
 function useFrames(ds: DS) {
@@ -214,11 +210,13 @@ function UnitPanel({ lang, ds, meta, C, A, unit, year, onUnit }: { lang: Lang; d
 }
 
 /** The hover label over either map: the municipality and its value in the timeline's year. */
-function HoverChip({ h, w, name, sub, value }: { h: NonNullable<Hover>; w: number; name: string; sub?: string; value: string }) {
-  const left = h.x > w - 190;
+/** The hover label of panels 1, 2 and 4: beside the pointer, flipped left near the right edge and up near the bottom
+ *  (the panels clip their content). */
+function HoverChip({ h, w, ht, name, sub, value }: { h: NonNullable<Hover>; w: number; ht: number; name: string; sub?: string; value: string }) {
+  const left = h.x > w - 190, up = h.y > ht - (sub ? 96 : 72);
   return (
     <div class="absolute z-10 pointer-events-none rounded-lg border border-white/15 bg-surface-1/95 px-2.5 py-1.5 text-[12px] shadow-xl max-w-[180px]"
-      style={{ left: `${h.x}px`, top: `${h.y}px`, transform: left ? 'translate(calc(-100% - 12px), 12px)' : 'translate(12px, 12px)' }}>
+      style={{ left: `${h.x}px`, top: `${h.y}px`, transform: `translate(${left ? 'calc(-100% - 12px)' : '12px'}, ${up ? 'calc(-100% - 12px)' : '12px'})` }}>
       <div class="text-ink font-medium leading-tight">{name}</div>{sub && <div class="text-ink-3 text-[11px] num">{sub}</div>}<div class="text-ink-2 num">{value}</div>
     </div>
   );
@@ -236,7 +234,6 @@ function HeroStage({ lang }: { lang: Lang }) {
   const [unit, setUnit] = useState(HERO_UNIT);
   const [agg, setAgg] = useState<Partial<Record<DS, Agg>>>({});
   const [hov, setHov] = useState<Hover>(null);
-  const [tab, setTab] = useState<Tab>(1); // below xl: the one panel shown
   const [stripLog, setStripLog] = useState(true); // panel 5's scale
   const p1 = useRef<HTMLDivElement>(null), p2 = useRef<HTMLDivElement>(null), p4 = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -273,13 +270,19 @@ function HeroStage({ lang }: { lang: Lang }) {
   const chip = (p: Pane) => {
     if (!hov || hov.p !== p || !meta || idx[hov.id] === undefined) return null;
     const u = meta.units[idx[hov.id]];
-    const w = (p === 1 ? p1 : p === 2 ? p2 : p4).current?.clientWidth ?? 400;
+    const el = (p === 1 ? p1 : p === 2 ? p2 : p4).current, w = el?.clientWidth ?? 400, ht = el?.clientHeight ?? 500;
     const sub = p === 4 ? `${meta.depts.find((d) => d.code === u.d)?.name ?? ''} · ${people(u.popc24)}` : undefined;
-    return <HoverChip h={hov} w={w} name={u.n} sub={sub} value={valueAt(hov.id)} />;
+    return <HoverChip h={hov} w={w} ht={ht} name={u.n} sub={sub} value={valueAt(hov.id)} />;
   };
   const selU = meta && idx[unit] !== undefined ? meta.units[idx[unit]] : null;
-  /** Below xl a figure shows only when its tab is chosen; on a computer every figure is a cell of the grid. */
-  const fig = (n: Tab) => `m-0 min-w-0 ${tab === n ? '' : 'hidden'} xl:grid xl:grid-rows-subgrid xl:row-span-3 xl:gap-y-0`;
+  /** Below xl the figures follow one another down the page; on a computer each is a cell of the grid (a subgrid of
+   *  caption, panel and legend, so the panels of a row line up). scroll-mt keeps a figure clear of the sticky header. */
+  const fig = 'm-0 min-w-0 scroll-mt-20 xl:grid xl:grid-rows-subgrid xl:row-span-3 xl:gap-y-0';
+  /** Below xl panel 3 is out of sight when panels 4–6 change the selection: a link back up to it. */
+  const toP3 = (
+    <button type="button" class="xl:hidden text-sand hover:underline" onClick={() => document.getElementById('hero-p3')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+      {es ? 'Verlo en el tiempo (panel 3)' : 'See it over time (panel 3)'} ↑</button>
+  );
   const era = eraOf(ds, year);
   const viirs = seriesOf(ds) === 'viirs-like';
   const name = s.ds[seriesOf(ds)];
@@ -303,21 +306,13 @@ function HeroStage({ lang }: { lang: Lang }) {
     <div ref={stage} class="mt-10 grid gap-3">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <DatasetSwitch ds={ds} set={setDs} lang={lang} />
-        <p class="text-[13px] text-ink-3 max-w-[70ch]">{es ? 'Mismo conjunto, mismo año, seis miradas: los píxeles (1), los valores municipales calculados a partir de ellos (2), un municipio en el tiempo (3), los municipios según su población (4), cada municipio por departamento (5) y los más y menos iluminados (6). Haga clic en un municipio en cualquier panel para seguirlo.' : 'Same dataset, same year, six views: the pixels (1), the municipal values computed from them (2), one municipality over time (3), the municipalities by population (4), every municipality by department (5) and the brightest and dimmest (6). Click a municipality in any panel to follow it.'}</p>
+        <p class="text-[13px] text-ink-3 max-w-[70ch] text-pretty">{es ? 'Mismo conjunto, mismo año, seis miradas: los píxeles (1), los valores municipales calculados a partir de ellos (2), un municipio en el tiempo (3), los municipios según su población (4), cada municipio por departamento (5) y los más y menos iluminados (6). Haga clic en un municipio en cualquier panel para seguirlo.' : 'Same dataset, same year, six views: the pixels (1), the municipal values computed from them (2), one municipality over time (3), the municipalities by population (4), every municipality by department (5) and the brightest and dimmest (6). Click a municipality in any panel to follow it.'}</p>
       </div>
-      <div class="xl:hidden overflow-x-auto">
-        <div class="tabs" role="tablist" aria-label={es ? 'Paneles' : 'Panels'}>
-          {TABS.map(([n, en, esName]) => (
-            <button type="button" role="tab" id={`hero-tab-${n}`} aria-selected={tab === n} aria-controls={`hero-p${n}`} onClick={() => setTab(n)}>
-              <span class={`num ${tab === n ? '' : 'text-ink-3'}`}>{n}</span><span class={tab === n ? 'ml-1.5' : 'hidden sm:inline ml-1.5'}>{es ? esName : en}</span></button>
-          ))}
-        </div>
-      </div>
-      <div class="grid gap-4 xl:grid-cols-3 xl:gap-y-10">
-        <figure id="hero-p1" class={fig(1)}>
+      <div class="grid gap-x-4 gap-y-10 xl:grid-cols-3">
+        <figure id="hero-p1" class={fig}>
           <figcaption class="mb-2 flex items-baseline gap-2"><span class="num text-[12px] text-ink-3">1</span>
             <span><span class="text-[15px] font-semibold">{es ? 'Lo que ve el satélite' : 'What the satellite sees'}</span>
-            <span class="block text-[12.5px] text-ink-3">{es ? `Compuesto anual ${name} · píxeles de ${pixel} · ${viirs ? 'radiancia' : 'números digitales'}` : `${name} annual composite · ${pixel} pixels · ${viirs ? 'radiance' : 'digital numbers'}`}</span></span>
+            <span class="block text-[12.5px] text-ink-3 text-pretty">{es ? `Compuesto anual ${name} · píxeles de ${pixel} · ${viirs ? 'radiancia' : 'números digitales'}` : `${name} annual composite · ${pixel} pixels · ${viirs ? 'radiance' : 'digital numbers'}`}</span></span>
           </figcaption>
           <div class={panel} ref={p1}>
             {g && <RasterPanel g={g} man={man} ds={ds} year={year} sel={unit} onPick={setUnit}
@@ -347,13 +342,14 @@ function HeroStage({ lang }: { lang: Lang }) {
             </div>
           )}
         </figure>
-        <figure id="hero-p2" class={fig(2)}>
+        <figure id="hero-p2" class={fig}>
           <figcaption class="mb-2 flex items-baseline gap-2"><span class="num text-[12px] text-ink-3">2</span>
             <span><span class="text-[15px] font-semibold">{es ? 'Lo que registra el conjunto' : 'What the dataset records'}</span>
-            <span class="block text-[12.5px] text-ink-3">{es ? `343 municipios · ${what} · ${s.kind[isRH(ds) ? 'reharmonized' : 'original'].toLowerCase()}` : `343 municipalities · ${what} · ${s.kind[isRH(ds) ? 'reharmonized' : 'original'].toLowerCase()}`}</span></span>
+            <span class="block text-[12.5px] text-ink-3 text-pretty">{es ? `343 municipios · ${what} · ${s.kind[isRH(ds) ? 'reharmonized' : 'original'].toLowerCase()}` : `343 municipalities · ${what} · ${s.kind[isRH(ds) ? 'reharmonized' : 'original'].toLowerCase()}`}</span></span>
           </figcaption>
           <div class={panel} ref={p2}>
             {g && topo ? <CanvasMap topo={topo} g={g} level="mun" colors={colors} selected={unit} onPick={setUnit}
+              ariaLabel={es ? `Mapa de los 343 municipios de Bolivia coloreados por ${what}, ${year}` : `Map of Bolivia's 343 municipalities coloured by ${what}, ${year}`}
               onHover={(id, x, y) => setHov(id ? { id, x, y, p: 2 } : null)} /> : <div class="w-full h-full animate-pulse bg-surface-1/40" />}
             {chip(2)}
             <div class="absolute right-4 top-4 flex flex-col items-end gap-2 pointer-events-none"><span class="chip bg-night/70 num">{year}</span>
@@ -364,17 +360,17 @@ function HeroStage({ lang }: { lang: Lang }) {
             {ramp}
           </div>
         </figure>
-        <figure id="hero-p3" class={fig(3)}>
+        <figure id="hero-p3" class={fig}>
           <figcaption class="mb-2 flex items-baseline gap-2"><span class="num text-[12px] text-ink-3">3</span>
             <span><span class="text-[15px] font-semibold">{es ? 'Un municipio en el tiempo' : 'One municipality over time'}</span>
-            <span class="block text-[12.5px] text-ink-3">{es ? 'Con su departamento y Bolivia · haga clic en otro panel para cambiarlo' : 'With its department and Bolivia · click any other panel to change it'}</span></span>
+            <span class="block text-[12.5px] text-ink-3 text-pretty">{es ? 'Con su departamento y Bolivia · haga clic en otro panel para cambiarlo' : 'With its department and Bolivia · click any other panel to change it'}</span></span>
           </figcaption>
           <UnitPanel lang={lang} ds={ds} meta={meta} C={C} A={agg[ds]} unit={unit} year={year} onUnit={setUnit} />
         </figure>
-        <figure id="hero-p4" class={fig(4)}>
+        <figure id="hero-p4" class={fig}>
           <figcaption class="mb-2 flex items-baseline gap-2"><span class="num text-[12px] text-ink-3">4</span>
             <span><span class="text-[15px] font-semibold">{es ? 'Municipios grandes y pequeños' : 'Big and small municipalities'}</span>
-            <span class="block text-[12.5px] text-ink-3">{es ? 'Área = habitantes (censo 2024) · agrupados por departamento' : 'Area = people (2024 census) · grouped by department'}</span></span>
+            <span class="block text-[12.5px] text-ink-3 text-pretty">{es ? 'Área = habitantes (censo 2024) · agrupados por departamento' : 'Area = people (2024 census) · grouped by department'}</span></span>
           </figcaption>
           <div class={panel} ref={p4}>
             <PopTreemap lang={lang} meta={meta} colors={colors} sel={unit} onPick={setUnit}
@@ -391,32 +387,34 @@ function HeroStage({ lang }: { lang: Lang }) {
             {selU && (
               <p class="mt-1.5 text-[12px] text-ink-2 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
                 <span class="min-w-0"><span class="text-ink-3">{es ? 'Seleccionado:' : 'Selected:'}</span> {selU.n} · <span class="num">{people(selU.popc24)}</span> · <span class="num">{valueAt(unit)}</span></span>
-                <button type="button" class="xl:hidden text-sand hover:underline" onClick={() => setTab(3)}>{es ? 'Verlo en el tiempo (panel 3)' : 'See it over time (panel 3)'} →</button>
+                {toP3}
               </p>
             )}
           </div>
         </figure>
-        <figure id="hero-p5" class={fig(5)}>
+        <figure id="hero-p5" class={fig}>
           <figcaption class="mb-2 flex items-baseline gap-2"><span class="num text-[12px] text-ink-3">5</span>
             <span><span class="text-[15px] font-semibold">{es ? 'Cada municipio, por departamento' : 'Every municipality, by department'}</span>
-            <span class="block text-[12.5px] text-ink-3">{es ? 'Un punto por municipio · un diagrama de caja por departamento' : 'One dot per municipality · a box plot per department'}</span></span>
+            <span class="block text-[12.5px] text-ink-3 text-pretty">{es ? 'Un punto por municipio · un diagrama de caja por departamento' : 'One dot per municipality · a box plot per department'}</span></span>
           </figcaption>
           <StripPanel lang={lang} ds={ds} meta={meta} C={C} year={year} unit={unit} onUnit={setUnit} log={stripLog} onLog={setStripLog} />
           <StripLegend lang={lang} ds={ds} meta={meta} C={C} year={year} unit={unit} onUnit={setUnit} log={stripLog} />
+          {selU && <p class="xl:hidden mt-1.5 text-[12px]">{toP3}</p>}
         </figure>
-        <figure id="hero-p6" class={fig(6)}>
+        <figure id="hero-p6" class={fig}>
           <figcaption class="mb-2 flex items-baseline gap-2"><span class="num text-[12px] text-ink-3">6</span>
             <span><span class="text-[15px] font-semibold">{es ? 'Los más y los menos iluminados' : 'Brightest and dimmest'}</span>
-            <span class="block text-[12.5px] text-ink-3">{es ? 'Los 10 primeros y los 10 últimos de los 343 · haga clic en una barra' : 'The top 10 and bottom 10 of the 343 · click a bar to select'}</span></span>
+            <span class="block text-[12.5px] text-ink-3 text-pretty">{es ? 'Los 10 primeros y los 10 últimos de los 343 · haga clic en una barra' : 'The top 10 and bottom 10 of the 343 · click a bar to select'}</span></span>
           </figcaption>
           <TopBottomPanel lang={lang} ds={ds} meta={meta} C={C} year={year} unit={unit} onUnit={setUnit} />
           <RankLine lang={lang} ds={ds} meta={meta} C={C} year={year} unit={unit} onUnit={setUnit} />
+          {selU && <p class="xl:hidden mt-1.5 text-[12px]">{toP3}</p>}
         </figure>
       </div>
       <div class="sticky bottom-3 z-30 rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,.6)]">
-        <Timeline ds={ds} lang={lang} year={year} onYear={setYear} mode="level" keyboard={false} loop playing={playing} onPlaying={setWant} />
+        <Timeline ds={ds} lang={lang} year={year} onYear={setYear} mode="level" keyboard={false} loop playing={playing} want={want} onPlaying={setWant} />
       </div>
-      <p class="text-[13px] text-ink-3 max-w-[90ch]">{es
+      <p class="text-[13px] text-ink-3 max-w-[90ch] text-pretty">{es
         ? <>El panel 2 se calcula a partir del panel 1: {pw ? 'la luz de cada píxel se promedia con el peso de la gente que vive en él' : 'la luz de los píxeles de tierra de cada municipio se promedia'}{isRH(ds) ? ', y en la era 1 cada municipio pasa a la escala de la era 2 con su propio factor de enlace, con un intervalo del 95 %' : ''}. El panel 4 da a cada municipio un área proporcional a su población en el censo 2024, dentro de su departamento: las cajas grandes son las ciudades donde vive la mayoría; las pequeñas, los municipios rurales. Los paneles 5 y 6 reparten y ordenan los valores del año; el eje del panel 5 queda fijo para todo el periodo, así los puntos se mueven con los años. Las dos eras vienen de instrumentos distintos: compare el crecimiento dentro de una era. El panel 1 muestra los píxeles tal como los registra la serie; su escala de color va de la luz más tenue al 5 % más brillante de cada era. <a class="text-sand hover:underline" href={link('evaluation', lang)}>Qué conjunto para qué →</a></>
         : <>Panel 2 is computed from panel 1: {pw ? 'each pixel’s light is weighted by the people who live in it' : 'the light of each municipality’s land pixels is averaged'}{isRH(ds) ? ', and in era 1 each municipality is put on era 2’s scale by its own link factor, with a 95 % interval' : ''}. Panel 4 gives each municipality an area proportional to its people in the 2024 census, inside its department: the big boxes are the cities where most Bolivians live, the small ones the rural municipalities. Panels 5 and 6 spread and rank the year’s values; panel 5’s axis is fixed for the whole period, so the dots move with the years. The two eras come from different instruments: compare growth within one era. Panel 1 shows the pixels as the series records them; its colour scale runs from the faintest light to the brightest 5 % of each era. <a class="text-sand hover:underline" href={link('evaluation', lang)}>Which dataset for what →</a></>}</p>
     </div>
