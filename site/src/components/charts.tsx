@@ -128,21 +128,27 @@ function labelMarks(last: any[], log: boolean, dom: number[], h: number) {
   return items.map(({ r, y }) => Plot.text([r], { x: 'year', y: 'v', text: 'label', dx: 7, dy: y - px(r.v as number), textAnchor: 'start', fill: INK[1], fontSize: 11, lineWidth: 10 }));
 }
 
-/** Ranked horizontal bars (one series → one colour). Click selects. */
+/** The height `rankBars` draws for n rows of height rowH (for the box that holds it). */
+export const rowsHeight = (n: number, rowH = 24) => n * rowH + 16;
+
+/** Ranked horizontal bars (one series → one colour). Click selects. `rowH` and `fontSize` make a compact list
+ *  (Home's panel 6: ten rows a list); the defaults are the Explorer's. */
 export function rankBars(o: { rows: { id: string; name: string; sub?: string; v: number | null }[]; color: string; width: number; lang: Lang; unit?: string;
-  format?: (v: number) => string; onPick?: (id: string) => void; selected?: string | null; diverging?: boolean }) {
+  format?: (v: number) => string; onPick?: (id: string) => void; selected?: string | null; diverging?: boolean; rowH?: number; fontSize?: number }) {
   const rows = o.rows.filter((r) => r.v !== null && Number.isFinite(r.v));
   if (!rows.length) return null;
   const f = o.format ?? ((v: number) => fmt(v, o.lang, o.unit));
-  const h = rows.length * 24 + 16;
+  const rh = o.rowH ?? 24, fs = o.fontSize ?? 11, inset = Math.round(rh / 6);
+  const h = rowsHeight(rows.length, rh);
+  const b = base(o.width, h);
   const p = Plot.plot({
-    ...base(o.width, h), marginLeft: Math.min(190, o.width * 0.46), marginRight: 64, marginTop: 4, marginBottom: 8, insetLeft: o.diverging ? 52 : 0,
-    x: { axis: null, domain: o.diverging ? undefined : [0, Math.max(...rows.map((r) => r.v as number)) * 1.02] },
+    ...b, style: { ...b.style, fontSize: `${fs}px` }, marginLeft: Math.min(190, o.width * 0.46), marginRight: 64, marginTop: 4, marginBottom: 8, insetLeft: o.diverging ? 52 : 0,
+    x: { axis: null, domain: o.diverging ? undefined : [0, (Math.max(...rows.map((r) => r.v as number)) || 1) * 1.02] }, // all zero: bars of no length, not half
     y: { domain: rows.map((r) => r.id), tickFormat: (id: string) => { const r = rows.find((q) => q.id === id)!; return r.name.length > 26 ? r.name.slice(0, 25) + '…' : r.name; }, label: null, tickSize: 0 },
     marks: [
-      Plot.barX(rows, { y: 'id', x: 'v', fill: (d) => (d.id === o.selected ? ACCENT : o.color), insetTop: 4, insetBottom: 4, rx: 3 }),
-      Plot.text(rows.filter((d) => (d.v as number) >= 0), { y: 'id', x: 'v', text: (d) => f(d.v as number), dx: 5, textAnchor: 'start', fill: INK[2], fontSize: 10.5 }),
-      Plot.text(rows.filter((d) => (d.v as number) < 0), { y: 'id', x: 'v', text: (d) => f(d.v as number), dx: -5, textAnchor: 'end', fill: INK[2], fontSize: 10.5 }),
+      Plot.barX(rows, { y: 'id', x: 'v', fill: (d) => (d.id === o.selected ? ACCENT : o.color), insetTop: inset, insetBottom: inset, rx: 3 }),
+      Plot.text(rows.filter((d) => (d.v as number) >= 0), { y: 'id', x: 'v', text: (d) => f(d.v as number), dx: 5, textAnchor: 'start', fill: INK[2], fontSize: fs - 0.5 }),
+      Plot.text(rows.filter((d) => (d.v as number) < 0), { y: 'id', x: 'v', text: (d) => f(d.v as number), dx: -5, textAnchor: 'end', fill: INK[2], fontSize: fs - 0.5 }),
       Plot.tip(rows, Plot.pointerY({ y: 'id', x: 'v', ...tipStyle, title: (d) => `${d.name}${d.sub ? ` · ${d.sub}` : ''}\n${f(d.v as number)}` })),
     ],
   });
@@ -150,20 +156,46 @@ export function rankBars(o: { rows: { id: string; name: string; sub?: string; v:
   return p;
 }
 
-/** One dot per municipality, by department, for one year; the department median as a tick. */
+/** One dot per municipality, by department, for one year; the department median as a tick. A fixed `domain` keeps the
+ *  axis still while the years change (Home); `height` fills a panel. With `box`, a semi-transparent box plot lies over
+ *  each department's dots: the box from the 25th to the 75th percentile, the median, and whiskers to the furthest
+ *  values within 1.5 × the interquartile range (Tukey). Quantiles interpolate linearly, on log values when the scale
+ *  is log, so the box is the one the axis shows. */
 export function deptStrip(o: { rows: { id: string; name: string; dept: string; v: number | null }[]; depts: string[]; color: string; log: boolean; width: number;
-  lang: Lang; unit?: string; selected?: string | null; onPick?: (id: string) => void }) {
+  lang: Lang; unit?: string; selected?: string | null; onPick?: (id: string) => void; height?: number; domain?: [number, number]; box?: boolean }) {
   const rows = o.rows.filter((r) => r.v !== null && Number.isFinite(r.v) && (!o.log || (r.v as number) > 0));
   if (!rows.length) return null;
-  const med = o.depts.map((d) => { const v = rows.filter((r) => r.dept === d).map((r) => r.v as number).sort((a, b) => a - b); return { dept: d, v: v.length ? v[Math.floor((v.length - 1) / 2)] : null }; });
+  const H = o.height ?? o.depts.length * 30 + 40;
+  const byDept = (d: string) => rows.filter((r) => r.dept === d).map((r) => r.v as number).sort((a, b) => a - b);
+  const tr = o.log ? Math.log : (v: number) => v, un = o.log ? Math.exp : (v: number) => v;
+  const q = (s: number[], p: number) => { const h = (s.length - 1) * p, i = Math.floor(h); return s[i] + (s[Math.min(i + 1, s.length - 1)] - s[i]) * (h - i); };
+  const boxes = !o.box ? [] : o.depts.map((d) => {
+    const v = byDept(d).map(tr);
+    if (v.length < 4) return null;
+    const q1 = q(v, 0.25), q2 = q(v, 0.5), q3 = q(v, 0.75), k = 1.5 * (q3 - q1);
+    const lo = v.find((x) => x >= q1 - k)!, hi = [...v].reverse().find((x) => x <= q3 + k)!;
+    return { dept: d, n: v.length, q1: un(q1), q2: un(q2), q3: un(q3), lo: un(lo), hi: un(hi) };
+  }).filter((b): b is NonNullable<typeof b> => b !== null);
+  const med = o.box ? boxes.map((b) => ({ dept: b.dept, v: b.q2 }))
+    : o.depts.map((d) => { const v = byDept(d); return { dept: d, v: v.length ? v[Math.floor((v.length - 1) / 2)] : null }; });
+  const bw = ((H - 20 - 26) / o.depts.length) * 0.9; // the band's height, for the box's insets
   const sel = rows.filter((r) => r.id === o.selected);
+  const whisker = { stroke: INK[1], strokeOpacity: 0.55, strokeWidth: 1.2 };
   const p = Plot.plot({
-    ...base(o.width, o.depts.length * 30 + 40), marginLeft: 92, marginRight: 16, marginBottom: 26,
-    x: { type: o.log ? 'log' : 'linear', grid: true, label: null, tickFormat: (v: number) => fmt(v, o.lang), ticks: 5, tickSize: 0 },
+    ...base(o.width, H), marginLeft: 92, marginRight: 16, marginBottom: 26,
+    x: { type: o.log ? 'log' : 'linear', grid: true, label: null, tickFormat: (v: number) => fmt(v, o.lang), ticks: 5, tickSize: 0, ...(o.domain ? { domain: o.domain } : {}) },
     y: { domain: o.depts, label: null, tickSize: 0 },
     marks: [
       Plot.dot(rows, { x: 'v', y: 'dept', r: 3.2, fill: o.color, fillOpacity: 0.5 }),
-      Plot.tickX(med.filter((m) => m.v !== null), { x: 'v', y: 'dept', stroke: INK[1], strokeWidth: 2 }),
+      ...(o.box ? [
+        Plot.ruleY(boxes, { y: 'dept', x1: 'lo', x2: 'q1', ...whisker }),
+        Plot.ruleY(boxes, { y: 'dept', x1: 'q3', x2: 'hi', ...whisker }),
+        Plot.tickX(boxes, { x: 'lo', y: 'dept', ...whisker, insetTop: bw * 0.32, insetBottom: bw * 0.32 }),
+        Plot.tickX(boxes, { x: 'hi', y: 'dept', ...whisker, insetTop: bw * 0.32, insetBottom: bw * 0.32 }),
+        Plot.barX(boxes, { y: 'dept', x1: 'q1', x2: 'q3', fill: INK[1], fillOpacity: 0.1, stroke: INK[1], strokeOpacity: 0.6, strokeWidth: 1.2,
+          insetTop: bw * 0.2, insetBottom: bw * 0.2, rx: 2 }),
+      ] : []),
+      Plot.tickX(med.filter((m) => m.v !== null), { x: 'v', y: 'dept', stroke: INK[1], strokeWidth: 2, ...(o.box ? { insetTop: bw * 0.12, insetBottom: bw * 0.12 } : {}) }),
       Plot.dot(sel, { x: 'v', y: 'dept', r: 6.5, stroke: ACCENT, strokeWidth: 2.2, fill: 'none' }),
       Plot.tip(rows, Plot.pointer({ x: 'v', y: 'dept', ...tipStyle, title: (d) => `${d.name}\n${fmt(d.v as number, o.lang, o.unit)}` })),
     ],

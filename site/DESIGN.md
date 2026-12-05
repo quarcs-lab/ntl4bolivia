@@ -89,7 +89,7 @@ page are English only and show a "solo en inglés" banner in Spanish.
 
 | Page | Path | Status |
 |---|---|---|
-| Home | `/` | **built**: three-panel hero timelapse (below), search, figures, the eight datasets with their recommendation badges, the seam by fifth, can / cannot / how we know |
+| Home | `/` | **built**: a dashboard of one dataset in six synced panels (a 2 × 3 grid; tabs below `xl`; a sticky timeline), search, figures, the eight datasets with their recommendation badges, the seam by fifth, can / cannot / how we know |
 | Explorer | `/explore` | **built**: dataset switch, the dataset's measure + series auxiliaries + All variables, levels mun/dept/nat, Level / Change / Swipe, timeline with era rail and play, read-out card, trajectory with bands (and the 95 % interval of a reharmonized dataset), top/bottom 10, department strip, compare up to 4, URL state, imagery toggle |
 | Profile | `/municipality/{ine_mun_id}` ×343 | **built**: total-light headline with ranks; change within one era; trajectory with the dataset switch; census and atlas tables; anomaly flags |
 | Story | `/learn/pixel-to-panel` | **built**: from the pixel to the panel value, numbers from `story.json` |
@@ -112,29 +112,26 @@ The build makes 1,030 pages (EN and ES); the sitemap lists the 934 that are not 
 
 ### Home
 ```
-┌ NTL4Bolivia   Explore  Analyze▾  Learn  Docs  Data          [search ⌘K]  ES ┐
-│ BOLIVIA AT NIGHT · 1992–2024                lede                            │
-│ Where Bolivia lights up,                    [search box]                    │
-│ municipality by municipality                [Explore the map →] [How…]      │
-│ 343 units · 33 years · 2 series                                             │
-│ [VIIRS-like | DMSP-like]                 Same series, same year: …          │
-│ 1 What the satellite sees  2 What the panel records  3 One municipality     │
-│ ┌──────────────────────┐   ┌──────────────────────┐  ┌──────────────────────┐│
-│ │ 2013 [VIIRS]         │   │ 2013                 │  │ SANTA CRUZ · mun.    ││
-│ │  annual composite,   │   │  343 municipalities, │  │ Santa Cruz de la S.  ││
-│ │  pixels, soft glow,  │   │  brightness where    │  │ 31.3 nW · 95 % int.  ││
-│ │  crossfade; selected │   │  people live (log);  │  │ [Linear|Log]         ││
-│ │  unit outlined       │   │  selected outlined   │  │ ╱╲ chart, year rule  ││
-│ │  (click = pick)      │   │  (click = pick)      │  │ ─ unit ┈ dept ╌ Bol. ││
-│ └──────────────────────┘   └──────────────────────┘  │ [another…] [Explore→]││
-│ Light in each pixel ▭▭▭    Brightness … ▭▭▭▭▭        └──────────────────────┘│
-│ [▶] 2013  ●●●●●●●●●●●●●●●●●●●●  ●●●●●●●●●●●●●  (era rail, seam gap)         │
-│ Panel 2 is computed from panel 1 … From pixel to panel →                    │
-├ four doors: Research · Policy · Teaching · Press ───────────────────────────┤
-├ the two series (cards with era rails) ──────────────────────────────────────┤
-└ what lights can tell you / cannot / how we know ────────────────────────────┘
-```
-- **Two panels, one framing.** The left panel draws the year's frame from `public/imagery/`; the right
+┌ NTL4Bolivia   Explore  Analyze▾  Evaluation  Methods  Learn  Docs  Data  AI & LLMs  [search]  ES ┐
+│ BOLIVIA AT NIGHT · 1992–2024                lede · [search box] · [Explore the map →] …          │
+│ [VIIRS-like | DMSP-like] [Original | Reharmonized] [Plain mean | PW mean]   Same dataset, same year │
+│ ┌ 1 What the satellite sees ┐ ┌ 2 What the dataset records ┐ ┌ 3 One municipality over time ┐  │
+│ │ annual composite, pixels; │ │ 343 municipalities, the    │ │ the selected unit, its dept. │  │
+│ │ selected unit outlined    │ │ dataset's measure (log);   │ │ and Bolivia; 95 % interval;  │  │
+│ │ (click = pick)            │ │ selected outlined          │ │ [another…] [Explore →]       │  │
+│ └───────────────────────────┘ └────────────────────────────┘ └──────────────────────────────┘  │
+│ ┌ 4 Big and small municipal. ┐ ┌ 5 Every municipality, by dept. ┐ ┌ 6 Brightest and dimmest ───┐ │
+│ │ treemap: departments, then │ │ Chuquisaca  ··•·|··•·   [Lin|Log] │ │ Top 10  ████████ 18.6 nW   │ │
+│ │ municipalities; area =     │ │ La Paz    ·•··•|•···•◯            │ │ Bottom 10 (dimmest first)  │ │
+│ │ people (2024 census);      │ │ dots + a box plot per department  │ │ "17 units record 0 …"      │ │
+│ │ colour = panel 2's         │ │ fixed axis for all 33 years       │ └────────────────────────────┘ │
+│ └────────────────────────────┘ └───────────────────────────────────┘  Selected: rank 2 of 343       │
+│ [▶] 2013  ●●●●●●●●●●●●●●●●●●●●  ●●●●●●●●●●●●●   sticky at the screen's bottom while in view   │
+│ Panel 2 is computed from panel 1 … Which dataset for what →                                   │
+├ the eight datasets with their recommendation badges · the seam by fifth ──────────────────────┤
+└ four doors: Research · Policy · Teaching · Press ─────────────────────────────────────────────┘
+  Below xl:  [1 | 2 | 3 | 4 Population | 5 | 6]  (names from 640 px; the active one always)  one panel, then the timeline
+```- **Two panels, one framing.** The left panel draws the year's frame from `public/imagery/`; the right
   is the canvas choropleth of the dataset's measure (`ntl_mean` of `viirs-like-original-mean` by default). Both fit Bolivia with the same `geoMercator().fitExtent`
   (12 px inset), and the frames are EPSG:3857, so a pixel and its municipality sit at the same spot in
   both panels. The dataset switch changes both (the imagery follows the dataset's series).
@@ -144,15 +141,45 @@ The build makes 1,030 pages (EN and ES); the sitemap lists the 934 that are not 
   `mark`), and a legend below the chart that names each line and gives its value in that year (one
   column in a narrow panel, three when the panel spans the row). The chart draws no names at the line
   ends (`endLabels: false`), so names never collide with the lines or with each other. Linear scale by default, Log on
-  demand. It opens on Santa Cruz de la Sierra (`070101`). A click on either map picks another municipality: panel 2 by its
-  canvas paths, panel 1 by `geoContains` at the inverted point. A hover label on both maps gives the
-  name and the year's value. The keyboard way is the panel's own search box (`hotkey={false}`, so
+  demand. It opens on Santa Cruz de la Sierra (`070101`). A click on either map or on a box of panel 4 picks another
+  municipality, and so does a dot of panel 5 or a bar of panel 6: panel 2 by its canvas paths, panel 1 by
+  `geoContains` at the inverted point. A hover label on the maps and the treemap gives the name and the year's value
+  (panels 5 and 6 use Plot's tip). The keyboard way is the panel's own search box (`hotkey={false}`, so
   ⌘K stays with the header). "Explore" opens the Explorer on the same unit and dataset.
-- **Layout:** three columns from `xl`; at `md`–`lg` the two maps share a row and panel 3 spans it
-  below; one column on phones. Each figure is a CSS subgrid (caption, panel, legend), so the panels
-  line up whatever the caption length.
+- **Panel 4, big and small municipalities** (`PopTreemap.tsx`, d3-hierarchy): a treemap of the 343 units nested in
+  their nine departments, both sorted by population (squarified tiling). A box's area is the unit's people in the
+  2024 census (`popc24` in `meta.json`); its colour is panel 2's colour for the same dataset and year (the hero passes
+  the same colour map), so the two panels always agree and the treemap plays with the timeline. Each department is
+  outlined and labelled with its share of the people ("La Paz · 27 %"; just the name where both do not fit); boxes
+  large enough carry the name and the population. The layout depends only on the panel's size, so the boxes stay
+  put while years and datasets change. Hover: name, department, people, the year's value. A click selects the
+  municipality everywhere (panel 3's chart, the outline on both maps and on the treemap). Under the legend, the
+  selected unit's people and value, and below `xl` a button that opens panel 3.
+- **Panel 5, every municipality by department** (`DashPanels.tsx`): the Explorer's strip (`deptStrip`): one dot per
+  unit on its department's row, the selected unit ringed, Linear | Log (log by default). Over each department's dots
+  lies a semi-transparent box plot (`box: true`; the Explorer's strip has none): the box from the 25th to the 75th
+  percentile, the median as a tick, whiskers to the furthest values within 1.5 × the interquartile range (Tukey), so
+  the dots beyond them read as outliers. Quantiles interpolate linearly (type 7), on log values when the scale is log,
+  so the box is the one the axis shows; checked against the panel CSV (La Paz, 1999: Q1 0.000714, median 0.00423,
+  Q3 0.0197 nW in both). The axis is fixed for the dataset (the smallest positive and the largest value over 1992–2024), so the
+  dots and boxes move while the years play: how each department's distribution shifts and spreads over time; the legend
+  says how many units at 0 the log scale cannot show.
+- **Panel 6, brightest and dimmest** (`DashPanels.tsx`): the Explorer's ranked bars (`rankBars`, the series colour,
+  the selected unit in the accent) for the ten highest and the ten lowest values of the dataset's measure in the
+  year; ties keep `units.csv` order, as in the Explorer. The rows are compact (`rowH: 16`, `fontSize: 10.5`; the
+  Explorer keeps 24 and 11) so both lists fit the 500 px panel. When units record 0 a line says how many ("20 of the
+  343 units record 0 (observed dark) in 1999; the bottom 10 are among them, in the order of the unit list"). Under the
+  panel, the selected unit's rank (1 + the units with a higher value, ties named).
+- **Layout:** the owner's design is a dashboard of two rows and three columns on a computer: row 1 is panels 1–3,
+  row 2 panels 4–6. From `xl` the figures are cells of a three-column grid, each a CSS subgrid (caption, panel, legend) so the
+  panels of a row line up whatever the caption length. Below `xl` (tablets and phones) a tab bar (`.tabs`,
+  `role=tablist`; under 640 px the tabs show their numbers and the active one its name, so all six fit) shows one
+  panel at a time with the shared timeline right under it; the selection and the year
+  carry over between tabs. Every panel redraws itself on resize, so a hidden panel draws when its tab opens.
 - **Playback:** the shared `Timeline` (era rail, seam gap, hollow partial years, the 2017 tick), here
-  with `loop`, a controlled play state and no page-wide keys (Space must keep scrolling Home). 480 ms a
+  with `loop`, a controlled play state and no page-wide keys (Space must keep scrolling Home). It is the dashboard's
+  key control, so it is always at hand: `position: sticky` at the bottom of the screen while any part of the
+  dashboard is in view (with a shadow, over the panels), and back in its place under row 2 at the end. 480 ms a
   year, 1.5 s with the "data source changes" banner at the seam, 2.6 s on 2024, then 1992 again.
 - **Frames:** the 33 `_lo` frames of the series are decoded before playback starts; each year fades
   in over the previous one (which leaves once the fade ends: fading both would dim the lights
@@ -284,7 +311,8 @@ intervals, sortable headers). Growth on an original dataset is always computed w
 Colours follow the entity, never its rank: the selected unit is always slot 0.
 ## 7. Architecture
 
-**Stack:** Astro 5 (static output) + Preact islands + Tailwind 4 + MapLibre GL + Observable Plot + Pagefind + KaTeX;
+**Stack:** Astro 5 (static output) + Preact islands + Tailwind 4 + MapLibre GL + Observable Plot + d3-geo and
+d3-hierarchy (the home dashboard) + Pagefind + KaTeX;
 Python 3.12+ (uv) for the data build; mapshaper for geometry; the MCP server in Python (`mcp/`).
 
 ```
@@ -294,8 +322,8 @@ site/
              imagery.py · measures.json · postbuild.mjs (sitemap) · check_links.mjs · replication_kit/ · tests/
   src/lib/        data · links · eras · evaluation · legacy · scales · palette · format · stats · cite · glossary · sources · aiContent
   src/server/     load.ts (build-time reads) · ai.ts (llms.txt, llms-full.txt, the Markdown copies)
-  src/components/ Header Search Footer MapView Timeline Explorer HomeView ProfileView StoryView DataView SmallViews charts
-                  analysis RankingsView CompareView ValidationView AnomaliesView EvaluationView MethodsView GlossaryView
+  src/components/ Header Search Footer MapView Timeline Explorer HomeView PopTreemap DashPanels ProfileView StoryView DataView SmallViews
+                  charts analysis RankingsView CompareView ValidationView AnomaliesView EvaluationView MethodsView GlossaryView
   src/views/      *Page.astro (shared EN/ES bodies; AiPage, FindingsPage, NoticePage, DocPage …)
   src/pages/      thin EN and es/ routes; llms.txt.ts · llms-full.txt.ts · robots.txt.ts · [...md].md.ts · 404.astro
   public/  favicon.svg · imagery/ (committed) · app-data/ data/ api/ evaluation/ geolibre/ mcp/ (generated)
@@ -410,7 +438,7 @@ from the site (`NTL4B_BASE` overrides it); all five ran against the local build 
      `manifest.json`. About 6 minutes.
 - **In the Explorer**, the "Satellite image" toggle shows the year's full frame in place of the fills,
   with its own legend (the era's stretch, from the manifest).
-- **On Home**, the two-panel hero (§4).
+- **On Home**, panel 1 of the dashboard (§4).
 ## 10. The AI layer
 
 For researchers with a chat AI, developers and agents, and students and teachers (owner, Phase 5). English only.
