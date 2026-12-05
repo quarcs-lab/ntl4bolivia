@@ -80,7 +80,7 @@ Top nav (the full menu from `xl`, so EN and ES fit; a disclosure menu below):
 
 - **Explore**;
 - **Analyze ▾**: Rankings, Compare the two series, Validation, Anomalies;
-- **Evaluation · Methods · Learn · Docs · Data · AI & LLMs** (AI & LLMs in the accent colour; the Spanish menu's
+- **Evaluation · Methods · Learn · Docs · Data · GEE Apps · AI & LLMs** (AI & LLMs in the accent colour; the Spanish menu's
   "IA y LLM" opens the English page);
 - search (⌘K: municipalities first, then pages through Pagefind) and EN|ES.
 
@@ -112,12 +112,13 @@ page are English only and show a "solo en inglés" banner in Spanish.
 | Docs | `/docs/{dataset}/{doc}` (12 docs × 4), `/docs/shared/readme`, `/docs/evaluation/{criteria,recommendation,scorecard}`, `/docs/sources/{cheng2026,chiovelli2026}` | **built**: rendered from the datasets, KaTeX, left tree (core, teaching, audit; project docs; sources), right TOC |
 | Data | `/data/` (catalogue), `/data/{dataset}/` ×4, `/data/shared/`, `/data/replication/` | **built**: catalogue-driven; code tabs, Colab and GeoLibre links (one per evaluated statistic), cite; JSON-LD `Dataset` on each dataset page |
 | Analysis | `/rankings/`, `/compare-series/`, `/validation/`, `/anomalies/` | **built**, for the four datasets (§4) |
+| GEE Apps | `/gee-apps/` | **built**: the four Earth Engine apps of `gee-apps/` (one per dataset; map the dataset's light images, click for the plain or PW mean in rings of 1, 5 and 10 km, every year), embedded one at a time under the dataset switch (`?ds=`, read after hydration: the page is server-rendered), how they work, each app and script (`src/lib/geeApps.ts`) |
 | AI & LLMs | `/ai/` (English) | **built** (§10) |
 | Cite, About | `/cite/`, `/about/` | **built** |
 | Notices | `/original/`, `/learn/which-measure/`, the eight 1.0 ids (`/data/<1.0 id>/`, `/docs/<1.0 id>/<doc>/`), the pre-1.0 `/docs/{viirs-like,dmsp-like}/…` and `/data/{viirs-like,dmsp-like}/` | `noindex` pages that name the 2.0 dataset and statistic (1.0 ids, from `meta.v1`) or the archived package (pre-1.0), point to the new pages and to the release `v1.0` or `legacy/` (`src/lib/legacy.ts`) |
 | 404 | `/404.html` | links to Home, Explore, Data, Findings, AI & LLMs |
 
-The build makes 1,136 pages (EN and ES); the sitemap lists the 834 that are not `noindex`.
+The build makes 1,138 pages (EN and ES); the sitemap lists the 836 that are not `noindex`.
 
 ## 4. Page designs
 
@@ -381,10 +382,10 @@ site/
   DESIGN.md  package.json  astro.config.mjs (SITE_URL, SITE_BASE)
   scripts/   geo.mjs · build_data.py · api.py · docs_sync.mjs · rehype-doc-links.mjs · geolibre.mjs · make_notebooks.py
              imagery.py · stats_text.json · postbuild.mjs (sitemap) · check_links.mjs · replication_kit/ · tests/
-  src/lib/        data · statistics · links · eras · evaluation · legacy · scales · palette · format · stats · cite · glossary · sources · aiContent · profile
+  src/lib/        data · statistics · links · eras · evaluation · legacy · scales · palette · format · stats · cite · glossary · sources · aiContent · profile · geeApps
   src/server/     load.ts (build-time reads) · ai.ts (llms.txt, llms-full.txt, the Markdown copies)
   src/components/ Header Search Footer MapView Timeline Explorer HomeView PopTreemap DashPanels ProfileView StoryView DataView SmallViews
-                  charts analysis RankingsView CompareView ValidationView AnomaliesView EvaluationView MethodsView GlossaryView
+                  charts analysis RankingsView CompareView ValidationView AnomaliesView EvaluationView MethodsView GlossaryView GeeAppsView
   src/views/      *Page.astro (shared EN/ES bodies; AiPage, FindingsPage, NoticePage, DocPage …)
   src/pages/      thin EN and es/ routes; llms.txt.ts · llms-full.txt.ts · robots.txt.ts · [...md].md.ts · 404.astro
   public/  favicon.svg · imagery/ (committed) · app-data/ data/ api/ evaluation/ geolibre/ mcp/ (generated)

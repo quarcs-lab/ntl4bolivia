@@ -1,0 +1,102 @@
+// GEE Apps: the four Google Earth Engine apps, one per dataset, embedded one at a time (a dataset switch
+// picks the app; ?ds= keeps the choice in the URL). The apps live in gee-apps/ (lib/geeApps.ts).
+import { useEffect, useState } from 'preact/hooks';
+import type { Lang } from '../lib/format';
+import { DATASETS, DEFAULT_DS, isRH, type DatasetId } from '../lib/eras';
+import { link } from '../lib/links';
+import { geeAppUrl, geeScriptUrl, GEE_FOLDER } from '../lib/geeApps';
+import { DatasetSwitch, DatasetChip, PageHead, syncSel, tr, urlDS } from './analysis';
+
+/** The page's dataset. The page is rendered on the server (unlike the analysis pages, which are client-only), and
+ *  hydration keeps the server's attributes: so the dataset in the URL is read once mounted, not in the first
+ *  render, and until then (null) the app's frame stays empty, so that no app loads twice. */
+function usePageDS(): [DatasetId | null, (d: DatasetId) => void] {
+  const [ds, setDs] = useState<DatasetId | null>(null);
+  useEffect(() => { setDs(urlDS()); }, []);
+  useEffect(() => { if (ds) syncSel({ ds }); }, [ds]);
+  return [ds, setDs];
+}
+
+const btn = 'inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-[13px] text-ink-2 hover:text-ink hover:border-white/30';
+
+export default function GeeAppsView({ lang, titles }: { lang: Lang; titles: Record<DatasetId, string> }) {
+  const t = tr(lang);
+  const [picked, setDs] = usePageDS();
+  const ds = picked ?? DEFAULT_DS;
+  const cards: [string, string][] = [
+    [t('The map', 'El mapa'),
+      t('The dataset’s light images over the 343 units: any one year (2024 when the app opens) or the maximum over 1992–2024. An original dataset has the source’s image; a reharmonized dataset has two, the mean-link image (area statistics) and the PW-link image (people statistics).',
+        'Las imágenes de luz del conjunto sobre las 343 unidades: cualquier año (2024 al abrir la app) o el máximo de 1992–2024. Un conjunto original tiene la imagen de la fuente; uno rearmonizado tiene dos, la imagen del enlace de la media (estadísticos de área) y la del enlace PW (estadísticos de población).')],
+    [t('The rings', 'Los anillos'),
+      t('Click a place: three rings of 1, 5 and 10 km around it. The chart gives, every year, the plain mean of the land pixels in each ring (permanent water and salt flats left out) or the PW mean, which weights each pixel by its WorldPop 2024 people. Only the part of a ring inside Bolivia counts.',
+        'Haga clic en un lugar: tres anillos de 1, 5 y 10 km a su alrededor. El gráfico da, para cada año, la media simple de los píxeles de tierra de cada anillo (sin agua permanente ni salares) o la media ponderada, que pondera cada píxel por su población de WorldPop 2024. Solo cuenta la parte de un anillo dentro de Bolivia.')],
+    [t('The dataset’s own numbers', 'Los números del propio conjunto'),
+      t('The apps use the dataset’s images, masks, population weights, grid and reducers. Run over a municipality instead of a ring, they give the panel’s value: checked for eight units (three cities, a salt-flat unit, two on the lake shore, a border town and a large dim unit), every year, in all four datasets.',
+        'Las apps usan las imágenes, máscaras, pesos de población, grilla y reductores del conjunto. Aplicadas a un municipio en vez de un anillo, dan el valor del panel: verificado en ocho unidades (tres ciudades, una de salar, dos a orillas del lago, una ciudad fronteriza y una unidad grande y tenue), todos los años, en los cuatro conjuntos.')],
+    [t('Change within an era', 'Cambio dentro de una era'),
+      t('In an original dataset the lines break at the seam (VIIRS-like 2011 → 2013, DMSP-like 2013 → 2014): read change within an era. A reharmonized dataset runs through the seam on one scale, with the link’s uncertainty; the common evaluation recommends no series for growth across it.',
+        'En un conjunto original las líneas se cortan en la costura (VIIRS-like 2011 → 2013, DMSP-like 2013 → 2014): lea el cambio dentro de una era. Un conjunto rearmonizado cruza la costura en una sola escala, con la incertidumbre del enlace; la evaluación común no recomienda ninguna serie para el crecimiento a través de ella.')],
+  ];
+  return (
+    <>
+      <PageHead eyebrow="Google Earth Engine" title={t('GEE Apps', 'Apps GEE')}
+        lead={t('Four Google Earth Engine apps, one per dataset. Each maps the dataset’s pixel images over Bolivia. Click a place and Earth Engine computes, on the fly, the dataset’s plain mean or PW mean in rings of 1, 5 and 10 km around it, every year 1992–2024.',
+          'Cuatro apps de Google Earth Engine, una por conjunto de datos. Cada una muestra en el mapa las imágenes de píxeles del conjunto sobre Bolivia. Haga clic en un lugar y Earth Engine calcula al instante la media simple o la media ponderada del conjunto en anillos de 1, 5 y 10 km a su alrededor, para cada año 1992–2024.')}>
+        <DatasetSwitch ds={ds} set={setDs} lang={lang} />
+        <DatasetChip ds={ds} lang={lang} />
+      </PageHead>
+
+      <div class="card overflow-hidden">
+        {picked
+          ? <iframe key={picked} src={geeAppUrl(picked, lang)} title={`${t('Earth Engine app', 'App de Earth Engine')}: ${titles[picked]}`}
+              class="block w-full border-0 h-[78vh] min-h-[560px] max-h-[900px] bg-[#0b1e22]" allow="fullscreen" />
+          : <div class="h-[78vh] min-h-[560px] max-h-[900px] bg-[#0b1e22]" />}
+      </div>
+      <div class="mt-3 flex flex-wrap items-center gap-2">
+        <a class={btn} href={geeAppUrl(ds, lang)} target="_blank" rel="noopener">{t('Open the app in its own tab', 'Abrir la app en su propia pestaña')} ↗</a>
+        <a class={btn} href={geeScriptUrl(ds)}>{t('The app’s script', 'El script de la app')}</a>
+        <a class={btn} href={link('data', lang, ds)}>{t('The dataset', 'El conjunto de datos')}: {titles[ds]}</a>
+        <a class={btn} href={link(isRH(ds) ? 'methods' : 'evaluation', lang)}>{isRH(ds) ? t('How the links work', 'Cómo funcionan los enlaces') : t('Which dataset for what', 'Qué conjunto para qué')}</a>
+      </div>
+      <p class="mt-2 text-[12.5px] text-ink-3 max-w-[110ch]">
+        {t('The app runs in Google Earth Engine: the map and the first chart take a few seconds, and each click a few more. The apps are made for a computer screen; on a phone, open one in its own tab. Below the chart, the app offers the series as a CSV file.',
+          'La app corre en Google Earth Engine: el mapa y el primer gráfico tardan unos segundos, y cada clic unos más. Las apps están hechas para una pantalla de computadora; en un teléfono, abra una en su propia pestaña. Bajo el gráfico, la app ofrece la serie como archivo CSV.')}
+      </p>
+
+      <section class="mt-10">
+        <h2 class="text-[22px] font-semibold tracking-tight">{t('How the apps work', 'Cómo funcionan las apps')}</h2>
+        <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+          {cards.map(([h, p]) => (
+            <div class="card p-5">
+              <h3 class="text-[15px] font-semibold">{h}</h3>
+              <p class="mt-2 text-[13.5px] text-ink-2 leading-relaxed">{p}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="mt-10 mb-12">
+        <h2 class="text-[22px] font-semibold tracking-tight">{t('The four apps', 'Las cuatro apps')}</h2>
+        <ul class="mt-4 grid grid-cols-1 gap-2 md:grid-cols-2">
+          {DATASETS.map((d) => (
+            <li class={`card px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 ${d === ds ? 'border-white/25' : ''}`}>
+              <button type="button" class="text-[14.5px] font-medium text-ink hover:text-sand text-left" aria-pressed={d === ds}
+                onClick={() => { setDs(d); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>{titles[d]}</button>
+              <span class="font-mono text-[12px] text-ink-3">{d}</span>
+              <span class="ml-auto flex gap-3 text-[13px]">
+                <a class="text-sand hover:underline" href={geeAppUrl(d, lang)} target="_blank" rel="noopener">{t('App', 'App')} ↗</a>
+                <a class="text-sand hover:underline" href={geeScriptUrl(d)}>{t('Script', 'Script')}</a>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-3 text-[12.5px] text-ink-3 max-w-[110ch]">
+          {t('The four apps are one script with the dataset set at its top; the folder ', 'Las cuatro apps son un solo script con el conjunto fijado al inicio; la carpeta ')}
+          <a class="text-sand hover:underline" href={GEE_FOLDER}>gee-apps/</a>
+          {t(' holds it, the check against the panels, and how to run or publish an app in the Earth Engine Code Editor. Adapted from Jeff Howarth’s (Middlebury College) “lights change time neighborhood” app.',
+            ' lo contiene, junto con la verificación frente a los paneles y cómo ejecutar o publicar una app en el Code Editor de Earth Engine. Adaptado de la app “lights change time neighborhood” de Jeff Howarth (Middlebury College).')}
+        </p>
+      </section>
+    </>
+  );
+}

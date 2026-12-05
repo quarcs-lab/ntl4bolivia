@@ -83,6 +83,10 @@ independent code; the same findings, structured, are in
   unchanged, for reference.
 - **[`AUDIT_2026-12.md`](AUDIT_2026-12.md)** and [`audit/2026-12/`](audit/2026-12/): the independent audit of the earlier
   packages, whose findings shaped this version.
+- **[`gee-apps/`](gee-apps/README.md)**: four Google Earth Engine apps, one per dataset: the dataset's light images
+  on a map, and on a click the plain or PW mean in rings of 1, 5 and 10 km around the point, every year, computed
+  in Earth Engine; checked against the panels. The website embeds them on its
+  [GEE Apps](https://quarcs-lab.github.io/ntl4bolivia/gee-apps/) page.
 - **[`mcp/`](mcp/README.md)**: a local MCP server that lets AI assistants query the four datasets, their statistics and
   the findings.
 - **`site/`**: the NTL4Bolivia website; **`notebooks/`**: notebooks that read the data from the website and open in

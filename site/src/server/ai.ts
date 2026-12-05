@@ -8,6 +8,7 @@ import { meta, evaluation, catalog } from './load';
 import { DATASETS, EVALUATED, isRH, seriesOf, type DatasetId } from '../lib/eras';
 import { SOURCES } from '../lib/sources';
 import { installs, PROMPTS, apiExamples } from '../lib/aiContent';
+import { geeAppUrl, geeScriptUrl, GEE_FOLDER } from '../lib/geeApps';
 
 const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 /** The site's absolute base URL, e.g. https://quarcs-lab.github.io/ntl4bolivia/ */
@@ -111,6 +112,7 @@ ${DATASETS.slice(0, 2).flatMap((d) => docs.map((doc) => `- [${d} · ${doc}](${ur
 - [llms-full.txt](${url('llms-full.txt')}): findings, recommendation, scorecard and every dataset's README and caveats in one file
 - [AI & LLMs page](${url('ai/index.md')}): example prompts, the MCP server, the API
 - [Source papers](${url('docs/sources/cheng2026/index.md')}): summaries of the two source series
+- [GEE Apps](${url('gee-apps/index.md')}): four Google Earth Engine apps, one per dataset: the light images mapped, and the plain mean or PW mean in rings of 1, 5 and 10 km around a clicked point, computed on the fly
 - [Repository](${REPO}): code, pipelines and the replication kit
 `;
 }
@@ -312,6 +314,7 @@ ${RULES.map((r) => `- ${r}`).join('\n')}` },
     'data/shared/': { title: 'Shared files', body: `Units and fifths, the variable dictionary, census and atlas benchmarks, departmental GDP, boundaries, masks and weights: ${url('docs/shared/readme/index.md')}. Files: ${catalog().files.filter((f) => f.ds === 'shared').slice(0, 12).map((f) => url(`data/${f.path}`)).join(', ')}, and more in ${url('data/catalog.json')}.` },
     'data/replication/': { title: 'Replication', body: `How to rebuild the four datasets from the repository: ${REPO} (\`pipelines/run_all.sh --downstream\`), and each dataset's REPLICATION document, e.g. ${url('docs/viirs-like-original/replication/index.md')}.` },
     'cite/': { title: 'How to cite', body: `Name the dataset, the statistic and the version, cite the dataset you use and its source series. Licence CC BY 4.0.\n\n${DATASETS.map((d) => `- \`${d}\`: ${meta().datasets[d].cite}`).join('\n')}\n\nSource series: ${Object.values(meta().series).map((s: any) => `${s.label}: ${s.source}, doi:${s.doi}`).join('; ')}.` },
+    'gee-apps/': { title: 'GEE Apps', body: `Four Google Earth Engine apps, one per dataset. Each maps the dataset's light images over the 343 units (the maximum over 1992–2024, or one year); a click draws rings of 1, 5 and 10 km around the point, and Earth Engine computes, for every year 1992–2024, the dataset's plain mean (land pixels; water and salt flats left out) or PW mean (weighted by WorldPop 2024 people) in each ring, from the dataset's own images, masks, weights, grid and reducers. A reharmonized dataset has two images per year: the mean-link image (area statistics) and the PW-link image (people statistics). Run over a municipality instead of a ring, the apps give the panel's value (checked in gee-apps/check/). Only the part of a ring inside Bolivia counts. Read change within one era in an original dataset.\n\n${DATASETS.map((d) => `- \`${d}\`: app ${geeAppUrl(d)} · script ${geeScriptUrl(d)}`).join('\n')}\n\nThe scripts, the check and how to publish: ${GEE_FOLDER}` },
     'about/': { title: 'About', body: `NTL4Bolivia ${meta().version} is a research project by Carlos Mendez (Nagoya University), QuaRCS lab. Code and data: ${REPO}. The site is static; its data and documents are generated from the repository.` },
   };
 }
