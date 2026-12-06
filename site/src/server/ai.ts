@@ -4,7 +4,8 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { getCollection } from 'astro:content';
-import { meta, evaluation, catalog } from './load';
+import { meta, monthlyMeta, evaluation, catalog } from './load';
+import { MONTHLY } from '../lib/periods';
 import { DATASETS, EVALUATED, isRH, seriesOf, type DatasetId } from '../lib/eras';
 import { SOURCES } from '../lib/sources';
 import { installs, PROMPTS, apiExamples } from '../lib/aiContent';
@@ -30,7 +31,7 @@ export const api = <T = any>(p: string): T => {
 export const absolute = (md: string) => md.replace(/\]\(\/(?!\/)/g, `](${SITE}`).replace(/href="\/(?!\/)/g, `href="${SITE}`);
 
 export const RULES = [
-  'Name the dataset (its id, e.g. `viirs-like-original`), the statistic (its id, e.g. `ntl_mean`) and the version (NTL4Bolivia 2.0) with every number you report.',
+  'Name the dataset (its id, e.g. `viirs-like-original`), the statistic (its id, e.g. `ntl_mean`) and the version (the annual datasets are NTL4Bolivia 2.0, the monthly ones 2.1) with every number you report.',
   'Only two statistics were judged by the common evaluation: the plain mean (`ntl_mean`) and the population-weighted mean (`ntl_pw`). Say "not evaluated" for any other statistic (the minimum, maximum, percentiles, SD, lit shares, Gini, …).',
   'Compute change within one satellite era only: VIIRS-like 1992–2011 and 2012–2024; DMSP-like 1992–2013 and 2014–2024. Never compare levels across the seam (VIIRS-like 2011→2013, DMSP-like 2013→2014) with an original dataset.',
   'If a change across the seam is needed, use the reharmonized dataset of the series (it carries only the statistics that scale with light), report the 95 % interval, and say that the common evaluation recommends no series for that use. Counts, lit shares, the CV and the Gini have no reharmonized version: compare them within one era.',
@@ -39,6 +40,7 @@ export const RULES = [
   'The January 2017 change of the VIIRS input lifts dim units; the original datasets do not correct it.',
   'Light is not income: the mean and the PW mean track census electrification and assets across units within departments (rank correlation about 0.6), much less well over time.',
   'Cite the dataset you use and its source series (Cheng et al. 2026 for VIIRS-like, Chiovelli et al. 2026 for DMSP-like); licence CC BY 4.0.',
+  'Monthly datasets (2.1: `viirs-like-monthly-original`, `viirs-like-monthly-reharmonized`, 1992-04 to 2024-12): the seam is between 2012-03 and 2012-04; read change within one era, preferably the same month of another year. They are not evaluated against benchmarks (only amendment 2\'s seam check ran on them, and it fails); the reharmonized one reduces the January 2017 step but does not remove it. Drop or report the flagged months (`flag_obs_gap` clouds, `flag_fire` fires, `flag_repeat_months` repeated reconstructed months, `flag_viirs_2012` the low first VIIRS months). The months do not average to the annual datasets: use the annual datasets for yearly levels and growth.',
 ];
 
 const titles = () => Object.fromEntries(DATASETS.map((d) => [d, meta().datasets[d].title.en])) as Record<DatasetId, string>;
@@ -58,6 +60,8 @@ const datasetsTable = () => {
   return ['| dataset | what it is | statistics | page | panel (CSV) | API |', '|---|---|---|---|---|---|',
     ...DATASETS.map((d) => `| \`${d}\` | ${t[d]} | ${meta().datasets[d].stats.length} | ${url(`data/${d}/`)} | ${url(`data/${d}/data/panel.csv`)} | ${url(`api/v2/datasets/${d}.json`)} |`)].join('\n');
 };
+const monthlyTable = () => ['| dataset | what it is | statistics on the menu | page | panel (gzip CSV) | API |', '|---|---|---|---|---|---|',
+  ...MONTHLY.map((d) => `| \`${d}\` | ${monthlyMeta().datasets[d].title.en} | ${monthlyMeta().datasets[d].stats.length} | ${url(`data/${d}/`)} | ${url(`data/${d}/data/panel.csv.gz`)} | ${url(`api/v2/datasets/${d}.json`)} |`)].join('\n');
 /** The statistics of the dashboard menu, one line each. */
 const statsList = () => meta().stat_order.filter((s) => meta().stats[s].menu)
   .map((s) => { const st = meta().stats[s]; return `- \`${s}\` (${st.family === 'pw' ? 'people' : 'area'}${st.evaluated ? ', evaluated' : ''}${st.rh ? '' : ', originals only'}): ${st.en.name}`; }).join('\n');
@@ -67,7 +71,7 @@ export function llmsTxt(): string {
   const docs = ['readme', 'data-guide', 'methods', 'quality'];
   return `# NTL4Bolivia
 
-> Night lights for Bolivia's 343 municipalities and indigenous territories, every year 1992–2024, in four datasets: two satellite series (VIIRS-like, Cheng et al. 2026; DMSP-like, Chiovelli et al. 2026), each original or reharmonized. Each dataset carries many zonal statistics per unit and year (the plain mean, the population-weighted mean, the total, minimum, maximum, percentiles, SD, lit shares, Gini, …), and the same statistics for the departments and Bolivia. One common evaluation, on criteria frozen before it ran, judged the plain mean and the PW mean of each dataset and says which to use for what. Version ${meta().version}, CC BY 4.0, by Carlos Mendez (Nagoya University).
+> Night lights for Bolivia's 343 municipalities and indigenous territories, every year 1992–2024, in four annual datasets: two satellite series (VIIRS-like, Cheng et al. 2026; DMSP-like, Chiovelli et al. 2026), each original or reharmonized; and, since 2.1, every month from April 1992 to December 2024 in two monthly VIIRS-like datasets (original and reharmonized). Each dataset carries many zonal statistics per unit and period (the plain mean, the population-weighted mean, the total, minimum, maximum, percentiles, SD, lit shares, Gini, …), and the same statistics for the departments and Bolivia. One common evaluation, on criteria frozen before it ran, judged the plain mean and the PW mean of each annual dataset and says which to use for what. Version ${meta().version}, CC BY 4.0, by Carlos Mendez (Nagoya University).
 
 Rules for AI assistants using this data:
 
@@ -83,11 +87,14 @@ ${recTable()}
 - [Findings as JSON](${url('api/v2/findings.json')}): the same, structured, with each number's source
 - [Recommendation](${url('docs/evaluation/recommendation/index.md')}): which dataset and statistic for which purpose, and why
 - [Scorecard](${url('docs/evaluation/scorecard/index.md')}): the ten criteria for the eight evaluated series
+- [The monthly seam check](${url('docs/evaluation/monthly/index.md')}): amendment 2, the monthly datasets' seam by fifth, and its verdict
 - [Evaluation criteria](${url('docs/evaluation/criteria/index.md')}): frozen before the run, with the dated amendment that relabels the 1.0 datasets as 2.0 dataset/statistic pairs
 
 ## Datasets
 
 ${DATASETS.map((d) => `- [${d}](${url(`docs/${d}/readme/index.md`)}): ${titles()[d]}, ${meta().datasets[d].stats.length} statistics. Panel: ${url(`data/${d}/data/panel.csv`)}; departments and Bolivia: ${url(`data/${d}/data/aggregates.csv`)}; metadata: ${url(`api/v2/datasets/${d}.json`)}`).join('\n')}
+${MONTHLY.map((d) => `- [${d}](${url(`docs/${d}/readme/index.md`)}): ${monthlyMeta().datasets[d].title.en}, every month 1992-04 to 2024-12, ${monthlyMeta().datasets[d].stats.length} statistics on the site's menu, flags. Panel: ${url(`data/${d}/data/panel.csv.gz`)} (gzip CSV); departments and Bolivia: ${url(`data/${d}/data/aggregates.csv`)}; metadata: ${url(`api/v2/datasets/${d}.json`)}`).join('\n')}
+- [Monthly series page](${url('monthly/index.md')}): the monthly datasets, their seam, flags and seasonality
 - [The statistics](${url('api/v2/statistics.json')}): every statistic with its family, unit, definition, columns and which datasets carry it
 - [Shared files](${url('docs/shared/readme/index.md')}): units, fifths, benchmarks, boundaries, and the variable dictionary
 
@@ -98,6 +105,7 @@ ${DATASETS.map((d) => `- [${d}](${url(`docs/${d}/readme/index.md`)}): ${titles()
 - [Units](${url('api/v2/units.json')}): the 343 units with geo_id, INE code, name, department and fifth; one unit, every statistic of the four datasets, at ${url('api/v2/units/{geo_id}.json')}
 - [Cross-sections](${url('api/v2/datasets/viirs-like-original/years/2024.json')}): ${url('api/v2/datasets/{id}/years/{year}.json')} (343 units × every statistic)
 - [Departments and Bolivia](${url('api/v2/datasets/viirs-like-original/aggregates.json')}): ${url('api/v2/datasets/{id}/aggregates.json')}
+- [Monthly](${url('api/v2/datasets/viirs-like-monthly-original.json')}): one unit's monthly headline series at ${url('api/v2/datasets/{monthly id}/units/{geo_id}.json')}; departments and Bolivia by month at ${url('api/v2/datasets/{monthly id}/aggregates.json')}
 - [Download catalogue](${url('data/catalog.json')}): every file with its SHA-256
 - [MCP server](${url('ai/index.md')}): a local Model Context Protocol server (data lookup, findings, read-only SQL, analyses)
 - Version 1.0 (eight datasets, one statistic each) is in the GitHub release v1.0; each 1.0 id is a statistic of a 2.0 dataset with every value unchanged (${url('api/v2/datasets.json')}, field \`v1\`)
@@ -105,14 +113,14 @@ ${DATASETS.map((d) => `- [${d}](${url(`docs/${d}/readme/index.md`)}): ${titles()
 ## Documentation
 
 ${DATASETS.slice(0, 2).flatMap((d) => docs.map((doc) => `- [${d} · ${doc}](${url(`docs/${d}/${doc}/index.md`)})`)).join('\n')}
-- [All documents](${url('docs/index.md')}): 12 documents for each of the four datasets
+- [All documents](${url('docs/index.md')}): 12 documents for each of the six datasets
 
 ## Optional
 
 - [llms-full.txt](${url('llms-full.txt')}): findings, recommendation, scorecard and every dataset's README and caveats in one file
 - [AI & LLMs page](${url('ai/index.md')}): example prompts, the MCP server, the API
 - [Source papers](${url('docs/sources/cheng2026/index.md')}): summaries of the two source series
-- [GEE Apps](${url('gee-apps/index.md')}): four Google Earth Engine apps, one per dataset: the light images mapped, and the plain mean or PW mean in rings of 1, 5 and 10 km around a clicked point, computed on the fly
+- [GEE Apps](${url('gee-apps/index.md')}): Google Earth Engine apps, one per dataset: the light images mapped, and the plain mean or PW mean in rings of 1, 5 and 10 km around a clicked point, computed on the fly (the monthly apps: the 12 months of a year)
 - [Repository](${REPO}): code, pipelines and the replication kit
 `;
 }
@@ -129,12 +137,17 @@ export async function llmsFull(): Promise<string> {
   const out: string[] = [];
   out.push(`# NTL4Bolivia ${meta().version}: everything an AI assistant needs in one file\n\nSource: ${SITE} · licence CC BY 4.0 · generated from the repository's documents at build time.\n`);
   out.push(`## Rules for AI assistants\n\n${RULES.map((r) => `- ${r}`).join('\n')}\n`);
-  out.push(`## The four datasets\n\n${datasetsTable()}\n\nWhich dataset and statistic for what:\n\n${recTable()}\n`);
+  out.push(`## The four annual datasets\n\n${datasetsTable()}\n\nWhich dataset and statistic for what:\n\n${recTable()}\n`);
+  out.push(`## The two monthly datasets (2.1)\n\n${monthlyTable()}\n\nNot evaluated against benchmarks; the seam is between 2012-03 and 2012-04. The page: ${url('monthly/')}.\n`);
   out.push(`## The statistics of the dashboard menu\n\n${statsList()}\n\nEvery statistic, with its definition: ${url('api/v2/statistics.json')} and each dataset's DATA_GUIDE §7.\n`);
   out.push(`---\n\n# Main findings\n\n${get('project', 'findings').split(/^## The numbers/m)[0]}`);
   out.push(`---\n\n# Recommendation\n\n${get('evaluation', 'recommendation')}`);
   out.push(`---\n\n# Scorecard\n\n${get('evaluation', 'scorecard')}`);
   for (const d of DATASETS) {
+    out.push(`---\n\n# Dataset \`${d}\`: README\n\n${get(d, 'readme')}`);
+    out.push(`## \`${d}\`: caveats (DATA_GUIDE)\n\n${section(get(d, 'data-guide'), /^\d+\.\s+Caveats/).replace(/^## /, '### ')}`);
+  }
+  for (const d of MONTHLY) {
     out.push(`---\n\n# Dataset \`${d}\`: README\n\n${get(d, 'readme')}`);
     out.push(`## \`${d}\`: caveats (DATA_GUIDE)\n\n${section(get(d, 'data-guide'), /^\d+\.\s+Caveats/).replace(/^## /, '### ')}`);
   }
@@ -275,14 +288,75 @@ ${x.cite}
 `;
 }
 
+/** A monthly dataset's page as Markdown, from its API metadata. */
+function monthlyMarkdown(d: string): string {
+  const x = api(`datasets/${d}.json`);
+  const main = x.files.main as Record<string, string>;
+  return `# ${x.title} (\`${d}\`), NTL4Bolivia ${x.version}
+
+${x.description}
+
+- Every month ${x.periods[0]} to ${x.periods[1]} (${x.n_periods} months); keys \`${x.keys.unit}\` and ${x.keys.time}; ${x.rows.toLocaleString('en')} rows, ${x.units} units. Stata: ${x.keys.stata}.
+- Eras: ${x.eras.map((e: any) => `era ${e.era} ${e.from} to ${e.to} (${e.source})`).join('; ')}; seam ${x.seam[0]} | ${x.seam[1]}; the January 2017 VIIRS input step: ${x.step_2017.corrected}; April–December 2012 sit low (\`flag_viirs_2012\`).
+- Not evaluated against benchmarks: only amendment 2's seam check ran on it (${x.evaluation.scope}).
+- The annual dataset of the same kind: \`${x.annual_dataset}\`. The months do not average to it.
+
+## Statistics
+
+| statistic | column | family | units | on the site's menu |
+|---|---|---|---|---|
+${x.statistics.map((st: any) => `| \`${st.id}\` | \`${st.column}\` | ${st.family === 'pw' ? 'people' : 'area'} | ${st.units ?? ''} | ${st.menu ? 'yes' : ''} |`).join('\n')}
+${x.statistics_elsewhere?.length ? `\nOnly in the original dataset (a link rescales light; it cannot fix counts or shares): ${x.statistics_elsewhere.map((e: any) => `\`${e.id}\``).join(', ')}.\n` : ''}${x.interval ? `\n95 % interval: ${x.interval.rule}\n` : ''}
+## Flags
+
+${x.flags.map((f: any) => `- \`${f.name}\`: ${f.label}`).join('\n')}
+
+## Files
+
+${Object.entries(main).map(([k, v]) => `- ${k}: ${v}`).join('\n')}
+- every file: ${x.files.catalog}
+
+## Read it
+
+\`\`\`python
+import pandas as pd
+df = pd.read_csv("${main.panel_csv_gz}", dtype={"geo_id": str, "ine_mun_id": str})
+\`\`\`
+
+## Executed notebook
+
+${Object.entries(x.notebooks).map(([k, v]) => `- ${k}: ${v}`).join('\n')}
+
+## Limitations
+
+${x.limitations.map((l: any) => `- ${l.code}. ${l.title} (${l.url})`).join('\n')}
+
+## Caveats
+
+${x.caveats.map((c: string) => `- ${c}`).join('\n')}
+
+## Documents
+
+${Object.entries(x.documents).map(([k, v]: any) => `- ${k}: ${v.markdown}`).join('\n')}
+
+## Cite
+
+${x.cite}
+`;
+}
+
 type Simple = { title: string; body: string };
 function simplePages(): Record<string, Simple> {
   const t = titles();
   const apiLine = (p: string) => `Get the same data as JSON: ${url(`api/v2/${p}`)}.`;
   return {
-    '': { title: 'NTL4Bolivia: night lights for Bolivia’s 343 municipalities, 1992–2024', body: `Four municipal night-light datasets for Bolivia, every year 1992–2024: two satellite series, each original or reharmonized, each with many zonal statistics per unit and year. One common evaluation judged the plain mean and the PW mean of each and says which to use for what. Version ${meta().version}, CC BY 4.0.
+    '': { title: 'NTL4Bolivia: night lights for Bolivia’s 343 municipalities, 1992–2024', body: `Four annual municipal night-light datasets for Bolivia, every year 1992–2024: two satellite series, each original or reharmonized, each with many zonal statistics per unit and year; and two monthly datasets, every month from April 1992 to December 2024. One common evaluation judged the plain mean and the PW mean of each annual dataset and says which to use for what. Version ${meta().version}, CC BY 4.0.
 
 ${datasetsTable()}
+
+The monthly datasets (${url('monthly/')}):
+
+${monthlyTable()}
 
 ## Which dataset and statistic for what
 
@@ -309,12 +383,13 @@ ${RULES.map((r) => `- ${r}`).join('\n')}` },
     'learn/pixel-to-panel/': { title: 'From satellite pixel to municipal panel', body: `A step-by-step story of how one municipality's value is made: the annual composite, the pixels whose centre falls in the unit, the water and salt-flat mask, the plain mean, the population weight, and the seam between satellite eras. The same steps in full: ${url('docs/viirs-like-original/primer/index.md')}.` },
     'learn/glossary/': { title: 'Glossary', body: `The words of the project, from the PRIMER of each series: ${url('docs/viirs-like-original/primer/index.md')} and ${url('docs/dmsp-like-original/primer/index.md')} (section "The words, in one table").` },
     'evaluation/': { title: 'The common evaluation', body: `${recTable()}\n\nThe criteria (frozen before the run, with the dated amendment that relabels them for 2.0): ${url('docs/evaluation/criteria/index.md')}. The scorecard: ${url('docs/evaluation/scorecard/index.md')}. The decision trail and every series' results: ${url('api/v2/evaluation.json')}.` },
-    'docs/': { title: 'Documentation', body: `Twelve documents for each of the four datasets (README, DATA_GUIDE, METHODS, QUALITY, CLAIMS, DECISIONS, CHANGELOG, REPLICATION, PRIMER, EXERCISES, AUDIT, LICENSE), the shared files, and the evaluation.\n\n${DATASETS.map((d) => `- \`${d}\` (${t[d]}): ${url(`docs/${d}/readme/index.md`)}`).join('\n')}\n- Shared files: ${url('docs/shared/readme/index.md')}\n- Evaluation: ${url('docs/evaluation/criteria/index.md')}, ${url('docs/evaluation/recommendation/index.md')}, ${url('docs/evaluation/scorecard/index.md')}\n- Source papers: ${SOURCES.map((s) => url(`docs/sources/${s.slug}/`)).join(', ')}` },
-    'data/': { title: 'Data', body: `Every file of the four datasets, the shared files and the evaluation, with SHA-256 checksums: ${url('data/catalog.json')}.\n\n${datasetsTable()}\n\nShared files: ${url('data/shared/')}. Replication: ${url('data/replication/')}.` },
+    'docs/': { title: 'Documentation', body: `Twelve documents for each of the six datasets (README, DATA_GUIDE, METHODS, QUALITY, CLAIMS, DECISIONS, CHANGELOG, REPLICATION, PRIMER, EXERCISES, AUDIT, LICENSE), the shared files, and the evaluation.\n\n${DATASETS.map((d) => `- \`${d}\` (${t[d]}): ${url(`docs/${d}/readme/index.md`)}`).join('\n')}\n${MONTHLY.map((d) => `- \`${d}\` (${monthlyMeta().datasets[d].title.en}): ${url(`docs/${d}/readme/index.md`)}`).join('\n')}\n- Shared files: ${url('docs/shared/readme/index.md')}\n- Evaluation: ${url('docs/evaluation/criteria/index.md')}, ${url('docs/evaluation/recommendation/index.md')}, ${url('docs/evaluation/scorecard/index.md')}, ${url('docs/evaluation/monthly/index.md')}\n- Source papers: ${SOURCES.map((s) => url(`docs/sources/${s.slug}/`)).join(', ')}` },
+    'data/': { title: 'Data', body: `Every file of the six datasets, the shared files and the evaluation, with SHA-256 checksums: ${url('data/catalog.json')}.\n\n${datasetsTable()}\n\n${monthlyTable()}\n\nThe monthly panels are served compressed (panel.csv.gz, panel.dta.zip); each decompresses to the file its SHA256SUMS lists. Shared files: ${url('data/shared/')}. Replication: ${url('data/replication/')}.` },
+    'monthly/': { title: 'Monthly series', body: `Every month from April 1992 to December 2024 for the 343 units, from Cheng et al.'s monthly VIIRS-like series, in two datasets: \`viirs-like-monthly-original\` (the source's values) and \`viirs-like-monthly-reharmonized\` (era 1 linked to era 2 unit by unit, links re-fitted on the monthly images, 95 % interval in era 1). The page maps any month, draws the selection's monthly series (a municipality, a department or Bolivia) with the annual dataset's value of each year, its flagged months, its typical month in each era (full years 1993–2011 and 2013–2024) and every month as a year × month grid.\n\nRules: the seam is between 2012-03 and 2012-04 (read change within one era, preferably the same month of another year); the January 2017 VIIRS input step is reduced, not removed, in the reharmonized dataset; April–December 2012 sit low (\`flag_viirs_2012\`); clouds read as darkness (\`flag_obs_gap\`), fires are not screened (\`flag_fire\`), some reconstructed months repeat another month of their year exactly (\`flag_repeat_months\`). The months do not average to the annual datasets. Not evaluated against benchmarks.\n\n${monthlyTable()}\n\nOne unit: ${url('api/v2/datasets/{monthly id}/units/{geo_id}.json')}. Departments and Bolivia: ${url('api/v2/datasets/{monthly id}/aggregates.json')}. The executed notebooks: ${MONTHLY.map((d) => url(`data/${d}/notebooks/monthly.html`)).join(', ')}.` },
     'data/shared/': { title: 'Shared files', body: `Units and fifths, the variable dictionary, census and atlas benchmarks, departmental GDP, boundaries, masks and weights: ${url('docs/shared/readme/index.md')}. Files: ${catalog().files.filter((f) => f.ds === 'shared').slice(0, 12).map((f) => url(`data/${f.path}`)).join(', ')}, and more in ${url('data/catalog.json')}.` },
     'data/replication/': { title: 'Replication', body: `How to rebuild the four datasets from the repository: ${REPO} (\`pipelines/run_all.sh --downstream\`), and each dataset's REPLICATION document, e.g. ${url('docs/viirs-like-original/replication/index.md')}.` },
-    'cite/': { title: 'How to cite', body: `Name the dataset, the statistic and the version, cite the dataset you use and its source series. Licence CC BY 4.0.\n\n${DATASETS.map((d) => `- \`${d}\`: ${meta().datasets[d].cite}`).join('\n')}\n\nSource series: ${Object.values(meta().series).map((s: any) => `${s.label}: ${s.source}, doi:${s.doi}`).join('; ')}.` },
-    'gee-apps/': { title: 'GEE Apps', body: `Four Google Earth Engine apps, one per dataset. Each maps the dataset's light images over the 343 units (one year, 2024 when an app opens, or the maximum over 1992–2024); a click draws rings of 1, 5 and 10 km around the point, and Earth Engine computes, for every year 1992–2024, the dataset's plain mean (land pixels; water and salt flats left out) or PW mean (weighted by WorldPop 2024 people) in each ring, from the dataset's own images, masks, weights, grid and reducers. A reharmonized dataset has two images per year: the mean-link image (area statistics) and the PW-link image (people statistics). Run over a municipality instead of a ring, the apps give the panel's value (checked for eight units, every year, in all four datasets: gee-apps/check/). Only the part of a ring inside Bolivia counts. Read change within one era in an original dataset.\n\n${DATASETS.map((d) => `- \`${d}\`: app ${geeAppUrl(d)} · script ${geeScriptUrl(d)}`).join('\n')}\n\nThe scripts, the check and how to publish: ${GEE_FOLDER}` },
+    'cite/': { title: 'How to cite', body: `Name the dataset, the statistic and the version, cite the dataset you use and its source series. Licence CC BY 4.0.\n\n${DATASETS.map((d) => `- \`${d}\`: ${meta().datasets[d].cite}`).join('\n')}\n${MONTHLY.map((d) => `- \`${d}\`: ${monthlyMeta().datasets[d].cite}`).join('\n')}\n\nSource series: ${Object.values(meta().series).map((s: any) => `${s.label}: ${s.source}, doi:${s.doi}`).join('; ')}.` },
+    'gee-apps/': { title: 'GEE Apps', body: `Four Google Earth Engine apps, one per dataset. Each maps the dataset's light images over the 343 units (one year, 2024 when an app opens, or the maximum over 1992–2024); a click draws rings of 1, 5 and 10 km around the point, and Earth Engine computes, for every year 1992–2024, the dataset's plain mean (land pixels; water and salt flats left out) or PW mean (weighted by WorldPop 2024 people) in each ring, from the dataset's own images, masks, weights, grid and reducers. A reharmonized dataset has two images per year: the mean-link image (area statistics) and the PW-link image (people statistics). Run over a municipality instead of a ring, the apps give the panel's value (checked for eight units, every year, in all four datasets: gee-apps/check/). Only the part of a ring inside Bolivia counts. Read change within one era in an original dataset.\n\n${DATASETS.map((d) => `- \`${d}\`: app ${geeAppUrl(d)} · script ${geeScriptUrl(d)}`).join('\n')}\n\nThe two monthly apps (2.1) map any month and, on a click, give the 12 months of the chosen year in the same rings (checked against the panels for eight units and nine months):\n\n${MONTHLY.map((d) => `- \`${d}\`: app ${geeAppUrl(d)} · script ${geeScriptUrl(d)}`).join('\n')}\n\nThe scripts, the check and how to publish: ${GEE_FOLDER}` },
     'about/': { title: 'About', body: `NTL4Bolivia ${meta().version} is a research project by Carlos Mendez (Nagoya University), QuaRCS lab. Code and data: ${REPO}. The site is static; its data and documents are generated from the repository.` },
   };
 }
@@ -390,6 +465,7 @@ export async function markdownPages(): Promise<Record<string, string>> {
   const out: Record<string, string> = {};
   for (const [r, p] of Object.entries(simplePages())) out[r] = `# ${p.title}\n\n${p.body}\n\nSource: ${url(r)} · NTL4Bolivia ${meta().version} · CC BY 4.0\n`;
   for (const d of DATASETS) out[`data/${d}/`] = datasetMarkdown(d);
+  for (const d of MONTHLY) out[`data/${d}/`] = monthlyMarkdown(d);
   out['ai/'] = aiMarkdown();
   for (const u of api('units.json').units) out[`municipality/${u.ine_mun_id}/`] = unitMarkdown(u.geo_id);
   for (const e of await getCollection('techdocs')) {

@@ -4,10 +4,10 @@ import type { Lang } from '../lib/format';
 const ui = {
   en: {
     site: 'NTL4Bolivia',
-    tagline: 'Night lights for Bolivia’s 343 municipalities, 1992–2024: four datasets, many statistics',
+    tagline: 'Night lights for Bolivia’s 343 municipalities, 1992–2024: four annual and two monthly datasets, many statistics',
     nav: { explore: 'Explore', municipalities: 'Municipalities', analyze: 'Analyze', learn: 'Learn', docs: 'Docs', data: 'Data',
       rankings: 'Rankings', compare: 'Compare the two series', validation: 'Validation', anomalies: 'Anomalies',
-      evaluation: 'Evaluation', methods: 'Methods', ai: 'AI & LLMs', findings: 'Findings', apps: 'GEE Apps' },
+      evaluation: 'Evaluation', methods: 'Methods', ai: 'AI & LLMs', findings: 'Findings', apps: 'GEE Apps', monthly: 'Monthly series' },
     search: 'Search a municipality or page…', searchHint: 'Name, INE code or department', noMatch: 'No match', pages: 'Pages',
     lang: 'ES', langLabel: 'Ver en español',
     ds: { 'viirs-like': 'VIIRS-like', 'dmsp-like': 'DMSP-like' },
@@ -53,10 +53,10 @@ const ui = {
   },
   es: {
     site: 'NTL4Bolivia',
-    tagline: 'Luces nocturnas de los 343 municipios de Bolivia, 1992–2024: cuatro conjuntos de datos, muchos estadísticos',
+    tagline: 'Luces nocturnas de los 343 municipios de Bolivia, 1992–2024: cuatro conjuntos anuales y dos mensuales, muchos estadísticos',
     nav: { explore: 'Explorar', municipalities: 'Municipios', analyze: 'Analizar', learn: 'Aprender', docs: 'Documentación', data: 'Datos',
       rankings: 'Clasificaciones', compare: 'Comparar las dos series', validation: 'Validación', anomalies: 'Anomalías',
-      evaluation: 'Evaluación', methods: 'Métodos', ai: 'IA y LLM', findings: 'Hallazgos', apps: 'Apps GEE' },
+      evaluation: 'Evaluación', methods: 'Métodos', ai: 'IA y LLM', findings: 'Hallazgos', apps: 'Apps GEE', monthly: 'Series mensuales' },
     search: 'Buscar un municipio o página…', searchHint: 'Nombre, código INE o departamento', noMatch: 'Sin resultados', pages: 'Páginas',
     lang: 'EN', langLabel: 'View in English',
     ds: { 'viirs-like': 'VIIRS-like', 'dmsp-like': 'DMSP-like' },

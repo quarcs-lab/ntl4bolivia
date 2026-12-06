@@ -1,7 +1,7 @@
 {
  "project": "NTL4Bolivia",
- "version": "2.0",
- "date": "2026-12-05",
+ "version": "2.1",
+ "date": "2026-12-06",
  "license": "CC BY 4.0",
  "note": "statement and caveats are Markdown; every number is re-derived by pipelines/docs/verify_claims.py",
  "topics": [
@@ -19,6 +19,11 @@
    "id": "problems",
    "title": "Problems found in the data",
    "lead": "What the checks and the evaluation found in the source series and in the datasets, and what to do about it."
+  },
+  {
+   "id": "monthly",
+   "title": "The monthly datasets",
+   "lead": "Two datasets added in version 2.1 give the same statistics of the VIIRS-like series month by month, April 1992 – December 2024. Their seam was judged by a check frozen before it ran; their census and atlas fit was not judged, because those criteria are annual."
   },
   {
    "id": "methods",
@@ -1107,6 +1112,305 @@
    ],
    "caveats": [
     "Each link was fitted on its family's headline, so it makes that headline continuous, not every statistic it multiplies. The reconstructed era of VIIRS-like is a model's output, which need not reproduce the extremes of a unit's pixels as VIIRS records them. Do not read a change of `ntl_max` or `ntl_sd` across the seam as growth."
+   ]
+  },
+  {
+   "id": "N1",
+   "topic": "monthly",
+   "title": "The monthly series breaks at its seam, so a reharmonized monthly dataset was built",
+   "statement": "Amendment 2 of the frozen criteria tests the monthly seam, March to April 2012, with 12-month changes between the same calendar months, by fifth of brightness. In the darkest fifth the block of changes that straddle the seam lies at z = 13.5 from the ordinary blocks for `viirs-like-monthly-original/ntl_mean` and z = 66.0 for `viirs-like-monthly-original/ntl_pw`; in log points the seam adds +0.93 and +5.03 to that fifth's 12-month change. The test could see a seam of 0.5 log points (power 1.00 and 1.00). Both statistics fail, so the owner's rule required `viirs-like-monthly-reharmonized`.",
+   "numbers": [
+    {
+     "key": "M1/by_fifth/1/z",
+     "dataset": null,
+     "column": null,
+     "source": "evaluation/results/monthly/viirs-like-monthly-original/ntl_mean.json",
+     "text": "13.5"
+    },
+    {
+     "key": "M1/by_fifth/1/z",
+     "dataset": null,
+     "column": null,
+     "source": "evaluation/results/monthly/viirs-like-monthly-original/ntl_pw.json",
+     "text": "66.0"
+    },
+    {
+     "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/1",
+     "dataset": null,
+     "column": null,
+     "source": "pipelines/reharmonize/results/seam_stats_monthly.json",
+     "text": "+0.93"
+    },
+    {
+     "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/1",
+     "dataset": null,
+     "column": null,
+     "source": "pipelines/reharmonize/results/seam_stats_monthly.json",
+     "text": "+5.03"
+    },
+    {
+     "key": "M2/power/0.5",
+     "dataset": null,
+     "column": null,
+     "source": "evaluation/results/monthly/viirs-like-monthly-original/ntl_mean.json",
+     "text": "1.00"
+    },
+    {
+     "key": "M2/power/0.5",
+     "dataset": null,
+     "column": null,
+     "source": "evaluation/results/monthly/viirs-like-monthly-original/ntl_pw.json",
+     "text": "1.00"
+    },
+    {
+     "key": "M2/false_alarm",
+     "dataset": null,
+     "column": null,
+     "source": "evaluation/results/monthly/viirs-like-monthly-original/ntl_mean.json",
+     "text": "20 %"
+    }
+   ],
+   "datasets": [
+    "viirs-like-monthly-original/ntl_mean",
+    "viirs-like-monthly-original/ntl_pw"
+   ],
+   "sources": [
+    "evaluation/MONTHLY.md",
+    "evaluation/results/monthly/viirs-like-monthly-original/ntl_mean.json",
+    "pipelines/reharmonize/results/seam_stats_monthly.json"
+   ],
+   "caveats": [
+    "Each fifth and the gradient are tested at 5 %, as criterion C1 does; a seamless series would fail somewhere about 20 % of the time. The darkest fifth's z is far beyond that."
+   ]
+  },
+  {
+   "id": "N2",
+   "topic": "monthly",
+   "title": "The reharmonized monthly dataset removes most of the darkest units' seam, but not all of the seam",
+   "statement": "Linked unit by unit on the yearly means of the months, `viirs-like-monthly-reharmonized` brings the darkest fifth's seam to −0.13 log points for the plain mean and +0.33 for the PW mean. In the second to fourth fifths a seam of the other sign remains: −0.44, −0.26 and −0.29 for the PW mean, where the original had +1.00, +0.31 and +0.11. Part of it is in the source: its first VIIRS months, April to December 2012, sit low in every fifth (the 12-month changes from them exceed the ordinary ones by +0.18 log points in the plain mean's darkest fifth and +0.12 in its brightest).",
+   "numbers": [
+    {
+     "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/1",
+     "dataset": null,
+     "column": null,
+     "source": "pipelines/reharmonize/results/seam_stats_monthly.json",
+     "text": "−0.13"
+    },
+    {
+     "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/1",
+     "dataset": null,
+     "column": null,
+     "source": "pipelines/reharmonize/results/seam_stats_monthly.json",
+     "text": "+0.33"
+    },
+    {
+     "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/2",
+     "dataset": null,
+     "column": null,
+     "source": "pipelines/reharmonize/results/seam_stats_monthly.json",
+     "text": "−0.44"
+    },
+    {
+     "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/3",
+     "dataset": null,
+     "column": null,
+     "source": "pipelines/reharmonize/results/seam_stats_monthly.json",
+     "text": "−0.26"
+    },
+    {
+     "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/4",
+     "dataset": null,
+     "column": null,
+     "source": "pipelines/reharmonize/results/seam_stats_monthly.json",
+     "text": "−0.29"
+    },
+    {
+     "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/2",
+     "dataset": null,
+     "column": null,
+     "source": "pipelines/reharmonize/results/seam_stats_monthly.json",
+     "text": "+1.00"
+    },
+    {
+     "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/3",
+     "dataset": null,
+     "column": null,
+     "source": "pipelines/reharmonize/results/seam_stats_monthly.json",
+     "text": "+0.31"
+    },
+    {
+     "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/4",
+     "dataset": null,
+     "column": null,
+     "source": "pipelines/reharmonize/results/seam_stats_monthly.json",
+     "text": "+0.11"
+    },
+    {
+     "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/viirs_2012/1",
+     "dataset": null,
+     "column": null,
+     "source": "pipelines/reharmonize/results/seam_stats_monthly.json",
+     "text": "+0.18"
+    },
+    {
+     "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/viirs_2012/5",
+     "dataset": null,
+     "column": null,
+     "source": "pipelines/reharmonize/results/seam_stats_monthly.json",
+     "text": "+0.12"
+    }
+   ],
+   "datasets": [
+    "viirs-like-monthly-reharmonized/ntl_mean",
+    "viirs-like-monthly-reharmonized/ntl_pw"
+   ],
+   "sources": [
+    "datasets/viirs-like-monthly-reharmonized/QUALITY.md",
+    "pipelines/reharmonize/results/seam_stats_monthly.json"
+   ],
+   "caveats": [
+    "The owner published the dataset with this residual documented and a flag for the first VIIRS months (`flag_viirs_2012`), rather than tune the links to the test. For growth over years, the annual reharmonized dataset was evaluated and is the better choice."
+   ]
+  },
+  {
+   "id": "N3",
+   "topic": "monthly",
+   "title": "Light has a seasonal cycle, and part of it is clouds and fires",
+   "statement": "In the VIIRS era (2013–2024) Bolivia's plain mean is lowest in January–March and highest in August: 0.88 times the average month in January and 1.10 in August. The wet months are also when VIIRS often saw no clear night, and the source then records 0: of the 1,353 unit-months with more than 10 % of their usual light unobserved, 332 are in January and 1 in July. Fires, which the source does not screen, are a dry-season matter: of 3,968 unit-months with more than 10 % of their light in fire pixels, 985 are in September.",
+   "numbers": [
+    {
+     "key": "season:2:1",
+     "dataset": "viirs-like-monthly-original",
+     "column": "ntl_mean",
+     "source": null,
+     "text": "0.88"
+    },
+    {
+     "key": "season:2:8",
+     "dataset": "viirs-like-monthly-original",
+     "column": "ntl_mean",
+     "source": null,
+     "text": "1.10"
+    },
+    {
+     "key": "flag_count:flag_obs_gap",
+     "dataset": "viirs-like-monthly-original",
+     "column": null,
+     "source": null,
+     "text": "1,353"
+    },
+    {
+     "key": "flag_count:flag_obs_gap:1",
+     "dataset": "viirs-like-monthly-original",
+     "column": null,
+     "source": null,
+     "text": "332"
+    },
+    {
+     "key": "flag_count:flag_obs_gap:7",
+     "dataset": "viirs-like-monthly-original",
+     "column": null,
+     "source": null,
+     "text": "1"
+    },
+    {
+     "key": "flag_count:flag_fire",
+     "dataset": "viirs-like-monthly-original",
+     "column": null,
+     "source": null,
+     "text": "3,968"
+    },
+    {
+     "key": "flag_count:flag_fire:9",
+     "dataset": "viirs-like-monthly-original",
+     "column": null,
+     "source": null,
+     "text": "985"
+    },
+    {
+     "key": "season:1:3",
+     "dataset": "viirs-like-monthly-original",
+     "column": "ntl_mean",
+     "source": null,
+     "text": "0.93"
+    },
+    {
+     "key": "season:1:10",
+     "dataset": "viirs-like-monthly-original",
+     "column": "ntl_mean",
+     "source": null,
+     "text": "1.08"
+    }
+   ],
+   "datasets": [
+    "viirs-like-monthly-original/ntl_mean"
+   ],
+   "sources": [
+    "datasets/viirs-like-monthly-original/DATA_GUIDE.md",
+    "datasets/viirs-like-monthly-original/QUALITY.md"
+   ],
+   "caveats": [
+    "The reconstructed era has a different cycle, lowest in March (0.93) and highest in October (1.08): its seasons come from DMSP-OLS months through a model. Compare a month with the same month of another year."
+   ]
+  },
+  {
+   "id": "N4",
+   "topic": "monthly",
+   "title": "The April 2020 lockdown is hard to see in Bolivia's national night lights",
+   "statement": "Bolivia's national quarantine began in March 2020. From April 2019 to April 2020 the country's plain mean changes by +0.039 log points and its PW mean by 0.000: no fall in the first, a flat year in the second. From February to April 2020 the plain mean rises by +0.13, about its usual seasonal rise (in the VIIRS era April averages 0.99 and February 0.89 times the average month), and the PW mean by +0.19.",
+   "numbers": [
+    {
+     "key": "national_dlog:2019-04:2020-04",
+     "dataset": "viirs-like-monthly-original",
+     "column": "ntl_mean",
+     "source": null,
+     "text": "+0.039"
+    },
+    {
+     "key": "national_dlog:2019-04:2020-04",
+     "dataset": "viirs-like-monthly-original",
+     "column": "ntl_pw",
+     "source": null,
+     "text": "0.000"
+    },
+    {
+     "key": "national_dlog:2020-02:2020-04",
+     "dataset": "viirs-like-monthly-original",
+     "column": "ntl_mean",
+     "source": null,
+     "text": "+0.13"
+    },
+    {
+     "key": "season:2:4",
+     "dataset": "viirs-like-monthly-original",
+     "column": "ntl_mean",
+     "source": null,
+     "text": "0.99"
+    },
+    {
+     "key": "season:2:2",
+     "dataset": "viirs-like-monthly-original",
+     "column": "ntl_mean",
+     "source": null,
+     "text": "0.89"
+    },
+    {
+     "key": "national_dlog:2020-02:2020-04",
+     "dataset": "viirs-like-monthly-original",
+     "column": "ntl_pw",
+     "source": null,
+     "text": "+0.19"
+    }
+   ],
+   "datasets": [
+    "viirs-like-monthly-original/ntl_mean",
+    "viirs-like-monthly-original/ntl_pw"
+   ],
+   "sources": [
+    "datasets/viirs-like-monthly-original/EXERCISES.md"
+   ],
+   "caveats": [
+    "A national mean is dominated by street and building lights that a lockdown need not switch off; the series of single municipalities, and of other shocks, are in the monthly datasets and the website's Monthly view."
    ]
   },
   {
@@ -2228,6 +2532,326 @@
    "spec": "signed2",
    "text": "+0.07",
    "source": "pipelines/reharmonize/results/seam_stats.json"
+  },
+  {
+   "finding": "N1",
+   "dataset": "",
+   "key": "M1/by_fifth/1/z",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".1f",
+   "text": "13.5",
+   "source": "evaluation/results/monthly/viirs-like-monthly-original/ntl_mean.json"
+  },
+  {
+   "finding": "N1",
+   "dataset": "",
+   "key": "M1/by_fifth/1/z",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".1f",
+   "text": "66.0",
+   "source": "evaluation/results/monthly/viirs-like-monthly-original/ntl_pw.json"
+  },
+  {
+   "finding": "N1",
+   "dataset": "",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.93",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "finding": "N1",
+   "dataset": "",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+5.03",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "finding": "N1",
+   "dataset": "",
+   "key": "M2/power/0.5",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".2f",
+   "text": "1.00",
+   "source": "evaluation/results/monthly/viirs-like-monthly-original/ntl_mean.json"
+  },
+  {
+   "finding": "N1",
+   "dataset": "",
+   "key": "M2/power/0.5",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".2f",
+   "text": "1.00",
+   "source": "evaluation/results/monthly/viirs-like-monthly-original/ntl_pw.json"
+  },
+  {
+   "finding": "N1",
+   "dataset": "",
+   "key": "M2/false_alarm",
+   "column": "",
+   "kind": "quoted",
+   "spec": "pct0",
+   "text": "20 %",
+   "source": "evaluation/results/monthly/viirs-like-monthly-original/ntl_mean.json"
+  },
+  {
+   "finding": "N2",
+   "dataset": "",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.13",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "finding": "N2",
+   "dataset": "",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.33",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "finding": "N2",
+   "dataset": "",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.44",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "finding": "N2",
+   "dataset": "",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.26",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "finding": "N2",
+   "dataset": "",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.29",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "finding": "N2",
+   "dataset": "",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+1.00",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "finding": "N2",
+   "dataset": "",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.31",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "finding": "N2",
+   "dataset": "",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.11",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "finding": "N2",
+   "dataset": "",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/viirs_2012/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.18",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "finding": "N2",
+   "dataset": "",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/viirs_2012/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.12",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "finding": "N3",
+   "dataset": "viirs-like-monthly-original",
+   "key": "season:2:1",
+   "column": "ntl_mean",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.88",
+   "source": ""
+  },
+  {
+   "finding": "N3",
+   "dataset": "viirs-like-monthly-original",
+   "key": "season:2:8",
+   "column": "ntl_mean",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.10",
+   "source": ""
+  },
+  {
+   "finding": "N3",
+   "dataset": "viirs-like-monthly-original",
+   "key": "flag_count:flag_obs_gap",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "1,353",
+   "source": ""
+  },
+  {
+   "finding": "N3",
+   "dataset": "viirs-like-monthly-original",
+   "key": "flag_count:flag_obs_gap:1",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "332",
+   "source": ""
+  },
+  {
+   "finding": "N3",
+   "dataset": "viirs-like-monthly-original",
+   "key": "flag_count:flag_obs_gap:7",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "1",
+   "source": ""
+  },
+  {
+   "finding": "N3",
+   "dataset": "viirs-like-monthly-original",
+   "key": "flag_count:flag_fire",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "3,968",
+   "source": ""
+  },
+  {
+   "finding": "N3",
+   "dataset": "viirs-like-monthly-original",
+   "key": "flag_count:flag_fire:9",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "985",
+   "source": ""
+  },
+  {
+   "finding": "N3",
+   "dataset": "viirs-like-monthly-original",
+   "key": "season:1:3",
+   "column": "ntl_mean",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.93",
+   "source": ""
+  },
+  {
+   "finding": "N3",
+   "dataset": "viirs-like-monthly-original",
+   "key": "season:1:10",
+   "column": "ntl_mean",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.08",
+   "source": ""
+  },
+  {
+   "finding": "N4",
+   "dataset": "viirs-like-monthly-original",
+   "key": "national_dlog:2019-04:2020-04",
+   "column": "ntl_mean",
+   "kind": "computed",
+   "spec": "signed3",
+   "text": "+0.039",
+   "source": ""
+  },
+  {
+   "finding": "N4",
+   "dataset": "viirs-like-monthly-original",
+   "key": "national_dlog:2019-04:2020-04",
+   "column": "ntl_pw",
+   "kind": "computed",
+   "spec": "signed3",
+   "text": "0.000",
+   "source": ""
+  },
+  {
+   "finding": "N4",
+   "dataset": "viirs-like-monthly-original",
+   "key": "national_dlog:2020-02:2020-04",
+   "column": "ntl_mean",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "+0.13",
+   "source": ""
+  },
+  {
+   "finding": "N4",
+   "dataset": "viirs-like-monthly-original",
+   "key": "season:2:4",
+   "column": "ntl_mean",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.99",
+   "source": ""
+  },
+  {
+   "finding": "N4",
+   "dataset": "viirs-like-monthly-original",
+   "key": "season:2:2",
+   "column": "ntl_mean",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.89",
+   "source": ""
+  },
+  {
+   "finding": "N4",
+   "dataset": "viirs-like-monthly-original",
+   "key": "national_dlog:2020-02:2020-04",
+   "column": "ntl_pw",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "+0.19",
+   "source": ""
   },
   {
    "finding": "M1",

@@ -1,0 +1,3539 @@
+{
+ "1992-04": {
+  "bytes": 566522,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199204",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1992-04.tif",
+  "max": 392.0,
+  "pct_box_lit": 0.292,
+  "period": "1992-04",
+  "sha256": "1c928be9c7cfec99df62c50bc987f76180723586ed9a77e4885cc4300018a478"
+ },
+ "1992-05": {
+  "bytes": 567101,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199205",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1992-05.tif",
+  "max": 318.5,
+  "pct_box_lit": 0.291,
+  "period": "1992-05",
+  "sha256": "e94558c3be5cf8fa22cb9d42eaac3fc280c87e48f0aff02ef051c3da10b1af04"
+ },
+ "1992-06": {
+  "bytes": 566128,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199206",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1992-06.tif",
+  "max": 402.5,
+  "pct_box_lit": 0.304,
+  "period": "1992-06",
+  "sha256": "739f0093a9930ece15585c5023b816dc9aa21be99ef2f164d53bb116c9af62be"
+ },
+ "1992-07": {
+  "bytes": 673453,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199207",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1992-07.tif",
+  "max": 385.66668701171875,
+  "pct_box_lit": 0.299,
+  "period": "1992-07",
+  "sha256": "04142484ba53e2fa4640d44e5637fabc76e50e7667831e298c91079dc793c116"
+ },
+ "1992-08": {
+  "bytes": 666557,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199208",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1992-08.tif",
+  "max": 368.8333435058594,
+  "pct_box_lit": 0.288,
+  "period": "1992-08",
+  "sha256": "058603d47dda25381563fcd8eeb6dc6f936360c90a108c9ef626418c908c6e5d"
+ },
+ "1992-09": {
+  "bytes": 545172,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199209",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1992-09.tif",
+  "max": 359.5,
+  "pct_box_lit": 0.271,
+  "period": "1992-09",
+  "sha256": "2b455c9db34f0cdb9166f9d3274c384a048e46f09845908be43cbd2cf21fe182"
+ },
+ "1992-10": {
+  "bytes": 568418,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199210",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1992-10.tif",
+  "max": 418.25,
+  "pct_box_lit": 0.337,
+  "period": "1992-10",
+  "sha256": "93b36e3541253c14611b18cbd1853646d1fed3673c61038a2bff1f159a736fcf"
+ },
+ "1992-11": {
+  "bytes": 557753,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199211",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1992-11.tif",
+  "max": 384.25,
+  "pct_box_lit": 0.293,
+  "period": "1992-11",
+  "sha256": "b9bb15f258dd3b43baeccc09a7a6eff30918bcc366cf5ba0bc00ab6a4c2206c5"
+ },
+ "1992-12": {
+  "bytes": 562351,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199212",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1992-12.tif",
+  "max": 440.25,
+  "pct_box_lit": 0.309,
+  "period": "1992-12",
+  "sha256": "f2b80303d55987dc88f4eca97f1022f3614e94049b9424fc8befe28281c92ece"
+ },
+ "1993-01": {
+  "bytes": 582619,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199301",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1993-01.tif",
+  "max": 412.5,
+  "pct_box_lit": 0.338,
+  "period": "1993-01",
+  "sha256": "5d17c21e72e525b3e64eb37c025e50a5945e61246fce02488918eff3c2fa8a98"
+ },
+ "1993-02": {
+  "bytes": 601002,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199302",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1993-02.tif",
+  "max": 432.75,
+  "pct_box_lit": 0.367,
+  "period": "1993-02",
+  "sha256": "b4380d1e043167b87c0f85d51e71b936feecb3759b5e926063c453072e1461ea"
+ },
+ "1993-03": {
+  "bytes": 605499,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199303",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1993-03.tif",
+  "max": 424.0,
+  "pct_box_lit": 0.363,
+  "period": "1993-03",
+  "sha256": "0fd02a7234f199c72920f30e91cb2f34853d1a1032e626af20c801b04108d5f3"
+ },
+ "1993-04": {
+  "bytes": 592952,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199304",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1993-04.tif",
+  "max": 427.5,
+  "pct_box_lit": 0.351,
+  "period": "1993-04",
+  "sha256": "60cb5b44d1e4b0f438174d0f31c30f9a27f269e803e2e384659d453c2316f96b"
+ },
+ "1993-05": {
+  "bytes": 600833,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199305",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1993-05.tif",
+  "max": 434.75,
+  "pct_box_lit": 0.378,
+  "period": "1993-05",
+  "sha256": "7f494a10c46f49ab0c6cb5af6eaa361bc1593f910057927537949c7e1e172651"
+ },
+ "1993-06": {
+  "bytes": 579296,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199306",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1993-06.tif",
+  "max": 443.75,
+  "pct_box_lit": 0.341,
+  "period": "1993-06",
+  "sha256": "b4d491e444f7a56bfdc002cde217ff502d6fad4aa1b39325ffab07e7b2f1bfac"
+ },
+ "1993-07": {
+  "bytes": 589170,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199307",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1993-07.tif",
+  "max": 439.75,
+  "pct_box_lit": 0.362,
+  "period": "1993-07",
+  "sha256": "7c1f2e05c185034b4e5325ce240fb4334d157cb9710cddc1279daec5e5514458"
+ },
+ "1993-08": {
+  "bytes": 592901,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199308",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1993-08.tif",
+  "max": 431.5,
+  "pct_box_lit": 0.386,
+  "period": "1993-08",
+  "sha256": "59294bd1874b44fcdade313a3a18a7452f3d0a95e59e7831f9deeca4a0f68ce1"
+ },
+ "1993-09": {
+  "bytes": 609980,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199309",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1993-09.tif",
+  "max": 448.25,
+  "pct_box_lit": 0.412,
+  "period": "1993-09",
+  "sha256": "f38aa9e9ee432c766fcdcf6cb87fb2006409da1955a3d3d2df61938199fd82eb"
+ },
+ "1993-10": {
+  "bytes": 615676,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199310",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1993-10.tif",
+  "max": 445.75,
+  "pct_box_lit": 0.421,
+  "period": "1993-10",
+  "sha256": "f14ce7e0ae3df775fcbef879847bb08453631f15b636471f88f1f8151bdfa118"
+ },
+ "1993-11": {
+  "bytes": 597855,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199311",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1993-11.tif",
+  "max": 428.0,
+  "pct_box_lit": 0.36,
+  "period": "1993-11",
+  "sha256": "5800561d87b81fda25754671c8e9c36a6a17ad60e0ce831965f91295c270502c"
+ },
+ "1993-12": {
+  "bytes": 587734,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199312",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1993-12.tif",
+  "max": 433.25,
+  "pct_box_lit": 0.34,
+  "period": "1993-12",
+  "sha256": "208404ebffa71f68587794dcb4604e5f2105ef7e323d3392e21323f47916798e"
+ },
+ "1994-01": {
+  "bytes": 577854,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199401",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1994-01.tif",
+  "max": 412.5,
+  "pct_box_lit": 0.359,
+  "period": "1994-01",
+  "sha256": "140eda217eb45f0f14b1e7515360ef75ef0e08ef12f6651b605dae52b0496a1d"
+ },
+ "1994-02": {
+  "bytes": 593712,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199402",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1994-02.tif",
+  "max": 424.25,
+  "pct_box_lit": 0.374,
+  "period": "1994-02",
+  "sha256": "7a5e685b70983950bee9b80a5c1173cbb1cd9eea716de8802434e527a028fd81"
+ },
+ "1994-03": {
+  "bytes": 591999,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199403",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1994-03.tif",
+  "max": 424.0,
+  "pct_box_lit": 0.368,
+  "period": "1994-03",
+  "sha256": "809313d4e7200260afe4490231935f853faf492718cddfe55226848610a9ec8b"
+ },
+ "1994-04": {
+  "bytes": 607717,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199404",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1994-04.tif",
+  "max": 434.5,
+  "pct_box_lit": 0.419,
+  "period": "1994-04",
+  "sha256": "842f2fbb87d413294f93ef13dba3d4fc11417376875420163283c2a72df42704"
+ },
+ "1994-05": {
+  "bytes": 574253,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199405",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1994-05.tif",
+  "max": 421.0,
+  "pct_box_lit": 0.337,
+  "period": "1994-05",
+  "sha256": "00c6ae4fbb3472582f833cdb6b7e811e25bafe15d1fdc1c556273b2ca1c96f56"
+ },
+ "1994-06": {
+  "bytes": 573042,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199406",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1994-06.tif",
+  "max": 426.0,
+  "pct_box_lit": 0.344,
+  "period": "1994-06",
+  "sha256": "f52eb50929f77d168075f5d0f3e00c634d4a0c916ba5fe3f70e7de942906968a"
+ },
+ "1994-07": {
+  "bytes": 566647,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199407",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1994-07.tif",
+  "max": 424.0,
+  "pct_box_lit": 0.366,
+  "period": "1994-07",
+  "sha256": "c0e2b3b47f25796e48fae57970e7333b6990139efdb5e215ae44e62f1cde72f5"
+ },
+ "1994-08": {
+  "bytes": 577814,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199408",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1994-08.tif",
+  "max": 431.5,
+  "pct_box_lit": 0.365,
+  "period": "1994-08",
+  "sha256": "d74c9f4e78ddb19ba27cd966132fb1bafe29533e95b5e243d59afd19f52eab80"
+ },
+ "1994-09": {
+  "bytes": 588244,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199409",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1994-09.tif",
+  "max": 424.25,
+  "pct_box_lit": 0.383,
+  "period": "1994-09",
+  "sha256": "eb3859492d1020126f9efa3f8a70169ed07740151f9fac7601b5292086283385"
+ },
+ "1994-10": {
+  "bytes": 588558,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199410",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1994-10.tif",
+  "max": 426.0,
+  "pct_box_lit": 0.378,
+  "period": "1994-10",
+  "sha256": "11afcac005b8ae4945128078efc01cdd426dc30f5318787356b44c5d9aa434e6"
+ },
+ "1994-11": {
+  "bytes": 591125,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199411",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1994-11.tif",
+  "max": 426.25,
+  "pct_box_lit": 0.368,
+  "period": "1994-11",
+  "sha256": "dbd762e86e69d57557a95cf5e05faedc260b023c2a53d8a15fee185c0a0df072"
+ },
+ "1994-12": {
+  "bytes": 587530,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199412",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1994-12.tif",
+  "max": 421.5,
+  "pct_box_lit": 0.372,
+  "period": "1994-12",
+  "sha256": "41040de33585b2ed700ff5cc391ee8d8850a406d32f43d064549d25d55a2aee6"
+ },
+ "1995-01": {
+  "bytes": 601640,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199501",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1995-01.tif",
+  "max": 434.0,
+  "pct_box_lit": 0.398,
+  "period": "1995-01",
+  "sha256": "f2222b3d165e77e970221170ebbe77e0dcf5dd9b1605ae5727277f169f6df38a"
+ },
+ "1995-02": {
+  "bytes": 610188,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199502",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1995-02.tif",
+  "max": 436.5,
+  "pct_box_lit": 0.42,
+  "period": "1995-02",
+  "sha256": "5d565041f84af8ce6107fe956f151d9bb7e1785bc793f49cc6040c3400b3e15f"
+ },
+ "1995-03": {
+  "bytes": 605464,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199503",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1995-03.tif",
+  "max": 402.5,
+  "pct_box_lit": 0.407,
+  "period": "1995-03",
+  "sha256": "04c6a836c4863abf81a1a444e03e4dfcc5cf37c293548002f81b318e74f3c39f"
+ },
+ "1995-04": {
+  "bytes": 607312,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199504",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1995-04.tif",
+  "max": 421.5,
+  "pct_box_lit": 0.412,
+  "period": "1995-04",
+  "sha256": "b38dd26b334adb5491ed399bf6cc99715c6635c50d9ee6d6776ddc6d01f51f81"
+ },
+ "1995-05": {
+  "bytes": 587838,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199505",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1995-05.tif",
+  "max": 343.0,
+  "pct_box_lit": 0.366,
+  "period": "1995-05",
+  "sha256": "0f05843d17ea938fec25aa684992072767cc4e4e21c012aebe303841a284cdcc"
+ },
+ "1995-06": {
+  "bytes": 596988,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199506",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1995-06.tif",
+  "max": 416.25,
+  "pct_box_lit": 0.423,
+  "period": "1995-06",
+  "sha256": "3b331c4fe2ef8ce71b230b17904387b5445016601321070451c5bff0180352d7"
+ },
+ "1995-07": {
+  "bytes": 604098,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199507",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1995-07.tif",
+  "max": 442.25,
+  "pct_box_lit": 0.433,
+  "period": "1995-07",
+  "sha256": "037b02e94a420ac4b27e87a598fe69f339243f784dcb007b6973b8087dac5e49"
+ },
+ "1995-08": {
+  "bytes": 612283,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199508",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1995-08.tif",
+  "max": 429.5,
+  "pct_box_lit": 0.448,
+  "period": "1995-08",
+  "sha256": "2ef612b463073646b7eb507e82868c4548a29a7ca7ddd5f94f17ac9e1dedc18a"
+ },
+ "1995-09": {
+  "bytes": 615486,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199509",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1995-09.tif",
+  "max": 428.25,
+  "pct_box_lit": 0.452,
+  "period": "1995-09",
+  "sha256": "24330849f99c8be22e4215ace28bcbe976678e4fa37ae2af5ac0afc7bd565aa8"
+ },
+ "1995-10": {
+  "bytes": 619838,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199510",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1995-10.tif",
+  "max": 428.75,
+  "pct_box_lit": 0.453,
+  "period": "1995-10",
+  "sha256": "c03e29fcf038af1462302e5cc3f017d96e3bc0e1afe46cd4b1565dd5112db3d8"
+ },
+ "1995-11": {
+  "bytes": 615025,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199511",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1995-11.tif",
+  "max": 426.75,
+  "pct_box_lit": 0.444,
+  "period": "1995-11",
+  "sha256": "5a20637229fe244f6a69df28ac97fe84a86fe097da98c019e04dc1db1a52bbbc"
+ },
+ "1995-12": {
+  "bytes": 608802,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199512",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1995-12.tif",
+  "max": 419.0,
+  "pct_box_lit": 0.429,
+  "period": "1995-12",
+  "sha256": "c5637609a0f54a73981b47baa569f9e6f5fee7c932bfc7b5adbd44855bb56628"
+ },
+ "1996-01": {
+  "bytes": 610184,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199601",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1996-01.tif",
+  "max": 419.0,
+  "pct_box_lit": 0.421,
+  "period": "1996-01",
+  "sha256": "4849e1c1d4a8c65c626eff0288438c6e350d684f089933c97eaef658e67f5b8d"
+ },
+ "1996-02": {
+  "bytes": 613597,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199602",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1996-02.tif",
+  "max": 434.5,
+  "pct_box_lit": 0.431,
+  "period": "1996-02",
+  "sha256": "e3cfcaefe7a98e5f5e90a32d8a8b8dafc932671c90e7f3526bedc88d6fa7baa7"
+ },
+ "1996-03": {
+  "bytes": 620409,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199603",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1996-03.tif",
+  "max": 389.25,
+  "pct_box_lit": 0.444,
+  "period": "1996-03",
+  "sha256": "83d1ea5ac5d4e9d8e705c108d64bfa292b07137e1ce8b37a4fb071ac5f328a46"
+ },
+ "1996-04": {
+  "bytes": 612972,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199604",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1996-04.tif",
+  "max": 369.0,
+  "pct_box_lit": 0.435,
+  "period": "1996-04",
+  "sha256": "ebade094294d4f2898c2325d1fd84cc6690bd58d4a18ad4b870adaa0de295a61"
+ },
+ "1996-05": {
+  "bytes": 615352,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199605",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1996-05.tif",
+  "max": 440.25,
+  "pct_box_lit": 0.433,
+  "period": "1996-05",
+  "sha256": "e18bc7dc37760f83789146b8a2827e505bccd4c673ff4d144fb6d5f7b70cbee0"
+ },
+ "1996-06": {
+  "bytes": 598617,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199606",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1996-06.tif",
+  "max": 448.25,
+  "pct_box_lit": 0.417,
+  "period": "1996-06",
+  "sha256": "4d2b9548ccfb419a7599cf0bd32960465124dee26000089c809af617311cee2e"
+ },
+ "1996-07": {
+  "bytes": 603657,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199607",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1996-07.tif",
+  "max": 410.25,
+  "pct_box_lit": 0.416,
+  "period": "1996-07",
+  "sha256": "6f0c2a662f2d0279e27b48204ba37094ba6b6eb8f086acedb171928c1d6269a4"
+ },
+ "1996-08": {
+  "bytes": 608844,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199608",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1996-08.tif",
+  "max": 372.5,
+  "pct_box_lit": 0.428,
+  "period": "1996-08",
+  "sha256": "50cadccc86cade7d459548bf55155feb87219b734cb873666f3daff4916d22b0"
+ },
+ "1996-09": {
+  "bytes": 617326,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199609",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1996-09.tif",
+  "max": 422.75,
+  "pct_box_lit": 0.441,
+  "period": "1996-09",
+  "sha256": "112b48f8497180ba711d86fdba46faf61958672a77bd1cdebcb1608d6ebc28d7"
+ },
+ "1996-10": {
+  "bytes": 617927,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199610",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1996-10.tif",
+  "max": 420.25,
+  "pct_box_lit": 0.436,
+  "period": "1996-10",
+  "sha256": "67cab9adca3c71a0f205a088b363a576c371ebf0a9b2ea8b552f4c08587d1856"
+ },
+ "1996-11": {
+  "bytes": 622897,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199611",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1996-11.tif",
+  "max": 416.5,
+  "pct_box_lit": 0.453,
+  "period": "1996-11",
+  "sha256": "2359170fe2ed02f1fca0a045cd9120990808ed7afb74af6b878518f6b58d3b54"
+ },
+ "1996-12": {
+  "bytes": 613173,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199612",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1996-12.tif",
+  "max": 423.0,
+  "pct_box_lit": 0.424,
+  "period": "1996-12",
+  "sha256": "61e68b533fd922eb32edc7caefeb5d2280ba51f399e4168f317db63b51188cfc"
+ },
+ "1997-01": {
+  "bytes": 641028,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199701",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1997-01.tif",
+  "max": 404.75,
+  "pct_box_lit": 0.462,
+  "period": "1997-01",
+  "sha256": "7dc8c0dffc514b839d0a3cfe24966572facebba6b8ffd8e9066785b8e94ecd01"
+ },
+ "1997-02": {
+  "bytes": 659303,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199702",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1997-02.tif",
+  "max": 413.75,
+  "pct_box_lit": 0.508,
+  "period": "1997-02",
+  "sha256": "8cb5a56348a27457d211896b7e9416757454d8ff0a79ac68012b240bc37d97e4"
+ },
+ "1997-03": {
+  "bytes": 663782,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199703",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1997-03.tif",
+  "max": 429.25,
+  "pct_box_lit": 0.513,
+  "period": "1997-03",
+  "sha256": "08007bdfddce526fb0a1386d68686657fba58316fbd66064488e0f172f87d94a"
+ },
+ "1997-04": {
+  "bytes": 658472,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199704",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1997-04.tif",
+  "max": 426.25,
+  "pct_box_lit": 0.496,
+  "period": "1997-04",
+  "sha256": "ca9b164f80a590d951e5514769d053ce539347636b3043386973d92fd10dc5a0"
+ },
+ "1997-05": {
+  "bytes": 649089,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199705",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1997-05.tif",
+  "max": 444.5,
+  "pct_box_lit": 0.477,
+  "period": "1997-05",
+  "sha256": "335f7c572819631886bdaba9b06591f19bc86e7fb8245b0a52f397a7554f5b21"
+ },
+ "1997-06": {
+  "bytes": 642353,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199706",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1997-06.tif",
+  "max": 448.25,
+  "pct_box_lit": 0.48,
+  "period": "1997-06",
+  "sha256": "4af624bd6bfb321b851feee0150ff7b47250932c3c37e07cb9cb43c5e79f6e2d"
+ },
+ "1997-07": {
+  "bytes": 632385,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199707",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1997-07.tif",
+  "max": 335.25,
+  "pct_box_lit": 0.48,
+  "period": "1997-07",
+  "sha256": "72607eff1d775803cdea520480b79531250515e6beb62821235e02f7eae65710"
+ },
+ "1997-08": {
+  "bytes": 660890,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199708",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1997-08.tif",
+  "max": 472.5,
+  "pct_box_lit": 0.533,
+  "period": "1997-08",
+  "sha256": "05a83b663920c73e23faa50f44099be0821cf4c3bb4aefc16019b6b1ee93bb13"
+ },
+ "1997-09": {
+  "bytes": 658243,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199709",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1997-09.tif",
+  "max": 428.25,
+  "pct_box_lit": 0.506,
+  "period": "1997-09",
+  "sha256": "a3f46b51a36586bbda0836b25e516c92023152dbd42ec815445b0febbd57da48"
+ },
+ "1997-10": {
+  "bytes": 668713,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199710",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1997-10.tif",
+  "max": 419.0,
+  "pct_box_lit": 0.526,
+  "period": "1997-10",
+  "sha256": "eb316fc836d55637f0316a5c8c406cb409d857ca5f0d5519a148a05d0cc5cf64"
+ },
+ "1997-11": {
+  "bytes": 650800,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199711",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1997-11.tif",
+  "max": 424.0,
+  "pct_box_lit": 0.487,
+  "period": "1997-11",
+  "sha256": "daf15d59292362d92114eb2a8eee86906e1bed29d27cdee21aa215b65d818366"
+ },
+ "1997-12": {
+  "bytes": 651802,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199712",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1997-12.tif",
+  "max": 426.0,
+  "pct_box_lit": 0.486,
+  "period": "1997-12",
+  "sha256": "73dc7014c70eb8c13e34e131284dc4df5e62cc1cba96716bc7175c2a8a06e14a"
+ },
+ "1998-01": {
+  "bytes": 669046,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199801",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1998-01.tif",
+  "max": 430.75,
+  "pct_box_lit": 0.457,
+  "period": "1998-01",
+  "sha256": "15fb9c4c528a205db6751a22ca3cce397605527ef5f71dc3926ce59c2470621b"
+ },
+ "1998-02": {
+  "bytes": 659652,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199802",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1998-02.tif",
+  "max": 430.75,
+  "pct_box_lit": 0.439,
+  "period": "1998-02",
+  "sha256": "93cf2790ec057e42a88feee2dd1bd0d1aa3dcd970d4278890a64b44df821e03f"
+ },
+ "1998-03": {
+  "bytes": 686370,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199803",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1998-03.tif",
+  "max": 441.25,
+  "pct_box_lit": 0.493,
+  "period": "1998-03",
+  "sha256": "4ad4e681048a664ea8f7dc028a5755815c17a70f4ef0bdb3803dfc44140dd75b"
+ },
+ "1998-04": {
+  "bytes": 673073,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199804",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1998-04.tif",
+  "max": 448.75,
+  "pct_box_lit": 0.485,
+  "period": "1998-04",
+  "sha256": "7901ff373d2b58e0e945ee105e57570b526fb1979c36bebb59d90c8dd8a99dc5"
+ },
+ "1998-05": {
+  "bytes": 660213,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199805",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1998-05.tif",
+  "max": 449.5,
+  "pct_box_lit": 0.453,
+  "period": "1998-05",
+  "sha256": "91ea6737ba71bab12be2fe1a83541ced773fefd5d81a4ad964e3cf83167fcc47"
+ },
+ "1998-06": {
+  "bytes": 656301,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199806",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1998-06.tif",
+  "max": 417.75,
+  "pct_box_lit": 0.449,
+  "period": "1998-06",
+  "sha256": "78ef26c8addb7d7e8153fa4570357054737c8e452a80d7587240fb68602c3bf5"
+ },
+ "1998-07": {
+  "bytes": 672808,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199807",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1998-07.tif",
+  "max": 437.75,
+  "pct_box_lit": 0.489,
+  "period": "1998-07",
+  "sha256": "172c9f0c8e71f52de1465709b50a180c8547f66ac84e97337b2f5bf9867fe10f"
+ },
+ "1998-08": {
+  "bytes": 674363,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199808",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1998-08.tif",
+  "max": 419.0,
+  "pct_box_lit": 0.479,
+  "period": "1998-08",
+  "sha256": "e9feaf3802a6bbffe7c327655791a2105587530d37c50d1f6442cd526fc415e6"
+ },
+ "1998-09": {
+  "bytes": 678896,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199809",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1998-09.tif",
+  "max": 399.25,
+  "pct_box_lit": 0.487,
+  "period": "1998-09",
+  "sha256": "066ce9685b0b5b59cd95d8676c7df4df3e738c76f933475156bb3cdee49c6dae"
+ },
+ "1998-10": {
+  "bytes": 688738,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199810",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1998-10.tif",
+  "max": 410.0,
+  "pct_box_lit": 0.498,
+  "period": "1998-10",
+  "sha256": "4983460e49c760a13116759bad75806d69a67607ca41dbcb32efb1b4d810cc8c"
+ },
+ "1998-11": {
+  "bytes": 696660,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199811",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1998-11.tif",
+  "max": 432.0,
+  "pct_box_lit": 0.543,
+  "period": "1998-11",
+  "sha256": "18fb37419336393fd86e6b6ea9eb8571874aed2ba7f8542d6490cea9d7d886b3"
+ },
+ "1998-12": {
+  "bytes": 689640,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199812",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1998-12.tif",
+  "max": 413.5,
+  "pct_box_lit": 0.501,
+  "period": "1998-12",
+  "sha256": "a1e12498da25a6eb8e205644a041d6887d5aa935b7b4eb11ec28124ccb8e3670"
+ },
+ "1999-01": {
+  "bytes": 628762,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199901",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1999-01.tif",
+  "max": 393.0,
+  "pct_box_lit": 0.465,
+  "period": "1999-01",
+  "sha256": "d4459ed8f76fefdc05560c0381f951e4e94a0481ab95ccf7b553485c90fc8544"
+ },
+ "1999-02": {
+  "bytes": 627151,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199902",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1999-02.tif",
+  "max": 384.5,
+  "pct_box_lit": 0.45,
+  "period": "1999-02",
+  "sha256": "ee0a9e0f447ad4b454f1d932e217f81fc598af1bb5d5cdfd7052181fb826456a"
+ },
+ "1999-03": {
+  "bytes": 636143,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199903",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1999-03.tif",
+  "max": 441.25,
+  "pct_box_lit": 0.464,
+  "period": "1999-03",
+  "sha256": "eb002c9f33768549d25fbe0b8b1b161b774d5d9e2b6cd6165ac24f796e8a48f5"
+ },
+ "1999-04": {
+  "bytes": 624431,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199904",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1999-04.tif",
+  "max": 363.0,
+  "pct_box_lit": 0.447,
+  "period": "1999-04",
+  "sha256": "93a5a1de392cd5e93b319bf388a3fa30d351e252d04e46a6cdcdaa4fe9ce6e56"
+ },
+ "1999-05": {
+  "bytes": 627304,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199905",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1999-05.tif",
+  "max": 370.5,
+  "pct_box_lit": 0.453,
+  "period": "1999-05",
+  "sha256": "baa188c0093d0b631c19eff75dac7e98f2a661d59d255d9bc4bfb4097f837c7d"
+ },
+ "1999-06": {
+  "bytes": 634629,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199906",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1999-06.tif",
+  "max": 422.75,
+  "pct_box_lit": 0.477,
+  "period": "1999-06",
+  "sha256": "2237c9092cf15fb5c2f58feac6eab5acb55de8121196a76e9f8f43f2992766a9"
+ },
+ "1999-07": {
+  "bytes": 636208,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199907",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1999-07.tif",
+  "max": 369.5,
+  "pct_box_lit": 0.479,
+  "period": "1999-07",
+  "sha256": "9d392f58f9afc999cab9e71e95a685edfbb81bb3073ff086fd24b59f14139589"
+ },
+ "1999-08": {
+  "bytes": 632524,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199908",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1999-08.tif",
+  "max": 380.0,
+  "pct_box_lit": 0.481,
+  "period": "1999-08",
+  "sha256": "50834d27fb99a784d6e321a99670494cfdd56f5fcd85cfd8d61775820ed83d5e"
+ },
+ "1999-09": {
+  "bytes": 656542,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199909",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1999-09.tif",
+  "max": 455.5,
+  "pct_box_lit": 0.552,
+  "period": "1999-09",
+  "sha256": "83adeaf822dbc12ed9d2b8c5e958709293507a98c7cfeb2623a42ffcdb5cfd65"
+ },
+ "1999-10": {
+  "bytes": 664171,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199910",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1999-10.tif",
+  "max": 435.75,
+  "pct_box_lit": 0.551,
+  "period": "1999-10",
+  "sha256": "ccbbdc41c2ddd09878dbe99eb478194113c74e47b421ab01d002b44180e2fa9d"
+ },
+ "1999-11": {
+  "bytes": 642366,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199911",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1999-11.tif",
+  "max": 386.75,
+  "pct_box_lit": 0.498,
+  "period": "1999-11",
+  "sha256": "5cb6987ecd06164eff727c765e1c60e9153f924d80a4736b9c539a4f5a89b1a2"
+ },
+ "1999-12": {
+  "bytes": 647672,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_199912",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_1999-12.tif",
+  "max": 383.5,
+  "pct_box_lit": 0.512,
+  "period": "1999-12",
+  "sha256": "1067e59a658789f5df4e1297b385864041743b92616110dd152ec4c04b4704d2"
+ },
+ "2000-01": {
+  "bytes": 601901,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200001",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2000-01.tif",
+  "max": 352.5,
+  "pct_box_lit": 0.417,
+  "period": "2000-01",
+  "sha256": "8fa817e86f27e9afe7d1a38b08f0903af4ab7bbb9bbac7c5dd080c365afed505"
+ },
+ "2000-02": {
+  "bytes": 638546,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200002",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2000-02.tif",
+  "max": 364.25,
+  "pct_box_lit": 0.487,
+  "period": "2000-02",
+  "sha256": "21af9aa837e47531a83be0c3b827368764cd0a36602463528ff16f87ea45e16c"
+ },
+ "2000-03": {
+  "bytes": 655301,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200003",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2000-03.tif",
+  "max": 441.25,
+  "pct_box_lit": 0.534,
+  "period": "2000-03",
+  "sha256": "9393fde87d434f739ad118e31da9283ab11fa9a4b6689f77791b008bb32ee3b7"
+ },
+ "2000-04": {
+  "bytes": 654838,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200004",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2000-04.tif",
+  "max": 391.25,
+  "pct_box_lit": 0.522,
+  "period": "2000-04",
+  "sha256": "1fda9aa01193638e2b7c62d4901a94af3de6f88a78250ff26b505e07599124d8"
+ },
+ "2000-05": {
+  "bytes": 641074,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200005",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2000-05.tif",
+  "max": 370.5,
+  "pct_box_lit": 0.499,
+  "period": "2000-05",
+  "sha256": "310ebd36f4f991caea20f04f146cfe0350b97fabb69a8dd179e1255a07254eef"
+ },
+ "2000-06": {
+  "bytes": 650809,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200006",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2000-06.tif",
+  "max": 389.75,
+  "pct_box_lit": 0.514,
+  "period": "2000-06",
+  "sha256": "ef8cbe0b875ed61e406187176873f147c99e908777de2bc905d19e0f7daf9fdb"
+ },
+ "2000-07": {
+  "bytes": 639095,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200007",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2000-07.tif",
+  "max": 366.25,
+  "pct_box_lit": 0.493,
+  "period": "2000-07",
+  "sha256": "144d100e53e8d70925e556a2a83b6e1437d978ccc2c3711d2a577a093147a6c3"
+ },
+ "2000-08": {
+  "bytes": 648602,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200008",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2000-08.tif",
+  "max": 473.0,
+  "pct_box_lit": 0.513,
+  "period": "2000-08",
+  "sha256": "da13aadcbc6c8e6f80b1b9b76310cbf8ea84e7bf7fdec2c2d2c2bffdbf71bf85"
+ },
+ "2000-09": {
+  "bytes": 660565,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200009",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2000-09.tif",
+  "max": 392.0,
+  "pct_box_lit": 0.551,
+  "period": "2000-09",
+  "sha256": "46025006774589b04d06e16b6d9b04b5175862b6ca753c0cb89afc92637742c8"
+ },
+ "2000-10": {
+  "bytes": 652020,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200010",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2000-10.tif",
+  "max": 476.5,
+  "pct_box_lit": 0.527,
+  "period": "2000-10",
+  "sha256": "5de5847e5270b755a4de6d392648953c4eb03cee581cccd54bf0465c69cb678f"
+ },
+ "2000-11": {
+  "bytes": 637783,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200011",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2000-11.tif",
+  "max": 458.0,
+  "pct_box_lit": 0.493,
+  "period": "2000-11",
+  "sha256": "06866346f723799cc7bbd753215707e70d48c2016173a3e270e73ccb2a1fb4b1"
+ },
+ "2000-12": {
+  "bytes": 634696,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200012",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2000-12.tif",
+  "max": 385.5,
+  "pct_box_lit": 0.49,
+  "period": "2000-12",
+  "sha256": "6743f0b350181bd04f808b8353990f6280a1dc20e2c3f91a0b6738893b1d5676"
+ },
+ "2001-01": {
+  "bytes": 621013,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200101",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2001-01.tif",
+  "max": 379.0,
+  "pct_box_lit": 0.471,
+  "period": "2001-01",
+  "sha256": "230cf99c9836f4d20910a690a4bbaa0649c141594601014699ea6edfabea0302"
+ },
+ "2001-02": {
+  "bytes": 619493,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200102",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2001-02.tif",
+  "max": 424.25,
+  "pct_box_lit": 0.465,
+  "period": "2001-02",
+  "sha256": "53b07266204082e545df8ca45dd2924d7654fd5231df90ef727296fd51e265e1"
+ },
+ "2001-03": {
+  "bytes": 640623,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200103",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2001-03.tif",
+  "max": 360.0,
+  "pct_box_lit": 0.509,
+  "period": "2001-03",
+  "sha256": "1553b63a44331f987f17a381c95658c302061610e3d9ffec4bed016b5119551e"
+ },
+ "2001-04": {
+  "bytes": 640089,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200104",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2001-04.tif",
+  "max": 311.0,
+  "pct_box_lit": 0.51,
+  "period": "2001-04",
+  "sha256": "7c597739822d7355a5e9022851410752b058cceac7ae8b1aa89a71c06625ad8a"
+ },
+ "2001-05": {
+  "bytes": 631818,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200105",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2001-05.tif",
+  "max": 360.5,
+  "pct_box_lit": 0.493,
+  "period": "2001-05",
+  "sha256": "fa54bba377a53d2d94a09240e807127785e6aaab1ceaa5a40cfe65108caf31f1"
+ },
+ "2001-06": {
+  "bytes": 616152,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200106",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2001-06.tif",
+  "max": 379.75,
+  "pct_box_lit": 0.474,
+  "period": "2001-06",
+  "sha256": "7848ce8f0c48bf30f06ea61ee364d4d682bf2e2c02e23a3432af714ee0ff418f"
+ },
+ "2001-07": {
+  "bytes": 615933,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200107",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2001-07.tif",
+  "max": 389.5,
+  "pct_box_lit": 0.473,
+  "period": "2001-07",
+  "sha256": "9ec3febc7036faf330501ce39a9dfc18c30894412a5719cd8e5458686e09769f"
+ },
+ "2001-08": {
+  "bytes": 628244,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200108",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2001-08.tif",
+  "max": 391.25,
+  "pct_box_lit": 0.486,
+  "period": "2001-08",
+  "sha256": "59e770943d8d6bfcae0150cc9323673b7cdc1708ad0bc52eb23ac6737f89adcb"
+ },
+ "2001-09": {
+  "bytes": 621605,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200109",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2001-09.tif",
+  "max": 369.25,
+  "pct_box_lit": 0.469,
+  "period": "2001-09",
+  "sha256": "da9bfd1ad1c53b6a4581396c6e38368dbe307cafa4937c50cdd0e4ec32b3f760"
+ },
+ "2001-10": {
+  "bytes": 625810,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200110",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2001-10.tif",
+  "max": 364.5,
+  "pct_box_lit": 0.476,
+  "period": "2001-10",
+  "sha256": "e2ee7d2b1b712da883a0b13434002d0048054af5c7ddac79cb24dd7b0f1b5619"
+ },
+ "2001-11": {
+  "bytes": 629254,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200111",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2001-11.tif",
+  "max": 349.25,
+  "pct_box_lit": 0.488,
+  "period": "2001-11",
+  "sha256": "b372d66e791736cb3d47a362b1864b12c9eb27c2c2280ac125b9d7e6cbb3a644"
+ },
+ "2001-12": {
+  "bytes": 628042,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200112",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2001-12.tif",
+  "max": 334.0,
+  "pct_box_lit": 0.492,
+  "period": "2001-12",
+  "sha256": "dfd24b6c2e9c9fb428f20e8372f7eb18b9c6735b3b66a27c4bf0d927c254052a"
+ },
+ "2002-01": {
+  "bytes": 661653,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200201",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2002-01.tif",
+  "max": 397.25,
+  "pct_box_lit": 0.528,
+  "period": "2002-01",
+  "sha256": "5c684972fa9a41c85a48d0da7bb2f6dfa6842b2c69ae5fcdb9f42b4f53d526e2"
+ },
+ "2002-02": {
+  "bytes": 662524,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200202",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2002-02.tif",
+  "max": 424.25,
+  "pct_box_lit": 0.527,
+  "period": "2002-02",
+  "sha256": "d786de55ef10496503cdb625582b9d07e57f71989b054c62d4fc77cd6b750c35"
+ },
+ "2002-03": {
+  "bytes": 666525,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200203",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2002-03.tif",
+  "max": 430.75,
+  "pct_box_lit": 0.533,
+  "period": "2002-03",
+  "sha256": "6cb0a88328eec1abb5686e3d2452911f74bc59394a690919ba0fd5ca327c027e"
+ },
+ "2002-04": {
+  "bytes": 667386,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200204",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2002-04.tif",
+  "max": 362.5,
+  "pct_box_lit": 0.537,
+  "period": "2002-04",
+  "sha256": "dce5cc7d3938d47ad3816f2f38572ce555582689043e0d13d98d653fc0b9ee1b"
+ },
+ "2002-05": {
+  "bytes": 660826,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200205",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2002-05.tif",
+  "max": 279.75,
+  "pct_box_lit": 0.531,
+  "period": "2002-05",
+  "sha256": "bf6f0725e6fc0c676f37c6084f010a7b52694f654dacae9e0491222e0f4aff1c"
+ },
+ "2002-06": {
+  "bytes": 641476,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200206",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2002-06.tif",
+  "max": 373.75,
+  "pct_box_lit": 0.49,
+  "period": "2002-06",
+  "sha256": "a75c081429c695fa86ce1d865779740cc231954955289cbc3b517a0a86bdcd37"
+ },
+ "2002-07": {
+  "bytes": 649925,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200207",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2002-07.tif",
+  "max": 424.0,
+  "pct_box_lit": 0.51,
+  "period": "2002-07",
+  "sha256": "6e083de50110da49e43705014c3d6908c7d3472f0dbbd7d166a3bfaf079c28c1"
+ },
+ "2002-08": {
+  "bytes": 662086,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200208",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2002-08.tif",
+  "max": 415.5,
+  "pct_box_lit": 0.548,
+  "period": "2002-08",
+  "sha256": "e7d3919ecc6896f8ba6a66e3626c37150bba1ddf8bc479b8ad504fca3de4a89f"
+ },
+ "2002-09": {
+  "bytes": 681874,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200209",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2002-09.tif",
+  "max": 467.0,
+  "pct_box_lit": 0.585,
+  "period": "2002-09",
+  "sha256": "7d7c04122225562ab0523aacd24946cc6b08d9e69da936f5d2167f0ae1d401ab"
+ },
+ "2002-10": {
+  "bytes": 695043,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200210",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2002-10.tif",
+  "max": 469.75,
+  "pct_box_lit": 0.616,
+  "period": "2002-10",
+  "sha256": "b92f92158ddb9ed22690bd3120660590fcbb907e01fa3adad73a11c0c7df0e9e"
+ },
+ "2002-11": {
+  "bytes": 677983,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200211",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2002-11.tif",
+  "max": 409.0,
+  "pct_box_lit": 0.583,
+  "period": "2002-11",
+  "sha256": "c6fc1d9024b58a5cf68dc6fae252650b6a4483fbd046a0c81e0c10dc33e68e87"
+ },
+ "2002-12": {
+  "bytes": 650609,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200212",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2002-12.tif",
+  "max": 413.75,
+  "pct_box_lit": 0.492,
+  "period": "2002-12",
+  "sha256": "5b168d5ada3fa6b9437d6bd468351d3b35bbaa0276ede9074cb45285cadff2c4"
+ },
+ "2003-01": {
+  "bytes": 668775,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200301",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2003-01.tif",
+  "max": 354.5,
+  "pct_box_lit": 0.499,
+  "period": "2003-01",
+  "sha256": "2d763152066749f356a518c5fb037aa37be3811527739886daacd0f4576e9d5a"
+ },
+ "2003-02": {
+  "bytes": 665034,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200302",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2003-02.tif",
+  "max": 322.25,
+  "pct_box_lit": 0.504,
+  "period": "2003-02",
+  "sha256": "edb4ae5570a0e11b894bb4b82d9b8dc6c5435324fb4d156ed11668779b876a14"
+ },
+ "2003-03": {
+  "bytes": 687441,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200303",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2003-03.tif",
+  "max": 339.5,
+  "pct_box_lit": 0.536,
+  "period": "2003-03",
+  "sha256": "2c1dbb4fcacbf8a28af44163bbec54a1655ad488ffcd1d651467a1a347633fb3"
+ },
+ "2003-04": {
+  "bytes": 673177,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200304",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2003-04.tif",
+  "max": 262.5,
+  "pct_box_lit": 0.502,
+  "period": "2003-04",
+  "sha256": "df32d282e01168a094e1d46cff352c33b1c9348813576888395808a183d3a5c9"
+ },
+ "2003-05": {
+  "bytes": 665070,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200305",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2003-05.tif",
+  "max": 335.0,
+  "pct_box_lit": 0.496,
+  "period": "2003-05",
+  "sha256": "685e490dc24c3d723e33c40f0794ca3ec16e05f8078b5c820cdb7975ca4be0fe"
+ },
+ "2003-06": {
+  "bytes": 673695,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200306",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2003-06.tif",
+  "max": 400.0,
+  "pct_box_lit": 0.518,
+  "period": "2003-06",
+  "sha256": "5ea1787610c8578d9ea5385de2768f27320a585e979264a2bf53342f143cfed0"
+ },
+ "2003-07": {
+  "bytes": 674774,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200307",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2003-07.tif",
+  "max": 334.25,
+  "pct_box_lit": 0.526,
+  "period": "2003-07",
+  "sha256": "f17003fc7427e0f4c5e640189bd6d6fc86b11f49dc159ab14fa2f14f15c5638c"
+ },
+ "2003-08": {
+  "bytes": 673900,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200308",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2003-08.tif",
+  "max": 365.25,
+  "pct_box_lit": 0.526,
+  "period": "2003-08",
+  "sha256": "de70b52ddf421315351179722a6a43bccd94116b06ed8853621698316c8ee90f"
+ },
+ "2003-09": {
+  "bytes": 666657,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200309",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2003-09.tif",
+  "max": 272.75,
+  "pct_box_lit": 0.509,
+  "period": "2003-09",
+  "sha256": "fb8e6981d672f25e9e86ffa609e5dc1810d1be3df29a8ad89a68318f33f81680"
+ },
+ "2003-10": {
+  "bytes": 678036,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200310",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2003-10.tif",
+  "max": 348.25,
+  "pct_box_lit": 0.528,
+  "period": "2003-10",
+  "sha256": "d31dd0b6c1b02e7fb5672b5d51b6c36711b41ab59d29bca8138e1886cdd98fc2"
+ },
+ "2003-11": {
+  "bytes": 679618,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200311",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2003-11.tif",
+  "max": 343.25,
+  "pct_box_lit": 0.525,
+  "period": "2003-11",
+  "sha256": "61caf0faf159acea982f210e079bfa908ebfacd194b0e759c0f9541a546cff65"
+ },
+ "2003-12": {
+  "bytes": 662501,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200312",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2003-12.tif",
+  "max": 364.0,
+  "pct_box_lit": 0.499,
+  "period": "2003-12",
+  "sha256": "46b6324c4b53761355afb43636b40fde6f5cf74ec2bac3944596ac783923b7ff"
+ },
+ "2004-01": {
+  "bytes": 689112,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200401",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2004-01.tif",
+  "max": 412.25,
+  "pct_box_lit": 0.594,
+  "period": "2004-01",
+  "sha256": "f49e7bcb8df6bf157e9fb258e8386fe7592319f87d99dfb4f57be5c7e62e288c"
+ },
+ "2004-02": {
+  "bytes": 704399,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200402",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2004-02.tif",
+  "max": 401.75,
+  "pct_box_lit": 0.607,
+  "period": "2004-02",
+  "sha256": "966ace27864409061cdc468521bea63f70ebf4394a570c6b61c7d2cee7a396a6"
+ },
+ "2004-03": {
+  "bytes": 710863,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200403",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2004-03.tif",
+  "max": 404.75,
+  "pct_box_lit": 0.623,
+  "period": "2004-03",
+  "sha256": "5e58219ccdcb40a9d78a3b0ab7625702f57cfda91eefd6d677bf5177b2856601"
+ },
+ "2004-04": {
+  "bytes": 713167,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200404",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2004-04.tif",
+  "max": 387.5,
+  "pct_box_lit": 0.633,
+  "period": "2004-04",
+  "sha256": "b872e0d726cacab422006b35e2d57d112d24fdfefd2f68daebd70f17f2d47890"
+ },
+ "2004-05": {
+  "bytes": 691607,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200405",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2004-05.tif",
+  "max": 375.5,
+  "pct_box_lit": 0.577,
+  "period": "2004-05",
+  "sha256": "4226f9b34341672b55af2c47025ecb07db92ceb8880161856d73331f4e80acf0"
+ },
+ "2004-06": {
+  "bytes": 693051,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200406",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2004-06.tif",
+  "max": 400.0,
+  "pct_box_lit": 0.587,
+  "period": "2004-06",
+  "sha256": "859e64ae1703717e768070a7ef89fb5035b37d31d393c0dfcad2ab6f0f7b2a15"
+ },
+ "2004-07": {
+  "bytes": 688518,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200407",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2004-07.tif",
+  "max": 360.25,
+  "pct_box_lit": 0.571,
+  "period": "2004-07",
+  "sha256": "b39a8985a5931adc5a6abeed02fe8e6ac416f030e5d44f6cdedc0b2fb64a706a"
+ },
+ "2004-08": {
+  "bytes": 701042,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200408",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2004-08.tif",
+  "max": 376.0,
+  "pct_box_lit": 0.615,
+  "period": "2004-08",
+  "sha256": "426d3f1d89b3b25f16fa34ff2bf9c5bb60fd1590ddc5e82cb0887e65fceb1e93"
+ },
+ "2004-09": {
+  "bytes": 719904,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200409",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2004-09.tif",
+  "max": 434.0,
+  "pct_box_lit": 0.691,
+  "period": "2004-09",
+  "sha256": "cb0753f590425d93a4a41375f6c48725f90f183bd147777fc92c55554939a3a9"
+ },
+ "2004-10": {
+  "bytes": 703879,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200410",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2004-10.tif",
+  "max": 420.75,
+  "pct_box_lit": 0.633,
+  "period": "2004-10",
+  "sha256": "fcc8ef314c919fd69315a4b1c2bb99e2e3c18dc6a11e4ceef4a5e9e6b10c6511"
+ },
+ "2004-11": {
+  "bytes": 702197,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200411",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2004-11.tif",
+  "max": 343.25,
+  "pct_box_lit": 0.623,
+  "period": "2004-11",
+  "sha256": "837e8c0e83bd32738283e83bd0e0741193227c922b706dd44be2e64082b964aa"
+ },
+ "2004-12": {
+  "bytes": 702704,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200412",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2004-12.tif",
+  "max": 409.5,
+  "pct_box_lit": 0.611,
+  "period": "2004-12",
+  "sha256": "4f85c2b26e64ab18800dd777e3783635a7b1e0278eca1c8d0fb1cdea1c09f6a9"
+ },
+ "2005-01": {
+  "bytes": 653973,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200501",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2005-01.tif",
+  "max": 209.5,
+  "pct_box_lit": 0.494,
+  "period": "2005-01",
+  "sha256": "2724fa107a03e97bd335b9f6b4094b0b1d54f102380120e844e368564c3e79c0"
+ },
+ "2005-02": {
+  "bytes": 668241,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200502",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2005-02.tif",
+  "max": 318.25,
+  "pct_box_lit": 0.529,
+  "period": "2005-02",
+  "sha256": "a3b7748b588ae532730bec61f19bfda32a29d51214ffa825637b0e5c96e79d6f"
+ },
+ "2005-03": {
+  "bytes": 668008,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200503",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2005-03.tif",
+  "max": 239.375,
+  "pct_box_lit": 0.535,
+  "period": "2005-03",
+  "sha256": "70ca6bf87c7766b6de7928e5801fba3af55e2e34f2ecfecb6295204fb35eaa6f"
+ },
+ "2005-04": {
+  "bytes": 678782,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200504",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2005-04.tif",
+  "max": 364.0,
+  "pct_box_lit": 0.551,
+  "period": "2005-04",
+  "sha256": "c493c0752d6544c54960da6a327a62bed4b46c50de8de1d7da759fb60ad1630e"
+ },
+ "2005-05": {
+  "bytes": 665231,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200505",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2005-05.tif",
+  "max": 312.0,
+  "pct_box_lit": 0.518,
+  "period": "2005-05",
+  "sha256": "f4e3d08b212fade9249d3a6f7ac8dae2049a98800ee216ad691c0487a208a81f"
+ },
+ "2005-06": {
+  "bytes": 672420,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200506",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2005-06.tif",
+  "max": 330.25,
+  "pct_box_lit": 0.534,
+  "period": "2005-06",
+  "sha256": "862d0c2a17ad90cc3fb2662d724c88f70863453b3a1333af557be05b77880e66"
+ },
+ "2005-07": {
+  "bytes": 679933,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200507",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2005-07.tif",
+  "max": 393.0,
+  "pct_box_lit": 0.552,
+  "period": "2005-07",
+  "sha256": "c2d55cc7a76f7f25eb00f3a746779905341bb80796c13491ab700858524e804a"
+ },
+ "2005-08": {
+  "bytes": 688436,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200508",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2005-08.tif",
+  "max": 377.0,
+  "pct_box_lit": 0.576,
+  "period": "2005-08",
+  "sha256": "face8ec8c315099aacbdfd4226c0dedd13fd3ac282a89ce685386f91dd8dba41"
+ },
+ "2005-09": {
+  "bytes": 682968,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200509",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2005-09.tif",
+  "max": 357.75,
+  "pct_box_lit": 0.571,
+  "period": "2005-09",
+  "sha256": "a00496a8249f693ec795005a9c2a5caa60e83f6a92eacccd880b1d66eb9bf0ac"
+ },
+ "2005-10": {
+  "bytes": 688947,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200510",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2005-10.tif",
+  "max": 332.5,
+  "pct_box_lit": 0.588,
+  "period": "2005-10",
+  "sha256": "c07415a576b5da3e322d4e641ee69ed29cbe03872e1454ad80cbae184f1eaf17"
+ },
+ "2005-11": {
+  "bytes": 688444,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200511",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2005-11.tif",
+  "max": 348.25,
+  "pct_box_lit": 0.566,
+  "period": "2005-11",
+  "sha256": "b51e67be2786bf8c8f9d7dbcb6b33c0fd26925e4ac22a92a76e96563f363c4e4"
+ },
+ "2005-12": {
+  "bytes": 682473,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200512",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2005-12.tif",
+  "max": 334.25,
+  "pct_box_lit": 0.558,
+  "period": "2005-12",
+  "sha256": "001956fe4a0b035cd69eabb462f04ad9608cd695fac3fa3b10f017fd3cf18594"
+ },
+ "2006-01": {
+  "bytes": 666817,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200601",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2006-01.tif",
+  "max": 295.75,
+  "pct_box_lit": 0.563,
+  "period": "2006-01",
+  "sha256": "f6979d83393645e28781ed0fab4aefc2151f935b86db48c8e9aee5130dda8d9e"
+ },
+ "2006-02": {
+  "bytes": 665055,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200602",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2006-02.tif",
+  "max": 339.5,
+  "pct_box_lit": 0.557,
+  "period": "2006-02",
+  "sha256": "6e84f77e2a2b219d51e20cebb70fb2d13339c8234e297b87146875d7ed91e86a"
+ },
+ "2006-03": {
+  "bytes": 647843,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200603",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2006-03.tif",
+  "max": 361.5,
+  "pct_box_lit": 0.521,
+  "period": "2006-03",
+  "sha256": "fe3231ae81e02ec45f569deaea06bb984d8a05bbd68cf96c582546b27733e3cd"
+ },
+ "2006-04": {
+  "bytes": 644970,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200604",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2006-04.tif",
+  "max": 288.5,
+  "pct_box_lit": 0.516,
+  "period": "2006-04",
+  "sha256": "325598d44505594c2b721a1db2db5abee2163c822fd18cc08c20acc614569a11"
+ },
+ "2006-05": {
+  "bytes": 639185,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200605",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2006-05.tif",
+  "max": 230.0,
+  "pct_box_lit": 0.507,
+  "period": "2006-05",
+  "sha256": "c7b545f918c2428a91a40f257da34e5a6057d6d455b72f548767ccc46f156ee8"
+ },
+ "2006-06": {
+  "bytes": 678956,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200606",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2006-06.tif",
+  "max": 216.0,
+  "pct_box_lit": 0.592,
+  "period": "2006-06",
+  "sha256": "32cf00bfb81dd16c9fed4afba722ffba4da50c535022aac1a7a806f3a9841136"
+ },
+ "2006-07": {
+  "bytes": 681737,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200607",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2006-07.tif",
+  "max": 349.5,
+  "pct_box_lit": 0.59,
+  "period": "2006-07",
+  "sha256": "86b4b1c957d4d573fabafb77a119789e91a9f0cc2be2e85c66b6afe811ea6b2f"
+ },
+ "2006-08": {
+  "bytes": 693741,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200608",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2006-08.tif",
+  "max": 342.75,
+  "pct_box_lit": 0.615,
+  "period": "2006-08",
+  "sha256": "a8e360d13ca984c3b45dd734dbae0d3fa7741b52638a4a2e2e15ba93014fcb9c"
+ },
+ "2006-09": {
+  "bytes": 694063,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200609",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2006-09.tif",
+  "max": 377.75,
+  "pct_box_lit": 0.621,
+  "period": "2006-09",
+  "sha256": "330aa786956bc46f8cdfdf75c58faf5a4cdd2b0567b46f027298231f67552450"
+ },
+ "2006-10": {
+  "bytes": 675057,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200610",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2006-10.tif",
+  "max": 282.25,
+  "pct_box_lit": 0.591,
+  "period": "2006-10",
+  "sha256": "a1e98f908389fc19a4001f4218ec75af9f890d38d741cc11d7728aed84665729"
+ },
+ "2006-11": {
+  "bytes": 684901,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200611",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2006-11.tif",
+  "max": 355.5,
+  "pct_box_lit": 0.591,
+  "period": "2006-11",
+  "sha256": "0bde0220df4e4d8eab5dd35d0e818b6ee966e863401a3801e5153d2d494015dd"
+ },
+ "2006-12": {
+  "bytes": 669718,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200612",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2006-12.tif",
+  "max": 295.75,
+  "pct_box_lit": 0.569,
+  "period": "2006-12",
+  "sha256": "f4d39d72f3b7a587d48c80202aac054b4d02eb202f7839298f0727e958a625c6"
+ },
+ "2007-01": {
+  "bytes": 704064,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200701",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2007-01.tif",
+  "max": 270.0,
+  "pct_box_lit": 0.613,
+  "period": "2007-01",
+  "sha256": "fd383c70d4eab530923539e2d78b6474050d7e7aa24a74fe1c5a6c6edd421df4"
+ },
+ "2007-02": {
+  "bytes": 704278,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200702",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2007-02.tif",
+  "max": 270.0,
+  "pct_box_lit": 0.616,
+  "period": "2007-02",
+  "sha256": "4b25a141a33634cc34d3cfe1345fa23e1253e0bd7314a06d766bbc657237ba30"
+ },
+ "2007-03": {
+  "bytes": 615734,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200703",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2007-03.tif",
+  "max": 165.5,
+  "pct_box_lit": 0.445,
+  "period": "2007-03",
+  "sha256": "2a6adea537160ef7adf35355fcf6cf1c7b26f97c2f3a8ab42ea09463c13c5e45"
+ },
+ "2007-04": {
+  "bytes": 718363,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200704",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2007-04.tif",
+  "max": 442.25,
+  "pct_box_lit": 0.63,
+  "period": "2007-04",
+  "sha256": "ea89e282344e384aac00dd0b5f817a18b0be4759cd8899deafbac4b6cfb90347"
+ },
+ "2007-05": {
+  "bytes": 699571,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200705",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2007-05.tif",
+  "max": 328.25,
+  "pct_box_lit": 0.604,
+  "period": "2007-05",
+  "sha256": "c3f2fe43dc0059f79b552f1963e83cff3b3d4c25fc08906ffa470568122fe273"
+ },
+ "2007-06": {
+  "bytes": 702961,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200706",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2007-06.tif",
+  "max": 236.5,
+  "pct_box_lit": 0.611,
+  "period": "2007-06",
+  "sha256": "dc5343ee397ca7c51f27a536bd64487cfd4f6e42c66c9963dcc07423609fa7fa"
+ },
+ "2007-07": {
+  "bytes": 702046,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200707",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2007-07.tif",
+  "max": 369.25,
+  "pct_box_lit": 0.611,
+  "period": "2007-07",
+  "sha256": "7cb96cd953fe3010eedaa778162aa3aa31925edf61608a831b9a406ee4ddb8d6"
+ },
+ "2007-08": {
+  "bytes": 719569,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200708",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2007-08.tif",
+  "max": 361.5,
+  "pct_box_lit": 0.647,
+  "period": "2007-08",
+  "sha256": "4d8e5bd5e2f34e9a16eafa6849ba676563f20b864ac0000dd555b3ae4719fec0"
+ },
+ "2007-09": {
+  "bytes": 729517,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200709",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2007-09.tif",
+  "max": 431.25,
+  "pct_box_lit": 0.685,
+  "period": "2007-09",
+  "sha256": "92ae169cf16961ec7efed9080691c7e7ba9c5219b19fc43a77034b2bba756054"
+ },
+ "2007-10": {
+  "bytes": 725315,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200710",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2007-10.tif",
+  "max": 134.25,
+  "pct_box_lit": 0.685,
+  "period": "2007-10",
+  "sha256": "0ffc42e105ba686ae7ef359e380b39cbb6cfda98047aad51e6c9481e07a92ed2"
+ },
+ "2007-11": {
+  "bytes": 705571,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200711",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2007-11.tif",
+  "max": 235.875,
+  "pct_box_lit": 0.619,
+  "period": "2007-11",
+  "sha256": "084f62a9cec773cefaf9d05f4294dafdd73897bbf264866e68fbacf3cb0b2e05"
+ },
+ "2007-12": {
+  "bytes": 697239,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200712",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2007-12.tif",
+  "max": 315.75,
+  "pct_box_lit": 0.592,
+  "period": "2007-12",
+  "sha256": "35791320b78a6915a488b2f3b3969ea7ea8cc6feb317217e3cc681fa68949866"
+ },
+ "2008-01": {
+  "bytes": 843611,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200801",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2008-01.tif",
+  "max": 186.9600067138672,
+  "pct_box_lit": 0.628,
+  "period": "2008-01",
+  "sha256": "b2bec7e964a08273e6e188ed55af035cefd741d2f9d286954950b34f3dfa651d"
+ },
+ "2008-02": {
+  "bytes": 685083,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200802",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2008-02.tif",
+  "max": 275.5,
+  "pct_box_lit": 0.594,
+  "period": "2008-02",
+  "sha256": "b667e2c9c5ecf0a235041ff893d6da43052507208efd953466afd0168644d3ae"
+ },
+ "2008-03": {
+  "bytes": 668466,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200803",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2008-03.tif",
+  "max": 247.25,
+  "pct_box_lit": 0.555,
+  "period": "2008-03",
+  "sha256": "6ce94e506deaff47ce3038eead74dfd2ba734896fee6e52f686685a97489180b"
+ },
+ "2008-04": {
+  "bytes": 687290,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200804",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2008-04.tif",
+  "max": 342.5,
+  "pct_box_lit": 0.592,
+  "period": "2008-04",
+  "sha256": "4e115f41099c40fde6b1f7b10fdaa1b721df06a9f9d2bb1cbd43e8ee873ebf20"
+ },
+ "2008-05": {
+  "bytes": 708568,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200805",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2008-05.tif",
+  "max": 368.25,
+  "pct_box_lit": 0.632,
+  "period": "2008-05",
+  "sha256": "7fb0a447484f7b3604bf58eee5f09b7b9a1ee1fcfb8fb5d731af6484a9f8fabc"
+ },
+ "2008-06": {
+  "bytes": 687527,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200806",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2008-06.tif",
+  "max": 316.75,
+  "pct_box_lit": 0.606,
+  "period": "2008-06",
+  "sha256": "6a0c52a4760789cd450e544c57e03b7a9925767183df10ec641aea7bff04d728"
+ },
+ "2008-07": {
+  "bytes": 689464,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200807",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2008-07.tif",
+  "max": 329.0,
+  "pct_box_lit": 0.603,
+  "period": "2008-07",
+  "sha256": "e2eaf01fa1913a6e32d3221d31ab27f0c5b93dfbacaa71eef093466f6bcbd213"
+ },
+ "2008-08": {
+  "bytes": 706768,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200808",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2008-08.tif",
+  "max": 218.25,
+  "pct_box_lit": 0.622,
+  "period": "2008-08",
+  "sha256": "644de0817d6488eafc12259427371fd69dc10b9db604c9bb41856bbd431d6947"
+ },
+ "2008-09": {
+  "bytes": 703691,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200809",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2008-09.tif",
+  "max": 250.875,
+  "pct_box_lit": 0.627,
+  "period": "2008-09",
+  "sha256": "af4ad76d31f29a522ff52c436ebf95d3777d434dde382d4af04a784e9b5d576f"
+ },
+ "2008-10": {
+  "bytes": 689729,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200810",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2008-10.tif",
+  "max": 230.0,
+  "pct_box_lit": 0.598,
+  "period": "2008-10",
+  "sha256": "d9356a34ff1c9fe796079aa4ef42f7bfb552080d36088e73d52f8e6d9d6149f4"
+ },
+ "2008-11": {
+  "bytes": 686686,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200811",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2008-11.tif",
+  "max": 346.75,
+  "pct_box_lit": 0.602,
+  "period": "2008-11",
+  "sha256": "3e9b9e6fcb6d013b93db5e7bb90b9204550b468978ec84e33d0c59dee76e9710"
+ },
+ "2008-12": {
+  "bytes": 692175,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200812",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2008-12.tif",
+  "max": 275.5,
+  "pct_box_lit": 0.604,
+  "period": "2008-12",
+  "sha256": "b03ec3d9ffc4e230cf9c803e4db1095d146aa0c2112a5db3c6a7765295a365dc"
+ },
+ "2009-01": {
+  "bytes": 874865,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200901",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2009-01.tif",
+  "max": 124.75000762939453,
+  "pct_box_lit": 0.646,
+  "period": "2009-01",
+  "sha256": "735506ed7626b65f555ad4328a9b9b0a3b10e5a596b5a90d5dc23f317698f0bb"
+ },
+ "2009-02": {
+  "bytes": 718119,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200902",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2009-02.tif",
+  "max": 284.75,
+  "pct_box_lit": 0.696,
+  "period": "2009-02",
+  "sha256": "d07941572db961b749ec806d2d61151f69a40173cb912859d77eb24955cde241"
+ },
+ "2009-03": {
+  "bytes": 703388,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200903",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2009-03.tif",
+  "max": 247.25,
+  "pct_box_lit": 0.657,
+  "period": "2009-03",
+  "sha256": "e8433a47be3db954e2162dece19090dc830399533cfd40c7c8babdf38d6e149b"
+ },
+ "2009-04": {
+  "bytes": 716973,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200904",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2009-04.tif",
+  "max": 169.875,
+  "pct_box_lit": 0.675,
+  "period": "2009-04",
+  "sha256": "363246d8951ac5823503cb134429ec344235b4e318e380c5a950d12ad0006e62"
+ },
+ "2009-05": {
+  "bytes": 702841,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200905",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2009-05.tif",
+  "max": 182.0,
+  "pct_box_lit": 0.634,
+  "period": "2009-05",
+  "sha256": "e9a462e6b90b8b29c4ab583bf5a7658be9d4278ec8badc4345a390d80b8c7597"
+ },
+ "2009-06": {
+  "bytes": 691328,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200906",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2009-06.tif",
+  "max": 316.75,
+  "pct_box_lit": 0.644,
+  "period": "2009-06",
+  "sha256": "eb55a85a1f7a14583b09e83c9cdfad206f724fcf726c03bd764f03746e95fc9e"
+ },
+ "2009-07": {
+  "bytes": 696784,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200907",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2009-07.tif",
+  "max": 357.5,
+  "pct_box_lit": 0.62,
+  "period": "2009-07",
+  "sha256": "b2f27069c389e03b28fa6fac724572a192ddff9c5b4716e1a955867dddc8eedd"
+ },
+ "2009-08": {
+  "bytes": 766593,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200908",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2009-08.tif",
+  "max": 365.0,
+  "pct_box_lit": 0.742,
+  "period": "2009-08",
+  "sha256": "764d7e4a8132d7047e6743fef5a2532b370c731756e678010a83e0359fde8059"
+ },
+ "2009-09": {
+  "bytes": 749389,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200909",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2009-09.tif",
+  "max": 335.25,
+  "pct_box_lit": 0.753,
+  "period": "2009-09",
+  "sha256": "cfc00170de89ec6cf621f0318281bbd1ba34d9effe5e4d9661cf442d797db36c"
+ },
+ "2009-10": {
+  "bytes": 762720,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200910",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2009-10.tif",
+  "max": 246.25,
+  "pct_box_lit": 0.776,
+  "period": "2009-10",
+  "sha256": "9b89603b68ec99e1eb012b17a61cfdd87c756e98553a89480a6fa12d49047fb1"
+ },
+ "2009-11": {
+  "bytes": 722306,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200911",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2009-11.tif",
+  "max": 230.0,
+  "pct_box_lit": 0.696,
+  "period": "2009-11",
+  "sha256": "09d17db4f664702c7cd265e542aa7f680b9478e42a560c63eca19e0d1d7c0adf"
+ },
+ "2009-12": {
+  "bytes": 721658,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_200912",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2009-12.tif",
+  "max": 230.0,
+  "pct_box_lit": 0.693,
+  "period": "2009-12",
+  "sha256": "62e77e26613ef6504d833ef0e7b3af464091671dcd01f94e629c46a5635e60a9"
+ },
+ "2010-01": {
+  "bytes": 769926,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_201001",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2010-01.tif",
+  "max": 124.75,
+  "pct_box_lit": 0.663,
+  "period": "2010-01",
+  "sha256": "a3e949da7ef7d3e323fa0108eb08bf17f90b2b97981cb458129e8126a9a4f4ee"
+ },
+ "2010-02": {
+  "bytes": 749727,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_201002",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2010-02.tif",
+  "max": 158.75,
+  "pct_box_lit": 0.635,
+  "period": "2010-02",
+  "sha256": "7d5e014fc261580068e94e359d63053defad5b9d9c246ed196791d4d2631c7ae"
+ },
+ "2010-03": {
+  "bytes": 763139,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_201003",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2010-03.tif",
+  "max": 159.375,
+  "pct_box_lit": 0.65,
+  "period": "2010-03",
+  "sha256": "e08c251c384ada545d88a52bec6ccc49f0c048bf0088a6be675099478b1605f9"
+ },
+ "2010-04": {
+  "bytes": 827778,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_201004",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2010-04.tif",
+  "max": 219.0,
+  "pct_box_lit": 0.74,
+  "period": "2010-04",
+  "sha256": "2f2be8df4b0aa85843f0c37171c748ae764f28e751def4abfe0ed8ab5e0da1af"
+ },
+ "2010-05": {
+  "bytes": 784402,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_201005",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2010-05.tif",
+  "max": 121.5625,
+  "pct_box_lit": 0.645,
+  "period": "2010-05",
+  "sha256": "d2f5dbba93f6324be696edcc59afedeabfd01b43c0ef1ee2fb78483ace86d2b1"
+ },
+ "2010-06": {
+  "bytes": 733829,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_201006",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2010-06.tif",
+  "max": 87.8125,
+  "pct_box_lit": 0.578,
+  "period": "2010-06",
+  "sha256": "7de2dcaf1b5a8f252fda1ab0f1937731ac9220658f406e37f0fd0075a6de1458"
+ },
+ "2010-07": {
+  "bytes": 796255,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_201007",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2010-07.tif",
+  "max": 242.02000427246094,
+  "pct_box_lit": 0.664,
+  "period": "2010-07",
+  "sha256": "88cabf34005be16e74170b5d698de39e1c992da908494c3f6f1e9b96d45cefec"
+ },
+ "2010-08": {
+  "bytes": 796675,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_201008",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2010-08.tif",
+  "max": 125.3125,
+  "pct_box_lit": 0.669,
+  "period": "2010-08",
+  "sha256": "3db3766c52561b89dd605351aeee6d3ae428a1da8247faacdefb43f33c79a2f8"
+ },
+ "2010-09": {
+  "bytes": 786403,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_201009",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2010-09.tif",
+  "max": 153.8000030517578,
+  "pct_box_lit": 0.657,
+  "period": "2010-09",
+  "sha256": "13be718a8d39331486fd1369c81a652677f2ccb9ed614299058540aa8e728479"
+ },
+ "2010-10": {
+  "bytes": 784228,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_201010",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2010-10.tif",
+  "max": 120.375,
+  "pct_box_lit": 0.654,
+  "period": "2010-10",
+  "sha256": "44b2c0cb16e364cbe0866117c1a516b0bd19a9299df1b11366b3f34aa7ba1b11"
+ },
+ "2010-11": {
+  "bytes": 791233,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_201011",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2010-11.tif",
+  "max": 113.5625,
+  "pct_box_lit": 0.664,
+  "period": "2010-11",
+  "sha256": "6e9c4c8d5247f9f45a3b633331707824662d1d0fa195834f38b761c032fb5526"
+ },
+ "2010-12": {
+  "bytes": 807724,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_201012",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2010-12.tif",
+  "max": 324.25,
+  "pct_box_lit": 0.695,
+  "period": "2010-12",
+  "sha256": "652cd9e18d6a9e735b63aceb316ce587033dc09966a10b8fbb9b8e653c8607a7"
+ },
+ "2011-01": {
+  "bytes": 828955,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_201101",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2011-01.tif",
+  "max": 134.5,
+  "pct_box_lit": 0.719,
+  "period": "2011-01",
+  "sha256": "e67ede859d0b46c8217c6310df5cd5d21a266a95dae262ab04e6abeeb7ec2e22"
+ },
+ "2011-02": {
+  "bytes": 806134,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_201102",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2011-02.tif",
+  "max": 177.25,
+  "pct_box_lit": 0.663,
+  "period": "2011-02",
+  "sha256": "c76b9b465dc645f61fc30d86ce568b7e91f4be444248547b7756a0c6139989f2"
+ },
+ "2011-03": {
+  "bytes": 839886,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_201103",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2011-03.tif",
+  "max": 141.33999633789062,
+  "pct_box_lit": 0.729,
+  "period": "2011-03",
+  "sha256": "18e63030aa949a154b47a2d5ade3c394a0ca717360b937d62a12db0270c4d636"
+ },
+ "2011-04": {
+  "bytes": 879549,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_201104",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2011-04.tif",
+  "max": 186.5,
+  "pct_box_lit": 0.707,
+  "period": "2011-04",
+  "sha256": "b43f409074cd70413f5de4af3f8797609971a35e026a8d67ce34b37054a0aa3b"
+ },
+ "2011-05": {
+  "bytes": 861734,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_201105",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2011-05.tif",
+  "max": 213.75,
+  "pct_box_lit": 0.653,
+  "period": "2011-05",
+  "sha256": "22ee7a1d04407aeaed8940bd57e650748ea20aaacee8cfd2e803a3d379adc677"
+ },
+ "2011-06": {
+  "bytes": 922917,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_201106",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2011-06.tif",
+  "max": 432.75,
+  "pct_box_lit": 0.846,
+  "period": "2011-06",
+  "sha256": "0ad72b14a7de35f61a127a6ebcde8e633e6de451d0df7e4f62fcdb46a124ca40"
+ },
+ "2011-07": {
+  "bytes": 873872,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_201107",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2011-07.tif",
+  "max": 422.25,
+  "pct_box_lit": 0.719,
+  "period": "2011-07",
+  "sha256": "6a7f7ae5f36f9b7abc5a8b1f88479125361168cc147eb57ab597a20dced869e2"
+ },
+ "2011-08": {
+  "bytes": 914657,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_201108",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2011-08.tif",
+  "max": 432.0,
+  "pct_box_lit": 0.801,
+  "period": "2011-08",
+  "sha256": "0296e5cb13ce090dc1723a5d1f1115ae433c9250dc6f4fdad4e6f241caf51d92"
+ },
+ "2011-09": {
+  "bytes": 905194,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_201109",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2011-09.tif",
+  "max": 396.25,
+  "pct_box_lit": 0.797,
+  "period": "2011-09",
+  "sha256": "615f01bfc2b2ab503ff9bec2bb9e721b6a3da50286ce78a606d2f8b37b19b80f"
+ },
+ "2011-10": {
+  "bytes": 938914,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_201110",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2011-10.tif",
+  "max": 415.5,
+  "pct_box_lit": 0.841,
+  "period": "2011-10",
+  "sha256": "30ddf74154847f35f39a120a406a1d6af2d8851945ebd62fe97c8564c4196f16"
+ },
+ "2011-11": {
+  "bytes": 896729,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_201111",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2011-11.tif",
+  "max": 415.75,
+  "pct_box_lit": 0.758,
+  "period": "2011-11",
+  "sha256": "1cb569cd6842f21a24586d8a21d7cd5b63e0169791648940d1a74258b1e41e03"
+ },
+ "2011-12": {
+  "bytes": 878919,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_201112",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2011-12.tif",
+  "max": 433.75,
+  "pct_box_lit": 0.746,
+  "period": "2011-12",
+  "sha256": "d85578737c9f409f1482337ec8f040c14c8c6e8d38b98248fd03d354b7e7ed45"
+ },
+ "2012-01": {
+  "bytes": 819908,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_201201",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2012-01.tif",
+  "max": 213.3800048828125,
+  "pct_box_lit": 0.591,
+  "period": "2012-01",
+  "sha256": "1c71631017ca8d8ef0a58efa7ae4246d25ee13e803bb217b845c5bce15ad51da"
+ },
+ "2012-02": {
+  "bytes": 859088,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_201202",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2012-02.tif",
+  "max": 188.625,
+  "pct_box_lit": 0.698,
+  "period": "2012-02",
+  "sha256": "e874fc1d7a4fb24991500e88087cfd7f2facf14db9328b97c8962350a879043c"
+ },
+ "2012-03": {
+  "bytes": 885971,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_simulated_201203",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2012-03.tif",
+  "max": 217.0,
+  "pct_box_lit": 0.726,
+  "period": "2012-03",
+  "sha256": "08f434538c2b4a9da4111c831c77027caa36ec959e774c243d66218a94446e5b"
+ },
+ "2012-04": {
+  "bytes": 595650,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201204",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2012-04.tif",
+  "max": 347.6099853515625,
+  "pct_box_lit": 0.531,
+  "period": "2012-04",
+  "sha256": "a622668285f98ca9b4f97f860fcbe1f290efb723153655af5cbbb926c6469758"
+ },
+ "2012-05": {
+  "bytes": 514071,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201205",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2012-05.tif",
+  "max": 353.8900146484375,
+  "pct_box_lit": 0.511,
+  "period": "2012-05",
+  "sha256": "394b51aef7e6d9b96657db82de33f15bce6462f8df2c222b774c0ab4e38bf386"
+ },
+ "2012-06": {
+  "bytes": 501493,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201206",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2012-06.tif",
+  "max": 253.8000030517578,
+  "pct_box_lit": 0.51,
+  "period": "2012-06",
+  "sha256": "a00e8b23a4f8c4cfb729e394a2117541c271f5d4a1a01ffcbd64a11998c73424"
+ },
+ "2012-07": {
+  "bytes": 528342,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201207",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2012-07.tif",
+  "max": 296.489990234375,
+  "pct_box_lit": 0.54,
+  "period": "2012-07",
+  "sha256": "077321018c1641e88faf2a308ce46d1d5f39372e9ad3918385cf04afd16efd3e"
+ },
+ "2012-08": {
+  "bytes": 582462,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201208",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2012-08.tif",
+  "max": 288.4700012207031,
+  "pct_box_lit": 0.626,
+  "period": "2012-08",
+  "sha256": "08d3d83ec2c40576ef6643dcf19199b0481dfa017f6c86cfe00f723a80b6e5bb"
+ },
+ "2012-09": {
+  "bytes": 634479,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201209",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2012-09.tif",
+  "max": 307.17999267578125,
+  "pct_box_lit": 0.705,
+  "period": "2012-09",
+  "sha256": "118c440ed20929f1f3e7957a959e8dce5ec9caf7f0c9948da7648ba14f5251ba"
+ },
+ "2012-10": {
+  "bytes": 629606,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201210",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2012-10.tif",
+  "max": 471.29998779296875,
+  "pct_box_lit": 0.639,
+  "period": "2012-10",
+  "sha256": "83623c3eb3c1c6169c920143e8678f382fdad06d35da6bbdc73598f9a1b22dfe"
+ },
+ "2012-11": {
+  "bytes": 554940,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201211",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2012-11.tif",
+  "max": 470.70001220703125,
+  "pct_box_lit": 0.579,
+  "period": "2012-11",
+  "sha256": "c6415daf4b3cd1e3092b2e82304b0e2775e585b3d623215c4586e996a59be1cd"
+ },
+ "2012-12": {
+  "bytes": 517254,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201212",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2012-12.tif",
+  "max": 318.989990234375,
+  "pct_box_lit": 0.503,
+  "period": "2012-12",
+  "sha256": "57d2136302c933764481377b980ebe00ffcf0d6373f95f011a98945182b5bd0d"
+ },
+ "2013-01": {
+  "bytes": 559964,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201301",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2013-01.tif",
+  "max": 508.44000244140625,
+  "pct_box_lit": 0.512,
+  "period": "2013-01",
+  "sha256": "208dde6c092396465c6bcc2ecb90d7dfba15fffc38ebba5780d65c2b72b60997"
+ },
+ "2013-02": {
+  "bytes": 620083,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201302",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2013-02.tif",
+  "max": 555.719970703125,
+  "pct_box_lit": 0.632,
+  "period": "2013-02",
+  "sha256": "6722e3e32b8869dd3465870425458a540d845c6257f62522ae99f320605f7a37"
+ },
+ "2013-03": {
+  "bytes": 651487,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201303",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2013-03.tif",
+  "max": 844.47998046875,
+  "pct_box_lit": 0.618,
+  "period": "2013-03",
+  "sha256": "8bad0b6ea9b368458eb3fe2ca313af54923ac3b721cddfa3a81a7a6345139b1b"
+ },
+ "2013-04": {
+  "bytes": 684626,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201304",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2013-04.tif",
+  "max": 597.1599731445312,
+  "pct_box_lit": 0.671,
+  "period": "2013-04",
+  "sha256": "2e04117a5753014747e98b34056526314726e09b08d6f99c741628fff0185928"
+ },
+ "2013-05": {
+  "bytes": 660211,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201305",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2013-05.tif",
+  "max": 373.6499938964844,
+  "pct_box_lit": 0.658,
+  "period": "2013-05",
+  "sha256": "bb2c8f0b36befde017fbb0d32118de0add304d5958b9f27ad11518db4a82706e"
+ },
+ "2013-06": {
+  "bytes": 656820,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201306",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2013-06.tif",
+  "max": 229.1699981689453,
+  "pct_box_lit": 0.665,
+  "period": "2013-06",
+  "sha256": "b874cf05fc19a6d657227fa951361a8799693d43e24f7de61d7457312aed3cc7"
+ },
+ "2013-07": {
+  "bytes": 553667,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201307",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2013-07.tif",
+  "max": 755.3900146484375,
+  "pct_box_lit": 0.583,
+  "period": "2013-07",
+  "sha256": "e20fed1187d23cdeed71fa15fcda617240648be40da98d658726e1e9981659a7"
+ },
+ "2013-08": {
+  "bytes": 656722,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201308",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2013-08.tif",
+  "max": 690.3800048828125,
+  "pct_box_lit": 0.705,
+  "period": "2013-08",
+  "sha256": "ae5772605da7ff605eba5f3d34cdf14846a5e0ab1057f96f9bfd81f086e3b4aa"
+ },
+ "2013-09": {
+  "bytes": 668332,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201309",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2013-09.tif",
+  "max": 547.6199951171875,
+  "pct_box_lit": 0.717,
+  "period": "2013-09",
+  "sha256": "8057b723974e3793df32ca964323929cc7294d70d46b78c5eb24362b263bbc13"
+ },
+ "2013-10": {
+  "bytes": 655884,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201310",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2013-10.tif",
+  "max": 434.1700134277344,
+  "pct_box_lit": 0.661,
+  "period": "2013-10",
+  "sha256": "a020e71a868e94ecd643f2942f2dc7e909aef114c72849ea8b970bbe08441ee2"
+ },
+ "2013-11": {
+  "bytes": 682153,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201311",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2013-11.tif",
+  "max": 376.19000244140625,
+  "pct_box_lit": 0.768,
+  "period": "2013-11",
+  "sha256": "e5b730aaa1fa6585c561e6f296badd66eab89dbe367893fec6def838696e63ec"
+ },
+ "2013-12": {
+  "bytes": 635825,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201312",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2013-12.tif",
+  "max": 497.760009765625,
+  "pct_box_lit": 0.632,
+  "period": "2013-12",
+  "sha256": "5bbbcf960e687ffdd7cd02c8b55e2a09b4aef4085be7e8bdb0c8c4e7241a2052"
+ },
+ "2014-01": {
+  "bytes": 641802,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201401",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2014-01.tif",
+  "max": 482.7099914550781,
+  "pct_box_lit": 0.634,
+  "period": "2014-01",
+  "sha256": "a71b5e6f9ae7443442242d1361a28d41171c2a234844f08b6b0a5f32f9353790"
+ },
+ "2014-02": {
+  "bytes": 630991,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201402",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2014-02.tif",
+  "max": 369.239990234375,
+  "pct_box_lit": 0.72,
+  "period": "2014-02",
+  "sha256": "885d5a4d684322e74dd94315e05b5e4f87fe0f47c5395c276374a3cd3d4a3152"
+ },
+ "2014-03": {
+  "bytes": 684359,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201403",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2014-03.tif",
+  "max": 266.010009765625,
+  "pct_box_lit": 0.783,
+  "period": "2014-03",
+  "sha256": "592048673f00551312f138aba06a6af3f881792f028f94145b3b23b8b4472497"
+ },
+ "2014-04": {
+  "bytes": 711987,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201404",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2014-04.tif",
+  "max": 420.7900085449219,
+  "pct_box_lit": 0.7,
+  "period": "2014-04",
+  "sha256": "11a3884fab842505afff47d6f3809bcc6cd300faef1f83829e1528d3cc9fcf7d"
+ },
+ "2014-05": {
+  "bytes": 622416,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201405",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2014-05.tif",
+  "max": 506.4800109863281,
+  "pct_box_lit": 0.642,
+  "period": "2014-05",
+  "sha256": "dbe94b29b5834daf2484c172151c4f8d9ce21804c0f0bdb10b7ef0ffa9ef7112"
+ },
+ "2014-06": {
+  "bytes": 612377,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201406",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2014-06.tif",
+  "max": 350.67999267578125,
+  "pct_box_lit": 0.644,
+  "period": "2014-06",
+  "sha256": "ab341ced23a3dded10ad1bb44fe038ab7c7bf01d2c7ee6e3ab6d3352c9becea1"
+ },
+ "2014-07": {
+  "bytes": 628085,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201407",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2014-07.tif",
+  "max": 383.17999267578125,
+  "pct_box_lit": 0.665,
+  "period": "2014-07",
+  "sha256": "c90bb1f8100f9f629e392fa6bcd47cd9fb8559947078be8125f95f127c470221"
+ },
+ "2014-08": {
+  "bytes": 725055,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201408",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2014-08.tif",
+  "max": 627.4199829101562,
+  "pct_box_lit": 0.794,
+  "period": "2014-08",
+  "sha256": "54671d9c70d0ec94bbfae8da913b8bfda9fa33c031ebe263d96f2fac5cac45db"
+ },
+ "2014-09": {
+  "bytes": 718094,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201409",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2014-09.tif",
+  "max": 445.2900085449219,
+  "pct_box_lit": 0.829,
+  "period": "2014-09",
+  "sha256": "5c82ec38e446ea782651e1d621e42bd680a334f694e5b5efe16d8ecc22abd182"
+ },
+ "2014-10": {
+  "bytes": 667194,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201410",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2014-10.tif",
+  "max": 595.8400268554688,
+  "pct_box_lit": 0.729,
+  "period": "2014-10",
+  "sha256": "c6c97c1d8b0a9f380065110943d1db07df6c2f09c3dd8752c3b5bb933eba61af"
+ },
+ "2014-11": {
+  "bytes": 590997,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201411",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2014-11.tif",
+  "max": 790.0800170898438,
+  "pct_box_lit": 0.646,
+  "period": "2014-11",
+  "sha256": "c842a660ea6bca418b6fbb3dbd8a8df8f1fae3aa510b9f52ca5ca1e7d11c2f81"
+ },
+ "2014-12": {
+  "bytes": 695047,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201412",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2014-12.tif",
+  "max": 249.33999633789062,
+  "pct_box_lit": 0.708,
+  "period": "2014-12",
+  "sha256": "efcaf6e439aec5d0bbafa32bfe53d7cef9723e9a55e6bb38eef35a9054646837"
+ },
+ "2015-01": {
+  "bytes": 717770,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201501",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2015-01.tif",
+  "max": 299.3299865722656,
+  "pct_box_lit": 0.768,
+  "period": "2015-01",
+  "sha256": "fb54965bd96bf30bc34bc079cd2760dffd6a73c1e673bb197ac5a0289985a838"
+ },
+ "2015-02": {
+  "bytes": 761196,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201502",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2015-02.tif",
+  "max": 613.4600219726562,
+  "pct_box_lit": 1.16,
+  "period": "2015-02",
+  "sha256": "67f0c1d5f5f1b3aae92d1cfc5283a70dfb2af8d569c6ed74915666bb93bf1c4b"
+ },
+ "2015-03": {
+  "bytes": 757736,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201503",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2015-03.tif",
+  "max": 209.33999633789062,
+  "pct_box_lit": 0.898,
+  "period": "2015-03",
+  "sha256": "cb7da4e857a6b17ed6a04c90c4295d2c74a8291ffedc214bef37324ca3e3be38"
+ },
+ "2015-04": {
+  "bytes": 724792,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201504",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2015-04.tif",
+  "max": 398.0899963378906,
+  "pct_box_lit": 0.747,
+  "period": "2015-04",
+  "sha256": "d7408552a156296933b67c5e9685ddf562be4f57ce349a4196abba34662ff9f1"
+ },
+ "2015-05": {
+  "bytes": 660182,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201505",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2015-05.tif",
+  "max": 401.8399963378906,
+  "pct_box_lit": 0.682,
+  "period": "2015-05",
+  "sha256": "77f65ed46b8165800067cdf5e9510b45f89b766cd61d3432b3c34e4e98aff870"
+ },
+ "2015-06": {
+  "bytes": 716103,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201506",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2015-06.tif",
+  "max": 556.9000244140625,
+  "pct_box_lit": 0.742,
+  "period": "2015-06",
+  "sha256": "8ed422fc3a5ec0fc3644bfbb25295ce54deb1e801eddea2e30e6ef48daf96f2d"
+ },
+ "2015-07": {
+  "bytes": 640031,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201507",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2015-07.tif",
+  "max": 334.6099853515625,
+  "pct_box_lit": 0.684,
+  "period": "2015-07",
+  "sha256": "9b87e6d93b1745671a8f8fedf727963ab8a56c61a5a6dbc24d30949624d73a9f"
+ },
+ "2015-08": {
+  "bytes": 646192,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201508",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2015-08.tif",
+  "max": 355.239990234375,
+  "pct_box_lit": 0.729,
+  "period": "2015-08",
+  "sha256": "b5e4d6234cd720865760603588f9ab69470ebd017b4638ccec9759ac60d7e2bb"
+ },
+ "2015-09": {
+  "bytes": 718566,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201509",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2015-09.tif",
+  "max": 513.8599853515625,
+  "pct_box_lit": 0.803,
+  "period": "2015-09",
+  "sha256": "1b51a5bc2b82fa4912dee00a251f4bf5be1360ff37ea752025eaa86c7683e58e"
+ },
+ "2015-10": {
+  "bytes": 772034,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201510",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2015-10.tif",
+  "max": 440.3399963378906,
+  "pct_box_lit": 0.848,
+  "period": "2015-10",
+  "sha256": "435a784a466fdc7cbd2b5729d83fd8321b360164d14f7800a2f4b577c8498232"
+ },
+ "2015-11": {
+  "bytes": 739420,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201511",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2015-11.tif",
+  "max": 1553.43994140625,
+  "pct_box_lit": 0.789,
+  "period": "2015-11",
+  "sha256": "5de07617042cdb490fce179f543e5adafe67ac4838d69d41520402927304ea4a"
+ },
+ "2015-12": {
+  "bytes": 744521,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201512",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2015-12.tif",
+  "max": 443.3599853515625,
+  "pct_box_lit": 0.784,
+  "period": "2015-12",
+  "sha256": "50233e20945d7a783ad12f1f8ffa0af105dc55e1e114046bf443b7ccab59bac0"
+ },
+ "2016-01": {
+  "bytes": 665416,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201601",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2016-01.tif",
+  "max": 353.4800109863281,
+  "pct_box_lit": 0.685,
+  "period": "2016-01",
+  "sha256": "0d38f377562e2441175db02479428151dfdd86fe0ebb09a22993bf24cdedbf5f"
+ },
+ "2016-02": {
+  "bytes": 780913,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201602",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2016-02.tif",
+  "max": 1020.6900024414062,
+  "pct_box_lit": 0.812,
+  "period": "2016-02",
+  "sha256": "5dae1059b12f5bad18eefc27e8e6ee946069cd8d8b09c12caf8b6d82b1372366"
+ },
+ "2016-03": {
+  "bytes": 758421,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201603",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2016-03.tif",
+  "max": 619.1400146484375,
+  "pct_box_lit": 0.788,
+  "period": "2016-03",
+  "sha256": "a48fbdc125ce5fa90541bbf4548973ee13fe8e038cac29389fc2c8df1209fab5"
+ },
+ "2016-04": {
+  "bytes": 773946,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201604",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2016-04.tif",
+  "max": 604.9299926757812,
+  "pct_box_lit": 0.785,
+  "period": "2016-04",
+  "sha256": "633550e766c14c93fda59b7aac08c46e0335d587789d2713345a4472ab43b727"
+ },
+ "2016-05": {
+  "bytes": 783369,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201605",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2016-05.tif",
+  "max": 243.08999633789062,
+  "pct_box_lit": 0.831,
+  "period": "2016-05",
+  "sha256": "68eca23839b42a6c4738d3333a7245e60845cf22302a968c12fa63f4a8abcdf6"
+ },
+ "2016-06": {
+  "bytes": 680157,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201606",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2016-06.tif",
+  "max": 928.7100219726562,
+  "pct_box_lit": 0.738,
+  "period": "2016-06",
+  "sha256": "828fd7a1b6d7a54aa186feda96a718a47886c0726aa154b51250a2a448fdef47"
+ },
+ "2016-07": {
+  "bytes": 652985,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201607",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2016-07.tif",
+  "max": 1567.8399658203125,
+  "pct_box_lit": 0.724,
+  "period": "2016-07",
+  "sha256": "ed05180cccc45f75aae1da36be391e192298d72b1712749b7147e3e63ad87a1c"
+ },
+ "2016-08": {
+  "bytes": 696768,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201608",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2016-08.tif",
+  "max": 461.1300048828125,
+  "pct_box_lit": 0.82,
+  "period": "2016-08",
+  "sha256": "bf035988d3fd2c3c26f2174e3d89cfbc5e711a379114883fdb2518faffeddc3b"
+ },
+ "2016-09": {
+  "bytes": 784585,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201609",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2016-09.tif",
+  "max": 1039.8399658203125,
+  "pct_box_lit": 0.901,
+  "period": "2016-09",
+  "sha256": "351084d4bd297eedbaee8c639fc97edaa7618c88c136f7a55b171ccfcc9398d7"
+ },
+ "2016-10": {
+  "bytes": 793237,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201610",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2016-10.tif",
+  "max": 556.219970703125,
+  "pct_box_lit": 0.895,
+  "period": "2016-10",
+  "sha256": "ca3aa6a8fa5cc06a31d5864c0cb32cb59cef9ffd661cdbf0c6c19a1da9a389c7"
+ },
+ "2016-11": {
+  "bytes": 769805,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201611",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2016-11.tif",
+  "max": 834.8200073242188,
+  "pct_box_lit": 0.837,
+  "period": "2016-11",
+  "sha256": "b6124b1679c64a83ab4ba9610faf704eb7c2018071897e79128502878694abc9"
+ },
+ "2016-12": {
+  "bytes": 673927,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201612",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2016-12.tif",
+  "max": 367.8900146484375,
+  "pct_box_lit": 0.709,
+  "period": "2016-12",
+  "sha256": "a9265ed6c2628c1b9f98435768c363c7541c1a27ea7210a8bf971b40ae3b6ab4"
+ },
+ "2017-01": {
+  "bytes": 802850,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201701",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2017-01.tif",
+  "max": 1108.3299560546875,
+  "pct_box_lit": 0.969,
+  "period": "2017-01",
+  "sha256": "b7c88ca52f0385b5ead8b21d7ea3745763aba80bca0a1db95fa3c90dd6517ce7"
+ },
+ "2017-02": {
+  "bytes": 786666,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201702",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2017-02.tif",
+  "max": 269.989990234375,
+  "pct_box_lit": 0.995,
+  "period": "2017-02",
+  "sha256": "bac4bab982d41757fdaace583609f5bdc0be1d62e9332619ee4fb24385bbd518"
+ },
+ "2017-03": {
+  "bytes": 750400,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201703",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2017-03.tif",
+  "max": 199.24000549316406,
+  "pct_box_lit": 1.104,
+  "period": "2017-03",
+  "sha256": "37b7934d5b8486bb445a8492cc23c8cc0d2644243402444a4377a673618d1f68"
+ },
+ "2017-04": {
+  "bytes": 843739,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201704",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2017-04.tif",
+  "max": 257.79998779296875,
+  "pct_box_lit": 1.246,
+  "period": "2017-04",
+  "sha256": "0210371174c6c78cd0d407db872b902cb34073047a28e7eb7c304f883a6b787a"
+ },
+ "2017-05": {
+  "bytes": 842196,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201705",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2017-05.tif",
+  "max": 223.4199981689453,
+  "pct_box_lit": 1.1,
+  "period": "2017-05",
+  "sha256": "9f5c0abb2ed5c149ad585a1981d4ec53f2e6d0d779e7053a83ea3535900558f9"
+ },
+ "2017-06": {
+  "bytes": 852250,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201706",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2017-06.tif",
+  "max": 416.94000244140625,
+  "pct_box_lit": 0.978,
+  "period": "2017-06",
+  "sha256": "37f77f2082afff35a437a0ac204951642ad6c188f37c42f4f320645cc8a37b66"
+ },
+ "2017-07": {
+  "bytes": 853630,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201707",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2017-07.tif",
+  "max": 252.16000366210938,
+  "pct_box_lit": 0.979,
+  "period": "2017-07",
+  "sha256": "7bb705cceb031ea9c161eb9107a98d8cb7cb69ade08129d910c057e739d3ace7"
+ },
+ "2017-08": {
+  "bytes": 849109,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201708",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2017-08.tif",
+  "max": 833.3300170898438,
+  "pct_box_lit": 1.115,
+  "period": "2017-08",
+  "sha256": "3c5eeb9eb821820e74ac4d0ecc2ad3cbf07f60d47bf178c114b7ac01692f1b8a"
+ },
+ "2017-09": {
+  "bytes": 841317,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201709",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2017-09.tif",
+  "max": 210.02999877929688,
+  "pct_box_lit": 1.267,
+  "period": "2017-09",
+  "sha256": "18cfa4c5d5a60e0693283f4ddebc3de8de4fd2a8a422333983e0165e56b83f1e"
+ },
+ "2017-10": {
+  "bytes": 846403,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201710",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2017-10.tif",
+  "max": 493.8900146484375,
+  "pct_box_lit": 1.319,
+  "period": "2017-10",
+  "sha256": "d6b6046c280d22bfcfa868c048c9d6c919f7c81ddaaaa34fddf2d95dd28d70c7"
+ },
+ "2017-11": {
+  "bytes": 822753,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201711",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2017-11.tif",
+  "max": 597.3499755859375,
+  "pct_box_lit": 1.209,
+  "period": "2017-11",
+  "sha256": "9aab80ac930d7f67b998ea775f0d41ff3a949abb9a22b6539a6b95f04284ea5a"
+ },
+ "2017-12": {
+  "bytes": 827543,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201712",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2017-12.tif",
+  "max": 872.280029296875,
+  "pct_box_lit": 1.08,
+  "period": "2017-12",
+  "sha256": "1d48759e9dd53f13d7c0f449403ebd8ea72a5a6a42db36fa94ce838e1ed9dfc0"
+ },
+ "2018-01": {
+  "bytes": 799193,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201801",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2018-01.tif",
+  "max": 226.86000061035156,
+  "pct_box_lit": 1.103,
+  "period": "2018-01",
+  "sha256": "4f58038f3d9a9fbfe24286de9b239fbaa777ef342c9699039831bc7a67aa49f1"
+ },
+ "2018-02": {
+  "bytes": 800534,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201802",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2018-02.tif",
+  "max": 524.489990234375,
+  "pct_box_lit": 1.088,
+  "period": "2018-02",
+  "sha256": "7d8ce1c2d1a5050a6f216d7a501f52653903d56dbd0f866578f3bcde8548abc2"
+ },
+ "2018-03": {
+  "bytes": 816007,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201803",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2018-03.tif",
+  "max": 686.3800048828125,
+  "pct_box_lit": 1.083,
+  "period": "2018-03",
+  "sha256": "d905f9756d24532994010a729308d70e06aef0f4b02045dda012f1c75fe296e7"
+ },
+ "2018-04": {
+  "bytes": 875888,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201804",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2018-04.tif",
+  "max": 534.27001953125,
+  "pct_box_lit": 1.373,
+  "period": "2018-04",
+  "sha256": "245b5dea9e7e617ad5390f912824058c8153f16f4e55ace5f1280b5c4e004824"
+ },
+ "2018-05": {
+  "bytes": 877132,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201805",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2018-05.tif",
+  "max": 240.52999877929688,
+  "pct_box_lit": 1.145,
+  "period": "2018-05",
+  "sha256": "6d7d2e73f185da5bc5a408c5ff312c5fe5052e5ba2e966a1073081ef0e6f1956"
+ },
+ "2018-06": {
+  "bytes": 881029,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201806",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2018-06.tif",
+  "max": 301.8599853515625,
+  "pct_box_lit": 1.033,
+  "period": "2018-06",
+  "sha256": "855e39c70bb18074977572f94f5593441c3f7d1695d681a8de278373f2cc0e4f"
+ },
+ "2018-07": {
+  "bytes": 882423,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201807",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2018-07.tif",
+  "max": 236.6999969482422,
+  "pct_box_lit": 1.094,
+  "period": "2018-07",
+  "sha256": "ca0462e71c275a25a7075296663df139b6cf254144f90f534fce02619a191745"
+ },
+ "2018-08": {
+  "bytes": 882506,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201808",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2018-08.tif",
+  "max": 838.1799926757812,
+  "pct_box_lit": 1.04,
+  "period": "2018-08",
+  "sha256": "3bd958495a92e9dd81b8b03a389cfe598cb1b4e01cabe6365a88bb3d4d64d055"
+ },
+ "2018-09": {
+  "bytes": 878062,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201809",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2018-09.tif",
+  "max": 375.8800048828125,
+  "pct_box_lit": 1.182,
+  "period": "2018-09",
+  "sha256": "f285cb0306108770c681cfa65d7da0db29debbc314339c66c8e293f66ab7832b"
+ },
+ "2018-10": {
+  "bytes": 855130,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201810",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2018-10.tif",
+  "max": 852.3300170898438,
+  "pct_box_lit": 1.201,
+  "period": "2018-10",
+  "sha256": "c46a91884c47a87a4717c0e41dc78985f48b926f6873392c13dc245e8d72edbe"
+ },
+ "2018-11": {
+  "bytes": 791928,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201811",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2018-11.tif",
+  "max": 264.4599914550781,
+  "pct_box_lit": 0.988,
+  "period": "2018-11",
+  "sha256": "fc09409d95e9ebd27b6c9dba6b61d556a08aa94468c9619dc6d88e79044d72ad"
+ },
+ "2018-12": {
+  "bytes": 865136,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201812",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2018-12.tif",
+  "max": 807.5399780273438,
+  "pct_box_lit": 1.168,
+  "period": "2018-12",
+  "sha256": "c6190d7d0ecd49c50cd84f22dc909d372e6db45114738dadab3e0a11a1735c83"
+ },
+ "2019-01": {
+  "bytes": 851507,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201901",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2019-01.tif",
+  "max": 1184.81005859375,
+  "pct_box_lit": 0.981,
+  "period": "2019-01",
+  "sha256": "5e36b73259228523624d3e493a9b8b241c5393d89805a58ec23a593798db9e2f"
+ },
+ "2019-02": {
+  "bytes": 801044,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201902",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2019-02.tif",
+  "max": 265.7200012207031,
+  "pct_box_lit": 0.942,
+  "period": "2019-02",
+  "sha256": "6f2c1b16a91f5a2796a104d6cc433aeb49ffa7b218abad443e3e69fd88c523f8"
+ },
+ "2019-03": {
+  "bytes": 851687,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201903",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2019-03.tif",
+  "max": 527.4600219726562,
+  "pct_box_lit": 1.093,
+  "period": "2019-03",
+  "sha256": "66bcaa048b6f383bb41f9b71d0e2b111623098b42ae59253f99567d616db9e5e"
+ },
+ "2019-04": {
+  "bytes": 884074,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201904",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2019-04.tif",
+  "max": 212.00999450683594,
+  "pct_box_lit": 1.167,
+  "period": "2019-04",
+  "sha256": "c7f4e8ab2e34d740c360609ec69323616122414d2e7d9c6178fc2a52891ef733"
+ },
+ "2019-05": {
+  "bytes": 884699,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201905",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2019-05.tif",
+  "max": 400.0899963378906,
+  "pct_box_lit": 1.023,
+  "period": "2019-05",
+  "sha256": "c05250d23e6a5cdbe5c3795e6ba3d071e681a766e85cb7ccf8d5fbafaa2ec2af"
+ },
+ "2019-06": {
+  "bytes": 892110,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201906",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2019-06.tif",
+  "max": 256.1099853515625,
+  "pct_box_lit": 1.065,
+  "period": "2019-06",
+  "sha256": "cd86360d4ded495bc43124fb806499ead5139b2f8ee1b69ce8dcbb4e28ba2995"
+ },
+ "2019-07": {
+  "bytes": 885135,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201907",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2019-07.tif",
+  "max": 952.969970703125,
+  "pct_box_lit": 1.001,
+  "period": "2019-07",
+  "sha256": "b96239c87e401d6bf05017fc2e378b946624889cba9c411b8b8857070a03192d"
+ },
+ "2019-08": {
+  "bytes": 885746,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201908",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2019-08.tif",
+  "max": 913.0800170898438,
+  "pct_box_lit": 1.066,
+  "period": "2019-08",
+  "sha256": "0af4dcc783b79bfe0a93511efee781925e9d47898b57ebfa11c2be437c54f557"
+ },
+ "2019-09": {
+  "bytes": 884941,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201909",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2019-09.tif",
+  "max": 1087.68994140625,
+  "pct_box_lit": 1.192,
+  "period": "2019-09",
+  "sha256": "56c24868335fa0be4261eaf99e16cdd832cb6f949e75cd38a1fbdb0ee82ef2d4"
+ },
+ "2019-10": {
+  "bytes": 876573,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201910",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2019-10.tif",
+  "max": 532.9199829101562,
+  "pct_box_lit": 1.14,
+  "period": "2019-10",
+  "sha256": "50c6285b13217ebdb38b5cd73053962c169fac10b0ffaba221a18a51ff052e9c"
+ },
+ "2019-11": {
+  "bytes": 884195,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201911",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2019-11.tif",
+  "max": 495.2900085449219,
+  "pct_box_lit": 1.209,
+  "period": "2019-11",
+  "sha256": "c7d26692d6a7964cc6ae5e9ca9e1ceedcd964dff0b359fc323e7b7b21705d683"
+ },
+ "2019-12": {
+  "bytes": 837397,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_201912",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2019-12.tif",
+  "max": 948.5399780273438,
+  "pct_box_lit": 1.027,
+  "period": "2019-12",
+  "sha256": "90081f91c11b913be65f91c25b820eb026281b3d5c8e3f2030d93e40baa00d6c"
+ },
+ "2020-01": {
+  "bytes": 796605,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202001",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2020-01.tif",
+  "max": 385.07000732421875,
+  "pct_box_lit": 0.968,
+  "period": "2020-01",
+  "sha256": "e7e2f9a2376856331f232ef42dad43aa68e024ffdd743363eeeacc49891bfb41"
+ },
+ "2020-02": {
+  "bytes": 804397,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202002",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2020-02.tif",
+  "max": 893.0900268554688,
+  "pct_box_lit": 1.444,
+  "period": "2020-02",
+  "sha256": "9288569fcff4b5b8743463f2d46a91bf19e4888cbb5f5543dc264e04afdec79f"
+ },
+ "2020-03": {
+  "bytes": 836355,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202003",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2020-03.tif",
+  "max": 602.8900146484375,
+  "pct_box_lit": 1.428,
+  "period": "2020-03",
+  "sha256": "cf74339d65b988b74abb71c7865e6f296cb9a51cacd6bb55fee01e8088888fdf"
+ },
+ "2020-04": {
+  "bytes": 844925,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202004",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2020-04.tif",
+  "max": 398.7699890136719,
+  "pct_box_lit": 1.497,
+  "period": "2020-04",
+  "sha256": "df97352f047a903aa6796d2702335423a544181ab5a326f0abbd8473785f032e"
+ },
+ "2020-05": {
+  "bytes": 845665,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202005",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2020-05.tif",
+  "max": 373.6300048828125,
+  "pct_box_lit": 1.224,
+  "period": "2020-05",
+  "sha256": "87eb181bca1537837be7a9ceb77ef7bdb4599e555d38cfc367c6f895cf2a8caf"
+ },
+ "2020-06": {
+  "bytes": 844410,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202006",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2020-06.tif",
+  "max": 202.67999267578125,
+  "pct_box_lit": 1.184,
+  "period": "2020-06",
+  "sha256": "e6b46f61f54994880cc26dc36bc7582ab4d92f9b065495290a382fa070ad641b"
+ },
+ "2020-07": {
+  "bytes": 846232,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202007",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2020-07.tif",
+  "max": 459.70001220703125,
+  "pct_box_lit": 1.167,
+  "period": "2020-07",
+  "sha256": "b8d5ab0cb4d301a4ee7d95fe871f2a4f264644bebca05d9f943717e7a8bd1b98"
+ },
+ "2020-08": {
+  "bytes": 842943,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202008",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2020-08.tif",
+  "max": 413.07000732421875,
+  "pct_box_lit": 1.187,
+  "period": "2020-08",
+  "sha256": "88020f1ac3ae33af1396a23b371ff247115f7cc86988b4b908fe58a0de85384e"
+ },
+ "2020-09": {
+  "bytes": 838046,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202009",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2020-09.tif",
+  "max": 281.7200012207031,
+  "pct_box_lit": 1.32,
+  "period": "2020-09",
+  "sha256": "11be987c6621e0275a42f8edefd6aee7b501bf9f0b055dc4b968e0e9b14399c0"
+ },
+ "2020-10": {
+  "bytes": 832598,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202010",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2020-10.tif",
+  "max": 262.6400146484375,
+  "pct_box_lit": 1.36,
+  "period": "2020-10",
+  "sha256": "f703416740beb25c518d3020123c2c818b34f5b254636c20f268821b293cc6aa"
+ },
+ "2020-11": {
+  "bytes": 823209,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202011",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2020-11.tif",
+  "max": 189.27000427246094,
+  "pct_box_lit": 1.405,
+  "period": "2020-11",
+  "sha256": "9f123086c6180027eed231172b2239f034127d36e9ed82ca9bebeab56e7ab30c"
+ },
+ "2020-12": {
+  "bytes": 827065,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202012",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2020-12.tif",
+  "max": 247.8699951171875,
+  "pct_box_lit": 1.3,
+  "period": "2020-12",
+  "sha256": "0d9340e4ffbe28e44f6ef231565e81d6704e54e8725ed92e331100aaaf3951b3"
+ },
+ "2021-01": {
+  "bytes": 856125,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202101",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2021-01.tif",
+  "max": 218.17999267578125,
+  "pct_box_lit": 1.183,
+  "period": "2021-01",
+  "sha256": "21c62f066319f20d5164da69f758384ec8a43934705b4719f2a2b1a15303f2bc"
+ },
+ "2021-02": {
+  "bytes": 847788,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202102",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2021-02.tif",
+  "max": 233.74000549316406,
+  "pct_box_lit": 1.081,
+  "period": "2021-02",
+  "sha256": "31a58184ffe5fe6adb0e7e7974d0adaf753179667dffca8b3823befcb17a4e30"
+ },
+ "2021-03": {
+  "bytes": 896573,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202103",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2021-03.tif",
+  "max": 222.66000366210938,
+  "pct_box_lit": 1.403,
+  "period": "2021-03",
+  "sha256": "f36f9037da25d11535a77a5ead8eca53c1b9738e6aea894e33a565e1b1deb63f"
+ },
+ "2021-04": {
+  "bytes": 976276,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202104",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2021-04.tif",
+  "max": 465.0,
+  "pct_box_lit": 1.611,
+  "period": "2021-04",
+  "sha256": "b842ca63aff515ce240f03545c846612d2c8c8bdce34e6acec1f81b79c4d1937"
+ },
+ "2021-05": {
+  "bytes": 986987,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202105",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2021-05.tif",
+  "max": 377.29998779296875,
+  "pct_box_lit": 1.374,
+  "period": "2021-05",
+  "sha256": "54ac025a87d02a18b6fa4cfc52a8e693d4ce98e4e339452e0c8827d4db2254ee"
+ },
+ "2021-06": {
+  "bytes": 987887,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202106",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2021-06.tif",
+  "max": 371.7699890136719,
+  "pct_box_lit": 1.32,
+  "period": "2021-06",
+  "sha256": "46ac8ce18523c4ed9b62633ff67dc77efe76aec30ae3a0b390ab401ada2f837b"
+ },
+ "2021-07": {
+  "bytes": 993303,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202107",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2021-07.tif",
+  "max": 364.3900146484375,
+  "pct_box_lit": 1.329,
+  "period": "2021-07",
+  "sha256": "82cb0781289b4b45de2c219c5733a0c934552d0671e438bf32e5fbe1a04a4d2a"
+ },
+ "2021-08": {
+  "bytes": 994167,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202108",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2021-08.tif",
+  "max": 548.9099731445312,
+  "pct_box_lit": 1.552,
+  "period": "2021-08",
+  "sha256": "6de8df3ff7a823b77994eb86f26e4cb7f427e6e4947eb48f2c39d1ba15884766"
+ },
+ "2021-09": {
+  "bytes": 991276,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202109",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2021-09.tif",
+  "max": 853.2999877929688,
+  "pct_box_lit": 1.527,
+  "period": "2021-09",
+  "sha256": "a5f62019c7a06c98f7b0f07f1b1d1923f6ee17fe49969515eb4348dc4863a806"
+ },
+ "2021-10": {
+  "bytes": 991012,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202110",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2021-10.tif",
+  "max": 274.8299865722656,
+  "pct_box_lit": 1.56,
+  "period": "2021-10",
+  "sha256": "be79434d1c6c09912d94df4513438c086587d4c1c81246d31ea91e02848dd3c1"
+ },
+ "2021-11": {
+  "bytes": 898099,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202111",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2021-11.tif",
+  "max": 249.17999267578125,
+  "pct_box_lit": 1.516,
+  "period": "2021-11",
+  "sha256": "8b42234bd8be1b840ad211cffb309858040a128878e33fc2bababb51b3356ae5"
+ },
+ "2021-12": {
+  "bytes": 789374,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202112",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2021-12.tif",
+  "max": 548.7899780273438,
+  "pct_box_lit": 1.201,
+  "period": "2021-12",
+  "sha256": "6db9d8c60394e3931b04f97c55a4868275580614fb6e2dbe17faec76bfca0e1c"
+ },
+ "2022-01": {
+  "bytes": 972472,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202201",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2022-01.tif",
+  "max": 765.760009765625,
+  "pct_box_lit": 1.347,
+  "period": "2022-01",
+  "sha256": "c62cd1e95cc7715cf184093e82fb26387064012702a90fdee7779413fc688cec"
+ },
+ "2022-02": {
+  "bytes": 881433,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202202",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2022-02.tif",
+  "max": 567.280029296875,
+  "pct_box_lit": 1.531,
+  "period": "2022-02",
+  "sha256": "fa388762cf6811330b2c21c682f500130cf887c39360ff29ae8a9a0e4e4a16b3"
+ },
+ "2022-03": {
+  "bytes": 945291,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202203",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2022-03.tif",
+  "max": 179.8699951171875,
+  "pct_box_lit": 1.536,
+  "period": "2022-03",
+  "sha256": "82c28cd351dc93fef530aeb8bc3a5225756e06c645f78c29e541d0acd78d7be8"
+ },
+ "2022-04": {
+  "bytes": 1053218,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202204",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2022-04.tif",
+  "max": 210.63999938964844,
+  "pct_box_lit": 1.944,
+  "period": "2022-04",
+  "sha256": "e0f8582a824baabecc84db1fc5b3f4b0a6c86090bb10ae8c70f9f221689045bd"
+ },
+ "2022-05": {
+  "bytes": 1055987,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202205",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2022-05.tif",
+  "max": 246.97000122070312,
+  "pct_box_lit": 1.719,
+  "period": "2022-05",
+  "sha256": "c225b3780af4ae1661b065d072ab82ff4b0390634c8ffa702b4ebedd5509b0d3"
+ },
+ "2022-06": {
+  "bytes": 1052403,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202206",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2022-06.tif",
+  "max": 300.3999938964844,
+  "pct_box_lit": 1.564,
+  "period": "2022-06",
+  "sha256": "51f56382fa7e76e58aacbb57954fa3e28f42b1e5d5237ccfeae905ebf168206f"
+ },
+ "2022-07": {
+  "bytes": 1039738,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202207",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2022-07.tif",
+  "max": 363.3500061035156,
+  "pct_box_lit": 1.295,
+  "period": "2022-07",
+  "sha256": "0f6d0afc6b6dab51e539daed0b4c686540116aa622816cab3703d4c8c6d66344"
+ },
+ "2022-08": {
+  "bytes": 1052012,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202208",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2022-08.tif",
+  "max": 236.5500030517578,
+  "pct_box_lit": 1.349,
+  "period": "2022-08",
+  "sha256": "8a2e61daf9f2c90b0b498e5fc78db245c6681f06ec06c933f9fe92c4a807f056"
+ },
+ "2022-09": {
+  "bytes": 1054487,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202209",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2022-09.tif",
+  "max": 264.3399963378906,
+  "pct_box_lit": 1.881,
+  "period": "2022-09",
+  "sha256": "f98714b138088442d3d52992bcb40a1b44ebf9040c4bb4b4a7f881ffb3715427"
+ },
+ "2022-10": {
+  "bytes": 1046848,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202210",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2022-10.tif",
+  "max": 905.6400146484375,
+  "pct_box_lit": 1.787,
+  "period": "2022-10",
+  "sha256": "1b57fa790950b969a868e261ba3d5a5ccec1b11e77c4d9f46bdaa33b85fdc4c3"
+ },
+ "2022-11": {
+  "bytes": 1040506,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202211",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2022-11.tif",
+  "max": 224.72000122070312,
+  "pct_box_lit": 1.793,
+  "period": "2022-11",
+  "sha256": "617285906f2d1f538644b37dbcc62f7bb577c77271d77a333b195dddbb4733c2"
+ },
+ "2022-12": {
+  "bytes": 978690,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202212",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2022-12.tif",
+  "max": 706.0900268554688,
+  "pct_box_lit": 1.511,
+  "period": "2022-12",
+  "sha256": "3336e5f64e92c91374022d9e3f64a5ba9d0d30f7e012ffbb6a116bcb54caf8ce"
+ },
+ "2023-01": {
+  "bytes": 1120372,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202301",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2023-01.tif",
+  "max": 710.8300170898438,
+  "pct_box_lit": 1.685,
+  "period": "2023-01",
+  "sha256": "e85902153660e4b3f7c17657a9b215a7b6c429363b142acad109778c9af02f4c"
+ },
+ "2023-02": {
+  "bytes": 982547,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202302",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2023-02.tif",
+  "max": 244.58999633789062,
+  "pct_box_lit": 1.801,
+  "period": "2023-02",
+  "sha256": "57a3d579e86f0316b0a7bfca31104fe0effffecff169741705cf8b9e5445627c"
+ },
+ "2023-03": {
+  "bytes": 1055763,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202303",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2023-03.tif",
+  "max": 501.6300048828125,
+  "pct_box_lit": 1.739,
+  "period": "2023-03",
+  "sha256": "347b5101cf45c001702cd2b485716f015d6630981f0ba2575bb59f0b446ac424"
+ },
+ "2023-04": {
+  "bytes": 1177383,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202304",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2023-04.tif",
+  "max": 424.0400085449219,
+  "pct_box_lit": 2.077,
+  "period": "2023-04",
+  "sha256": "1bafc78714f37f7883c37d1b5d0e863d6ae1d41518a9394bc263eba3f94de3a2"
+ },
+ "2023-05": {
+  "bytes": 1179209,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202305",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2023-05.tif",
+  "max": 936.6400146484375,
+  "pct_box_lit": 1.751,
+  "period": "2023-05",
+  "sha256": "781fdd84996a8107f30877c72d3faa0d0270743d4d5e480d49fd111262c1e555"
+ },
+ "2023-06": {
+  "bytes": 1178932,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202306",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2023-06.tif",
+  "max": 261.57000732421875,
+  "pct_box_lit": 1.734,
+  "period": "2023-06",
+  "sha256": "f595b12d0d04df149f8876ea115110ee0d46410ba33332e156c10713ef843118"
+ },
+ "2023-07": {
+  "bytes": 1177746,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202307",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2023-07.tif",
+  "max": 233.3800048828125,
+  "pct_box_lit": 1.528,
+  "period": "2023-07",
+  "sha256": "d740d297cba980825753c6854c2b96c6ad26fd8667a71d570362cacd7a389d20"
+ },
+ "2023-08": {
+  "bytes": 1182280,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202308",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2023-08.tif",
+  "max": 248.1199951171875,
+  "pct_box_lit": 1.837,
+  "period": "2023-08",
+  "sha256": "112632268f3e949f4a82def8c71ecd94cb9405ba8689eedad3a43a28b367b2ba"
+ },
+ "2023-09": {
+  "bytes": 1179664,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202309",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2023-09.tif",
+  "max": 517.3699951171875,
+  "pct_box_lit": 1.868,
+  "period": "2023-09",
+  "sha256": "a9763faca1561c2285685a867a661d0167a8183c1c90800ff27c526f56294508"
+ },
+ "2023-10": {
+  "bytes": 1177668,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202310",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2023-10.tif",
+  "max": 300.6300048828125,
+  "pct_box_lit": 2.187,
+  "period": "2023-10",
+  "sha256": "523c61a69a17d144a945ca99bd4c3771ba66151819154d8fd320d859b78159d1"
+ },
+ "2023-11": {
+  "bytes": 1175080,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202311",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2023-11.tif",
+  "max": 217.6199951171875,
+  "pct_box_lit": 2.402,
+  "period": "2023-11",
+  "sha256": "09d4a0779b8041dc6195b0446b7e1a787ec87d0a386b8ca5de9b1cea93aad457"
+ },
+ "2023-12": {
+  "bytes": 1089744,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202312",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2023-12.tif",
+  "max": 409.94000244140625,
+  "pct_box_lit": 1.794,
+  "period": "2023-12",
+  "sha256": "d52f310758a7a013806d1cd2eac1a69717f7784285d3e514b5940ac6b2e0eb7f"
+ },
+ "2024-01": {
+  "bytes": 1162571,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202401",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2024-01.tif",
+  "max": 309.4700012207031,
+  "pct_box_lit": 2.018,
+  "period": "2024-01",
+  "sha256": "a0dd893587ee6c30c88c9570acb098c41fe7b1f55955af61f02611361ad1038e"
+ },
+ "2024-02": {
+  "bytes": 1061262,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202402",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2024-02.tif",
+  "max": 246.50999450683594,
+  "pct_box_lit": 1.797,
+  "period": "2024-02",
+  "sha256": "4ac94384eae133d1c15d9e424462e608b5cf3a083f6326057db476c8c7810f21"
+ },
+ "2024-03": {
+  "bytes": 955197,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202403",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2024-03.tif",
+  "max": 969.489990234375,
+  "pct_box_lit": 1.592,
+  "period": "2024-03",
+  "sha256": "db10aa4c63e8bf64d2abdd431ccbc625b6720f8459d223c3375665e17b01eca1"
+ },
+ "2024-04": {
+  "bytes": 1106239,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202404",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2024-04.tif",
+  "max": 312.25,
+  "pct_box_lit": 2.119,
+  "period": "2024-04",
+  "sha256": "cef76ceba7cca63d05b545b3e5479c820092132cdfda25e465f63d9e90e7c5ef"
+ },
+ "2024-05": {
+  "bytes": 1174798,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202405",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2024-05.tif",
+  "max": 271.1099853515625,
+  "pct_box_lit": 1.669,
+  "period": "2024-05",
+  "sha256": "a06207adb9027095f4197e9ad4e08fca83d00badb32ff1904f51ee687764d11f"
+ },
+ "2024-06": {
+  "bytes": 1182986,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202406",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2024-06.tif",
+  "max": 358.3599853515625,
+  "pct_box_lit": 1.751,
+  "period": "2024-06",
+  "sha256": "56c05e53bbe8c32f567eba5d5bfbb170dc3a1f66af2279721e576f1dea31ef68"
+ },
+ "2024-07": {
+  "bytes": 1181775,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202407",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2024-07.tif",
+  "max": 465.29998779296875,
+  "pct_box_lit": 1.752,
+  "period": "2024-07",
+  "sha256": "47c5038c9c876aaa09751c784ccea2f8b62789340f86d1030c30860da90a86ff"
+ },
+ "2024-08": {
+  "bytes": 1179517,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202408",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2024-08.tif",
+  "max": 345.5,
+  "pct_box_lit": 2.23,
+  "period": "2024-08",
+  "sha256": "b7df09da79de2915b6be84778d973d6525674f2358ed08320cc8654cd51f7dea"
+ },
+ "2024-09": {
+  "bytes": 1164883,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202409",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2024-09.tif",
+  "max": 389.1700134277344,
+  "pct_box_lit": 2.12,
+  "period": "2024-09",
+  "sha256": "39480e5be3ea8bb76526fd79dd0a00973a364119b8ea8443f7645f68e5ffe9c7"
+ },
+ "2024-10": {
+  "bytes": 1176302,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202410",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2024-10.tif",
+  "max": 223.13999938964844,
+  "pct_box_lit": 2.188,
+  "period": "2024-10",
+  "sha256": "cc35f73a5f34ea61916191ce1d931bce6291ca6ddefae2547ff2b9d271bd2289"
+ },
+ "2024-11": {
+  "bytes": 1063732,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202411",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2024-11.tif",
+  "max": 774.3099975585938,
+  "pct_box_lit": 1.995,
+  "period": "2024-11",
+  "sha256": "4e1686bee243bd3fcb4a3053fed5ef4e35db980fd11dc4995d1398cfce4add45"
+ },
+ "2024-12": {
+  "bytes": 1152211,
+  "earth_engine_image": "projects/ee-carlosmendez777/assets/viirs_like_monthly/SVDNB_npp_202412",
+  "file": "viirs-like-monthly/ntl_viirslike_monthly_bolivia_2024-12.tif",
+  "max": 967.0900268554688,
+  "pct_box_lit": 1.733,
+  "period": "2024-12",
+  "sha256": "5d0e4ba91f830c30dcbe114dab57caac891b02c01c76d06d5f4b67d284b01298"
+ }
+}

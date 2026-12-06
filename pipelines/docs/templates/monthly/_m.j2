@@ -1,0 +1,27 @@
+{# Shared snippets of the monthly datasets' documents (2.1). Import `with context`. #}
+{% macro seam_table() -%}
+| statistic | series | fifth 1 (darkest) | 2 | 3 | 4 | 5 (brightest) |
+|---|---|---|---|---|---|---|
+{% for h in heads %}
+| {{ h.name }} | monthly original{{ ' (this dataset)' if not rh }} |{% for k in range(1, 6) %} {{ sm(run_o(h), 'sizes/excess/seam/' ~ k, 'signed2') }} |{% endfor +%}
+| {{ h.name }} | monthly reharmonized{{ ' (this dataset)' if rh }} |{% for k in range(1, 6) %} {{ sm(run_r(h), 'sizes/excess/seam/' ~ k, 'signed2') }} |{% endfor +%}
+| {{ h.name }} | annual original |{% for k in range(1, 6) %} {{ q(MF.SEAM, 'results/annual_2011_2013/' ~ run_a(h, 'original') ~ '/' ~ k, 'signed2') }} |{% endfor +%}
+| {{ h.name }} | annual reharmonized |{% for k in range(1, 6) %} {{ q(MF.SEAM, 'results/annual_2011_2013/' ~ run_a(h, 'reharmonized') ~ '/' ~ k, 'signed2') }} |{% endfor +%}
+{% endfor %}
+{%- endmacro %}
+
+{% macro season_table(e) -%}
+| statistic |{% for c in MONTHS_ABBR %} {{ c }} |{% endfor +%}
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+{% for h in heads %}
+| `{{ h.col }}` |{% for c in range(1, 13) %} {{ f('season:' ~ e ~ ':' ~ c, '.2f', h.col) }} |{% endfor +%}
+{% endfor %}
+{%- endmacro %}
+
+{% macro flags_by_month() -%}
+| flag |{% for c in MONTHS_ABBR %} {{ c }} |{% endfor %} all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+{% for fl in ['flag_obs_gap', 'flag_fire', 'flag_repeat_months'] %}
+| `{{ fl }}` |{% for c in range(1, 13) %} {{ f('flag_count:' ~ fl ~ ':' ~ c, 'int') }} |{% endfor %} {{ f('flag_count:' ~ fl, 'int') }} |
+{% endfor %}
+{%- endmacro %}

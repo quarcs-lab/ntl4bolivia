@@ -1,0 +1,4686 @@
+{
+ "dataset": "viirs-like-monthly-reharmonized",
+ "version": "2.1",
+ "claims": [
+  {
+   "document": "README.md",
+   "key": "months",
+   "column": "",
+   "kind": "computed",
+   "spec": "",
+   "text": "393",
+   "source": ""
+  },
+  {
+   "document": "README.md",
+   "key": "rows",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "134,799",
+   "source": ""
+  },
+  {
+   "document": "README.md",
+   "key": "zero_share",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "3.8 %",
+   "source": ""
+  },
+  {
+   "document": "README.md",
+   "key": "zero_share:1",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "4.6 %",
+   "source": ""
+  },
+  {
+   "document": "README.md",
+   "key": "zero_share:2",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "2.4 %",
+   "source": ""
+  },
+  {
+   "document": "README.md",
+   "key": "zero_share",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "6.1 %",
+   "source": ""
+  },
+  {
+   "document": "README.md",
+   "key": "zero_share:1",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "8.5 %",
+   "source": ""
+  },
+  {
+   "document": "README.md",
+   "key": "zero_share:2",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "2.4 %",
+   "source": ""
+  },
+  {
+   "document": "README.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.93",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.05",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.23",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.41",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.15",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.13",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.32",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.20",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.21",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.03",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_mean/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+1.38",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_mean/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.40",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_mean/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.12",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_mean/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.24",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_mean/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.02",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.24",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.01",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.09",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.11",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.06",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+5.03",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+1.00",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.31",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.11",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.11",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.33",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.44",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.26",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.29",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.15",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_pw/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+5.48",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_pw/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+1.74",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_pw/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.55",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_pw/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.35",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_pw/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.27",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.50",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.03",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.05",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.02",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.02",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "README.md",
+   "key": "season:2:1",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.88",
+   "source": ""
+  },
+  {
+   "document": "README.md",
+   "key": "season:2:2",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.89",
+   "source": ""
+  },
+  {
+   "document": "README.md",
+   "key": "season:2:3",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.89",
+   "source": ""
+  },
+  {
+   "document": "README.md",
+   "key": "season:2:8",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.10",
+   "source": ""
+  },
+  {
+   "document": "README.md",
+   "key": "flag_count:flag_obs_gap",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "1,353",
+   "source": ""
+  },
+  {
+   "document": "README.md",
+   "key": "flag_units:flag_obs_gap",
+   "column": "",
+   "kind": "computed",
+   "spec": "",
+   "text": "270",
+   "source": ""
+  },
+  {
+   "document": "README.md",
+   "key": "flag_count:flag_obs_gap:1",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "332",
+   "source": ""
+  },
+  {
+   "document": "README.md",
+   "key": "flag_count:flag_obs_gap:12",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "226",
+   "source": ""
+  },
+  {
+   "document": "README.md",
+   "key": "flag_count:flag_fire",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "3,968",
+   "source": ""
+  },
+  {
+   "document": "README.md",
+   "key": "flag_count:flag_fire:9",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "985",
+   "source": ""
+  },
+  {
+   "document": "README.md",
+   "key": "prior_only",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "36",
+   "source": ""
+  },
+  {
+   "document": "README.md",
+   "key": "prior_only",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "47",
+   "source": ""
+  },
+  {
+   "document": "README.md",
+   "key": "flag_count:flag_repeat_months",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "5,730",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "months",
+   "column": "",
+   "kind": "computed",
+   "spec": "",
+   "text": "393",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "rows",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "134,799",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "zero_share",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "3.8 %",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "zero_units:2024-01",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "4",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "zero_units:2024-08",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "4",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "always_lit",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "244",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "zero_share",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "6.1 %",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "zero_units:2024-01",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "4",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "zero_units:2024-08",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "4",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "always_lit",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "231",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "n_months",
+   "column": "",
+   "kind": "quoted",
+   "spec": "",
+   "text": "17",
+   "source": "pipelines/originals/results/provenance_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/c0",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".4f",
+   "text": "0.1060",
+   "source": "pipelines/reharmonize/results/viirs_like_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/floor",
+   "column": "",
+   "kind": "quoted",
+   "spec": "g",
+   "text": "0.17",
+   "source": "pipelines/reharmonize/results/viirs_like_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "by_statistic/ntl_pw_p50/max_share_one_value",
+   "column": "",
+   "kind": "quoted",
+   "spec": "pct0",
+   "text": "49 %",
+   "source": "pipelines/originals/results/stats_menu_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:1:1",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.94",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:1:2",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.96",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:1:3",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.93",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:1:4",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.98",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:1:5",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.94",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:1:6",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.97",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:1:7",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.99",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:1:8",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.06",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:1:9",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.07",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:1:10",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.08",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:1:11",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.04",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:1:12",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.03",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:1:1",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.96",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:1:2",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.98",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:1:3",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.93",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:1:4",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.97",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:1:5",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.95",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:1:6",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.96",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:1:7",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.98",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:1:8",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.05",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:1:9",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.06",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:1:10",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.06",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:1:11",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.06",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:1:12",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.05",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:2:1",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.88",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:2:2",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.89",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:2:3",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.89",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:2:4",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.99",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:2:5",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.02",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:2:6",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.04",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:2:7",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.07",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:2:8",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.10",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:2:9",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.06",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:2:10",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.05",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:2:11",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.04",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:2:12",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.97",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:2:1",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.86",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:2:2",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.87",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:2:3",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.88",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:2:4",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.98",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:2:5",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.05",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:2:6",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.07",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:2:7",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.11",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:2:8",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.11",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:2:9",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.05",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:2:10",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.03",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:2:11",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.02",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "season:2:12",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.96",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "identified:1",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "33",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "identified:2",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "69",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "identified:3",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "68",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "identified:4",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "69",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "identified:5",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "68",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "interval_factor_median:1",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "16.48",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "interval_factor_median:2",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "2.41",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "interval_factor_median:3",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "2.11",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "interval_factor_median:4",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.39",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "interval_factor_median:5",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.29",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "identified:1",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "22",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "identified:2",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "69",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "identified:3",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "68",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "identified:4",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "69",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "identified:5",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "68",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "interval_factor_median:1",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "116.31",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "interval_factor_median:2",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "4.31",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "interval_factor_median:3",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.72",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "interval_factor_median:4",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.47",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "interval_factor_median:5",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.37",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "prior_only",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "36",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "prior_only",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "47",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.93",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.05",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.23",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.41",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.15",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.13",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.32",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.20",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.21",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.03",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_mean/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+1.38",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_mean/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.40",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_mean/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.12",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_mean/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.24",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_mean/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.02",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.24",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.01",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.09",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.11",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.06",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+5.03",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+1.00",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.31",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.11",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.11",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.33",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.44",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.26",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.29",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.15",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_pw/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+5.48",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_pw/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+1.74",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_pw/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.55",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_pw/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.35",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_pw/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.27",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.50",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.03",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.05",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.02",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.02",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_viirs_2012",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "3,087",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/viirs_2012/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.18",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/viirs_2012/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.13",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/viirs_2012/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.12",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/viirs_2012/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.19",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/viirs_2012/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.09",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/viirs_2012/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.13",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/step/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.36",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/step/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.26",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/step/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.66",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/step/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.50",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/step/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.12",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/step/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.07",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/step/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.26",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/step/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.17",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/monthly/c0_left_in_yearly_means",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".4f",
+   "text": "0.0023",
+   "source": "pipelines/reharmonize/results/viirs_like_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_repeat_months",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "5,730",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_units:flag_repeat_months",
+   "column": "",
+   "kind": "computed",
+   "spec": "",
+   "text": "164",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "zero_share:1",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "4.6 %",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "zero_share:2",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "2.4 %",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "dlog_n:2013-08:2024-08",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "329",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "zero_share:1",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "8.5 %",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "zero_share:2",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "2.4 %",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "dlog_n:2013-08:2024-08",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "328",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_obs_gap:1",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "332",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_obs_gap:2",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "360",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_obs_gap:3",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "297",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_obs_gap:4",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "29",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_obs_gap:5",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "10",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_obs_gap:6",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "2",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_obs_gap:7",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "1",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_obs_gap:8",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "1",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_obs_gap:9",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "8",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_obs_gap:10",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "15",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_obs_gap:11",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "72",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_obs_gap:12",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "226",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_obs_gap",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "1,353",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_fire:1",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "98",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_fire:2",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "106",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_fire:3",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "116",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_fire:4",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "98",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_fire:5",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "86",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_fire:6",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "164",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_fire:7",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "411",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_fire:8",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "783",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_fire:9",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "985",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_fire:10",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "722",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_fire:11",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "284",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_fire:12",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "115",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_fire",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "3,968",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_repeat_months:1",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "539",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_repeat_months:2",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "564",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_repeat_months:3",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "382",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_repeat_months:4",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "408",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_repeat_months:5",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "411",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_repeat_months:6",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "420",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_repeat_months:7",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "407",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_repeat_months:8",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "443",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_repeat_months:9",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "439",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_repeat_months:10",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "480",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_repeat_months:11",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "501",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "flag_count:flag_repeat_months:12",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "736",
+   "source": ""
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/months_vs_annual_rh/1993-2011/ntl_mean_rh/median_ratio",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "1.029",
+   "source": "pipelines/reharmonize/results/assemble_rh_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/months_vs_annual_rh/2013-2024/ntl_mean_rh/median_ratio",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.979",
+   "source": "pipelines/reharmonize/results/assemble_rh_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/months_vs_annual_rh/1993-2011/ntl_pw_rh/median_ratio",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.936",
+   "source": "pipelines/reharmonize/results/assemble_rh_monthly.json"
+  },
+  {
+   "document": "DATA_GUIDE.md",
+   "key": "results/months_vs_annual_rh/2013-2024/ntl_pw_rh/median_ratio",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.991",
+   "source": "pipelines/reharmonize/results/assemble_rh_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "months",
+   "column": "",
+   "kind": "computed",
+   "spec": "",
+   "text": "393",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "source",
+   "column": "",
+   "kind": "quoted",
+   "spec": "",
+   "text": "10.25442/hku.31321315.v2",
+   "source": "pipelines/originals/results/provenance_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "n_months",
+   "column": "",
+   "kind": "quoted",
+   "spec": "",
+   "text": "17",
+   "source": "pipelines/originals/results/provenance_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "all_identical",
+   "column": "",
+   "kind": "quoted",
+   "spec": "yn",
+   "text": "yes",
+   "source": "pipelines/originals/results/provenance_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "blocks_ordinary",
+   "column": "",
+   "kind": "quoted",
+   "spec": "",
+   "text": "324",
+   "source": "evaluation/results/monthly/viirs-like-monthly-original/ntl_mean.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "M2/false_alarm",
+   "column": "",
+   "kind": "quoted",
+   "spec": "pct0",
+   "text": "20 %",
+   "source": "evaluation/results/monthly/viirs-like-monthly-original/ntl_mean.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "M3/changes_ordinary",
+   "column": "",
+   "kind": "quoted",
+   "spec": "",
+   "text": "390",
+   "source": "evaluation/results/monthly/viirs-like-monthly-original/ntl_mean.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "M3/false_alarm",
+   "column": "",
+   "kind": "quoted",
+   "spec": "pct0",
+   "text": "13 %",
+   "source": "evaluation/results/monthly/viirs-like-monthly-original/ntl_mean.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "M2/power/0.5",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".2f",
+   "text": "1.00",
+   "source": "evaluation/results/monthly/viirs-like-monthly-original/ntl_mean.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "M2/power/0.5",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".2f",
+   "text": "1.00",
+   "source": "evaluation/results/monthly/viirs-like-monthly-original/ntl_pw.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.93",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.05",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.23",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.41",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.15",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.13",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.32",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.20",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.21",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.03",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_mean/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+1.38",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_mean/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.40",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_mean/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.12",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_mean/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.24",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_mean/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.02",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.24",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.01",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.09",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.11",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.06",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+5.03",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+1.00",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.31",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.11",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.11",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.33",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.44",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.26",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.29",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.15",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_pw/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+5.48",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_pw/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+1.74",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_pw/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.55",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_pw/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.35",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_pw/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.27",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.50",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.03",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.05",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.02",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.02",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/c0",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".6f",
+   "text": "0.105985",
+   "source": "pipelines/reharmonize/results/viirs_like_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/c0",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".6f",
+   "text": "0.085191",
+   "source": "pipelines/reharmonize/results/viirs_like.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/offset/cross_fitted/half0_to_half1/c0",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".4f",
+   "text": "0.1102",
+   "source": "pipelines/reharmonize/results/viirs_like_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/offset/cross_fitted/half1_to_half0/c0",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".4f",
+   "text": "0.1008",
+   "source": "pipelines/reharmonize/results/viirs_like_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/monthly/c0_left_in_yearly_means",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".4f",
+   "text": "0.0023",
+   "source": "pipelines/reharmonize/results/viirs_like_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/floor",
+   "column": "",
+   "kind": "quoted",
+   "spec": "g",
+   "text": "0.17",
+   "source": "pipelines/reharmonize/results/viirs_like_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/floor",
+   "column": "",
+   "kind": "quoted",
+   "spec": "g",
+   "text": "0.18",
+   "source": "pipelines/reharmonize/results/viirs_like.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/floors/binding_month",
+   "column": "",
+   "kind": "quoted",
+   "spec": "",
+   "text": "2023-11",
+   "source": "pipelines/reharmonize/results/viirs_like_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/origins/0",
+   "column": "",
+   "kind": "quoted",
+   "spec": "",
+   "text": "1996",
+   "source": "pipelines/reharmonize/results/viirs_like_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/origins/12",
+   "column": "",
+   "kind": "quoted",
+   "spec": "",
+   "text": "2008",
+   "source": "pipelines/reharmonize/results/viirs_like_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "identified:1",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "33",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "identified:2",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "69",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "identified:3",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "68",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "identified:4",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "69",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "identified:5",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "68",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/measures/mean/median_ln_L_by_fifth/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.59",
+   "source": "pipelines/reharmonize/results/viirs_like_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/measures/mean/median_ln_L_by_fifth/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.14",
+   "source": "pipelines/reharmonize/results/viirs_like_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/measures/mean/median_ln_L_by_fifth/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.12",
+   "source": "pipelines/reharmonize/results/viirs_like_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/measures/mean/median_ln_L_by_fifth/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.23",
+   "source": "pipelines/reharmonize/results/viirs_like_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/measures/mean/median_ln_L_by_fifth/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.11",
+   "source": "pipelines/reharmonize/results/viirs_like_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "identified:1",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "22",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "identified:2",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "69",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "identified:3",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "68",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "identified:4",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "69",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "identified:5",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "68",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/measures/pw/median_ln_L_by_fifth/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+4.06",
+   "source": "pipelines/reharmonize/results/viirs_like_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/measures/pw/median_ln_L_by_fifth/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+1.45",
+   "source": "pipelines/reharmonize/results/viirs_like_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/measures/pw/median_ln_L_by_fifth/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.54",
+   "source": "pipelines/reharmonize/results/viirs_like_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/measures/pw/median_ln_L_by_fifth/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.37",
+   "source": "pipelines/reharmonize/results/viirs_like_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/measures/pw/median_ln_L_by_fifth/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.21",
+   "source": "pipelines/reharmonize/results/viirs_like_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "identified",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "307",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "identified",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "296",
+   "source": ""
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/links_vs_annual/mean/corr_both_identified",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.986",
+   "source": "pipelines/reharmonize/results/assemble_rh_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/links_vs_annual/pw/corr_both_identified",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.980",
+   "source": "pipelines/reharmonize/results/assemble_rh_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/links_vs_annual/mean/median_difference",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.02",
+   "source": "pipelines/reharmonize/results/assemble_rh_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/links_vs_annual/pw/median_difference",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.10",
+   "source": "pipelines/reharmonize/results/assemble_rh_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/M1/passes",
+   "column": "",
+   "kind": "quoted",
+   "spec": "pass",
+   "text": "fails",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/M1/passes",
+   "column": "",
+   "kind": "quoted",
+   "spec": "pass",
+   "text": "fails",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess_12m/seam/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.09",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess_12m/seam/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.30",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess_12m/seam/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.27",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess_12m/seam/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.28",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess_12m/seam/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.08",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/run_vs_engine/ntl_mean",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".1e",
+   "text": "7.2e-14",
+   "source": "pipelines/reharmonize/results/assemble_rh_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/run_vs_engine/ntl_pw",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".1e",
+   "text": "1.0e-14",
+   "source": "pipelines/reharmonize/results/assemble_rh_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/identity/ntl_sd",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".1e",
+   "text": "1.1e-11",
+   "source": "pipelines/reharmonize/results/assemble_rh_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/aggregates_vs_weighted_units/nation:ntl_mean",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".1e",
+   "text": "3.2e-12",
+   "source": "pipelines/reharmonize/results/assemble_rh_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "monthly_images_all_equal",
+   "column": "",
+   "kind": "quoted",
+   "spec": "yn",
+   "text": "yes",
+   "source": "pipelines/ee/probes/results/ee_rh_check.json"
+  },
+  {
+   "document": "METHODS.md",
+   "key": "results/viirs-like-monthly-reharmonized/ok",
+   "column": "",
+   "kind": "quoted",
+   "spec": "yn",
+   "text": "yes",
+   "source": "pipelines/stata/results/check_panel_dta.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "rows",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "134,799",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "zero_share:1",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "4.6 %",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "zero_share:2",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "2.4 %",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "zero_share:1",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "8.5 %",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "zero_share:2",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "2.4 %",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/run_vs_engine/ntl_mean",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".1e",
+   "text": "7.2e-14",
+   "source": "pipelines/reharmonize/results/assemble_rh_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/M1/passes",
+   "column": "",
+   "kind": "quoted",
+   "spec": "pass",
+   "text": "fails",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/M1/passes",
+   "column": "",
+   "kind": "quoted",
+   "spec": "pass",
+   "text": "fails",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.93",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.05",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.23",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.41",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.15",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.13",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.32",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.20",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.21",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.03",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_mean/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+1.38",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_mean/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.40",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_mean/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.12",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_mean/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.24",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_mean/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.02",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.24",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.01",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.09",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.11",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.06",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+5.03",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+1.00",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.31",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.11",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.11",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.33",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.44",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.26",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.29",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.15",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_pw/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+5.48",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_pw/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+1.74",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_pw/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.55",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_pw/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.35",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/annual_2011_2013/viirs-like-original:ntl_pw/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.27",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.50",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/2",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.03",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/3",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.05",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/4",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.02",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/5",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.02",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "season:2:1",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.88",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "season:2:8",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.10",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "season:1:3",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.93",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "season:1:10",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.08",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_obs_gap:1",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "332",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_obs_gap:2",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "360",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_obs_gap:3",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "297",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_obs_gap:4",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "29",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_obs_gap:5",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "10",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_obs_gap:6",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "2",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_obs_gap:7",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "1",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_obs_gap:8",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "1",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_obs_gap:9",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "8",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_obs_gap:10",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "15",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_obs_gap:11",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "72",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_obs_gap:12",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "226",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_obs_gap",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "1,353",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_fire:1",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "98",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_fire:2",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "106",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_fire:3",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "116",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_fire:4",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "98",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_fire:5",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "86",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_fire:6",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "164",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_fire:7",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "411",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_fire:8",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "783",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_fire:9",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "985",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_fire:10",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "722",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_fire:11",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "284",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_fire:12",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "115",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_fire",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "3,968",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_repeat_months:1",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "539",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_repeat_months:2",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "564",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_repeat_months:3",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "382",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_repeat_months:4",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "408",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_repeat_months:5",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "411",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_repeat_months:6",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "420",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_repeat_months:7",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "407",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_repeat_months:8",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "443",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_repeat_months:9",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "439",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_repeat_months:10",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "480",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_repeat_months:11",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "501",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_repeat_months:12",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "736",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "flag_count:flag_repeat_months",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "5,730",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/months_vs_annual_rh/1993-2011/ntl_mean_rh/median_ratio",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "1.029",
+   "source": "pipelines/reharmonize/results/assemble_rh_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/months_vs_annual_rh/2013-2024/ntl_mean_rh/median_ratio",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.979",
+   "source": "pipelines/reharmonize/results/assemble_rh_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/months_vs_annual_rh/1993-2011/ntl_pw_rh/median_ratio",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.936",
+   "source": "pipelines/reharmonize/results/assemble_rh_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/months_vs_annual_rh/2013-2024/ntl_pw_rh/median_ratio",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.991",
+   "source": "pipelines/reharmonize/results/assemble_rh_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/links_vs_annual/mean/corr_both_identified",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.986",
+   "source": "pipelines/reharmonize/results/assemble_rh_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/links_vs_annual/pw/corr_both_identified",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".3f",
+   "text": "0.980",
+   "source": "pipelines/reharmonize/results/assemble_rh_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/links_vs_annual/pw/median_difference",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.10",
+   "source": "pipelines/reharmonize/results/assemble_rh_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/step/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.36",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/step/1",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.66",
+   "source": "pipelines/reharmonize/results/seam_stats_monthly.json"
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "prior_only",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "36",
+   "source": ""
+  },
+  {
+   "document": "QUALITY.md",
+   "key": "prior_only",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "47",
+   "source": ""
+  },
+  {
+   "document": "DECISIONS.md",
+   "key": "viirs-like/all_units/A_lit_px_2013",
+   "column": "",
+   "kind": "quoted",
+   "spec": "",
+   "text": "155",
+   "source": "pipelines/ee/probes/results/p4_salt.json"
+  },
+  {
+   "document": "DECISIONS.md",
+   "key": "viirs-like/all_units/B_lit_px_2013",
+   "column": "",
+   "kind": "quoted",
+   "spec": "",
+   "text": "4",
+   "source": "pipelines/ee/probes/results/p4_salt.json"
+  },
+  {
+   "document": "CHANGELOG.md",
+   "key": "months",
+   "column": "",
+   "kind": "computed",
+   "spec": "",
+   "text": "393",
+   "source": ""
+  },
+  {
+   "document": "CHANGELOG.md",
+   "key": "rows",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "134,799",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "rows",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "134,799",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "zero_share",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "3.8 %",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "zero_share:1",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "4.6 %",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "zero_share:2",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "2.4 %",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "always_lit",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "244",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "zero_share",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "6.1 %",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "zero_share:1",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "8.5 %",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "zero_share:2",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "pct1",
+   "text": "2.4 %",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "always_lit",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "231",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "season:2:1",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.88",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "season:2:8",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.10",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "season:1:3",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.93",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "season:1:10",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "1.08",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_n:2023-08:2024-08",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "339",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2023-08:2024-08",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "signed3",
+   "text": "+0.090",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_n:2023-08:2024-08",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "339",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2023-08:2024-08",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "signed3",
+   "text": "−0.035",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "national_dlog:2019-04:2020-04",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "signed3",
+   "text": "+0.048",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "national_dlog:2020-02:2020-04",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "signed3",
+   "text": "+0.135",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "national_dlog:2019-04:2020-04",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "signed3",
+   "text": "0.000",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "national_dlog:2020-02:2020-04",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "signed3",
+   "text": "+0.195",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2011-04:2012-04:1",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "−0.01",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2011-04:2012-04:2",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "−0.27",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2011-04:2012-04:3",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "−0.07",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2011-04:2012-04:4",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "−0.14",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2011-04:2012-04:5",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "+0.11",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2013-04:2014-04:1",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "−0.11",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2013-04:2014-04:2",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "−0.08",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2013-04:2014-04:3",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "−0.06",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2013-04:2014-04:4",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "−0.05",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2013-04:2014-04:5",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "+0.07",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2011-04:2012-04:1",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "+0.61",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2011-04:2012-04:2",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "−0.62",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2011-04:2012-04:3",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "−0.37",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2011-04:2012-04:4",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "−0.30",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2011-04:2012-04:5",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "−0.05",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2013-04:2014-04:1",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "+0.03",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2013-04:2014-04:2",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "−0.09",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2013-04:2014-04:3",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "−0.01",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2013-04:2014-04:4",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "−0.04",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "dlog_median:2013-04:2014-04:5",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "+0.05",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "flag_count:flag_obs_gap",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "1,353",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "flag_count:flag_obs_gap:2",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "360",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "flag_count:flag_obs_gap:7",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "1",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "flag_count:flag_fire",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "3,968",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "flag_count:flag_fire:9",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "985",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "flag_count:flag_fire:2",
+   "column": "",
+   "kind": "computed",
+   "spec": "int",
+   "text": "106",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "max_unit:2024-08",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "El Alto",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "max:2024-08",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "34.68",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "median:2024-08",
+   "column": "ntl_mean_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.031",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "max_unit:2024-08",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": "",
+   "text": "Potosí",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "max:2024-08",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "87.39",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "median:2024-08",
+   "column": "ntl_pw_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "1.486",
+   "source": ""
+  },
+  {
+   "document": "AUDIT.md",
+   "key": "n_months",
+   "column": "",
+   "kind": "quoted",
+   "spec": "",
+   "text": "17",
+   "source": "pipelines/originals/results/provenance_monthly.json"
+  },
+  {
+   "document": "AUDIT.md",
+   "key": "all_identical",
+   "column": "",
+   "kind": "quoted",
+   "spec": "pass",
+   "text": "passes",
+   "source": "pipelines/originals/results/provenance_monthly.json"
+  },
+  {
+   "document": "AUDIT.md",
+   "key": "15s/fingerprints_reproduced",
+   "column": "",
+   "kind": "quoted",
+   "spec": "yn",
+   "text": "yes",
+   "source": "datasets/_shared/membership/summary.json"
+  },
+  {
+   "document": "AUDIT.md",
+   "key": "results/run_vs_engine/ntl_mean",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".1e",
+   "text": "7.2e-14",
+   "source": "pipelines/reharmonize/results/assemble_rh_monthly.json"
+  },
+  {
+   "document": "AUDIT.md",
+   "key": "results/run_vs_engine/ntl_pw",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".1e",
+   "text": "1.0e-14",
+   "source": "pipelines/reharmonize/results/assemble_rh_monthly.json"
+  },
+  {
+   "document": "AUDIT.md",
+   "key": "results/identity/ntl_sd",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".1e",
+   "text": "1.1e-11",
+   "source": "pipelines/reharmonize/results/assemble_rh_monthly.json"
+  },
+  {
+   "document": "AUDIT.md",
+   "key": "results/aggregates_vs_weighted_units/nation:ntl_mean",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".1e",
+   "text": "3.2e-12",
+   "source": "pipelines/reharmonize/results/assemble_rh_monthly.json"
+  },
+  {
+   "document": "AUDIT.md",
+   "key": "monthly_images_all_equal",
+   "column": "",
+   "kind": "quoted",
+   "spec": "pass",
+   "text": "passes",
+   "source": "pipelines/ee/probes/results/ee_rh_check.json"
+  },
+  {
+   "document": "AUDIT.md",
+   "key": "max of monthly_images/viirs-like-monthly-reharmonized-mean/*/max_rel",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".1e",
+   "text": "5.4e-14",
+   "source": "pipelines/ee/probes/results/ee_rh_check.json"
+  },
+  {
+   "document": "AUDIT.md",
+   "key": "max of monthly_images/viirs-like-monthly-reharmonized-pw/*/max_rel",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".1e",
+   "text": "1.0e-14",
+   "source": "pipelines/ee/probes/results/ee_rh_check.json"
+  },
+  {
+   "document": "AUDIT.md",
+   "key": "results/viirs-like-monthly-reharmonized/ok",
+   "column": "",
+   "kind": "quoted",
+   "spec": "pass",
+   "text": "passes",
+   "source": "pipelines/stata/results/check_panel_dta.json"
+  }
+ ]
+}

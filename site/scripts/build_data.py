@@ -1,8 +1,10 @@
 #!/usr/bin/env python
-"""NTL4Bolivia 2.0: the website's data build.
+"""NTL4Bolivia 2.1: the website's data build.
 
-Reads the four datasets (datasets/<id>/), the shared files (datasets/_shared/), the source rasters
-(rasters/) and the common evaluation (evaluation/), never editing them, and writes what the site serves:
+Reads the four annual datasets (datasets/<id>/), the shared files (datasets/_shared/), the source rasters
+(rasters/) and the common evaluation (evaluation/), never editing them, and writes what the site serves. The two
+monthly datasets (2.1) are checked and written by build_monthly_data.py, called from here (app-data/v3/monthly.json,
+ds/<monthly id>/..., public/data/<monthly id>/, the API's monthly endpoints):
 
   public/app-data/v3/        compact web data for the pages (meta.json, ds/<id>/..., unit/, bench, ...)
   public/data/<id>/          each dataset, mirrored byte for byte, plus maps/ (wide, ready to map)
@@ -82,13 +84,17 @@ def load_module(name: str, path: Path):
 REG = load_module("ntl4b_registry", ROOT / "pipelines" / "registry.py")
 LOCK = load_module("ntl4b_eval_lock", EVAL / "lock.py")
 YEARS = REG.YEARS
-VERSION = REG.VERSION
+VERSION = REG.VERSION       # the annual datasets' version (their citations, the shapefile README)
+RELEASE = REG.RELEASE       # the project's release (2.1: the monthly datasets): the site, the catalogue, the API
 SERIES = REG.SERIES
 STATS = REG.STATS
 EVALUATED = REG.EVALUATED
 HEADLINE = REG.HEADLINE
 DS = dict(sorted(REG.DS.items(), key=lambda kv: kv[1].order))
+MDS = dict(sorted(REG.MDS.items(), key=lambda kv: kv[1].order))     # the monthly datasets (2.1)
+MSERIES = REG.MSERIES
 SHARED = REG.SHARED
+MONTHLY_EE = "ee_exports/viirs-like-monthly/"   # 1,179 files: served as one zip, not one by one
 DEFAULT = {"ds": "viirs-like-original", "stat": REG.DEFAULT_STAT}
 N, T = 343, len(YEARS)
 
@@ -103,7 +109,9 @@ LIMIT_TOPICS = [  # (topic, pattern on the QUALITY.md heading); the first match 
 ATLAS_PROFILE = ["index_sdg", "sdg1_2_mpi", "sdg1_4_nbi", "sdg1_4_eep", "sdg1_4_ssb", "sdg7_1_cae", "sdg7_1_cep", "sdg11_1_ava", "sdg4_6_alf"]
 EVAL_FILES = ["CRITERIA.md", "criteria.yaml", "criteria.lock", "lock.py", "amendments/2026-12-05.yaml",
               "amendments/2026-12-05.v1.sha256", "RECOMMENDATION.md", "scorecard.csv", "scorecard.md", "run.py",
-              "results/recommendation.json"] + [f"results/{i}/{s}.json" for i in DS for s in EVALUATED]
+              "results/recommendation.json"] + [f"results/{i}/{s}.json" for i in DS for s in EVALUATED] + [
+              "amendments/2026-12-06-monthly.yaml", "MONTHLY.md", "monthly.py", "results/monthly/decision.json"] + [
+              f"results/monthly/viirs-like-monthly-original/{s}.json" for s in EVALUATED]
 # the additive statistics, whose departments' and Bolivia's values follow from the units' (the reharmonized
 # envelope applies the same rule to the units' bounds): weighted mean (weight column), total, or a ratio of totals
 ADDITIVE = {"ntl_mean": ("wmean", "n_px"), "ntl_pw": ("wmean", "pop_wp_2024"), "ntl_sum": ("sum", None),
@@ -331,6 +339,7 @@ def main() -> None:
 
     print("1. Integrity")
     dsums = {i: check_sums(d.folder, strict=True) for i, d in DS.items()}
+    msums = MB.check_sums(B)
     shsums = check_sums(SHARED, strict=True)
     srcsums = check_sums(SOURCES, strict=False)
     missing = [f for f in EVAL_FILES if not (EVAL / f).is_file()]
@@ -342,7 +351,7 @@ def main() -> None:
     relabel = LOCK.relabel()
     if sorted((r["dataset"], r["statistic"]) for r in relabel.values()) != sorted((i, s) for i in DS for s in EVALUATED):
         fail("evaluation: the amendment's labels are not the four datasets x the evaluated statistics")
-    print(f"  evaluation: {len(EVAL_FILES)} files present; the criteria and amendment 1 match criteria.lock")
+    print(f"  evaluation: {len(EVAL_FILES)} files present; the criteria and amendments 1 and 2 match criteria.lock")
 
     if not api_only:
         # earlier versions' web data (app-data/v2) and this build's own files; geo.topojson (scripts/geo.mjs, run first) stays
@@ -362,6 +371,9 @@ def main() -> None:
     summaries = {i: json.loads((d.folder / "validation" / "notebook_summary.json").read_text()) for i, d in DS.items()}
     popc = balanced(pd.read_csv(SHARED / "bolivia343_population_annual_census.csv", dtype=KEYS), units, "population_annual_census")
     print(f"  {len(panels)} panels and their aggregates: 343 x 33 and 10 x 33, keys and dictionaries agree")
+    mpanels = {i: MB.read_panel(B, d, units) for i, d in MDS.items()}
+    maggs = {i: MB.read_aggregates(B, d, units) for i, d in MDS.items()}
+    print(f"  {len(mpanels)} monthly panels and their aggregates: 343 x 393 and 10 x 393, keys and dictionaries agree")
 
     print("3. Identities")
     G = groups(units)
@@ -404,6 +416,7 @@ def main() -> None:
             x = panels[i][col].to_numpy(float)
             check(f"{i} {col} log offset = 0.1 x median positive", bool(close(e, 0.1 * float(np.median(x[x > 0])), 1e-6)), f"({e:.4g})")
             eps[(i, st)] = e
+    MW = MB.identities(B, units, mpanels, maggs, panels, popc)
 
     print("4. Web data")
     sizes: dict[str, int] = {}
@@ -413,7 +426,7 @@ def main() -> None:
     bnd = geo.bounds
     dup = units.mun_name.value_counts()
     meta = {
-        "version": VERSION, "built": dt.date.today().isoformat(), "years": YEARS, "default": DEFAULT, "order": list(DS),
+        "version": RELEASE, "built": dt.date.today().isoformat(), "years": YEARS, "default": DEFAULT, "order": list(DS),
         "depts": [{"code": int(c), "name": n, "n": int(k)} for (c, n), k in units.groupby(["dept_code", "dept"]).size().items()],
         "units": [{"g": r.geo_id, "i": r.ine_mun_id, "n": r.mun_name, "a": r.mun_name_ascii, "d": int(r.dept_code),
                    "t": r.unit_type, "area": sig(r.area_geod_km2), "q": int(r.fifth), "p": r.prov_id,
@@ -547,6 +560,9 @@ def main() -> None:
     sizes["bench.json"] = jdump(bench_data(units, census, assets, atlas), APP / "bench.json")
     sizes["evaluation.json"] = jdump(evaluation_data(relabel), APP / "evaluation.json")
     sizes["story.json"] = jdump(story_numbers(units, panels), APP / "story.json")
+    mmeta = MB.web(B, units, mpanels, maggs, MW, sizes)
+    meta["monthly"] = {"version": REG.RELEASE, "order": list(MDS),
+                       "titles": {i: {"en": d.title, "es": MB.title_es(d)} for i, d in MDS.items()}}
     sizes["meta.json"] = jdump(meta, APP / "meta.json")
     for f, b in sizes.items():
         print(f"  {f}: {b / 1024:,.0f} KB")
@@ -558,7 +574,7 @@ def main() -> None:
     if api_only:
         print("5. Downloads: skipped (--api-only)")
     else:
-        downloads(units, panels, aggs, geo, medium, dsums, shsums, srcsums)
+        downloads(units, panels, aggs, geo, medium, dsums, shsums, srcsums, mpanels, maggs, msums)
     if skip_api:
         print(f"done (no API) in {(dt.datetime.now() - t0).seconds} s")
         return
@@ -567,20 +583,21 @@ def main() -> None:
     from api import build_api
     api_out = PUB / "api"
     shutil.rmtree(api_out, ignore_errors=True)
-    asz = build_api(api_out, dict(DS=DS, STATS=STATS, SERIES=SERIES, YEARS=YEARS, VERSION=VERSION, EVALUATED=EVALUATED,
+    asz = build_api(api_out, dict(DS=DS, STATS=STATS, SERIES=SERIES, YEARS=YEARS, VERSION=RELEASE, EVALUATED=EVALUATED,
                                   HEADLINE=HEADLINE, V1=REG.V1, REG=REG, units=units, panels=panels, aggs=aggs, W=W, meta=meta,
                                   census=census, assets=assets, atlas=atlas, ATLAS_PROFILE=ATLAS_PROFILE, EVAL=EVAL, ROOT=ROOT,
-                                  relabel=relabel))
+                                  relabel=relabel, MDS=MDS, MSERIES=MSERIES, MONTHS=REG.MONTHS, mpanels=mpanels, maggs=maggs, mmeta=mmeta))
     for f, b in asz.items():
         print(f"  {f}: {b / 1024:,.0f} KB")
     print(f"  total {sum(asz.values()) / 1e6:,.1f} MB")
     print(f"done in {(dt.datetime.now() - t0).seconds} s")
 
 
-def downloads(units, panels, aggs, geo, medium, dsums, shsums, srcsums) -> None:
+def downloads(units, panels, aggs, geo, medium, dsums, shsums, srcsums, mpanels, maggs, msums) -> None:
     print("5. Downloads")
     catalog: list[dict] = []
     build_downloads(catalog, units, panels, aggs, geo, medium, dsums, shsums, srcsums)
+    MB.downloads(B, catalog, units, mpanels, maggs, geo, msums)
     finish_catalog(catalog)
     print(f"  {len(catalog)} files, {sum(e['bytes'] for e in catalog) / 1e6:,.1f} MB")
 
@@ -661,7 +678,33 @@ def evaluation_data(relabel: dict) -> dict:
                                                            "frozen_labels": {r["label"]: k for k, r in relabel.items()}},
             "lock": [{"sha256": h, "path": f, "prefix": n} for h, f, n in LOCK.entries()],
             "results": {lab: json.loads((EVAL / "results" / f"{lab}.json").read_text()) for lab in labels},
-            "recommendation": json.loads((EVAL / "results" / "recommendation.json").read_text())}
+            "recommendation": json.loads((EVAL / "results" / "recommendation.json").read_text()),
+            "monthly": monthly_eval()}
+
+
+def monthly_eval() -> dict:
+    """Amendment 2's seam check of the monthly datasets, as the evaluation page shows it: the rule's verdict
+    (evaluation/results/monthly/decision.json) and, for each run, M1–M4 by fifth. The original's runs are the
+    evaluation's own results; the reharmonized's are the same check re-run after the links (descriptive,
+    pipelines/reharmonize/results/seam_stats_monthly.json), which must reproduce the original's (to the 10 digits the evaluation writes)."""
+    runs = json.loads((ROOT / "pipelines/reharmonize/results/seam_stats_monthly.json").read_text())["results"]["runs"]
+    test = lambda t: {"by_fifth": {q: {k: v[k] for k in ("z", "rank_p", "fails")} for q, v in t["by_fifth"].items()},
+                      "gradient": {k: t["gradient"][k] for k in ("z", "rank_p", "fails")}, "passes": t["passes"]}
+    out = {}
+    for key, r in runs.items():
+        ds, st = key.split(":")
+        if ds.endswith("-original"):
+            own = json.loads((EVAL / "results" / "monthly" / ds / f"{st}.json").read_text())
+            for m in ("M1", "M3"):
+                if any(abs(own[m]["by_fifth"][q]["z"] - r[m]["by_fifth"][q]["z"]) > 1e-8 * max(1, abs(r[m]["by_fifth"][q]["z"])) for q in r[m]["by_fifth"] if r[m]["by_fifth"][q]["z"] is not None):
+                    fail(f"monthly evaluation: {key} {m} differs from evaluation/results/monthly")
+            r = own
+        out[f"{ds}/{st}"] = {"M1": test(r["M1"]), "M2": {k: r["M2"][k] for k in ("power", "false_alarm", "has_power")},
+                             "M3": {**test(r["M3"]), "power": r["M3"]["power"], "false_alarm": r["M3"]["false_alarm"]},
+                             "M4": {"block": test(r["M4"]["block"]), "one_month": test(r["M4"]["one_month"])},
+                             "seam_check_passes": r["seam_check_passes"], "evaluated": ds.endswith("-original")}
+    return {"amendment": "2026-12-06", "seam": ["2012-03", "2012-04"],
+            "decision": json.loads((EVAL / "results" / "monthly" / "decision.json").read_text()), "runs": out}
 
 
 def story_numbers(units, panels) -> dict:
@@ -887,15 +930,20 @@ def build_downloads(catalog, units, panels, aggs, geo, medium_path, dsums, shsum
             "Ancha, lista para mapear: municipios, los dos estadísticos evaluados (Shapefile, ZIP)", N, None)
 
     sh = DATA_OUT / "shared"
-    mirror(SHARED, sh, shsums, ["SHA256SUMS"], shared_title, catalog, "shared")
+    mirror(SHARED, sh, {k: v for k, v in shsums.items() if not k.startswith(MONTHLY_EE)}, ["SHA256SUMS"], shared_title, catalog, "shared")
     f = sh / "boundaries" / "bolivia343.gpkg"
     geo[["geo_id", "ine_mun_id", "mun_name", "mun_name_ascii", "dept", "dept_code", "unit_type", "area_geod_km2", "prov_id", "fifth", "geometry"]].to_file(
         f, layer="municipalities", driver="GPKG")
     add(catalog, f, "shared", "maps", "Municipal boundaries with the units' keys (GeoPackage)", "Límites municipales con las claves de las unidades (GeoPackage)", N, None)
-    ee_rels = [r for r in shsums if r.startswith("ee_exports/")]
+    ee_rels = [r for r in shsums if r.startswith("ee_exports/") and not r.startswith(MONTHLY_EE)]
     f = sh / "ee_exports.zip"
     zip_folder(SHARED, ee_rels, f, "ee_exports")
-    add(catalog, f, "shared", "ee_exports", f"All Earth Engine reductions, cached ({len(ee_rels)} files, ZIP)", f"Todas las reducciones de Earth Engine ({len(ee_rels)} archivos, ZIP)")
+    add(catalog, f, "shared", "ee_exports", f"All Earth Engine reductions of the annual datasets, cached ({len(ee_rels)} files, ZIP)", f"Todas las reducciones de Earth Engine de los conjuntos anuales ({len(ee_rels)} archivos, ZIP)")
+    m_rels = [r for r in shsums if r.startswith(MONTHLY_EE)]
+    f = sh / "ee_exports_monthly.zip"
+    zip_folder(SHARED, m_rels, f, "ee_exports")
+    add(catalog, f, "shared", "ee_exports", f"The Earth Engine reductions of the monthly datasets: every month, its statistics and its flags ({len(m_rels)} files, ZIP; unzip in datasets/_shared/)",
+        f"Las reducciones de Earth Engine de los conjuntos mensuales: cada mes, sus estadísticos y sus señales ({len(m_rels)} archivos, ZIP; descomprimir en datasets/_shared/)")
 
     src = DATA_OUT / "sources"
     def source_title(rel):
@@ -921,14 +969,20 @@ def build_downloads(catalog, units, panels, aggs, geo, medium_path, dsums, shsum
               "amendments/2026-12-05.v1.sha256": "Amendment 1: the 1.0 outputs it reproduces (SHA-256)",
               "RECOMMENDATION.md": "The recommendation, by purpose",
               "scorecard.csv": "Scorecard: every criterion of every evaluated series (CSV)", "scorecard.md": "Scorecard (Markdown)",
-              "run.py": "The evaluation's code (Python)", "results/recommendation.json": "The recommendation and its decision trail (JSON)"}.get(rel, f"Results: {label} (JSON)")
+              "run.py": "The evaluation's code (Python)", "results/recommendation.json": "The recommendation and its decision trail (JSON)",
+              "amendments/2026-12-06-monthly.yaml": "Amendment 2: the monthly seam check, frozen before it ran (YAML)",
+              "MONTHLY.md": "The monthly seam check: results and verdict", "monthly.py": "The monthly seam check's code (Python)",
+              "results/monthly/decision.json": "The monthly seam check's verdict (JSON)"}.get(rel, f"Results: {label} (JSON)")
         es = {"CRITERIA.md": "Los criterios, congelados antes de la ejecución, y la enmienda 1", "criteria.yaml": "Los parámetros de los criterios (YAML)",
               "criteria.lock": "El SHA-256 de los criterios (la congelación)", "lock.py": "La congelación, leída en un solo lugar (Python)",
               "amendments/2026-12-05.yaml": "Enmienda 1: las ocho series evaluadas como estadísticos de los cuatro conjuntos (YAML)",
               "amendments/2026-12-05.v1.sha256": "Enmienda 1: las salidas de la 1.0 que reproduce (SHA-256)",
               "RECOMMENDATION.md": "La recomendación, por propósito",
               "scorecard.csv": "Tabla de resultados: cada criterio de cada serie evaluada (CSV)", "scorecard.md": "Tabla de resultados (Markdown)",
-              "run.py": "El código de la evaluación (Python)", "results/recommendation.json": "La recomendación y su rastro de decisión (JSON)"}.get(rel, f"Resultados: {label} (JSON)")
+              "run.py": "El código de la evaluación (Python)", "results/recommendation.json": "La recomendación y su rastro de decisión (JSON)",
+              "amendments/2026-12-06-monthly.yaml": "Enmienda 2: la prueba mensual de la costura, congelada antes de ejecutarse (YAML)",
+              "MONTHLY.md": "La prueba mensual de la costura: resultados y veredicto", "monthly.py": "El código de la prueba mensual de la costura (Python)",
+              "results/monthly/decision.json": "El veredicto de la prueba mensual de la costura (JSON)"}.get(rel, f"Resultados: {label} (JSON)")
         add(catalog, out, "evaluation", "evaluation", en, es, *table_shape(out))
 
     sys.path.insert(0, str(Path(__file__).resolve().parent / "replication_kit"))
@@ -948,7 +1002,7 @@ def finish_catalog(catalog: list[dict]) -> None:
     on_disk = {p.relative_to(DATA_OUT).as_posix() for p in DATA_OUT.rglob("*") if p.is_file()}
     if on_disk != set(paths):
         fail(f"catalog: files not catalogued {sorted(on_disk - set(paths))[:3]}, catalogued but absent {sorted(set(paths) - on_disk)[:3]}")
-    jdump({"version": VERSION, "built": dt.date.today().isoformat(), "files": catalog}, DATA_OUT / "catalog.json")
+    jdump({"version": RELEASE, "built": dt.date.today().isoformat(), "files": catalog}, DATA_OUT / "catalog.json")
     (DATA_OUT / "SHA256SUMS").write_text("".join(f"{e['sha256']}  {e['path']}\n" for e in catalog))
     for e in catalog:
         if sha256(DATA_OUT / e["path"]) != e["sha256"]:
@@ -965,6 +1019,10 @@ def finish_catalog(catalog: list[dict]) -> None:
     if big:
         fail(f"files over 95 MB (GitHub Pages refuses them): {big}")
 
+
+B = sys.modules[__name__]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_monthly_data as MB  # noqa: E402
 
 if __name__ == "__main__":
     main()

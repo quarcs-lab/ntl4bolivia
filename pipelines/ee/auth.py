@@ -10,6 +10,7 @@ import ee
 PROJECT = os.environ.get('EE_PROJECT', 'ee-carlosmendez777')
 ASSETS = f'projects/{PROJECT}/assets'
 VIIRS_LIKE = f'{ASSETS}/viirs_like_annual'          # Cheng et al. (2026), 15", radiance
+VIIRS_LIKE_MONTHLY = f'{ASSETS}/viirs_like_monthly'  # the same, monthly, 1992-04 to 2024-12 (properties year, month)
 DMSP_LIKE = f'{ASSETS}/dmsp_like_econ'              # Chiovelli et al. (2026), 30", DN
 BOUNDARIES = f'{ASSETS}/bolivia/bolivia343'         # SDSN Bolivia (2025), 343 units
 WORLDPOP = 'WorldPop/GP/100m/R2025A/v1/pop'          # band population, country BOL

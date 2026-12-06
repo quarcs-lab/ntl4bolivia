@@ -25,7 +25,12 @@ engine (lib/zonal.py) is their source; Earth Engine checks those it computes exa
     pw2          mean().splitWeights() of [light^2, people]: the PW SD is sqrt(pw2 - ntl_pw^2)
     pop_lit      sum().unweighted() of the people in pixels above the series' 'lit' threshold (all members)
 
+--monthly (2.1): the same reductions of the monthly VIIRS-like images (one per month, April 1992 - December 2024)
+on the same grid, with the same masks (the water of the month's year) and weights, cached per month in
+ee_exports/viirs-like-monthly/<YYYY-MM>.json (and stats/<YYYY-MM>.json with --stats).
+
 Usage:  uv run python ee/originals.py [--force] [--stats] [--series viirs-like|dmsp-like] [--years 1992-2024]
+        uv run python ee/originals.py --monthly [--stats] [--years 1992-2024]
 """
 import argparse
 import json
@@ -36,7 +41,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent / 'lib'), str(HERE)]
-from auth import BOUNDARIES, DMSP_LIKE, OUT_ROOT, VIIRS_LIKE, WORLDPOP, init  # noqa: E402
+from auth import BOUNDARIES, DMSP_LIKE, OUT_ROOT, VIIRS_LIKE, VIIRS_LIKE_MONTHLY, WORLDPOP, init  # noqa: E402
 from grid import GRIDS, REPO  # noqa: E402
 
 ee = init()
@@ -49,10 +54,24 @@ SALT_SHARE = 0.5
 SALT_BAND = 'B'                      # the physical rule (owner, checkpoint 1, 2026-12-04; ee/probes/p4_salt.py)
 SOURCE = {'viirs-like': VIIRS_LIKE, 'dmsp-like': DMSP_LIKE}
 LIT = {'viirs-like': {'lit': 0.4}, 'dmsp-like': {'lit': 0, 'litt': 9, 'gt63': 63}}
+MONTHLY = 'viirs-like-monthly'       # its grid, masks and thresholds are viirs-like's
 
 
-def light(series, year):
-    return ee.ImageCollection(SOURCE[series]).filter(ee.Filter.eq('year', year)).first().select([0]).toDouble()
+def source_image(series, year, month=None):
+    if month is None:
+        return ee.ImageCollection(SOURCE[series]).filter(ee.Filter.eq('year', year)).first()
+    assert series == 'viirs-like'
+    return ee.ImageCollection(VIIRS_LIKE_MONTHLY).filter(ee.Filter.eq('year', year)).filter(ee.Filter.eq('month', month)).first()
+
+
+def light(series, year, month=None):
+    return source_image(series, year, month).select([0]).toDouble()
+
+
+def cache_path(series, year, month=None, stats=False):
+    folder = CACHE / (series if month is None else MONTHLY)
+    name = f'{year}.json' if month is None else f'{year}-{month:02d}.json'
+    return (folder / 'stats' / name) if stats else (folder / name)
 
 
 def land(series, year):
@@ -67,8 +86,8 @@ def pop_tv(series, year):
     return ee.Image(f'{AUX}/poptv_{g.key}').select(f'p{year}')
 
 
-def unweighted_image(series, year):
-    x = light(series, year)
+def unweighted_image(series, year, month=None):
+    x = light(series, year, month)
     m = land(series, year)
     bands = [ee.Image.constant(1).toDouble().rename('all'), x.updateMask(m).rename('ntl')]
     for k, thr in LIT[series].items():
@@ -101,42 +120,45 @@ def reduce(img, reducer, series):
 STATS_AREA_REDUCER = ee.Reducer.minMax().unweighted().combine(ee.Reducer.stdDev().unweighted(), sharedInputs=True)
 
 
-def stats_one(series, year, force=False):
+def stats_one(series, year, force=False, month=None):
     """The Earth Engine check of the statistics 2.0 adds (see the module's docstring)."""
-    path = CACHE / series / 'stats' / f'{year}.json'
+    path = cache_path(series, year, month, stats=True)
     if path.exists() and not force:
-        return series, year, 'cached'
+        return series, year, month or '', 'cached'
     g = GRIDS[series]
-    x = light(series, year)
+    x = light(series, year, month)
     pop = ee.Image(f'{AUX}/pop2024_{g.key}').select('pop')
     out = {'series': series, 'year': year, 'grid': g.key, 'crsTransform': g.ee_transform, 'tileScale': TILE_SCALE,
            'salt': f'{SALT_BAND} >= {SALT_SHARE}', 'lit': LIT[series]['lit']}
     out['area'] = reduce(x.updateMask(land(series, year)).rename('ntl'), STATS_AREA_REDUCER, series)
     out['pw2'] = reduce(ee.Image.cat([x.multiply(x).rename('ntl'), pop.rename('w')]), PW_REDUCER, series)
     out['pop_lit'] = reduce(pop.updateMask(x.gt(LIT[series]['lit'])).rename('pop'), ee.Reducer.sum().unweighted(), series)
+    if month is not None:
+        out.update(month=month, period=f'{year}-{month:02d}', series=MONTHLY)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(out, indent=0, sort_keys=True))
-    return series, year, 'stats done'
+    return series, year, month or '', 'stats done'
 
 
-def one(series, year, force=False):
-    path = CACHE / series / f'{year}.json'
+def one(series, year, force=False, month=None):
+    path = cache_path(series, year, month)
     if path.exists() and not force:
-        return series, year, 'cached'
+        return series, year, month or '', 'cached'
     g = GRIDS[series]
-    x = light(series, year)
+    x = light(series, year, month)
     pop = ee.Image(f'{AUX}/pop2024_{g.key}').select('pop')
     out = {'series': series, 'year': year, 'grid': g.key, 'crsTransform': g.ee_transform, 'tileScale': TILE_SCALE,
-           'salt': f'{SALT_BAND} >= {SALT_SHARE}', 'source_image': ee.ImageCollection(SOURCE[series])
-           .filter(ee.Filter.eq('year', year)).first().get('system:id').getInfo()}
-    out['unweighted'] = reduce(unweighted_image(series, year), UNW_REDUCER, series)
+           'salt': f'{SALT_BAND} >= {SALT_SHARE}', 'source_image': source_image(series, year, month).get('system:id').getInfo()}
+    if month is not None:
+        out.update(month=month, period=f'{year}-{month:02d}', series=MONTHLY)
+    out['unweighted'] = reduce(unweighted_image(series, year, month), UNW_REDUCER, series)
     out['pw'] = reduce(ee.Image.cat([x.rename('ntl'), pop.rename('w')]), PW_REDUCER, series)
     out['pop'] = reduce(pop.rename('pop'), ee.Reducer.sum().unweighted(), series)
     if year in TV_YEARS:
         out['pw_tv'] = reduce(ee.Image.cat([x.rename('ntl'), pop_tv(series, year).rename('w')]), PW_REDUCER, series)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(out, indent=0, sort_keys=True))
-    return series, year, 'done'
+    return series, year, month or '', 'done'
 
 
 def main():
@@ -146,11 +168,15 @@ def main():
     ap.add_argument('--series', choices=list(GRIDS), action='append')
     ap.add_argument('--years', default='1992-2024')
     ap.add_argument('--workers', type=int, default=6)
+    ap.add_argument('--monthly', action='store_true', help='the monthly VIIRS-like images (2.1)')
     a = ap.parse_args()
     y0, y1 = map(int, a.years.split('-'))
-    jobs = [(s, y) for s in (a.series or list(GRIDS)) for y in range(y0, y1 + 1)]
+    if a.monthly:
+        jobs = [('viirs-like', y, m) for y in range(y0, y1 + 1) for m in range(1, 13) if (y, m) >= (1992, 4)]
+    else:
+        jobs = [(s, y, None) for s in (a.series or list(GRIDS)) for y in range(y0, y1 + 1)]
     with ThreadPoolExecutor(a.workers) as pool:
-        futs = [pool.submit(stats_one if a.stats else one, s, y, a.force) for s, y in jobs]
+        futs = [pool.submit(stats_one if a.stats else one, s, y, a.force, m) for s, y, m in jobs]
         for f in as_completed(futs):
             print(*f.result(), flush=True)
 

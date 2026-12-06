@@ -1,0 +1,468 @@
+{
+ "pixels": {
+  "1992": {
+   "months": 9,
+   "sum_mean_of_months": 86662.62559070523,
+   "sum_annual": 83938.72426079214,
+   "ratio_mean_of_months_to_annual": 1.0324510689660962,
+   "annual_light_in_pixels_dark_every_month": 1.5409785504896738e-05,
+   "lit_pixels_with_identical_months": 0.006131577624767553,
+   "lit_annual_light_in_identical_months": 0.0010227296478946472,
+   "months_mean_zero_share_lit": 0.0162894462035036
+  },
+  "1993": {
+   "months": 12,
+   "sum_mean_of_months": 124504.15983581543,
+   "sum_annual": 124674.06206870824,
+   "ratio_mean_of_months_to_annual": 0.9986372287060064,
+   "annual_light_in_pixels_dark_every_month": 1.583092121765816e-06,
+   "lit_pixels_with_identical_months": 0.006273204455255409,
+   "lit_annual_light_in_identical_months": 0.0008156675713633388,
+   "months_mean_zero_share_lit": 0.005078308368540093
+  },
+  "1994": {
+   "months": 12,
+   "sum_mean_of_months": 132532.36929829916,
+   "sum_annual": 133073.11650876328,
+   "ratio_mean_of_months_to_annual": 0.9959364654210341,
+   "annual_light_in_pixels_dark_every_month": 2.609233474407879e-06,
+   "lit_pixels_with_identical_months": 0.007087814727819673,
+   "lit_annual_light_in_identical_months": 0.0009181499169889893,
+   "months_mean_zero_share_lit": 0.004622189255642093
+  },
+  "1995": {
+   "months": 12,
+   "sum_mean_of_months": 121278.51681264243,
+   "sum_annual": 119728.44660421088,
+   "ratio_mean_of_months_to_annual": 1.012946549064949,
+   "annual_light_in_pixels_dark_every_month": 4.094376967785683e-06,
+   "lit_pixels_with_identical_months": 0.0067199344396640034,
+   "lit_annual_light_in_identical_months": 0.0009459072384205903,
+   "months_mean_zero_share_lit": 0.0029911903298504403
+  },
+  "1996": {
+   "months": 12,
+   "sum_mean_of_months": 131020.35281880698,
+   "sum_annual": 132875.07149045542,
+   "ratio_mean_of_months_to_annual": 0.9860416355690791,
+   "annual_light_in_pixels_dark_every_month": 1.566812211908039e-06,
+   "lit_pixels_with_identical_months": 0.006328597092928303,
+   "lit_annual_light_in_identical_months": 0.0007963666881442464,
+   "months_mean_zero_share_lit": 0.0019768359736512604
+  },
+  "1997": {
+   "months": 12,
+   "sum_mean_of_months": 150070.14289855957,
+   "sum_annual": 147936.10559017956,
+   "ratio_mean_of_months_to_annual": 1.0144253987210656,
+   "annual_light_in_pixels_dark_every_month": 2.2814264506626757e-06,
+   "lit_pixels_with_identical_months": 0.005089583548265071,
+   "lit_annual_light_in_identical_months": 0.0006868210676903891,
+   "months_mean_zero_share_lit": 0.008694705228286163
+  },
+  "1998": {
+   "months": 12,
+   "sum_mean_of_months": 157599.47098032635,
+   "sum_annual": 158137.00069473684,
+   "ratio_mean_of_months_to_annual": 0.9966008605699553,
+   "annual_light_in_pixels_dark_every_month": 3.8371234318170955e-07,
+   "lit_pixels_with_identical_months": 0.005815023370505318,
+   "lit_annual_light_in_identical_months": 0.0007027470590588142,
+   "months_mean_zero_share_lit": 0.0024014574362371645
+  },
+  "1999": {
+   "months": 12,
+   "sum_mean_of_months": 155354.7125498454,
+   "sum_annual": 156289.03096027672,
+   "ratio_mean_of_months_to_annual": 0.9940218555026501,
+   "annual_light_in_pixels_dark_every_month": 1.553192752444367e-06,
+   "lit_pixels_with_identical_months": 0.005921977940632171,
+   "lit_annual_light_in_identical_months": 0.0007340739829088518,
+   "months_mean_zero_share_lit": 0.002849951883929232
+  },
+  "2000": {
+   "months": 12,
+   "sum_mean_of_months": 149940.5809504191,
+   "sum_annual": 148214.32690194622,
+   "ratio_mean_of_months_to_annual": 1.011647012030186,
+   "annual_light_in_pixels_dark_every_month": 4.753128664099546e-06,
+   "lit_pixels_with_identical_months": 0.005937110606171663,
+   "lit_annual_light_in_identical_months": 0.0007987584547835341,
+   "months_mean_zero_share_lit": 0.002834176256444086
+  },
+  "2001": {
+   "months": 12,
+   "sum_mean_of_months": 150989.16316223145,
+   "sum_annual": 151157.95915655047,
+   "ratio_mean_of_months_to_annual": 0.9988833138839602,
+   "annual_light_in_pixels_dark_every_month": 6.702981476354021e-07,
+   "lit_pixels_with_identical_months": 0.005575711285086882,
+   "lit_annual_light_in_identical_months": 0.0006962091257456787,
+   "months_mean_zero_share_lit": 0.001584876837884285
+  },
+  "2002": {
+   "months": 12,
+   "sum_mean_of_months": 162625.30490620932,
+   "sum_annual": 162371.10415694118,
+   "ratio_mean_of_months_to_annual": 1.00156555410883,
+   "annual_light_in_pixels_dark_every_month": 0.0,
+   "lit_pixels_with_identical_months": 0.005299490969946308,
+   "lit_annual_light_in_identical_months": 0.0006486991613518854,
+   "months_mean_zero_share_lit": 0.0017839295260674523
+  },
+  "2003": {
+   "months": 12,
+   "sum_mean_of_months": 164245.73795735836,
+   "sum_annual": 163784.83691981062,
+   "ratio_mean_of_months_to_annual": 1.0028140641479124,
+   "annual_light_in_pixels_dark_every_month": 8.279451545940129e-07,
+   "lit_pixels_with_identical_months": 0.00672462475850795,
+   "lit_annual_light_in_identical_months": 0.0007551894493886043,
+   "months_mean_zero_share_lit": 0.0009504879377817407
+  },
+  "2004": {
+   "months": 12,
+   "sum_mean_of_months": 167722.73071940738,
+   "sum_annual": 167879.20027462766,
+   "ratio_mean_of_months_to_annual": 0.9990679634227212,
+   "annual_light_in_pixels_dark_every_month": 6.695331629672368e-07,
+   "lit_pixels_with_identical_months": 0.005957922174641594,
+   "lit_annual_light_in_identical_months": 0.0007846237651278472,
+   "months_mean_zero_share_lit": 0.0017558286269885599
+  },
+  "2005": {
+   "months": 12,
+   "sum_mean_of_months": 168464.06115617728,
+   "sum_annual": 167931.40919632837,
+   "ratio_mean_of_months_to_annual": 1.0031718423753961,
+   "annual_light_in_pixels_dark_every_month": 0.0,
+   "lit_pixels_with_identical_months": 0.0007942238267148015,
+   "lit_annual_light_in_identical_months": 8.673564981526445e-05,
+   "months_mean_zero_share_lit": 0.001302647412755716
+  },
+  "2006": {
+   "months": 12,
+   "sum_mean_of_months": 184869.74156976183,
+   "sum_annual": 185556.3891976364,
+   "ratio_mean_of_months_to_annual": 0.9962995204269511,
+   "annual_light_in_pixels_dark_every_month": 1.001691792764529e-06,
+   "lit_pixels_with_identical_months": 0.0005588933910856504,
+   "lit_annual_light_in_identical_months": 5.9728062052888206e-05,
+   "months_mean_zero_share_lit": 0.0008208746681570491
+  },
+  "2007": {
+   "months": 12,
+   "sum_mean_of_months": 183218.3142096919,
+   "sum_annual": 182615.56795660034,
+   "ratio_mean_of_months_to_annual": 1.0033006290747062,
+   "annual_light_in_pixels_dark_every_month": 3.5009289706615074e-06,
+   "lit_pixels_with_identical_months": 0.0005746392542459456,
+   "lit_annual_light_in_identical_months": 6.974501069452552e-05,
+   "months_mean_zero_share_lit": 0.0025087260034904013
+  },
+  "2008": {
+   "months": 12,
+   "sum_mean_of_months": 179545.59612184452,
+   "sum_annual": 178016.4313636124,
+   "ratio_mean_of_months_to_annual": 1.0085900202948608,
+   "annual_light_in_pixels_dark_every_month": 1.5070131346973874e-06,
+   "lit_pixels_with_identical_months": 0.0,
+   "lit_annual_light_in_identical_months": 0.0,
+   "months_mean_zero_share_lit": 0.002522840075547942
+  },
+  "2009": {
+   "months": 12,
+   "sum_mean_of_months": 182951.34883325486,
+   "sum_annual": 182293.60201331228,
+   "ratio_mean_of_months_to_annual": 1.003608172819442,
+   "annual_light_in_pixels_dark_every_month": 2.446207281324074e-06,
+   "lit_pixels_with_identical_months": 0.0,
+   "lit_annual_light_in_identical_months": 0.0,
+   "months_mean_zero_share_lit": 0.0020584367316599005
+  },
+  "2010": {
+   "months": 12,
+   "sum_mean_of_months": 187214.12364556766,
+   "sum_annual": 187767.95313278213,
+   "ratio_mean_of_months_to_annual": 0.9970504578764683,
+   "annual_light_in_pixels_dark_every_month": 2.666853313667348e-06,
+   "lit_pixels_with_identical_months": 0.0003000120004800192,
+   "lit_annual_light_in_identical_months": 3.843664057931189e-05,
+   "months_mean_zero_share_lit": 0.0015550622024880995
+  },
+  "2011": {
+   "months": 12,
+   "sum_mean_of_months": 219248.1443021291,
+   "sum_annual": 214790.2701109834,
+   "ratio_mean_of_months_to_annual": 1.0207545443694555,
+   "annual_light_in_pixels_dark_every_month": 1.1303332892305666e-05,
+   "lit_pixels_with_identical_months": 0.0002289144368704853,
+   "lit_annual_light_in_identical_months": 2.3545973554505956e-05,
+   "months_mean_zero_share_lit": 0.005080628751653271
+  },
+  "2012": {
+   "months": 12,
+   "sum_mean_of_months": 220273.2785414827,
+   "sum_annual": 226248.69288424775,
+   "ratio_mean_of_months_to_annual": 0.9735891762883149,
+   "annual_light_in_pixels_dark_every_month": 0.0,
+   "lit_pixels_with_identical_months": 0.0,
+   "lit_annual_light_in_identical_months": 0.0,
+   "months_mean_zero_share_lit": 0.035603156488065626,
+   "ratio_mean_apr_dec_to_annual": 0.9910577625415515,
+   "ratio_mean_jan_mar_to_annual": 0.9211834175286047
+  },
+  "2013": {
+   "months": 12,
+   "sum_mean_of_months": 254837.63168374234,
+   "sum_annual": 257044.08574122563,
+   "ratio_mean_of_months_to_annual": 0.9914160481416227,
+   "annual_light_in_pixels_dark_every_month": 0.0,
+   "lit_pixels_with_identical_months": 0.0,
+   "lit_annual_light_in_identical_months": 0.0,
+   "months_mean_zero_share_lit": 0.011459704730440255
+  },
+  "2014": {
+   "months": 12,
+   "sum_mean_of_months": 280601.16248030774,
+   "sum_annual": 282576.9393747486,
+   "ratio_mean_of_months_to_annual": 0.9930080037712468,
+   "annual_light_in_pixels_dark_every_month": 0.0,
+   "lit_pixels_with_identical_months": 0.0,
+   "lit_annual_light_in_identical_months": 0.0,
+   "months_mean_zero_share_lit": 0.010571149602909181
+  },
+  "2015": {
+   "months": 12,
+   "sum_mean_of_months": 319691.1675001134,
+   "sum_annual": 321562.66154486686,
+   "ratio_mean_of_months_to_annual": 0.994180002007191,
+   "annual_light_in_pixels_dark_every_month": 0.0,
+   "lit_pixels_with_identical_months": 0.0,
+   "lit_annual_light_in_identical_months": 0.0,
+   "months_mean_zero_share_lit": 0.006440436905787811
+  },
+  "2016": {
+   "months": 12,
+   "sum_mean_of_months": 343574.3583037872,
+   "sum_annual": 345201.98406607285,
+   "ratio_mean_of_months_to_annual": 0.9952850046134899,
+   "annual_light_in_pixels_dark_every_month": 0.0,
+   "lit_pixels_with_identical_months": 0.0,
+   "lit_annual_light_in_identical_months": 0.0,
+   "months_mean_zero_share_lit": 0.007943055810195087
+  },
+  "2017": {
+   "months": 12,
+   "sum_mean_of_months": 364814.9657688622,
+   "sum_annual": 367131.4127549529,
+   "ratio_mean_of_months_to_annual": 0.9936904146427894,
+   "annual_light_in_pixels_dark_every_month": 0.0,
+   "lit_pixels_with_identical_months": 0.0,
+   "lit_annual_light_in_identical_months": 0.0,
+   "months_mean_zero_share_lit": 0.006979068815184141
+  },
+  "2018": {
+   "months": 12,
+   "sum_mean_of_months": 375534.2157956318,
+   "sum_annual": 376925.790906921,
+   "ratio_mean_of_months_to_annual": 0.9963080926143554,
+   "annual_light_in_pixels_dark_every_month": 0.0,
+   "lit_pixels_with_identical_months": 0.0,
+   "lit_annual_light_in_identical_months": 0.0,
+   "months_mean_zero_share_lit": 0.007573040692392292
+  },
+  "2019": {
+   "months": 12,
+   "sum_mean_of_months": 379567.43826415046,
+   "sum_annual": 380840.01188988984,
+   "ratio_mean_of_months_to_annual": 0.9966585085967613,
+   "annual_light_in_pixels_dark_every_month": 0.0,
+   "lit_pixels_with_identical_months": 0.0,
+   "lit_annual_light_in_identical_months": 0.0,
+   "months_mean_zero_share_lit": 0.0042156745079212675
+  },
+  "2020": {
+   "months": 12,
+   "sum_mean_of_months": 381593.26827972534,
+   "sum_annual": 382022.42011491954,
+   "ratio_mean_of_months_to_annual": 0.9988766318085072,
+   "annual_light_in_pixels_dark_every_month": 0.0,
+   "lit_pixels_with_identical_months": 0.0,
+   "lit_annual_light_in_identical_months": 0.0,
+   "months_mean_zero_share_lit": 0.002805742818279116
+  },
+  "2021": {
+   "months": 12,
+   "sum_mean_of_months": 370164.66742438753,
+   "sum_annual": 374420.2545363158,
+   "ratio_mean_of_months_to_annual": 0.9886341963065048,
+   "annual_light_in_pixels_dark_every_month": 0.0,
+   "lit_pixels_with_identical_months": 0.0,
+   "lit_annual_light_in_identical_months": 0.0,
+   "months_mean_zero_share_lit": 0.012480006166772658
+  },
+  "2022": {
+   "months": 12,
+   "sum_mean_of_months": 408008.93158454046,
+   "sum_annual": 413714.28839336336,
+   "ratio_mean_of_months_to_annual": 0.9862094276922866,
+   "annual_light_in_pixels_dark_every_month": 0.0,
+   "lit_pixels_with_identical_months": 0.0,
+   "lit_annual_light_in_identical_months": 0.0,
+   "months_mean_zero_share_lit": 0.01014941830150016
+  },
+  "2023": {
+   "months": 12,
+   "sum_mean_of_months": 443396.1591097467,
+   "sum_annual": 448260.6850184053,
+   "ratio_mean_of_months_to_annual": 0.9891479978699027,
+   "annual_light_in_pixels_dark_every_month": 0.0,
+   "lit_pixels_with_identical_months": 0.0,
+   "lit_annual_light_in_identical_months": 0.0,
+   "months_mean_zero_share_lit": 0.011514453669474577
+  },
+  "2024": {
+   "months": 12,
+   "sum_mean_of_months": 430738.827439008,
+   "sum_annual": 448015.87240563333,
+   "ratio_mean_of_months_to_annual": 0.9614365337686458,
+   "annual_light_in_pixels_dark_every_month": 0.0,
+   "lit_pixels_with_identical_months": 0.0,
+   "lit_annual_light_in_identical_months": 0.0,
+   "months_mean_zero_share_lit": 0.02960969607687221
+  }
+ },
+ "units": {
+  "era 1 (1992-2011)": {
+   "ntl_mean": {
+    "median_ratio": 1.0096300526664235,
+    "p10": 0.9875821948575348,
+    "p90": 1.0648425965823138,
+    "within_1pc": 0.36967930029154517,
+    "within_5pc": 0.8011661807580175
+   },
+   "ntl_pw": {
+    "median_ratio": 1.000568225263796,
+    "p10": 0.9724607959478897,
+    "p90": 1.0780362908586287,
+    "within_1pc": 0.4422740524781341,
+    "within_5pc": 0.7456268221574344
+   },
+   "ntl_sum": {
+    "median_ratio": 1.0096300526946296,
+    "p10": 0.9875821949012994,
+    "p90": 1.0648425965107378,
+    "within_1pc": 0.36967930029154517,
+    "within_5pc": 0.8011661807580175
+   }
+  },
+  "2012": {
+   "ntl_mean": {
+    "median_ratio": 0.9580888762584865,
+    "p10": 0.7039836870394166,
+    "p90": 1.2375588095605587,
+    "within_1pc": 0.05830903790087463,
+    "within_5pc": 0.2886297376093295
+   },
+   "ntl_pw": {
+    "median_ratio": 0.8993944640227701,
+    "p10": 0.7385364503421096,
+    "p90": 1.0166525016684362,
+    "within_1pc": 0.029154518950437316,
+    "within_5pc": 0.24198250728862974
+   },
+   "ntl_sum": {
+    "median_ratio": 0.9580888762992801,
+    "p10": 0.7039836869427357,
+    "p90": 1.2375588096682997,
+    "within_1pc": 0.05830903790087463,
+    "within_5pc": 0.2886297376093295
+   }
+  },
+  "era 2 (2013-2024)": {
+   "ntl_mean": {
+    "median_ratio": 0.993121237094483,
+    "p10": 0.9130461443033792,
+    "p90": 0.9999999969965735,
+    "within_1pc": 0.533041788143829,
+    "within_5pc": 0.7636054421768708
+   },
+   "ntl_pw": {
+    "median_ratio": 0.9995369569439199,
+    "p10": 0.9376293379771156,
+    "p90": 0.9999999978761036,
+    "within_1pc": 0.7526724975704567,
+    "within_5pc": 0.8661321671525753
+   },
+   "ntl_sum": {
+    "median_ratio": 0.9931212371384364,
+    "p10": 0.9130461442336634,
+    "p90": 0.9999999970421335,
+    "within_1pc": 0.533041788143829,
+    "within_5pc": 0.7636054421768708
+   }
+  },
+  "national_ratio_by_year": {
+   "1992": 1.032431,
+   "1993": 0.998623,
+   "1994": 0.995925,
+   "1995": 1.012967,
+   "1996": 0.986029,
+   "1997": 1.014439,
+   "1998": 0.99659,
+   "1999": 0.993998,
+   "2000": 1.011659,
+   "2001": 0.998853,
+   "2002": 1.001554,
+   "2003": 1.002815,
+   "2004": 0.999092,
+   "2005": 1.003177,
+   "2006": 0.996276,
+   "2007": 1.003275,
+   "2008": 1.008581,
+   "2009": 1.003596,
+   "2010": 0.997074,
+   "2011": 1.0208,
+   "2012": 0.973448,
+   "2013": 0.991486,
+   "2014": 0.99305,
+   "2015": 0.994215,
+   "2016": 0.995295,
+   "2017": 0.993713,
+   "2018": 0.996335,
+   "2019": 0.996702,
+   "2020": 0.998882,
+   "2021": 0.988702,
+   "2022": 0.986237,
+   "2023": 0.989187,
+   "2024": 0.961452
+  },
+  "repeat_months": 5730,
+  "repeat_months_share_of_lit_era1": 0.0729964202453597,
+  "repeat_unit_years": 1027,
+  "repeat_months_by_year": {
+   "1992": 337,
+   "1993": 352,
+   "1994": 468,
+   "1995": 340,
+   "1996": 285,
+   "1997": 276,
+   "1998": 311,
+   "1999": 206,
+   "2000": 247,
+   "2001": 268,
+   "2002": 307,
+   "2003": 277,
+   "2004": 274,
+   "2005": 274,
+   "2006": 341,
+   "2007": 335,
+   "2008": 298,
+   "2009": 294,
+   "2010": 130,
+   "2011": 99,
+   "2012": 11
+  }
+ }
+}

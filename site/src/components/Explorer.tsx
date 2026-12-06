@@ -371,6 +371,7 @@ export default function Explorer({ lang, urlState = true }: { lang: Lang; urlSta
                 {sel && (
                   <div class="mt-4 flex flex-wrap gap-2">
                     <a class="btn btn-primary !py-1.5 text-[13px]" href={`${link('municipality', lang, sel.i)}${[st.ds !== DEFAULT_DS ? `ds=${st.ds}` : '', v !== DEFAULT_STAT ? `stat=${v}` : ''].filter(Boolean).join('&').replace(/^./, (c) => `?${c}`)}`}>{s.openProfile} →</a>
+                    <a class="btn !py-1.5 text-[13px]" href={`${link('monthly', lang)}?u=${sel.i}`}>{s.nav.monthly} →</a>
                   </div>
                 )}
                 {level === 'mun' && (

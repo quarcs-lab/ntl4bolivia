@@ -1,11 +1,13 @@
-# NTL4Bolivia 2.0: replication kit
+# NTL4Bolivia 2.1: replication kit
 
-This kit rebuilds the four NTL4Bolivia 2.0 datasets and their common evaluation with one command, and compares
-every output with the published one. It ends with **REPRODUCED** or **NOT REPRODUCED**.
+This kit rebuilds the six NTL4Bolivia 2.1 datasets and their evaluation with one command, and compares every output
+with the published one. It ends with **REPRODUCED** or **NOT REPRODUCED**.
 
-The four datasets are `{viirs-like,dmsp-like}-{original,reharmonized}`: night light for Bolivia's 343
-municipalities and indigenous territories, 1992–2024, each with many zonal statistics (the plain mean, the
-population-weighted mean, percentiles, the spread, lit shares, …) (https://quarcs-lab.github.io/ntl4bolivia/).
+The four annual datasets are `{viirs-like,dmsp-like}-{original,reharmonized}`, every year 1992–2024 (version 2.0);
+the two monthly datasets are `viirs-like-monthly-{original,reharmonized}`, every month from April 1992 to December
+2024 (version 2.1). All are night light for Bolivia's 343 municipalities and indigenous territories, each with many
+zonal statistics (the plain mean, the population-weighted mean, percentiles, the spread, lit shares, …)
+(https://quarcs-lab.github.io/ntl4bolivia/).
 
 ## What it rebuilds, and from what
 
@@ -14,9 +16,11 @@ cached in `datasets/_shared/ee_exports/`, with the pixel rasters it used (`datas
 after it is rebuilt: the census and atlas benchmarks; the two original datasets, every statistic from the local zonal
 engine (checked against Earth Engine's cached reductions and against an independent implementation); the
 reharmonization of both series (links, sensitivities, the two reharmonized datasets from the two link families, and
-their pixel rasters); the evaluation against its frozen criteria and amendment 1; the dictionaries; the Stata files
-(if Stata is installed); the executed notebooks; every document and the check of every number in it; the checks that
-every column, notebook number and document claim of NTL4Bolivia 1.0 is reproduced; and the checksums.
+their pixel rasters); the evaluation against its frozen criteria and amendment 1; the two monthly datasets (the
+original monthly panel from the monthly reductions and rasters, its independent check, the frozen seam check of
+amendment 2, the monthly reharmonization and its seam); the dictionaries; the Stata files (if Stata is installed);
+the executed notebooks; every document and the check of every number in it; the checks that every column, notebook
+number and document claim of NTL4Bolivia 1.0 is reproduced; and the checksums.
 
 The checks against 1.0 read fingerprints frozen from the 1.0 release (`pipelines/regression/v1_columns.sha256`,
 `pipelines/notebooks/v1_notebooks.sha256`, `pipelines/docs/v1_claims.json`, `evaluation/amendments/`): the kit needs
@@ -28,13 +32,14 @@ The folders mirror the NTL4Bolivia repository, so every script finds its inputs 
 
 | folder | content |
 |---|---|
-| `rasters/` | **the original data:** 66 annual night-light GeoTIFFs of Bolivia, 1992–2024: VIIRS-like (Cheng et al. 2026) and DMSP-like (Chiovelli et al. 2026), cropped on the source's own grid, values unchanged |
-| `datasets/_shared/` | the cached Earth Engine reductions (`ee_exports/`), the shared rasters (unit labels, water, salt, WorldPop 2024 on the light grids), the membership exceptions; and the published shared tables |
-| `datasets/<id>/` | the four datasets as published (the run rebuilds them). The reharmonized pixel rasters (`rasters/mean/`, `rasters/pw/`, about 100 MB) are left out: the run rebuilds them and the comparison checks each against its published SHA-256 |
-| `evaluation/` | the frozen criteria (`CRITERIA.md`, `criteria.yaml`, `criteria.lock`), amendment 1 (`amendments/`, read by `lock.py`), the code and the published results |
+| `rasters/` | **the original data:** 66 annual night-light GeoTIFFs of Bolivia, 1992–2024: VIIRS-like (Cheng et al. 2026) and DMSP-like (Chiovelli et al. 2026), cropped on the source's own grid, values unchanged; and the checksums of the 393 monthly VIIRS-like GeoTIFFs, which `fetch_monthly.py` fetches |
+| `datasets/_shared/` | the cached Earth Engine reductions of the annual datasets (`ee_exports/`; the monthly ones, 108 MB, are fetched), the shared rasters (unit labels, water, salt, WorldPop 2024 on the light grids), the membership exceptions; and the published shared tables |
+| `datasets/<id>/` | the six datasets as published (the run rebuilds them). Left out: the reharmonized pixel rasters (`rasters/mean/`, `rasters/pw/`, about 100 MB), which the run rebuilds and the comparison checks against their published SHA-256; and the two monthly panels (`data/panel.csv`, `data/panel.dta`, about 230 MB), which `fetch_monthly.py` fetches |
+| `evaluation/` | the frozen criteria (`CRITERIA.md`, `criteria.yaml`, `criteria.lock`), amendments 1 and 2 (`amendments/`, read by `lock.py`), the code (`run.py`, and `monthly.py` for the monthly seam check) and the published results |
 | `pipelines/` | the code (`run_all.sh`), its locked environment (`uv.lock`), the inputs of the benchmarks (INE tables, SDSN atlas, boundaries), the recorded results of the Earth Engine checks and the 1.0 fingerprints |
 | `legacy/` | the six files of the legacy packages that the run reads |
-| `replicate.sh` | runs the pipeline, then the comparison |
+| `replicate.sh` | fetches the monthly files, runs the pipeline, then the comparison |
+| `fetch_monthly.py` | fetches the monthly datasets' large files (the 393 monthly rasters from the repository at the tag `v2.1`; the monthly reductions and the published monthly panels from the website's downloads) and checks each against the kit's `SHA256SUMS` |
 | `compare_outputs.py` | compares the new outputs with the published ones |
 | `LICENSE` | the legal code of CC BY 4.0, the licence of everything in the kit |
 
@@ -45,24 +50,26 @@ The folders mirror the NTL4Bolivia repository, so every script finds its inputs 
   `pipelines/uv.lock`; it needs the network once.
 - **Stata 14 or later** (optional), for `panel.dta` and `codebook.pdf`: set `STATA` to the `stata-se` or `stata-mp`
   binary if it is not found. Without Stata the published `.dta` files are kept and reported as such.
-- **Resources:** about 8 GB of memory and 1.5 GB of free disk; about an hour and a quarter (last section).
+- **Network:** `fetch_monthly.py` downloads about 400 MB once (GitHub and the website).
+- **Resources:** about 8 GB of memory and 2.5 GB of free disk; several hours (last section).
 
 ## Run
 
 ```sh
-unzip ntl4bolivia-2.0-replication-kit.zip
-unzip ntl4bolivia-2.0-replication-kit-inputs.zip     # the input data, into the same folder
-cd ntl4bolivia-2.0-replication-kit
+unzip ntl4bolivia-2.1-replication-kit.zip
+unzip ntl4bolivia-2.1-replication-kit-inputs.zip     # the input data, into the same folder
+cd ntl4bolivia-2.1-replication-kit
 bash replicate.sh
 ```
 
-`replicate.sh` first keeps a copy of the published outputs in `published/`, then runs
+`replicate.sh` first fetches the monthly files (`fetch_monthly.py`), keeps a copy of the published outputs in
+`published/`, then runs
 `pipelines/run_all.sh --downstream`, renders the documents and dictionaries once more with `--check`, and runs
 `compare_outputs.py`.
 
 ## What to expect
 
-Every file listed in the `SHA256SUMS` of the four datasets and of `datasets/_shared/`, the evaluation's results,
+Every file listed in the `SHA256SUMS` of the six datasets and of `datasets/_shared/`, the evaluation's results,
 `FINDINGS.md` and the pipeline's recorded results (`pipelines/**/results/*.json`) are compared:
 
 - **byte-identical:** the panels, aggregates, links, dictionaries, notebooks, evaluation results, the reharmonized
@@ -89,9 +96,10 @@ it needs an Earth Engine account and WorldPop's 2024 raster (`pipelines/inputs/w
 
 ## Resources and time
 
-Measured on 2026-12-05 from an empty folder, on a Mac (Intel, 20 threads) with Stata installed, twice: **70 and 81
-minutes**, peak memory **7.0 GB**, and 1.1 GB of disk once run (most of it the Python environment). The
-reharmonization and the independent check of the zonal engine take most of the time. The result:
+Measured for 2.0 (the four annual datasets) on 2026-12-05 from an empty folder, on a Mac (Intel, 20 threads) with
+Stata installed, twice: **70 and 81 minutes**, peak memory **7.0 GB**, and 1.1 GB of disk once run (most of it the
+Python environment). The reharmonization and the independent check of the zonal engine take most of the time. The
+monthly datasets of 2.1 add the same two steps for 393 months, which take several hours more. The 2.0 result:
 
 ```
 == 735 published files compared
@@ -112,4 +120,4 @@ The 217 byte-identical files include the 132 reharmonized pixel rasters; the 27 
 `panel.dta`, `codebook.pdf` and `SHA256SUMS` of each dataset and 15 results of the reharmonization (`written_utc`).
 
 Licence: CC BY 4.0 for everything in the kit, data, documents and code (`LICENSE`). Cite the dataset you use, the
-statistic and the version (2.0) (see each dataset's `CITATION.cff`).
+statistic and the version (2.0 for the annual datasets, 2.1 for the monthly ones; see each dataset's `CITATION.cff`).

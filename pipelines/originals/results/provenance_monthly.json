@@ -1,0 +1,456 @@
+{
+ "all_identical": true,
+ "legacy_months": [
+  "2011-01",
+  "2011-02",
+  "2011-03",
+  "2012-01",
+  "2012-02",
+  "2012-03"
+ ],
+ "months": {
+  "1992-04": {
+   "compress_size": 181953856,
+   "crc32": "d94db604",
+   "dtype": "float32",
+   "figshare_file": 61878016,
+   "file_size": 213998627,
+   "from": "HKU zip member",
+   "global_size": [
+    86401,
+    33601
+   ],
+   "identical": true,
+   "max_abs_diff": 0.0,
+   "member": "1992/SVDNB_npp_simulated_199204.tif",
+   "member_sha256": "be71a8a6ed5a25c0a95a3fcca2e9f5475d8253a814e0ade2ac8900668f3883f6",
+   "nan_hku": 0,
+   "nan_ours": 0,
+   "nodata": null,
+   "origin_offset_px": [
+    0.0,
+    0.0
+   ],
+   "pixels_differ": 0,
+   "sum_hku": 111033.04577636719,
+   "sum_ours": 111033.04577636719,
+   "window": [
+    26485,
+    20321,
+    2927,
+    3178
+   ],
+   "zip": "1992.zip"
+  },
+  "2011-01": {
+   "from": "legacy crop of the HKU file",
+   "identical": true,
+   "max_abs_diff": 0.0,
+   "nan_hku": 0,
+   "nan_ours": 0,
+   "pixels_differ": 0,
+   "sum_hku": 319693.0098880641,
+   "sum_ours": 319693.0098880641
+  },
+  "2011-02": {
+   "from": "legacy crop of the HKU file",
+   "identical": true,
+   "max_abs_diff": 0.0,
+   "nan_hku": 0,
+   "nan_ours": 0,
+   "pixels_differ": 0,
+   "sum_hku": 281789.56023460627,
+   "sum_ours": 281789.56023460627
+  },
+  "2011-03": {
+   "from": "legacy crop of the HKU file",
+   "identical": true,
+   "max_abs_diff": 0.0,
+   "nan_hku": 0,
+   "nan_ours": 0,
+   "pixels_differ": 0,
+   "sum_hku": 296678.4409720525,
+   "sum_ours": 296678.4409720525
+  },
+  "2011-12": {
+   "compress_size": 256063582,
+   "crc32": "384e2b4b",
+   "dtype": "float32",
+   "figshare_file": 61858504,
+   "file_size": 287249659,
+   "from": "HKU zip member",
+   "global_size": [
+    86401,
+    33601
+   ],
+   "identical": true,
+   "max_abs_diff": 0.0,
+   "member": "2011/SVDNB_npp_simulated_201112.tif",
+   "member_sha256": "bd66655c49c6a51b1416290c6c80d8f7ece67ba7a425422bdb7c8743879f7e2e",
+   "nan_hku": 0,
+   "nan_ours": 0,
+   "nodata": null,
+   "origin_offset_px": [
+    0.0,
+    0.0
+   ],
+   "pixels_differ": 0,
+   "sum_hku": 398159.7150256522,
+   "sum_ours": 398159.7150256522,
+   "window": [
+    26485,
+    20321,
+    2927,
+    3178
+   ],
+   "zip": "2011.zip"
+  },
+  "2012-01": {
+   "from": "legacy crop of the HKU file",
+   "identical": true,
+   "max_abs_diff": 0.0,
+   "nan_hku": 0,
+   "nan_ours": 0,
+   "pixels_differ": 0,
+   "sum_hku": 317415.73586785793,
+   "sum_ours": 317415.73586785793
+  },
+  "2012-02": {
+   "from": "legacy crop of the HKU file",
+   "identical": true,
+   "max_abs_diff": 0.0,
+   "nan_hku": 0,
+   "nan_ours": 0,
+   "pixels_differ": 0,
+   "sum_hku": 356596.44449149445,
+   "sum_ours": 356596.44449149445
+  },
+  "2012-03": {
+   "from": "legacy crop of the HKU file",
+   "identical": true,
+   "max_abs_diff": 0.0,
+   "nan_hku": 0,
+   "nan_ours": 0,
+   "pixels_differ": 0,
+   "sum_hku": 367406.87442587316,
+   "sum_ours": 367406.87442587316
+  },
+  "2012-04": {
+   "compress_size": 144285012,
+   "crc32": "355d0bd2",
+   "dtype": "float32",
+   "figshare_file": 61858477,
+   "file_size": 162202081,
+   "from": "HKU zip member",
+   "global_size": [
+    86401,
+    33601
+   ],
+   "identical": true,
+   "max_abs_diff": 0.0,
+   "member": "2012/SVDNB_npp_201204.tif",
+   "member_sha256": "bb7202346f41d1f5b15d2481cfe01bc7d365783f24fdc9abee62858f6632894a",
+   "nan_hku": 0,
+   "nan_ours": 0,
+   "nodata": null,
+   "origin_offset_px": [
+    0.0,
+    0.0
+   ],
+   "pixels_differ": 0,
+   "sum_hku": 279851.92996215075,
+   "sum_ours": 279851.92996215075,
+   "window": [
+    26485,
+    20321,
+    2927,
+    3178
+   ],
+   "zip": "2012.zip"
+  },
+  "2012-05": {
+   "compress_size": 149342312,
+   "crc32": "b9b99326",
+   "dtype": "float32",
+   "figshare_file": 61858477,
+   "file_size": 167641957,
+   "from": "HKU zip member",
+   "global_size": [
+    86401,
+    33601
+   ],
+   "identical": true,
+   "max_abs_diff": 0.0,
+   "member": "2012/SVDNB_npp_201205.tif",
+   "member_sha256": "ac901a63ca9bc3cd0e8ce4ddecfff598c829140a454a7bdb6c37e2062bee709a",
+   "nan_hku": 0,
+   "nan_ours": 0,
+   "nodata": null,
+   "origin_offset_px": [
+    0.0,
+    0.0
+   ],
+   "pixels_differ": 0,
+   "sum_hku": 334676.82009167597,
+   "sum_ours": 334676.82009167597,
+   "window": [
+    26485,
+    20321,
+    2927,
+    3178
+   ],
+   "zip": "2012.zip"
+  },
+  "2012-06": {
+   "compress_size": 146176384,
+   "crc32": "89ad4550",
+   "dtype": "float32",
+   "figshare_file": 61858477,
+   "file_size": 164811029,
+   "from": "HKU zip member",
+   "global_size": [
+    86401,
+    33601
+   ],
+   "identical": true,
+   "max_abs_diff": 0.0,
+   "member": "2012/SVDNB_npp_201206.tif",
+   "member_sha256": "265315fcab9454d0df34922650c684824a08fe9873114bda748979f2563ee465",
+   "nan_hku": 0,
+   "nan_ours": 0,
+   "nodata": null,
+   "origin_offset_px": [
+    0.0,
+    0.0
+   ],
+   "pixels_differ": 0,
+   "sum_hku": 355834.1501053497,
+   "sum_ours": 355834.1501053497,
+   "window": [
+    26485,
+    20321,
+    2927,
+    3178
+   ],
+   "zip": "2012.zip"
+  },
+  "2016-12": {
+   "compress_size": 149233735,
+   "crc32": "1fdd7557",
+   "dtype": "float32",
+   "figshare_file": 61858471,
+   "file_size": 166417182,
+   "from": "HKU zip member",
+   "global_size": [
+    86401,
+    33601
+   ],
+   "identical": true,
+   "max_abs_diff": 0.0,
+   "member": "2016/SVDNB_npp_201612.tif",
+   "member_sha256": "5b911eccd2f30cff1f4a49dbb314be312dd94ab60b6954891ef6717e6817d6d8",
+   "nan_hku": 0,
+   "nan_ours": 0,
+   "nodata": null,
+   "origin_offset_px": [
+    0.0,
+    0.0
+   ],
+   "pixels_differ": 0,
+   "sum_hku": 437361.1001924835,
+   "sum_ours": 437361.1001924835,
+   "window": [
+    26485,
+    20321,
+    2927,
+    3178
+   ],
+   "zip": "2016.zip"
+  },
+  "2017-01": {
+   "compress_size": 155348304,
+   "crc32": "cb92914a",
+   "dtype": "float32",
+   "figshare_file": 61878010,
+   "file_size": 172450096,
+   "from": "HKU zip member",
+   "global_size": [
+    86401,
+    33601
+   ],
+   "identical": true,
+   "max_abs_diff": 0.0,
+   "member": "2017/SVDNB_npp_201701.tif",
+   "member_sha256": "f63a39b02dd89646f444b446dcaf4850bf466989b18cfa0d2ff39e20acb51e84",
+   "nan_hku": 0,
+   "nan_ours": 0,
+   "nodata": null,
+   "origin_offset_px": [
+    0.0,
+    0.0
+   ],
+   "pixels_differ": 0,
+   "sum_hku": 517160.069783818,
+   "sum_ours": 517160.069783818,
+   "window": [
+    26485,
+    20321,
+    2927,
+    3178
+   ],
+   "zip": "2017.zip"
+  },
+  "2017-12": {
+   "compress_size": 156160594,
+   "crc32": "8975d156",
+   "dtype": "float32",
+   "figshare_file": 61878010,
+   "file_size": 173252527,
+   "from": "HKU zip member",
+   "global_size": [
+    86401,
+    33601
+   ],
+   "identical": true,
+   "max_abs_diff": 0.0,
+   "member": "2017/SVDNB_npp_201712.tif",
+   "member_sha256": "713d4e816511a9b864f88238d16bd0a3c9e9c71d24a086eb50ab01d74c482b9d",
+   "nan_hku": 0,
+   "nan_ours": 0,
+   "nodata": null,
+   "origin_offset_px": [
+    0.0,
+    0.0
+   ],
+   "pixels_differ": 0,
+   "sum_hku": 517585.89018686116,
+   "sum_ours": 517585.89018686116,
+   "window": [
+    26485,
+    20321,
+    2927,
+    3178
+   ],
+   "zip": "2017.zip"
+  },
+  "2020-03": {
+   "compress_size": 155950541,
+   "crc32": "26f73be5",
+   "dtype": "float32",
+   "figshare_file": 61858387,
+   "file_size": 173017602,
+   "from": "HKU zip member",
+   "global_size": [
+    86401,
+    33601
+   ],
+   "identical": true,
+   "max_abs_diff": 0.0,
+   "member": "2020/SVDNB_npp_202003.tif",
+   "member_sha256": "bba91c4cc27be57a1366375b6086d9a44bec4793b9b8f5743edf1034a6ba6d3f",
+   "nan_hku": 0,
+   "nan_ours": 0,
+   "nodata": null,
+   "origin_offset_px": [
+    0.0,
+    0.0
+   ],
+   "pixels_differ": 0,
+   "sum_hku": 557255.7799022682,
+   "sum_ours": 557255.7799022682,
+   "window": [
+    26485,
+    20321,
+    2927,
+    3178
+   ],
+   "zip": "2020.zip"
+  },
+  "2020-04": {
+   "compress_size": 160663434,
+   "crc32": "656d0b82",
+   "dtype": "float32",
+   "figshare_file": 61858387,
+   "file_size": 178122417,
+   "from": "HKU zip member",
+   "global_size": [
+    86401,
+    33601
+   ],
+   "identical": true,
+   "max_abs_diff": 0.0,
+   "member": "2020/SVDNB_npp_202004.tif",
+   "member_sha256": "6fa78b9955d29c85f7768bdb41c8a7be91aca3fff347e343806f1e5716943f88",
+   "nan_hku": 0,
+   "nan_ours": 0,
+   "nodata": null,
+   "origin_offset_px": [
+    0.0,
+    0.0
+   ],
+   "pixels_differ": 0,
+   "sum_hku": 588848.0099273622,
+   "sum_ours": 588848.0099273622,
+   "window": [
+    26485,
+    20321,
+    2927,
+    3178
+   ],
+   "zip": "2020.zip"
+  },
+  "2024-12": {
+   "compress_size": 177708779,
+   "crc32": "eb062a11",
+   "dtype": "float32",
+   "figshare_file": 61878028,
+   "file_size": 194456356,
+   "from": "HKU zip member",
+   "global_size": [
+    86401,
+    33601
+   ],
+   "identical": true,
+   "max_abs_diff": 0.0,
+   "member": "2024/SVDNB_npp_202412.tif",
+   "member_sha256": "97a4f122c2ff50c786018f859c0a04f17e1ef7491f2e1414009b7577831c7a3d",
+   "nan_hku": 0,
+   "nan_ours": 0,
+   "nodata": null,
+   "origin_offset_px": [
+    0.0,
+    0.0
+   ],
+   "pixels_differ": 0,
+   "sum_hku": 698201.2100382335,
+   "sum_ours": 698201.2100382335,
+   "window": [
+    26485,
+    20321,
+    2927,
+    3178
+   ],
+   "zip": "2024.zip"
+  }
+ },
+ "n_months": 17,
+ "random_months": [
+  "2017-12",
+  "2020-03"
+ ],
+ "sample": [
+  "1992-04",
+  "2011-12",
+  "2012-04",
+  "2012-05",
+  "2012-06",
+  "2016-12",
+  "2017-01",
+  "2017-12",
+  "2020-03",
+  "2020-04",
+  "2024-12"
+ ],
+ "seed": 20261206,
+ "source": "10.25442/hku.31321315.v2"
+}

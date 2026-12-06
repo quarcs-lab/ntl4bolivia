@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# NTL4Bolivia 2.0: rebuild the four datasets (two series, original and reharmonized), each with every zonal
-# statistic of pipelines/registry.py.
+# NTL4Bolivia 2.1: rebuild the six datasets: the four annual ones (two series, original and reharmonized; 2.0) and
+# the two monthly VIIRS-like ones (original and reharmonized; 2.1), each with every zonal statistic of
+# pipelines/registry.py.
 #
 #   ./run_all.sh --ee           everything, from Earth Engine (needs `earthengine authenticate` and access
 #                               to the project's assets); refreshes datasets/_shared/ee_exports
@@ -12,10 +13,11 @@
 # unchanged; the comparison with the legacy panels); the reharmonization of both series (links, sensitivities, the
 # regression gate, the R1-R7 results; the two reharmonized datasets from the two link families, with every
 # statistic that scales with light; the pixel rasters and their check; the 1.0 columns unchanged); the common
-# evaluation (frozen criteria and amendment 1; = 1.0 with the frozen labels put back); the
+# evaluation (frozen criteria and amendment 1; = 1.0 with the frozen labels put back); the monthly datasets
+# (the original panel, its checks, the frozen seam check of amendment 2, the reharmonized panel and its seam); the
 # dictionaries; the Stata files (if Stata is found); the notebooks; the documents and their claims; the
 # release scan and SHA256SUMS. Earth Engine checks of the reharmonized images (ee/reharmonized_ee.py
-# check, check-assets, compare-cogs) need credentials and are part of --ee.
+# check, check-assets, compare-cogs, check-monthly) need credentials and are part of --ee.
 set -euo pipefail
 cd "$(dirname "$0")"
 unset VIRTUAL_ENV
@@ -43,6 +45,15 @@ if [ "$MODE" = "--ee" ]; then
   echo "and, after --downstream, the reharmonized images in Earth Engine:"
   echo "  uv run python ee/reharmonized_ee.py check --force && uv run python ee/reharmonized_ee.py export"
   echo "  (when exported) uv run python ee/reharmonized_ee.py check-assets && uv run python ee/reharmonized_ee.py compare-cogs"
+  echo "The monthly datasets (2.1), before --downstream:"
+  echo "  uv run python ee/probes/p7_monthly_sources.py           # what the months hold where VIIRS saw no clear night"
+  echo "  uv run python ../rasters/fetch_rasters.py --monthly     # the 393 monthly images over Bolivia"
+  echo "  uv run python originals/provenance_monthly.py           # the asset = HKU's files, on a sample of months (~2 GB download)"
+  echo "  uv run python ee/originals.py --monthly && uv run python ee/originals.py --monthly --stats"
+  echo "  uv run python ee/flags_monthly.py                       # clouds (VCMCFG cf_cvg) and fires (FIRMS)"
+  echo "  uv run python ee/js_parity.py --monthly && uv run python ee/js_parity.py --monthly --stats"
+  echo "and after --downstream:"
+  echo "  uv run python ee/reharmonized_ee.py check-monthly       # the reharmonized months built in Earth Engine"
   exit 0
 fi
 
@@ -70,14 +81,24 @@ rh seam_stats.py                                  # every scaled statistic at th
 py regression/v1_columns.py check                 # every 1.0 column, unchanged (originals and reharmonized)
 
 py ../evaluation/run.py                           # the common evaluation (frozen criteria, amendment 1; = 1.0)
+
+# the monthly datasets (2.1): the four annual datasets above are not read or written again
+py originals/assemble_monthly.py                  # the original monthly panel; engine = Earth Engine, every month
+py originals/check_zonal_monthly.py               # the engine = an independent implementation (every month; hours)
+py originals/monthly_vs_annual.py                 # the months against the annual dataset (descriptive)
+py ../evaluation/monthly.py                       # the frozen seam check (amendment 2) and its verdict
+rh run_viirs.py --monthly                         # the links of both families, re-fit on the yearly means of the months
+rh assemble_rh_monthly.py                         # the reharmonized monthly panel, with its gates
+rh seam_stats_monthly.py                          # the seam of every monthly run, by fifth (descriptive)
 py stata/build_dta.py --if-available             # panel.dta + codebook.pdf, then their check (needs Stata)
 py notebooks/build_validation.py --all            # validation notebooks, one per evaluated statistic (executed)
 py notebooks/build_anomaly.py --all               # anomaly notebooks and validation/anomalies.csv (after validation)
 py notebooks/build_overview.py --all              # the statistics notebook of each dataset
 py notebooks/check_v1.py                          # the evaluated statistics' notebook numbers = 1.0's
-py docs/variables.py                              # variables.csv of the four datasets and _shared
+py notebooks/build_monthly.py --all               # the months notebook of each monthly dataset
+py docs/variables.py                              # variables.csv of the six datasets and _shared
 py docs/check_v1_claims.py                        # every number of 1.0's documents, reproduced (AUDIT quotes it)
-py docs/render.py                                 # the documents of the four datasets, _shared/README.md, FINDINGS.md
+py docs/render.py                                 # the documents of the six datasets, _shared/README.md, FINDINGS.md
 py docs/verify_claims.py                          # every number of the documents, re-derived
 py docs/release_check.py scan                     # no home paths, e-mail addresses or Stata licence text
 py docs/release_check.py sums                     # SHA256SUMS of each dataset (last)

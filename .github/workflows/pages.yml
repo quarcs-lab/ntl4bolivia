@@ -39,7 +39,8 @@ jobs:
           # legacy/ and audit/ are not needed, except the six legacy files the replication kit carries (what
           # pipelines/run_all.sh --downstream reads: the two legacy panels, the two legacy link tables and the
           # step-2017 result, and legacy/README.md for the release scan); WorldPop (pipelines/inputs/worldpop) is
-          # only read by the Earth Engine steps.
+          # only read by the Earth Engine steps; the 393 monthly source rasters are not served by the site (the kit
+          # fetches them from the repository).
           # No step needs git history or the v1.0 tag: the 1.0 checks read their committed fingerprints
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -47,6 +48,7 @@ jobs:
             !/legacy/**
             !/audit/**
             !/pipelines/inputs/worldpop/**
+            !/rasters/viirs-like-monthly/*.tif
             /legacy/README.md
             /legacy/ntl-popweighted-bolivia-adm3-viirs-like/viirs-like-via-bolivia343-boundaries/ntl_popw_bolivia343_annual_panel_full.csv
             /legacy/ntl-popweighted-bolivia-adm3-dmsp-like/dmsp-like-via-bolivia343-boundaries/ntl_popw_bolivia343_dmsplike_annual_panel_full.csv

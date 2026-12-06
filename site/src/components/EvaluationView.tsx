@@ -4,7 +4,7 @@
 // tables are in the HTML; the two seam charts hydrate.
 import { PlotBox } from './charts';
 import { seamFifths } from './evalCharts';
-import { CRITERIA, PURPOSES, PURPOSE, evalIds, recOf, splitEval, type EvalId, type Evaluation, type Purpose } from '../lib/evaluation';
+import { CRITERIA, PURPOSES, PURPOSE, evalIds, recOf, splitEval, type EvalId, type Evaluation, type MTest, type Purpose } from '../lib/evaluation';
 import { SERIES_KEYS, isRH, seriesOf, type DatasetId, type SeriesKey } from '../lib/eras';
 import { INK, SERIES } from '../lib/palette';
 import { fmt, type Lang } from '../lib/format';
@@ -202,7 +202,69 @@ export default function EvaluationView({ lang, ev, titles }: Props) {
           <p class="mt-1 text-[12px] text-ink-3 font-mono break-all">{ev.lock.map((h) => `${h.path}${h.prefix ? ` [${L('first', 'primeros')} ${h.prefix} bytes]` : ''} ${h.sha256.slice(0, 16)}…`).join(' · ')}</p>
         </div>
       </section>
+      {ev.monthly && <MonthlySeam lang={lang} m={ev.monthly} />}
       <p class="mt-6 text-[12px]" style={{ color: INK[3] }}>{L('Every number on this page is read from evaluation/results/ at build time.', 'Cada cifra de esta página se lee de evaluation/results/ al construir el sitio.')}</p>
     </div>
+  );
+}
+
+/** Amendment 2: the monthly datasets' seam check (M1–M4 by fifth), the rule's verdict, and the same check re-run on
+ *  the reharmonized monthly dataset (descriptive). The Monthly series page links here (#monthly). */
+function MonthlySeam({ lang, m }: { lang: Lang; m: NonNullable<Evaluation['monthly']> }) {
+  const es = lang === 'es', L = (en: string, sp: string) => (es ? sp : en);
+  const runs = Object.entries(m.runs);
+  const z1 = (z: number | null) => (z === null ? '—' : (es ? z.toFixed(1).replace('.', ',') : z.toFixed(1)));
+  const failed = (t: MTest) => [...Object.entries(t.by_fifth).filter(([, v]) => v.fails).map(([q]) => `Q${q}`), ...(t.gradient.fails ? [L('gradient', 'gradiente')] : [])];
+  const verdict = (t: MTest) => { const f = failed(t); return f.length ? `${L('fails', 'falla')}: ${f.join(', ')}` : L('passes', 'pasa'); };
+  const label = (k: string) => { const [d, c] = k.split('/'); return { d, c, stat: c.startsWith('ntl_pw') ? L('PW mean', 'media ponderada') : L('plain mean', 'media simple') }; };
+  const Cell = ({ v }: { v: { z: number | null; fails: boolean } }) => (
+    <td class={`p-2 num text-right ${v.fails ? 'text-sand' : ''}`}>{z1(v.z)}{v.fails ? ' ✕' : ''}</td>);
+  const H2c = 'scroll-mt-24 text-[24px] font-semibold tracking-tight';
+  return (
+    <section class="mt-12 grid gap-4">
+      <h2 id="monthly" class={H2c}>{L('The monthly datasets’ seam (amendment 2)', 'La costura de los conjuntos mensuales (enmienda 2)')}</h2>
+      <p class="text-[14.5px] text-ink-2 max-w-[860px] leading-relaxed">{L(
+        `NTL4Bolivia 2.1 adds two monthly VIIRS-like datasets. Amendment 2, frozen on ${m.amendment} before it ran, checks the original one at its seam, ${m.seam[0]} → ${m.seam[1]}, for the plain mean and the PW mean. M1 compares the 12 same-month changes across the seam (so the seasons cancel) with every block of 12 ordinary changes inside one era, by brightness fifth; M2 is M1’s power. M3 tests the one-month jump after each era’s seasons are taken out. M4 repeats both at the January 2017 VIIRS input step, and only describes it. The rule: build a reharmonized monthly dataset unless M1 and M3 pass in every fifth, with M2 power of at least 0.8, for both statistics.`,
+        `NTL4Bolivia 2.1 añade dos conjuntos mensuales VIIRS-like. La enmienda 2, congelada el ${m.amendment} antes de ejecutarse, examina el original en su costura, ${m.seam[0]} → ${m.seam[1]}, para la media simple y la media ponderada. M1 compara los 12 cambios del mismo mes a través de la costura (así se cancelan las estaciones) con cada bloque de 12 cambios ordinarios dentro de una era, por quinto de brillo; M2 es la potencia de M1. M3 prueba el salto de un mes tras quitar las estaciones de cada era. M4 repite ambas en el escalón de enero de 2017 de la entrada VIIRS, solo para describirlo. La regla: construir un conjunto mensual rearmonizado salvo que M1 y M3 pasen en todos los quintos, con una potencia de M2 de al menos 0,8, para los dos estadísticos.`)}</p>
+      <div class="card p-4 text-[14px] text-ink-2 leading-relaxed max-w-[860px]">
+        <strong class="text-ink">{L('Verdict', 'Veredicto')}:</strong>{' '}
+        {m.decision.reharmonize
+          ? L(`the original failed (${m.decision.missed.join('; ')}), so viirs-like-monthly-reharmonized was built: era 1 linked to era 2 unit by unit, by links re-fitted on the months’ yearly means.`,
+            `el original falló (${m.decision.missed.join('; ')}), así que se construyó viirs-like-monthly-reharmonized: la era 1 enlazada a la era 2 unidad por unidad, con enlaces reajustados sobre las medias anuales de los meses.`)
+          : L('the original passed; no reharmonized monthly dataset was needed.', 'el original pasó; no hizo falta un conjunto mensual rearmonizado.')}
+        {' '}{L('The same check re-run on the reharmonized dataset (below, descriptive) still fails in several fifths: in both monthly datasets, read change within one era. Neither is evaluated against the benchmarks (C3–C10 are annual).',
+          'La misma prueba aplicada de nuevo al conjunto rearmonizado (abajo, descriptiva) sigue fallando en varios quintos: en los dos conjuntos mensuales, lea el cambio dentro de una era. Ninguno se evalúa frente a los indicadores (C3–C10 son anuales).')}
+      </div>
+      <div class="card overflow-x-auto">
+        <table class="w-full text-[12.5px] min-w-[980px]">
+          <thead class="text-ink-3 text-left"><tr>
+            <th class="font-normal p-2">{L('Dataset · column', 'Conjunto · columna')}</th>
+            {['1', '2', '3', '4', '5'].map((q) => <th class="font-normal p-2 text-right">M1 Q{q}</th>)}
+            <th class="font-normal p-2 text-right">{L('M1 gradient', 'M1 gradiente')}</th>
+            <th class="font-normal p-2 text-right">{L('M2 power δ = 0.5', 'M2 potencia δ = 0,5')}</th>
+            <th class="font-normal p-2">M3</th><th class="font-normal p-2">{L('M4 (2017 step)', 'M4 (escalón 2017)')}</th>
+          </tr></thead>
+          <tbody>{runs.map(([k, r]) => { const x = label(k); return (
+            <tr class="border-t border-white/[.05] align-top">
+              <td class="p-2"><span class="font-mono text-ink">{x.d}</span> · <span class="font-mono">{x.c}</span>
+                <div class="text-ink-3 text-[11.5px]">{x.stat} · {r.evaluated ? L('the rule’s check', 'la prueba de la regla') : L('re-run after the links, descriptive', 'aplicada tras los enlaces, descriptiva')}</div></td>
+              {['1', '2', '3', '4', '5'].map((q) => <Cell v={r.M1.by_fifth[q]} />)}
+              <Cell v={r.M1.gradient} />
+              <td class={`p-2 num text-right ${r.M2.has_power ? '' : 'text-sand'}`}>{fmt(r.M2.power['0.5'], lang)}</td>
+              <td class={`p-2 ${r.M3.passes ? '' : 'text-sand'}`}>{verdict(r.M3)}</td>
+              <td class="p-2 text-ink-3">{L('12 months', '12 meses')}: {verdict(r.M4.block)}<br />{L('one month', 'un mes')}: {verdict(r.M4.one_month)}</td>
+            </tr>); })}</tbody>
+        </table>
+      </div>
+      <p class="text-[12.5px] text-ink-3 max-w-[860px]">{L('M1: z of the seam block for each fifth (Q1 the dimmest, Q5 the brightest) and for the gradient Q1 − Q5, in robust standard deviations of the ordinary blocks; ✕ = its rank p is at most 0.05. The power gate is 0.8.',
+        'M1: z del bloque de la costura para cada quinto (Q1 el más tenue, Q5 el más brillante) y para el gradiente Q1 − Q5, en desviaciones estándar robustas de los bloques ordinarios; ✕ = su p de rango es como mucho 0,05. El umbral de potencia es 0,8.')}</p>
+      <div class="flex flex-wrap gap-2">
+        <a class="btn" href={link('docs', lang, 'evaluation/monthly')}>{L('The full check (MONTHLY.md)', 'La prueba completa (MONTHLY.md, en inglés)')}</a>
+        <a class="btn" href={`${link('docs', lang, 'evaluation/criteria')}#amendment-2-2026-12-06-the-monthly-viirs-like-datasets-seam-check`}>{L('Amendment 2 (CRITERIA.md)', 'Enmienda 2 (CRITERIA.md, en inglés)')}</a>
+        <a class="btn" href={asset('data/evaluation/results/monthly/decision.json')}>{L('The verdict (JSON)', 'El veredicto (JSON)')}</a>
+        <a class="btn" href={link('docs', lang, 'viirs-like-monthly-reharmonized/quality')}>{L('The residual seam (QUALITY)', 'La costura residual (QUALITY, en inglés)')}</a>
+        <a class="btn" href={link('monthly', lang)}>{L('Monthly series', 'Series mensuales')} →</a>
+      </div>
+    </section>
   );
 }

@@ -134,3 +134,85 @@ numbers in `pipelines/reharmonize/results/seam_stats.json`) shows that it does n
 the median unit's change in the maximum, the 99th percentile and the SD lies further from the ordinary
 changes in the reharmonized dataset than in the original, while the PW link brings the population-weighted
 90th percentile and SD in line with ordinary changes.
+
+## Amendment 2 (2026-12-06): the monthly VIIRS-like dataset's seam check
+
+**Status: FROZEN 2026-12-06 (owner, checkpoint 1 of NTL4Bolivia 2.1), before `evaluation/monthly.py` first ran
+on the seam** (it had run only at placebo seams, to test the code). Everything above is unchanged: its first
+10,895 bytes keep amendment 1's SHA-256, recorded in `criteria.lock` with this amendment's own hashes. The
+machine-readable form is `evaluation/amendments/2026-12-06-monthly.yaml`.
+
+NTL4Bolivia 2.1 adds a monthly dataset, `viirs-like-monthly-original`: the zonal statistics of Cheng et al.'s
+(2026) monthly VIIRS-like images, April 1992 – December 2024, for the same 343 units on the same grid as the
+annual VIIRS-like. Its months up to March 2012 are reconstructed from DMSP; from April 2012 they are VIIRS. This
+amendment fixes, before it runs, how the monthly seam is checked, and the rule that decides whether a reharmonized
+monthly dataset is built.
+
+**What is checked.**
+- **Dataset and statistics:** `viirs-like-monthly-original`, `ntl_mean` (plain mean over land) and `ntl_pw`
+  (population-weighted mean), each on its own.
+- **Seam:** March 2012 → April 2012.
+- **Step:** December 2016 → January 2017 (the VIIRS input step, as in §1).
+- **Units:** the common fifths of `datasets/_shared/units.csv`, as in §1.
+- **Measure:** logs. A unit-month at 0 is missing in logs.
+
+**Windows and blocks.**
+- A **window** is a 12-month change, month t → the same month a year later. Each window compares a month with
+  the same calendar month, so the seasons cancel: the rains, and the months without a cloud-free observation that
+  the source records as 0.
+- A window is **ordinary** if both its months are in one era and it does not cross January 2017
+  (t < 2017-01 ≤ t + 12).
+- A **seam window** starts in April 2011 … March 2012, so it ends in April 2012 … March 2013 and crosses the seam.
+  There are 12.
+- A **block** is 12 windows with consecutive start months. Its **statistic for fifth q** is the mean, over its
+  12 windows, of the median log change of the fifth's units.
+- An **ordinary block** has 12 ordinary windows. The **seam block** is the 12 seam windows: every calendar month
+  once, so it is the monthly form of a one-year change across the seam.
+
+**M1. Seam continuity by fifth** (monthly C1). For each fifth, z is the seam block's statistic minus the median of
+the ordinary blocks', over 1.4826 times their median absolute deviation. Its rank p is (the number of ordinary
+blocks with |z| at least the seam's, plus 1) over (the number of ordinary blocks, plus 1). A fifth fails if
+p ≤ 0.05. The gradient, Q1 − Q5, is tested on the same scale. M1 passes if no fifth fails and the gradient does
+not fail. The code is C1's (`evaluation/run.py`, `standardize`).
+
+**M2. Power of M1** (monthly C2). Each ordinary block in turn is a placebo seam: fifth q's statistic is shifted
+by δ × (1, 0.75, 0.5, 0.25, 0) for q = 1 … 5, with δ = 0.25, 0.5 and 1.0. The other ordinary blocks are the
+reference. The power is the share of placebos that M1 flags. The gate is a power of at least 0.8 at δ = 0.5. The
+share flagged at δ = 0 is reported as M1's **false-alarm rate**: how often M1 fails a block with no seam.
+
+**M3. The one-month jump, seasonally adjusted.**
+- **Adjustment:** each unit's log series has its era's calendar-month profile taken out. For era e and calendar
+  month c, the profile is the mean over the era's years of the log measure in month c, centred on the mean of the
+  era's 12 monthly means. The two eras get their own profiles because their seasons differ: the VIIRS era's
+  rainy months lose light to unobserved pixels the source records as 0; the reconstructed months do not.
+- **Test:** the adjusted change March 2012 → April 2012, by fifth, against every other one-month change inside one
+  era that does not cross January 2017 (390 changes). z, rank p, the fail rule and the gradient are as in M1.
+  M3 passes if no fifth fails and the gradient does not fail.
+- **Power and false alarms:** computed as in M2, and reported, not gated.
+
+**M4. The January 2017 step** (descriptive). M1 and M3 at December 2016 → January 2017:
+- the 12 windows starting January … December 2016 against the ordinary blocks;
+- the adjusted change December 2016 → January 2017 against M3's one-month changes.
+
+M4 is reported but does not decide anything. It shows whether the monthly series carries the step that the annual
+reharmonization corrects.
+
+**M5. Annual consistency** (descriptive). The months' yearly means against the annual dataset, unit by unit
+(`pipelines/originals/monthly_vs_annual.py`).
+
+**Decision rule** (owner, 2026-12-06): `viirs-like-monthly-reharmonized` is built **unless**, for both `ntl_mean`
+and `ntl_pw`:
+- M1 passes;
+- M2's power at δ = 0.5 is at least 0.8;
+- M3 passes.
+
+If either statistic misses any of the three, the monthly dataset is reharmonized, with one link for each family,
+as the annual one is.
+
+**What does not change.**
+- The annual criteria, the frozen labels, the Holm families, the decision rules, the seed and every number:
+  `evaluation/run.py` and its outputs are untouched, and its check against 1.0 still holds byte for byte.
+- The monthly datasets are not evaluated by C3–C10, whose benchmarks are annual (censuses, the atlas). They
+  receive no recommendation for L, W or S, and the documents and the website say so.
+- The seam check's numbers are in `evaluation/results/monthly/<dataset>/<statistic>.json`. Its report is
+  `evaluation/MONTHLY.md`.

@@ -1,7 +1,7 @@
 """Release checks over everything that ships: SHA256SUMS per dataset, and no private or machine-specific
 text in any file.
 
-    uv run python docs/release_check.py sums     write datasets/<id>/SHA256SUMS and datasets/_shared/SHA256SUMS
+    uv run python docs/release_check.py sums     write datasets/<id>/SHA256SUMS (all six datasets) and datasets/_shared/SHA256SUMS
                                                  (every file of the folder)
     uv run python docs/release_check.py scan     fail if a shipped file contains an absolute home path, an
                                                  e-mail address, or a Stata licence line; or if a Stata
@@ -20,7 +20,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE.parent))
-from registry import DS  # noqa: E402
+from registry import ALL_DS  # noqa: E402
 
 TEXT = {'.csv', '.md', '.json', '.py', '.do', '.yaml', '.yml', '.txt', '.ipynb', '.html', '.cff', '.bib', '.sh', '.js',
         '.mjs', '.j2', '.toml', '.lock', '.geojson'}
@@ -77,7 +77,7 @@ def scan():
 
 
 def sums():
-    folders = [(d.id, d.folder) for d in DS.values()] + [('_shared', REPO / 'datasets' / '_shared')]
+    folders = [(d.id, d.folder) for d in ALL_DS.values()] + [('_shared', REPO / 'datasets' / '_shared')]
     for name, folder in folders:
         lines = []
         for p in files(folder):

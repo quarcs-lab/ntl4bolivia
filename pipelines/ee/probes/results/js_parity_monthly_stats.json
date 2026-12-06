@@ -1,0 +1,66 @@
+{
+ "months_compared": 10,
+ "all_equal": true,
+ "by_month": {
+  "1992-04": {
+   "values": 1715,
+   "max_rel_diff": 4.638763428676778e-16,
+   "mismatches": 0,
+   "first": []
+  },
+  "2000-09": {
+   "values": 1715,
+   "max_rel_diff": 3.814569799533223e-16,
+   "mismatches": 0,
+   "first": []
+  },
+  "2011-12": {
+   "values": 1715,
+   "max_rel_diff": 2.716689779269285e-16,
+   "mismatches": 0,
+   "first": []
+  },
+  "2012-03": {
+   "values": 1715,
+   "max_rel_diff": 2.508071915812588e-16,
+   "mismatches": 0,
+   "first": []
+  },
+  "2012-04": {
+   "values": 1715,
+   "max_rel_diff": 2.649247111270546e-16,
+   "mismatches": 0,
+   "first": []
+  },
+  "2014-01": {
+   "values": 1715,
+   "max_rel_diff": 2.389150768263902e-16,
+   "mismatches": 0,
+   "first": []
+  },
+  "2016-12": {
+   "values": 1715,
+   "max_rel_diff": 3.692998590566465e-16,
+   "mismatches": 0,
+   "first": []
+  },
+  "2017-01": {
+   "values": 1715,
+   "max_rel_diff": 4.653685711494166e-16,
+   "mismatches": 0,
+   "first": []
+  },
+  "2020-04": {
+   "values": 1715,
+   "max_rel_diff": 2.6626202330693375e-16,
+   "mismatches": 0,
+   "first": []
+  },
+  "2024-12": {
+   "values": 1715,
+   "max_rel_diff": 4.253325553278172e-16,
+   "mismatches": 0,
+   "first": []
+  }
+ }
+}

@@ -27,13 +27,13 @@ const sections = [['found', 'What the project found'], ['chat', 'Use it with a c
   ['prompts', 'Example prompts'], ['index', 'Machine-readable index'], ['cite', 'Citation and licence']];
 ---
 <Base lang="en" title="AI & LLMs" active="ai" enOnly wide
-  description="NTL4Bolivia for AI tools: llms.txt, a JSON API, Markdown copies of every page, and a local MCP server so that AI assistants can read the findings and analyse the four night-light datasets and their statistics.">
+  description="NTL4Bolivia for AI tools: llms.txt, a JSON API, Markdown copies of every page, and a local MCP server so that AI assistants can read the findings and analyse the night-light datasets (four annual, two monthly) and their statistics.">
   <div class="pt-8 grid grid-cols-1 gap-10 xl:grid-cols-[minmax(0,1fr)_220px]">
     <article class="min-w-0 max-w-[920px]">
       <div class="eyebrow">NTL4Bolivia {M.version} · for AI tools</div>
       <h1 class="mt-2 text-[38px] leading-tight font-semibold tracking-tight">AI &amp; LLMs</h1>
       <p class="mt-3 text-[16px] text-ink-2 max-w-[760px]">Everything on this site can be read by an AI assistant: the findings, the documents, the
-        four datasets with every statistic, and the evaluation. Give a chat assistant one file, connect an agent to the local MCP server, or call
+        four annual and two monthly datasets with every statistic, and the evaluation. Give a chat assistant one file, connect an agent to the local MCP server, or call
         the JSON API. Every route follows the same rules, so that an answer names its dataset and statistic, says when a statistic was not
         evaluated, keeps change within one satellite era, and cites its source.</p>
       <div class="mt-5 flex flex-wrap gap-2">
@@ -82,8 +82,9 @@ const sections = [['found', 'What the project found'], ['chat', 'Use it with a c
       <section id="mcp" class="scroll-mt-24 mt-12">
         <h2 class={H2}>3. The MCP server</h2>
         <p class="mt-2 text-[15px] text-ink-2">A <a class="text-sand hover:underline" href="https://modelcontextprotocol.io">Model Context Protocol</a> server that runs on your computer and gives an
-          AI assistant {T.groups.reduce((a: number, g: any) => a + g.tools.length, 0)} read-only tools over the four datasets and their statistics, the findings and the documents. On first use it downloads
-          about 30 MB from this site (part of the API and each dataset’s panel and aggregates), checks each file against its published SHA-256, and caches it
+          AI assistant {T.groups.reduce((a: number, g: any) => a + g.tools.length, 0)} read-only tools over the four annual and two monthly datasets and their statistics, the findings and the documents. On first use it downloads
+          about 30 MB from this site (part of the API and each annual dataset’s panel and aggregates), and a monthly dataset’s panel (14–18 MB) the first
+          time a monthly tool reads it; it checks each file against its published SHA-256, and caches it
           in <span class="font-mono text-[13px]">~/.cache/ntl4bolivia/</span>. It sends nothing anywhere else. Needs <a class="text-sand hover:underline" href="https://docs.astral.sh/uv/">uv</a>.</p>
         <div class="mt-4 grid grid-cols-1 gap-4">
           {installs(SITE).map((x) => (
@@ -117,7 +118,8 @@ const sections = [['found', 'What the project found'], ['chat', 'Use it with a c
             with its 95 % interval (from the link of the statistic’s family: the plain mean’s for the area statistics, the PW mean’s for the people
             statistics), and say that the evaluation recommends no series for that use. A count, a lit share, the CV or the Gini has no reharmonized
             version: the tools refuse it across the seam and offer the change within each era.</p>
-          <p class="mt-2"><strong class="text-ink">Upgrading from 1.0:</strong> change <span class="font-mono text-[13px]">1.0.0</span> to <span class="font-mono text-[13px]">2.0.0</span> in the server’s command. A 1.0 server cannot read {M.version}: with an empty cache it answers with a notice that says how to upgrade; with a warm cache its lookups keep giving the old 1.0 answers (labelled 1.0) and its SQL tools fail.</p>
+          <p class="mt-2"><strong class="text-ink">The monthly datasets (2.1):</strong> <span class="font-mono text-[13px]">get_monthly_series</span> gives a unit’s, a department’s or Bolivia’s months with their era, flags and (reharmonized, era 1) 95 % interval; <span class="font-mono text-[13px]">seasonality</span> gives the typical month of each era over its full years. Both name the seam (2012-03 | 2012-04), the January 2017 step, clouds, fires and repeated months when a window meets them, and say “not evaluated”. The other tools stay annual and point to these two for a monthly id; the SQL tools read the annual panels only.</p>
+          <p class="mt-2"><strong class="text-ink">Upgrading from 1.0 or 2.0:</strong> change <span class="font-mono text-[13px]">1.0.0</span> or <span class="font-mono text-[13px]">2.0.0</span> to <span class="font-mono text-[13px]">2.1.0</span> in the server’s command. An older server cannot read {M.version}: a 2.0 server answers every call with a notice that says how to upgrade; a 1.0 server does so with an empty cache, while with a warm cache its lookups keep giving the old 1.0 answers (labelled 1.0) and its SQL tools fail.</p>
         </div>
         <h3 class="mt-6 text-[16px] font-semibold">An example session</h3>
         <div class="mt-2 grid grid-cols-1 gap-2">

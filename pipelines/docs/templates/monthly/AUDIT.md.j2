@@ -1,0 +1,36 @@
+{% import '_macros.j2' as m %}
+# Build audit: {{ d.title }} (NTL4Bolivia {{ VERSION }})
+
+{{ m.nav(d, 'AUDIT') }}
+
+The checks that every build of this dataset must pass, and their results for version {{ VERSION }}. The checks shared
+with the annual datasets (membership, WorldPop, the masks) are in [`{{ annual.id }}`, AUDIT.md](../{{ annual.id }}/AUDIT.md).
+
+## 1. Checks of the build
+
+| # | check | tool | result |
+|---|---|---|---|
+| M1 | the Earth Engine asset = HKU's files, pixel for pixel, on a sample of {{ q(MF.PROV, 'n_months') }} months | `pipelines/originals/provenance_monthly.py` | {{ q(MF.PROV, 'all_identical', 'pass') }} |
+| M2 | each unit's pixels: Earth Engine's assignment, as for the annual VIIRS-like datasets (the same grid) | `pipelines/ee/membership.py` | {{ q('datasets/_shared/membership/summary.json', '15s/fingerprints_reproduced', 'yn') }} |
+{% if not rh %}
+| M3 | the local engine = Earth Engine, every unit and month: counts exact, means and sums within 1e-12, the minimum, maximum and SDs within 1e-9 | `pipelines/originals/assemble_monthly.py` | {{ q(MF.CEE, 'n_failures') }} failures; SD within {{ q(MF.CEE, 'engine_vs_ee_stats/ntl_sd/max_rel', '.1e') }} |
+| M4 | the local engine = an independent implementation, every statistic, unit, department and month (order statistics exact) | `pipelines/originals/check_zonal_monthly.py` | {{ q(MF.CZ, 'all_pass', 'pass') }} |
+| M5 | the JavaScript twin = Python, on a sample of months | `pipelines/ee/js_parity.py --monthly` | {{ q(MF.JSP, 'all_equal', 'pass') }} ({{ q(MF.JSP, 'months_compared') }} months) |
+| M6 | the flags' pixel counts = the engine's land pixels | `pipelines/originals/assemble_monthly.py` | {{ q(MF.CEE, 'flags_pixels_vs_engine/differ') }} unit-months differ |
+{% else %}
+| M3 | the zonal engine on each family's images reproduces the reharmonization's headline values (1e-12) | `pipelines/reharmonize/assemble_rh_monthly.py` | {{ q(MF.ASM, 'results/run_vs_engine/ntl_mean', '.1e') }} (mean), {{ q(MF.ASM, 'results/run_vs_engine/ntl_pw', '.1e') }} (PW) |
+| M4 | every era-1 statistic = the original monthly dataset's times the link (order statistics exact) | `pipelines/reharmonize/assemble_rh_monthly.py` | SD within {{ q(MF.ASM, 'results/identity/ntl_sd', '.1e') }} |
+| M5 | departments and Bolivia = the weighted units (1e-10) | `pipelines/reharmonize/assemble_rh_monthly.py` | {{ q(MF.ASM, 'results/aggregates_vs_weighted_units/nation:ntl_mean', '.1e') }} (Bolivia, plain mean) |
+| M6 | the two images of each family built in Earth Engine reduce to the panel's headlines, on a sample of months | `pipelines/ee/reharmonized_ee.py check-monthly` | {{ q(MF.EERH, 'monthly_images_all_equal', 'pass') }}; max relative difference {{ qmax(MF.EERH, 'monthly_images/' ~ d.id ~ '-mean', 'max_rel', '.1e') }} (mean), {{ qmax(MF.EERH, 'monthly_images/' ~ d.id ~ '-pw', 'max_rel', '.1e') }} (PW) |
+{% endif %}
+| M7 | `panel.dta` = `panel.csv`, `ym` = ym(year, month), labels = the dictionary | `pipelines/stata/check_panel_dta.py` | {{ q(MF.DTA, 'results/' ~ d.id ~ '/ok', 'pass') }} |
+| M8 | the seam check ran under the frozen amendment 2 (its hash asserted) | `evaluation/monthly.py`, `evaluation/lock.py` | enforced: a changed amendment stops the run |
+| M9 | every number in the documents re-derived from the shipped files | `pipelines/docs/verify_claims.py` | [CLAIMS.md](CLAIMS.md) |
+| M10 | the documents are what the templates and facts give | `pipelines/docs/render.py --check` | enforced: a difference fails the check |
+| M11 | no licence serial, absolute path or personal e-mail address in any file | `pipelines/docs/release_check.py scan` | run before SHA256SUMS are written; a finding stops the release |
+
+## 2. What the checks do not cover
+
+- The source's own construction (the reconstruction of era 1, EOG's monthly composites): that is Cheng et al.'s
+  (2026) work, checked here only for provenance.
+- Whether the months track economic activity: no benchmark of monthly frequency was used (QUALITY.md, L08).

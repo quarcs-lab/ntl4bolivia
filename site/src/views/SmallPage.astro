@@ -12,7 +12,7 @@ import MethodsView, { type LinkStats } from '../components/MethodsView';
 import EvaluationView from '../components/EvaluationView';
 import { getEntry } from 'astro:content';
 import { mergeGlossary, primerRows, ES_MEANING } from '../lib/glossary';
-import { meta, catalog, evaluation, link as linkFile } from '../server/load';
+import { meta, monthlyMeta, catalog, evaluation, link as linkFile } from '../server/load';
 import { DATASETS, isRH, type DatasetId, type Family } from '../lib/eras';
 import type { Lang } from '../lib/format';
 const { lang, page } = Astro.props as { lang: Lang; page: string };
@@ -31,6 +31,8 @@ const descriptions: Record<string, [string, string]> = {
   evaluation: ['Which dataset and statistic (the mean or the PW mean) to use for levels, growth within an era and growth across the seam, by ten criteria frozen before the run.', 'Qué conjunto y estadístico (la media o la media ponderada) usar para niveles, crecimiento dentro de una era y crecimiento a través de la costura, según diez criterios congelados antes de ejecutar.'],
 };
 const M = meta();
+const MM = monthlyMeta();
+const mTitles = Object.fromEntries(MM.order.map((d) => [d, MM.datasets[d].title[lang]])) as Record<string, string> as any;
 const dsTitles = Object.fromEntries(DATASETS.map((d) => [d, M.datasets[d].title[lang]])) as Record<DatasetId, string>;
 const ev = ['methods', 'evaluation', 'which'].includes(page) ? evaluation() : null;
 const kitFile = page === 'methods' ? catalog().files.find((f) => f.ds === 'replication' && f.format === 'zip') : null;
@@ -74,8 +76,8 @@ const desc = descriptions[page]?.[es ? 1 : 0];
     </noscript>
   )}
   {page === 'which' && <WhichDataset lang={lang} meta={M} ev={ev!} titles={dsTitles} />}
-  {page === 'cite' && <CiteView client:idle lang={lang} datasets={M.datasets} series={M.series} />}
-  {(page === 'learn' || page === 'docs') && <Hub lang={lang} kind={page as any} titles={dsTitles} />}
+  {page === 'cite' && <CiteView client:idle lang={lang} datasets={M.datasets} series={M.series} monthly={MM.datasets} />}
+  {(page === 'learn' || page === 'docs') && <Hub lang={lang} kind={page as any} titles={dsTitles} mtitles={mTitles} />}
   {page === 'rankings' && <RankingsView client:only="preact" lang={lang} />}
   {page === 'compare' && <CompareView client:only="preact" lang={lang} />}
   {page === 'validation' && <ValidationView client:only="preact" lang={lang} />}

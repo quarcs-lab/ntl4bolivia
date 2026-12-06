@@ -1,4 +1,5 @@
-"""Ready-made analyses on the panels, for any statistic of any dataset, with the project's rules built in.
+"""Ready-made analyses on the annual panels, for any statistic of any annual dataset, with the project's rules built in
+(the monthly datasets have their own: monthly.py).
 
 The seam policy, statistic by statistic. A change between two years in different satellite eras is never computed on
 an original dataset:
@@ -15,8 +16,8 @@ an original dataset:
   - a statistic that does not scale (counts, lit shares, the CV, the Gini, pop_share_lit, ntl_pw_tv) is refused: a link
     rescales light; it cannot fix counts or shares. The answer gives the change within each era instead.
   - a size (n_px, n_px_all, pop_wp_2024) is not light: the seam does not apply to it.
-Every answer names the dataset, the statistic and the version, and says 'not evaluated' for any statistic other than
-ntl_mean and ntl_pw.
+Every answer names the dataset, the statistic and the dataset's version (the annual datasets are 2.0 in release 2.1),
+and says 'not evaluated' for any statistic other than ntl_mean and ntl_pw.
 """
 from __future__ import annotations
 
@@ -58,6 +59,11 @@ class Analyst:
     # ------------------------------------------------------------------------------------------ helpers
     def meta(self, dataset: str) -> dict:
         return self.s.dataset(dataset)
+
+    def annual_version(self) -> str:
+        """The version of the annual datasets (2.0 in release 2.1: their data did not change), as their own lines say."""
+        vs = {d.get("version") for d in self.s.datasets()} - {None}
+        return vs.pop() if len(vs) == 1 else DATA_VERSION
 
     def stat(self, d: dict, statistic: str) -> dict:
         """The statistic (statistics.json) with its column in dataset d, or an error that lists d's statistics."""
@@ -179,11 +185,12 @@ class Analyst:
 
     def envelope(self, result: dict, d: dict, st: dict, caveats: list[str], sources: list[str] | None = None) -> dict:
         col = next((x["column"] for x in d["statistics"] if x["id"] == st["id"]), st["id"])
-        out = {**result, "dataset": d["id"], "statistic": st["id"], "column": col, "version": DATA_VERSION,
+        version = d.get("version", DATA_VERSION)      # the dataset's own version: an annual dataset is 2.0
+        out = {**result, "dataset": d["id"], "statistic": st["id"], "column": col, "version": version,
                "unit_of_measure": st["units"].get(d["series"]), "evaluated": st["evaluated"]}
         if not st["evaluated"]:
             out["evaluation"] = NOT_EVALUATED.format(stat=st["id"])
-        out["report_as"] = (f"{d['id']}, statistic {st['id']} (column {col}), NTL4Bolivia {DATA_VERSION}"
+        out["report_as"] = (f"{d['id']}, statistic {st['id']} (column {col}), NTL4Bolivia {version}"
                             + ("" if st["evaluated"] else "; not evaluated"))
         out["caveats"] = dedup(caveats)
         out["sources"] = (sources or []) + [self.s.base + f"data/{d['id']}/", self.s.base + f"docs/{d['id']}/data-guide/"]
@@ -429,6 +436,7 @@ class Analyst:
                 e[f"rank_{last}"] = rk[0]["r"]
             out[d["id"]] = e
         census = self.s.query("SELECT year, pop_census, elec_rate FROM census WHERE geo_id = ? ORDER BY year", [u["geo_id"]])
+        version = self.annual_version()
         cav = ["Growth is within one era only (endpoints 1993/2011 and 2013/2024 for VIIRS-like, 1992/2013 and 2014/2024 for "
                "DMSP-like). For a change across the seam use growth(), which switches to the reharmonized dataset for a statistic "
                "that scales with light and refuses one that does not.",
@@ -439,8 +447,8 @@ class Analyst:
             cav.append(NOT_EVALUATED.format(stat=statistic).capitalize() + ".")
         return {"unit": u, "statistic": statistic, "label": st["label"], "evaluated": st["evaluated"],
                 **({} if st["evaluated"] else {"evaluation": NOT_EVALUATED.format(stat=statistic)}),
-                "datasets": out, "census": census, "version": DATA_VERSION, "caveats": cav,
-                "report_as": f"<dataset>, statistic {statistic}, NTL4Bolivia {DATA_VERSION}" + ("" if st["evaluated"] else "; not evaluated"),
+                "datasets": out, "census": census, "version": version, "caveats": cav,
+                "report_as": f"<dataset>, statistic {statistic}, NTL4Bolivia {version}" + ("" if st["evaluated"] else "; not evaluated"),
                 "sources": [self.s.base + f"municipality/{u['ine_mun_id']}/", self.s.base + f"api/v2/units/{u['geo_id']}.json"],
                 "cite": "Cite the dataset you use (each dataset's 'cite' in describe_dataset): " + self.s.base + "cite/"}
 

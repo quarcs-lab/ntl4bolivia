@@ -28,6 +28,10 @@ Key grammar of computed facts (Y a year, q a fifth 1-5, a b years):
                   rank_unit:Y:k  rank_value:Y:k  national:Y  national_dlog:a:b  dept_rank:Y:k  dept_value:Y:k
                   dept_dlog_rank:a:b:k  dept_dlog_value:a:b:k  top_share:Y:n (area statistics: share of n_px-weighted
                   light in the n units with the most of it)
+  monthly (2.1)   in a monthly dataset every Y, a, b above is a month YYYY-MM (the column `period`); and
+                  months  flag_count:<flag>  flag_count:<flag>:c  flag_units:<flag>  (no column: the months; the
+                  unit-months, in calendar month c only, and the units with a 0/1 flag at 1)  season:e:c  (the national value of calendar month c, averaged over era e's
+                  full years (1: 1993-2011, 2: 2013-2024), over the mean of the 12 calendar months' averages)
 """
 import json
 import math
@@ -46,7 +50,16 @@ sys.path.insert(0, str(REPO / 'pipelines'))
 from registry import HEADLINE, STATS  # noqa: E402
 
 NO_COLUMN = ('rows', 'units', 'n_px_min', 'n_px_min_unit', 'n_px_median', 'mask_flag_unit_years', 'mask_flag_units',
-             'pop_wp_total', 'tv_mad', 'fifth_size')
+             'pop_wp_total', 'tv_mad', 'fifth_size', 'months', 'flag_count', 'flag_units')
+SEASON_YEARS = {1: range(1993, 2012), 2: range(2013, 2025)}      # season:e:c, the eras' full years (monthly)
+
+
+def tok(x):
+    """A key argument: an integer (a year, a fifth, a rank), or text (a month YYYY-MM, a flag's name)."""
+    try:
+        return int(x)
+    except ValueError:
+        return x
 
 
 def family(col):
@@ -57,6 +70,7 @@ def family(col):
 class Facts:
     def __init__(self, d):
         self.d = d
+        self.T = 'period' if d.monthly else 'year'          # the time column
         self.log = []                  # (document, key, kind, spec, text, source)
         self.doc = None
 
@@ -74,7 +88,7 @@ class Facts:
         return pd.read_csv(self.d.folder / 'data' / 'links.csv', dtype={'geo_id': str})
 
     def wide(self, col):
-        return self.P.pivot(index='geo_id', columns='year', values=col)
+        return self.P.pivot(index='geo_id', columns=self.T, values=col)
 
     def era_years(self, e):
         s = self.d.series
@@ -88,7 +102,7 @@ class Facts:
     def aggregate(self, by, year, col):
         """Sum(m * w) / Sum(w) by `by` (None: the country) in one year, over unit-years with a value."""
         P = self.P.assign(w=self.weights(col))
-        x = P[(P.year == year) & P[col].notna()]
+        x = P[(P[self.T] == year) & P[col].notna()]
         x = x.assign(mw=x[col] * x.w)
         if by is None:
             return float(x.mw.sum() / x.w.sum())
@@ -105,7 +119,7 @@ class Facts:
     def compute(self, key, col=None):
         P, m = self.P, col
         k = key.split(':')
-        name, args = k[0], [int(x) for x in k[1:]]
+        name, args = k[0], [tok(x) for x in k[1:]]
         if (name in NO_COLUMN) != (col is None):
             raise KeyError(f'{key}: ' + ('takes no column' if col else 'needs a column'))
         if name in NO_COLUMN:
@@ -120,7 +134,7 @@ class Facts:
         if name == 'zero_units':
             return int((~(W[args[0]] > 0)).sum())
         if name in ('median', 'max', 'max_unit'):
-            x = P[P.year == args[0]]
+            x = P[P[self.T] == args[0]]
             if len(args) > 1:
                 x = x[x.fifth == args[1]]
             if name == 'median':
@@ -137,7 +151,7 @@ class Facts:
             dl = np.log(W[b][ok]) - np.log(W[a][ok])
             return float(dl.median()) if name == 'dlog_median' else int(ok.sum())
         if name in ('rank_unit', 'rank_value'):
-            x = P[(P.year == args[0]) & P[m].notna()].set_index('geo_id')
+            x = P[(P[self.T] == args[0]) & P[m].notna()].set_index('geo_id')
             g, v = self.ranked(x[m], args[1])
             return f'{x.at[g, "mun_name"]} ({x.at[g, "dept"]})' if name == 'rank_unit' else float(v)
         if name == 'national':
@@ -152,14 +166,20 @@ class Facts:
             d, v = self.ranked(dl, args[2])
             return d if name == 'dept_dlog_rank' else float(v)
         if name == 'rho_head':                 # Spearman, across units in a year, with the family's headline
-            x = P[P.year == args[0]]
+            x = P[P[self.T] == args[0]]
             h = self.d.col(HEADLINE[w])
             ok = x[m].notna() & x[h].notna()
             return float(x.loc[ok, m].rank().corr(x.loc[ok, h].rank()))
+        if name == 'season':
+            e, c = args
+            per = sorted(t for t in P[self.T].unique() if int(t[:4]) in SEASON_YEARS[e])
+            nat = {t: self.aggregate(None, t, col) for t in per}
+            cal = [np.mean([v for t, v in nat.items() if int(t[5:]) == cc]) for cc in range(1, 13)]
+            return float(cal[c - 1] / np.mean(cal))
         if name == 'top_share':
             if w != 'mean':
                 raise KeyError('top_share is defined for the area statistics only')
-            x = P[P.year == args[0]]
+            x = P[P[self.T] == args[0]]
             tot = (x[m] * x.n_px).fillna(0)
             return float(tot.sort_values(ascending=False).head(args[1]).sum() / tot.sum())
         if not self.d.rh:
@@ -212,7 +232,13 @@ class Facts:
         if name == 'mask_flag_units':
             return int(P[P.flag_mask_change == 1].geo_id.nunique())
         if name == 'pop_wp_total':
-            return float(P[P.year == 2024].pop_wp_2024.sum())
+            return float(P[P[self.T] == P[self.T].max()].pop_wp_2024.sum())
+        if name == 'months':
+            return int(P.period.nunique())
+        if name == 'flag_count':                # flag_count:<flag> or flag_count:<flag>:c (calendar month c only)
+            return int(P[args[0]].sum() if len(args) == 1 else P.loc[P.month == args[1], args[0]].sum())
+        if name == 'flag_units':
+            return int(P[P[args[0]] == 1].geo_id.nunique())
         if name == 'tv_mad':
             x = P[(P.year == args[0]) & (P.ntl_pw > 0) & (P.ntl_pw_tv > 0)]
             return float(np.median(np.abs(np.log(x.ntl_pw_tv) - np.log(x.ntl_pw))))

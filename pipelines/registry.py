@@ -16,6 +16,11 @@ original datasets: a link rescales light; it cannot fix a count or a shape.
 
 V1 maps each of the eight 1.0 datasets to its 2.0 dataset and statistic family (CHANGELOG, notices,
 the evaluation's amendment).
+
+2.1 adds the MONTHLY datasets (MSERIES, MDS): the same series' monthly images (Cheng et al. 2026's monthly
+VIIRS-like, April 1992 - December 2024; 393 months, keyed by the period 'YYYY-MM'), on the same grid, with the
+same masks, weights and statistics as the annual VIIRS-like (their `base` series). SERIES and DS stay the four
+annual datasets, so every annual builder is unchanged; ALL_DS holds all of them, annual first.
 """
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -24,8 +29,13 @@ REPO = Path(__file__).resolve().parents[1]
 DATASETS = REPO / 'datasets'
 SHARED = DATASETS / '_shared'
 YEARS = list(range(1992, 2025))
+MONTHS = [f'{y}-{m:02d}' for y in YEARS for m in range(1, 13) if (y, m) >= (1992, 4)]     # 393 periods 'YYYY-MM'
 VERSION = '2.0'
 RELEASED = '2026-12-05'      # the date of the version's data (CITATION.cff, the documents)
+# The project's release (2.1 adds the monthly datasets). The four annual datasets keep version 2.0: their data files
+# and numbers are 2.0's, unchanged; the monthly datasets are new in 2.1.
+RELEASE = '2.1'
+RELEASE_DATE = '2026-12-06'
 
 
 @dataclass(frozen=True)
@@ -46,6 +56,18 @@ class Series:
     phases: dict = field(default_factory=dict)
     partial_years: tuple = ()
     lit: dict = field(default_factory=dict)
+    freq: str = 'annual'     # 'annual' (eras, seam, phases in years) or 'monthly' (in periods 'YYYY-MM')
+    base: str = ''           # the annual series whose grid, masks, thresholds and statistics a monthly series uses
+    asset: str = ''          # the Earth Engine collection (monthly series; the annual ones are in ee/auth.py)
+
+    @property
+    def stats_key(self):
+        """The series key the catalogue (Stat.series) and the grids (lib/grid.GRIDS) know it by."""
+        return self.base or self.key
+
+    @property
+    def monthly(self):
+        return self.freq == 'monthly'
 
 
 SERIES = {
@@ -64,6 +86,19 @@ SERIES = {
 }
 KINDS = ('original', 'reharmonized')
 FAMILIES = ('mean', 'pw')
+MSERIES = {
+    'viirs-like-monthly': Series(
+        key='viirs-like-monthly', label='VIIRS-like monthly', source='Cheng et al. (2026)', doi='10.5194/essd-18-3449-2026',
+        unit='nW/cm²/sr', unit_short='nW', grid='15s', pixel='15″ (about 464 m)',
+        era1=('1992-04', '2012-03'), era2=('2012-04', '2024-12'), era_names=('reconstructed from DMSP', 'VIIRS'),
+        seam=('2012-03', '2012-04'), phase_name='viirs_phase',
+        phases={0: ('1992-04', '2012-03'), 1: ('2012-04', '2016-12'), 2: ('2017-01', '2024-12')},
+        lit={'lit': 0.4}, freq='monthly', base='viirs-like', asset='viirs_like_monthly'),
+}
+# The first VIIRS months (April-December 2012) sit 0.09-0.20 log points below the VIIRS era's trend in every fifth
+# of units, in the source itself (the annual 2012 composite too): flag_viirs_2012 marks them in both monthly
+# datasets (owner, 2026-12-06, checkpoint 3 of 2.1; pipelines/reharmonize/results/seam_stats_monthly.json)
+VIIRS_2012 = ('2012-04', '2012-12')
 
 
 @dataclass(frozen=True)
@@ -91,18 +126,29 @@ class Dataset:
         return f"ntl4bolivia_{self.id.replace('-', '_')}"
 
     @property
+    def monthly(self):
+        return self.series.monthly
+
+    @property
     def twin(self):
-        """The same series in the other kind."""
-        return DS[f"{self.series.key}-{'original' if self.rh else 'reharmonized'}"]
+        """The same series in the other kind (None for a monthly series without its reharmonized dataset)."""
+        return ALL_DS.get(f"{self.series.key}-{'original' if self.rh else 'reharmonized'}")
 
     @property
     def sibling(self):
-        """The same kind in the other series."""
+        """The same kind in the other series (annual only: there is no monthly DMSP-like)."""
+        if self.monthly:
+            return None
         return DS[f"{'dmsp-like' if self.series.key == 'viirs-like' else 'viirs-like'}-{self.kind}"]
+
+    @property
+    def annual(self):
+        """The annual dataset of the same base series and kind (for a monthly dataset)."""
+        return DS[f'{self.series.stats_key}-{self.kind}']
 
     def stats(self):
         """The statistics this dataset carries, in column order."""
-        return [s for s in STATS.values() if self.series.key in s.series and (s.rh or not self.rh)]
+        return [s for s in STATS.values() if self.series.stats_key in s.series and (s.rh or not self.rh)]
 
     def col(self, stat):
         """The column of a statistic in this dataset's panel (reharmonized columns end in _rh)."""
@@ -121,6 +167,25 @@ def _make():
 
 
 DS = _make()
+# the monthly datasets, after the four annual ones. The reharmonized one is built because the frozen seam check
+# (evaluation amendment 2, evaluation/MONTHLY.md) called for it: both statistics failed M1 and M3 (2026-12-06)
+MONTHLY_KINDS = ('original', 'reharmonized')
+MDS = {f'{k}-{kind}': Dataset(id=f'{k}-{kind}', series=S, kind=kind, order=len(DS) + 1 + i, version=RELEASE)
+       for k, S in MSERIES.items() for i, kind in enumerate(MONTHLY_KINDS)}
+ALL_DS = {**DS, **MDS}
+
+
+def period(year, month):
+    return f'{year}-{month:02d}'
+
+
+def era_of(series, t):
+    """1 or 2: the era of a year (annual series) or a period 'YYYY-MM' (monthly)."""
+    return 1 if t <= series.era1[1] else 2
+
+
+def phase_of(series, t):
+    return next(k for k, (a, b) in series.phases.items() if a <= t <= b)
 
 
 @dataclass(frozen=True)

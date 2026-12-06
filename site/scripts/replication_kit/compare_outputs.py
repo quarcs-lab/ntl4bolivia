@@ -1,8 +1,8 @@
-"""Compare the rebuilt NTL4Bolivia 2.0 outputs with the published ones (run by replicate.sh).
+"""Compare the rebuilt NTL4Bolivia 2.1 outputs with the published ones (run by replicate.sh).
 
 usage: python compare_outputs.py PUBLISHED_DIR KIT_DIR STARTED_FILE
 
-The published outputs are every file listed in each SHA256SUMS of the four datasets and of datasets/_shared/
+The published outputs are every file listed in each SHA256SUMS of the six datasets and of datasets/_shared/
 (the reharmonized pixel rasters included), the evaluation's results (results/<dataset>/<statistic>.json and
 recommendation.json), scorecard and recommendation, FINDINGS.md, and the pipeline's recorded results
 (pipelines/**/results/*.json). Each one is:

@@ -2,7 +2,8 @@
 # requires-python = ">=3.10"
 # dependencies = ["earthengine-api>=1.0", "rasterio>=1.3", "numpy>=1.26"]
 # ///
-"""Fetch the annual night-light rasters of Bolivia, 1992-2024, for both series, from Earth Engine.
+"""Fetch the night-light rasters of Bolivia from Earth Engine: the annual images, 1992-2024, of both series,
+and (--monthly) the monthly VIIRS-like images, April 1992 - December 2024.
 
 Reads the two annual image collections the panels are built from, cropped to the bounding box of
 Bolivia's 343 units, on each asset's OWN grid (its CRS and affine transform; never a metre scale,
@@ -18,10 +19,18 @@ would nearly double the size), EPSG:4326, one band named
 y{year}. Neither collection has a masked pixel inside the box in any year (checked here on every run),
 so every pixel is an observation and the files carry no nodata value.
 
+--monthly (2.1): the monthly VIIRS-like collection (projects/ee-carlosmendez777/assets/viirs_like_monthly; one
+image per month, properties year and month) on the same grid and box as the annual VIIRS-like:
+  viirs-like-monthly/ntl_viirslike_monthly_bolivia_{YYYY-MM}.tif   float32, radiance, band m{YYYY}_{MM}
+  viirs-like-monthly/SHA256SUMS, viirs-like-monthly/fetch_log.json
+Their own folder and YYYY-MM names keep them apart from the annual files (rasters/SHA256SUMS lists the annual
+files only). Every month's window must equal the annual one (pipelines/lib/grid.py VIIRS15).
+
 Needs an Earth Engine login on this machine (earthengine authenticate) with read access to the
 assets of projects/ee-carlosmendez777. Existing files are kept unless --force: rerun after a failure.
 
 Run:  uv run rasters/fetch_rasters.py [--series viirs-like] [--years 2013 2024] [--force]
+      uv run rasters/fetch_rasters.py --monthly [--years 2012 2013] [--force]
 """
 from __future__ import annotations
 
@@ -42,7 +51,9 @@ from rasterio.io import MemoryFile
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
-BOUNDARIES = REPO / "ntl-popweighted-bolivia-adm3-viirs-like/viirs-like-via-bolivia343-boundaries/ntl_popw_bolivia343_annual_boundaries.geojson"
+BOUNDARIES = REPO / "datasets/_shared/boundaries/bolivia343.geojson"
+BOX_15S = {"width": 2927, "height": 3178, "translateX": -180.00208333335 + 26485 * 0.0041666667,
+           "translateY": 75.00208333335 - 20321 * 0.0041666667}       # pipelines/lib/grid.py VIIRS15
 PROJECT = "ee-carlosmendez777"
 YEARS = list(range(1992, 2025))
 SERIES = {
@@ -57,6 +68,12 @@ SERIES = {
         "source": "Chiovelli, Michalopoulos, Papaioannou and Regan (2026), The Economic Journal, doi:10.1093/ej/ueaf134; data doi:10.5281/zenodo.20558766 (CC BY 4.0), bloomtopcode_fix",
         "lit": "the panel counts a pixel as lit above DN 0 (strict: above DN 9)"},
 }
+MONTHLY = {
+    "asset": f"projects/{PROJECT}/assets/viirs_like_monthly", "file": "ntl_viirslike_monthly_bolivia_{period}.tif",
+    "dtype": "float32", "encode": lambda img: img.toFloat(), "units": "nW/cm2/sr (radiance)",
+    "source": "Cheng et al. (2026), ESSD 18, 3449-3479, doi:10.5194/essd-18-3449-2026; data doi:10.25442/hku.31321315.v2 (CC BY 4.0), monthly images",
+    "lit": "the panel counts a pixel as lit above 0.4 nW/cm2/sr"}
+MKEY = "viirs-like-monthly"
 
 
 def fail(msg: str) -> None:
@@ -103,8 +120,10 @@ def sha256(p: Path) -> str:
     return h.hexdigest()
 
 
-def fetch_one(key: str, cfg: dict, year: int, image_id: str, grid: dict) -> dict:
-    dst = HERE / key / cfg["file"].format(year=year)
+def fetch_one(key: str, cfg: dict, year, image_id: str, grid: dict) -> dict:
+    """One image; `year` is a year (annual) or a period 'YYYY-MM' (monthly)."""
+    monthly = isinstance(year, str)
+    dst = HERE / key / (cfg["file"].format(period=year) if monthly else cfg["file"].format(year=year))
     img = cfg["encode"](ee.Image(image_id).select("b1"))
     for attempt in range(4):
         try:
@@ -134,8 +153,9 @@ def fetch_one(key: str, cfg: dict, year: int, image_id: str, grid: dict) -> dict
     with MemoryFile() as tmp:
         with tmp.open(**profile) as w:
             w.write(band, 1)
-            w.set_band_description(1, f"y{year}")
-            w.update_tags(series=key, year=str(year), units=cfg["units"], source=cfg["source"],
+            w.set_band_description(1, f"m{year.replace('-', '_')}" if monthly else f"y{year}")
+            extra = {"period": year, "month": year[5:]} if monthly else {}
+            w.update_tags(series=key, year=str(year)[:4], **extra, units=cfg["units"], source=cfg["source"],
                           earth_engine_image=image_id, lit=cfg["lit"],
                           note="Cropped to the bounding box of Bolivia's 343 units on the source's own grid; values unchanged.",
                           project="NTL4Bolivia, https://quarcs-lab.github.io/ntl4bolivia/ (CC BY 4.0; cite the source above)")
@@ -144,8 +164,8 @@ def fetch_one(key: str, cfg: dict, year: int, image_id: str, grid: dict) -> dict
             rasterio.shutil.copy(r, part, driver="COG", COMPRESS="DEFLATE", PREDICTOR="YES", LEVEL="9",
                                  BLOCKSIZE="512", OVERVIEWS="NONE")
     part.replace(dst)
-    lit_at = 0.4 if key == "viirs-like" else 0
-    return {"year": year, "file": f"{key}/{dst.name}", "earth_engine_image": image_id, "sha256": sha256(dst),
+    lit_at = 0 if key == "dmsp-like" else 0.4
+    return {"period" if monthly else "year": year, "file": f"{key}/{dst.name}", "earth_engine_image": image_id, "sha256": sha256(dst),
             "bytes": dst.stat().st_size, "max": float(band.max()),
             "pct_box_lit": round(float((band > lit_at).mean() * 100), 3)}
 
@@ -156,10 +176,13 @@ def main() -> None:
     ap.add_argument("--years", nargs="*", type=int, default=YEARS)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--force", action="store_true", help="fetch again even if the file exists")
+    ap.add_argument("--monthly", action="store_true", help="the monthly VIIRS-like images (2.1)")
     a = ap.parse_args()
     box = bolivia_bounds()
     print("Bolivia's 343 units span W {:.4f} S {:.4f} E {:.4f} N {:.4f}".format(*box))
     ee.Initialize(project=PROJECT)
+    if a.monthly:
+        return main_monthly(a, box)
     log_path = HERE / "fetch_log.json"
     log = json.loads(log_path.read_text()) if log_path.exists() else {}
     region = ee.Geometry.Rectangle(list(box), None, False)
@@ -198,9 +221,59 @@ def main() -> None:
                 entries[str(r["year"])] = r
                 print(f"  {key} {r['year']}: {r['bytes'] / 1e6:.2f} MB, max {r['max']:g}, {r['pct_box_lit']:.2f}% of the box lit")
                 log_path.write_text(json.dumps(log, indent=1, sort_keys=True) + "\n")
-    tifs = sorted(p for p in HERE.glob("*/*.tif") if not p.name.endswith(".part.tif"))
+    tifs = sorted(p for k in SERIES for p in (HERE / k).glob("*.tif") if not p.name.endswith(".part.tif"))
     (HERE / "SHA256SUMS").write_text("".join(f"{sha256(p)}  {p.relative_to(HERE)}\n" for p in tifs))
     print(f"fetch_rasters: {len(tifs)} files, SHA256SUMS written")
+
+
+def main_monthly(a, box) -> None:
+    cfg, key = MONTHLY, MKEY
+    folder = HERE / key
+    folder.mkdir(exist_ok=True)
+    col = ee.ImageCollection(cfg["asset"]).select("b1")
+    proj = col.first().projection()
+    grid = native_window(proj.getInfo(), box)
+    d, t = grid["dimensions"], grid["affineTransform"]
+    if (d["width"], d["height"]) != (BOX_15S["width"], BOX_15S["height"]) or \
+            abs(t["translateX"] - BOX_15S["translateX"]) > 1e-9 or abs(t["translateY"] - BOX_15S["translateY"]) > 1e-9:
+        fail(f"{key}: window {d} {t} is not the annual VIIRS-like box {BOX_15S}")
+    print(f"{key}: native grid {t['scaleX']:.10f} deg, window {d['width']} x {d['height']} px (= the annual box)")
+    info = col.reduceColumns(ee.Reducer.toList(4), ["system:index", "year", "month", "system:time_start"]).getInfo()["list"]
+    by_period: dict[str, list[str]] = {}
+    for idx, y, m, ts in info:
+        g = time.gmtime(ts / 1000)
+        if (g.tm_year, g.tm_mon) != (int(y), int(m)):
+            fail(f"{key} {idx}: properties {y}-{m} disagree with system:time_start {g.tm_year}-{g.tm_mon}")
+        recon = "simulated" in idx
+        if recon != ((int(y), int(m)) <= (2012, 3)):
+            fail(f"{key} {idx}: a {'reconstructed' if recon else 'VIIRS'} image outside its era")
+        by_period.setdefault(f"{int(y)}-{int(m):02d}", []).append(f"{cfg['asset']}/{idx}")
+    periods = [f"{y}-{m:02d}" for y in YEARS for m in range(1, 13) if (y, m) >= (1992, 4)]
+    if sorted(by_period) != periods or any(len(v) != 1 for v in by_period.values()):
+        fail(f"{key}: expected exactly one image for each of the {len(periods)} months April 1992 - December 2024")
+    want = [p for p in periods if int(p[:4]) in a.years]
+    region = ee.Geometry.Rectangle(list(box), None, False)
+    log_path = folder / "fetch_log.json"
+    log = json.loads(log_path.read_text()) if log_path.exists() else {}
+    todo = [p for p in want if a.force or not (folder / cfg["file"].format(period=p)).exists() or p not in log]
+    # no masked pixel inside the box (else 0 would be a guess), checked a year at a time
+    for y in sorted({int(p[:4]) for p in todo}):
+        sub = col.filter(ee.Filter.eq("year", y))
+        masked = sub.map(lambda i: ee.Feature(None, i.mask().Not().reduceRegion(
+            ee.Reducer.sum(), region, crs=proj, maxPixels=1e10))).aggregate_array("b1").getInfo()
+        if any(m > 0 for m in masked):
+            fail(f"{key} {y}: masked pixels inside the box ({masked}): decide how to write them first")
+    print(f"{key}: {len(todo)} of {len(want)} months to fetch")
+    with ThreadPoolExecutor(max_workers=a.workers) as pool:
+        futs = {pool.submit(fetch_one, key, cfg, p, by_period[p][0], grid): p for p in todo}
+        for f in as_completed(futs):
+            r = f.result()
+            log[r["period"]] = r
+            print(f"  {key} {r['period']}: {r['bytes'] / 1e6:.2f} MB, max {r['max']:g}, {r['pct_box_lit']:.2f}% of the box lit")
+            log_path.write_text(json.dumps(log, indent=1, sort_keys=True) + "\n")
+    tifs = sorted(p for p in folder.glob("*.tif") if not p.name.endswith(".part.tif"))
+    (folder / "SHA256SUMS").write_text("".join(f"{sha256(p)}  {p.name}\n" for p in tifs))
+    print(f"fetch_rasters --monthly: {len(tifs)} files, {key}/SHA256SUMS written")
 
 
 if __name__ == "__main__":

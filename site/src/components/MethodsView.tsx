@@ -30,7 +30,7 @@ export default function MethodsView({ lang, ev, series, titles, counts, catalogu
   const Code = ({ children }: { children: any }) => <code class="text-[13px] text-ink font-mono">{children}</code>;
   const toc: [string, string][] = [['datasets', L('The four datasets', 'Los cuatro conjuntos')], ['series', L('The two light series', 'Las dos series de luz')],
     ['aggregation', L('From pixels to a municipal value', 'Del píxel al valor municipal')], ['statistics', L('The statistics', 'Los estadísticos')], ['seam', L('The seam', 'La costura')],
-    ['reharmonization', L('Reharmonization', 'Rearmonización')], ['evaluation', L('The evaluation', 'La evaluación')], ['replicate', L('Replication', 'Replicación')],
+    ['reharmonization', L('Reharmonization', 'Rearmonización')], ['monthly', L('The monthly datasets', 'Los conjuntos mensuales')], ['evaluation', L('The evaluation', 'La evaluación')], ['replicate', L('Replication', 'Replicación')],
     ['documents', L('The full documents', 'Los documentos completos')]];
   const orig = (sk: SeriesKey) => dsOf(sk, 'original');
 
@@ -202,12 +202,28 @@ export default function MethodsView({ lang, ev, series, titles, counts, catalogu
         <p class="mt-2 text-[12.5px] text-ink-3 max-w-[860px]">{L('Read from each dataset’s links (data/links.csv, one row per unit and family). The s.d. is on the log scale: 0.3 is an interval of about ×/÷ 1.8.',
           'Leído de los enlaces de cada conjunto (data/links.csv, una fila por unidad y familia). La d.e. está en escala log: 0,3 es un intervalo de aproximadamente ×/÷ 1,8.')}</p>
 
-        <H2 id="evaluation" n={7}>{L('The common evaluation', 'La evaluación común')}</H2>
+        <H2 id="monthly" n={7}>{L('The monthly datasets (2.1)', 'Los conjuntos mensuales (2.1)')}</H2>
+        <P>{L('NTL4Bolivia 2.1 adds two monthly datasets: the same pipeline applied to Cheng et al.’s monthly VIIRS-like images, every month from April 1992 to December 2024 (393 months). They keep the annual VIIRS-like dataset’s units, grid, land and population layers and statistics. The months to March 2012 are reconstructed from DMSP and those from April 2012 are VIIRS, so the monthly seam falls between March and April 2012.',
+          'NTL4Bolivia 2.1 añade dos conjuntos mensuales: el mismo proceso aplicado a las imágenes mensuales VIIRS-like de Cheng et al., cada mes de abril de 1992 a diciembre de 2024 (393 meses). Conservan las unidades, la grilla, las capas de tierra y de población y los estadísticos del conjunto anual VIIRS-like. Los meses hasta marzo de 2012 se reconstruyen a partir de DMSP y los de abril de 2012 en adelante son VIIRS, así que la costura mensual cae entre marzo y abril de 2012.')}</P>
+        <P>{L('Four flags mark months to read with care. ', 'Cuatro señales marcan los meses que hay que leer con cuidado. ')}<Code>flag_obs_gap</Code>{L(': more than a tenth of the unit’s usual light had no clear-sky VIIRS observation, which the source records as 0, so the month reads dark (mostly in the rains). ', ': más de una décima parte de la luz habitual de la unidad no tuvo observación VIIRS sin nubes, que la fuente registra como 0, así que el mes se lee oscuro (sobre todo en la época de lluvias). ')}
+          <Code>flag_fire</Code>{L(': more than a tenth of the month’s light fell on pixels with an active fire (NASA FIRMS); the source does not remove fires. ', ': más de una décima parte de la luz del mes cayó en píxeles con un incendio activo (NASA FIRMS); la fuente no quita los incendios. ')}
+          <Code>flag_repeat_months</Code>{L(': a reconstructed month that repeats another month of the same year exactly. ', ': un mes reconstruido que repite exactamente otro mes del mismo año. ')}
+          <Code>flag_viirs_2012</Code>{L(': April to December 2012, the first VIIRS months, which sit low.', ': abril a diciembre de 2012, los primeros meses VIIRS, que quedan bajos.')}</P>
+        <P>{L('Amendment 2 of the evaluation, frozen before it ran, checked the seam with same-month changes and with the one-month jump after the seasons are taken out. The original failed, so the reharmonized monthly dataset links era 1 to era 2 unit by unit, by links re-fitted on the months’ yearly means, with a 95 % interval in era 1 as in the annual datasets. A seam remains in the middle fifths of brightness, and the January 2017 step is reduced, not removed. The months do not average exactly to the annual datasets: use the annual datasets for yearly levels and growth, and the months for seasons and short shocks, within one era.',
+          'La enmienda 2 de la evaluación, congelada antes de ejecutarse, examinó la costura con cambios del mismo mes y con el salto de un mes tras quitar las estaciones. El original falló, así que el conjunto mensual rearmonizado enlaza la era 1 con la era 2 unidad por unidad, con enlaces reajustados sobre las medias anuales de los meses y un intervalo del 95 % en la era 1, como los conjuntos anuales. Queda una costura en los quintos intermedios de brillo, y el escalón de enero de 2017 se reduce, no desaparece. Los meses no promedian exactamente los conjuntos anuales: use los anuales para niveles y crecimiento por año, y los meses para estaciones y choques breves, dentro de una era.')}</P>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <a class="btn" href={link('monthly', lang)}>{L('Monthly series', 'Series mensuales')} →</a>
+          <a class="btn" href={link('evaluation', lang) + '#monthly'}>{L('The seam check (amendment 2)', 'La prueba de la costura (enmienda 2)')}</a>
+          <a class="btn" href={link('docs', lang, 'viirs-like-monthly-original/methods')}>{L('METHODS of the monthly original', 'METHODS del mensual original')}</a>
+          <a class="btn" href={link('docs', lang, 'viirs-like-monthly-reharmonized/methods')}>{L('METHODS of the monthly reharmonized', 'METHODS del mensual rearmonizado')}</a>
+        </div>
+
+        <H2 id="evaluation" n={8}>{L('The common evaluation', 'La evaluación común')}</H2>
         <P>{L('The plain mean and the PW mean of the four datasets, eight series in all, are compared on ten criteria frozen before the run: continuity at the seam by fifth and the power of that test; rank correlations with census changes across the seam and within an era and with levels; agreement between the series; zeros; and, for the reharmonized series, placebo-seam accuracy, interval coverage and anchor noise. A dated amendment relabelled the series as dataset/statistic pairs for 2.0; no number changed. The other statistics are not evaluated.',
           'La media simple y la media ponderada de los cuatro conjuntos, ocho series en total, se comparan con diez criterios congelados antes de ejecutar: continuidad en la costura por quinto y la potencia de esa prueba; correlaciones de rangos con cambios censales a través de la costura y dentro de una era, y con niveles; acuerdo entre las series; ceros; y, para las series rearmonizadas, precisión en costuras placebo, cobertura de los intervalos y ruido del ancla. Una enmienda fechada reetiquetó las series como pares conjunto/estadístico para 2.0; ninguna cifra cambió. Los demás estadísticos no se evalúan.')}{' '}
           <a class="text-sand hover:underline" href={link('evaluation', lang)}>{L('The evaluation and its recommendation', 'La evaluación y su recomendación')} →</a></P>
 
-        <H2 id="replicate" n={8}>{L('Replicate it', 'Replicarlo')}</H2>
+        <H2 id="replicate" n={9}>{L('Replicate it', 'Replicarlo')}</H2>
         <P>{L('The Earth Engine results are cached in the repository, so the whole chain after Earth Engine (assembly, reharmonization, evaluation, documents) rebuilds from the public data without credentials:',
           'Los resultados de Earth Engine están en caché en el repositorio, así que toda la cadena posterior (ensamblaje, rearmonización, evaluación, documentos) se reconstruye desde los datos públicos sin credenciales:')}</P>
         <pre class="mt-3 card p-4 text-[13px] overflow-x-auto max-w-[860px]"><code>git clone {REPO}.git{'\n'}cd ntl4bolivia/pipelines && ./run_all.sh --downstream</code></pre>
@@ -217,7 +233,7 @@ export default function MethodsView({ lang, ev, series, titles, counts, catalogu
           : L('The replication guide of each dataset lists the steps and what each one checks.', 'La guía de replicación de cada conjunto enumera los pasos y lo que verifica cada uno.')}
           {' '}<a class="text-sand hover:underline" href={link('docs', lang, `${orig('viirs-like')}/replication`)}>{L('Replication guide', 'Guía de replicación (en inglés)')}</a></P>
 
-        <H2 id="documents" n={9}>{L('The full documents', 'Los documentos completos')}</H2>
+        <H2 id="documents" n={10}>{L('The full documents', 'Los documentos completos')}</H2>
         <P>{L('Each dataset has its own METHODS, QUALITY (fitness for use and every limitation), DECISIONS and AUDIT documents, in English.', 'Cada conjunto tiene sus propios documentos METHODS, QUALITY (aptitud de uso y cada limitación), DECISIONS y AUDIT, en inglés.')}</P>
         <div class="mt-4 grid gap-2 sm:grid-cols-2 max-w-[860px]">
           {DATASETS.map((d) => (

@@ -6,6 +6,8 @@ amendments appended to it. A line starting with # is a comment.
 
 amendments/<date>.yaml: the amendments in force. Amendment 1 (NTL4Bolivia 2.0) relabels the eight frozen labels
 of criteria.yaml as statistics of the four 2.0 datasets; criteria.yaml keeps the frozen labels and their order.
+Amendment 2 (NTL4Bolivia 2.1, amendments/2026-12-06-monthly.yaml) is the monthly dataset's seam check
+(evaluation/monthly.py); it leaves the annual evaluation unchanged.
 """
 import hashlib
 from pathlib import Path
@@ -14,6 +16,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 LOCK = HERE / 'criteria.lock'
 AMENDMENT = HERE / 'amendments' / '2026-12-05.yaml'
+MONTHLY = HERE / 'amendments' / '2026-12-06-monthly.yaml'
 
 
 def entries(lock=LOCK):

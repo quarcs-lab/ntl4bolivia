@@ -60,6 +60,12 @@ def source_cog(series, year):
     return RASTERS / series / f'ntl_{tag}_bolivia_{year}.tif'
 
 
+def monthly_cog(period, series='viirs-like-monthly'):
+    """The source COG of a month 'YYYY-MM' (rasters/viirs-like-monthly/, the annual grid's box)."""
+    tag = {'viirs-like-monthly': 'viirslike_monthly'}[series]
+    return RASTERS / series / f'ntl_{tag}_bolivia_{period}.tif'
+
+
 def check():
     """The source COGs must sit on the grid exactly (to 1e-9 degrees)."""
     import rasterio

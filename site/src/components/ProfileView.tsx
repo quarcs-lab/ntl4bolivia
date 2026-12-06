@@ -139,6 +139,7 @@ export default function ProfileView({ lang, pjson, names, unitsText, datasets }:
             <span class="chip num">INE {u.i}</span><span class="chip num">{u.g}</span>
             <span class="chip num">{int(u.area, lang)} km²</span><span class="chip num">{es ? 'Población al 1 jul 2024' : 'Population at 1 Jul 2024'}: {int(u.popc24, lang)}</span>
           </div>
+          <a class="mt-3 inline-block text-[13.5px] text-sand hover:underline" href={linkQ('monthly', lang, `u=${u.i}`)}>{es ? 'Su serie mes a mes (1992–2024)' : 'Its series month by month (1992–2024)'} →</a>
           {p.sharedName && <p class="mt-3 text-[13px] text-sand">{es ? `Hay más de una unidad llamada “${u.n}”: esta es la de ${p.deptName} (INE ${u.i}).` : `More than one unit is called “${u.n}”: this is the one in ${p.deptName} (INE ${u.i}).`}</p>}
         </div>
         <svg width={p.locator.w * 0.72} height={p.locator.h * 0.72} viewBox={`0 0 ${p.locator.w} ${p.locator.h}`} class="hidden sm:block" role="img" aria-label={es ? `Ubicación de ${u.n}` : `Location of ${u.n}`}>
@@ -288,6 +289,7 @@ export default function ProfileView({ lang, pjson, names, unitsText, datasets }:
           <button class="btn btn-primary !py-1.5 text-[13px]" onClick={downloadCsv}>{es ? 'CSV de este municipio (4 conjuntos, todos los estadísticos)' : 'This unit as CSV (4 datasets, every statistic)'}</button>
           <a class="btn !py-1.5 text-[13px]" href={link('data', lang, ds)}>{es ? 'Conjunto completo' : 'Full dataset'}</a>
           <a class="btn !py-1.5 text-[13px]" href={linkQ('explore', lang, `unit=${u.i}${q ? `&${q}` : ''}`)}>{es ? 'Ver en el mapa' : 'See on the map'}</a>
+          <a class="btn !py-1.5 text-[13px]" href={linkQ('monthly', lang, `u=${u.i}`)}>{es ? 'Serie mensual' : 'Monthly series'}</a>
         </div>
       </section>
     </div>

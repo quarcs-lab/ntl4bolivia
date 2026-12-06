@@ -1,12 +1,14 @@
 ---
 // One document: a dataset's (/docs/<dataset id>/<doc>/), the shared files' (/docs/shared/readme/) or the evaluation's
-// (/docs/evaluation/<doc>/). The side menu switches series and kind while keeping the document.
+// (/docs/evaluation/<doc>/). The side menu switches series and kind while keeping the document; for a monthly
+// dataset (2.1) it switches the kind and links the annual dataset of the same kind.
 import Base from '../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
 import { link } from '../lib/links';
 import { SOURCES } from '../lib/sources';
 import { KINDS, SERIES_KEYS, dsOf, isDataset, isRH, kindOf, seriesOf, type DatasetId } from '../lib/eras';
-import { meta } from '../server/load';
+import { meta, monthlyMeta } from '../server/load';
+import { MONTHLY, isMonthly, isMRH, annualOf, type MonthlyId } from '../lib/periods';
 import { t as ui } from '../i18n/ui';
 import type { Lang } from '../lib/format';
 import 'katex/dist/katex.min.css';
@@ -16,7 +18,9 @@ const s = ui(lang);
 const { Content, headings } = await render(entry);
 const ds = entry.data.dataset as string;
 const isDs = isDataset(ds);
+const isM = isMonthly(ds);
 const M = meta();
+const MM = monthlyMeta();
 const everything = await getCollection('techdocs');
 const all = everything.filter((e) => e.data.dataset === ds).sort((a, b) => a.data.order - b.data.order);
 const project = everything.filter((e) => ['shared', 'evaluation'].includes(e.data.dataset)).sort((a, b) => a.data.dataset.localeCompare(b.data.dataset) || a.data.order - b.data.order);
@@ -27,12 +31,12 @@ const groups = [
 ] as const;
 /** the same document in another dataset */
 const target = (d: DatasetId) => `${d}/${entry.data.doc}`;
-const label = isDs ? `${M.datasets[ds as DatasetId].title[lang]} · v${M.datasets[ds as DatasetId].version}` : ds === 'shared' ? (es ? 'Archivos compartidos' : 'Shared files') : (es ? 'La evaluación' : 'The evaluation');
+const label = isDs ? `${M.datasets[ds as DatasetId].title[lang]} · v${M.datasets[ds as DatasetId].version}` : isM ? `${MM.datasets[ds as MonthlyId].title[lang]} · v${MM.datasets[ds as MonthlyId].version}` : ds === 'shared' ? (es ? 'Archivos compartidos' : 'Shared files') : (es ? 'La evaluación' : 'The evaluation');
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const title = es ? entry.data.title_es : entry.data.title;
 const sw = (on: boolean) => (on ? 'background:#1b3c42;color:#f2f7f6' : 'color:#a9bebb');
 ---
-<Base lang={lang} title={`${title} · ${isDs ? ds : label}`} active="docs" wide>
+<Base lang={lang} title={`${title} · ${isDs || isM ? ds : label}`} active="docs" wide>
   <div class="pt-6 grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_230px]">
     <nav class="lg:sticky lg:top-[76px] lg:max-h-[calc(100vh-90px)] lg:overflow-auto text-[13.5px]" aria-label={es ? 'Documentación' : 'Documentation'} data-pagefind-ignore>
       {isDs && (() => {
@@ -43,9 +47,19 @@ const sw = (on: boolean) => (on ? 'background:#1b3c42;color:#f2f7f6' : 'color:#a
           <a href={link('data', lang, d)} class="mt-2 block text-[12px] font-mono text-ink-3 hover:text-ink px-1">{d} ↓</a>
         </>;
       })()}
-      <a href={isDs && isRH(ds as DatasetId) ? link('methods', lang) : link('story', lang)} class="mt-4 block card p-3 hover:border-white/25"><span class="eyebrow">{es ? 'Empiece aquí' : 'Start here'}</span>
-        <span class="block mt-1 text-ink">{isDs && isRH(ds as DatasetId) ? (es ? 'El método en una página' : 'The method on one page') : (es ? 'Del píxel al panel' : 'From pixel to panel')} →</span></a>
-      {isDs && groups.map(([g, glabel]) => (
+      {isM && (() => {
+        const d = ds as MonthlyId;
+        return <>
+          <div class="seg w-full">{MONTHLY.map((x) => <a href={link('docs', lang, `${x}/${entry.data.doc}`)} class="flex-1 text-center px-2 py-1.5 rounded-lg text-[12.5px]" style={sw(x === d)}>{s.kind[isMRH(x) ? 'reharmonized' : 'original']}</a>)}</div>
+          <a href={link('data', lang, d)} class="mt-2 block text-[12px] font-mono text-ink-3 hover:text-ink px-1">{d} ↓</a>
+          <a href={link('docs', lang, `${annualOf(d)}/${entry.data.doc}`)} class="block text-[12px] text-ink-3 hover:text-ink px-1">{es ? 'El conjunto anual' : 'The annual dataset'}: <span class="font-mono">{annualOf(d)}</span></a>
+          <a href={link('monthly', lang) + (d === 'viirs-like-monthly-original' ? '' : `?ds=${d}`)} class="mt-4 block card p-3 hover:border-white/25"><span class="eyebrow">{es ? 'Explore' : 'Explore'}</span>
+            <span class="block mt-1 text-ink">{es ? 'Las series mensuales' : 'The monthly series'} →</span></a>
+        </>;
+      })()}
+      {!isM && <a href={isDs && isRH(ds as DatasetId) ? link('methods', lang) : link('story', lang)} class="mt-4 block card p-3 hover:border-white/25"><span class="eyebrow">{es ? 'Empiece aquí' : 'Start here'}</span>
+        <span class="block mt-1 text-ink">{isDs && isRH(ds as DatasetId) ? (es ? 'El método en una página' : 'The method on one page') : (es ? 'Del píxel al panel' : 'From pixel to panel')} →</span></a>}
+      {(isDs || isM) && groups.map(([g, glabel]) => (
         <div class="mt-5">
           <div class="eyebrow mb-1.5">{glabel}</div>
           {all.filter((e) => e.data.group === g).map((e) => (
@@ -64,7 +78,7 @@ const sw = (on: boolean) => (on ? 'background:#1b3c42;color:#f2f7f6' : 'color:#a
       </div>
     </nav>
     <article class="min-w-0">
-      <div class="eyebrow">{label}{isDs ? ` · ${groups.find(([g]) => g === entry.data.group)?.[1]}` : ''}</div>
+      <div class="eyebrow">{label}{isDs || isM ? ` · ${groups.find(([g]) => g === entry.data.group)?.[1]}` : ''}</div>
       {es && <p class="mt-3 chip !text-sand !border-sand/40">Esta documentación técnica está disponible solo en inglés.</p>}
       <p class="mt-3 text-[12px] text-ink-3" data-pagefind-ignore>
         {es ? 'Generado a partir de' : 'Rendered from'} <a class="underline decoration-white/20 hover:text-ink" href={entry.data.source_url}>{entry.data.source}</a> · sha256 <span class="num">{entry.data.sha256.slice(0, 12)}…</span> · {es ? 'el repositorio es la fuente única' : 'the repository is the single source of truth'}

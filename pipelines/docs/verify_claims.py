@@ -1,6 +1,6 @@
-"""Re-derive every claim of the documents of the four datasets, independently of facts.py.
+"""Re-derive every claim of the documents of the six datasets, independently of facts.py.
 
-    uv run python docs/verify_claims.py [<dataset id> | findings ...]      (default: all four and the findings)
+    uv run python docs/verify_claims.py [<dataset id> | findings ...]      (default: all six and the findings)
 
 Reads datasets/<id>/validation/claims.json (written by render.py). For each claim:
   computed  re-derived here from the shipped CSV files with the standard library only (csv, math,
@@ -20,12 +20,18 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 from fmt import fmtv  # noqa: E402
-from registry import DS  # noqa: E402
+from registry import ALL_DS as DS  # noqa: E402
 
 Z95 = 1.959963984540054
 # keys that describe the dataset and take no column (as facts.NO_COLUMN; written out again here on purpose)
 DATASET_KEYS = {'rows', 'units', 'fifth_size', 'n_px_min', 'n_px_min_unit', 'n_px_median', 'mask_flag_unit_years',
-                'mask_flag_units', 'pop_wp_total', 'tv_mad'}
+                'mask_flag_units', 'pop_wp_total', 'tv_mad', 'months', 'flag_count', 'flag_units'}
+FULL_YEARS = {1: (1993, 2011), 2: (2013, 2024)}        # season:e:c (monthly), written out again here on purpose
+
+
+def arg(x):
+    """A key argument: a whole number (year, fifth, rank) or text (a month YYYY-MM, a flag's name)."""
+    return int(x) if x.lstrip('-').isdigit() else x
 
 
 def num(x):
@@ -75,32 +81,44 @@ class Data:
             with open(d.folder / 'data' / 'links.csv', newline='', encoding='utf-8') as f:
                 self.links = list(csv.DictReader(f))
         self._val = {}
+        self.monthly = 'period' in self.rows[0]
         self.units = sorted({r['geo_id'] for r in self.rows})
-        self.years = sorted({int(r['year']) for r in self.rows})
+        self.years = sorted({self.t(r) for r in self.rows})      # the years, or (monthly) the months
+        self.by_t = {}                                         # the rows of each year (or month), in file order
+        for r in self.rows:
+            self.by_t.setdefault(self.t(r), []).append(r)
+        self._agg = {}
         first = {}
         for r in self.rows:
             first.setdefault(r['geo_id'], r)
         self.unit_row = first                                  # unit-level columns (constant over years)
 
+    def t(self, r):
+        """A row's time: its year, or (monthly) its month YYYY-MM."""
+        return r['period'] if self.monthly else int(r['year'])
+
     def val(self, col):
         if col not in self._val:
-            self._val[col] = {(r['geo_id'], int(r['year'])): num(r[col]) for r in self.rows}
+            self._val[col] = {(r['geo_id'], self.t(r)): num(r[col]) for r in self.rows}
         return self._val[col]
 
     def agg(self, year, col, by=None):
         """Sum(m * w) / Sum(w) in one year, w = n_px (area statistics) or pop_wp_2024 (people statistics), by
         department or for the country."""
+        if (year, col, by) in self._agg:
+            return self._agg[(year, col, by)]
         wcol = 'n_px' if family_of(col) == 'mean' else 'pop_wp_2024'
         num_, den = {}, {}
-        for r in self.rows:
-            if int(r['year']) != year or math.isnan(num(r[col])):
+        for r in self.by_t.get(year, []):
+            if math.isnan(num(r[col])):
                 continue
             k = r['dept'] if by else ''
             w = num(r[wcol])
-            num_[k] = num_.get(k, []) + [num(r[col]) * w]
-            den[k] = den.get(k, []) + [w]
+            num_.setdefault(k, []).append(num(r[col]) * w)
+            den.setdefault(k, []).append(w)
         out = {k: math.fsum(num_[k]) / math.fsum(den[k]) for k in num_}
-        return out if by else out['']
+        self._agg[(year, col, by)] = out if by else out['']
+        return self._agg[(year, col, by)]
 
     @staticmethod
     def kth(pairs, k):
@@ -112,7 +130,7 @@ class Data:
 
     def compute(self, key, col=''):
         k = key.split(':')
-        name, a = k[0], [int(x) for x in k[1:]]
+        name, a = k[0], [arg(x) for x in k[1:]]
         R, m = self.rows, col
         if (name in DATASET_KEYS) == bool(col):
             raise KeyError(f'{key}: ' + ('takes no column' if col else 'needs a column'))
@@ -129,7 +147,7 @@ class Data:
         if name == 'zero_units':
             return sum(not pos(V[(g, a[0])]) for g in self.units)
         if name in ('median', 'max', 'max_unit'):
-            sub = [r for r in R if int(r['year']) == a[0] and (len(a) == 1 or self.fifth[r['geo_id']] == a[1])]
+            sub = [r for r in R if self.t(r) == a[0] and (len(a) == 1 or self.fifth[r['geo_id']] == a[1])]
             vals = [num(r[m]) for r in sub]
             if name == 'median':
                 return statistics.median(v for v in vals if not math.isnan(v))
@@ -152,7 +170,7 @@ class Data:
             return statistics.median(d) if d else math.nan
         if name == 'rho_head':
             h = ('ntl_pw' if family_of(m) == 'pw' else 'ntl_mean') + ('_rh' if m.endswith('_rh') else '')
-            pairs = [(num(r[m]), num(r[h])) for r in R if int(r['year']) == a[0]]
+            pairs = [(num(r[m]), num(r[h])) for r in R if self.t(r) == a[0]]
             return spearman([(x, y) for x, y in pairs if not math.isnan(x) and not math.isnan(y)])
         if name == 'n_px_min':
             return min(int(r['n_px']) for r in R)
@@ -169,13 +187,28 @@ class Data:
         if name == 'mask_flag_units':
             return len({r['geo_id'] for r in R if r['flag_mask_change'] == '1'})
         if name == 'pop_wp_total':
-            return math.fsum(num(r['pop_wp_2024']) for r in R if int(r['year']) == 2024)
+            last = max(self.years)
+            return math.fsum(num(r['pop_wp_2024']) for r in R if self.t(r) == last)
+        if name == 'months':
+            return len({r['period'] for r in R})
+        if name == 'flag_count':
+            return sum(int(r[a[0]]) for r in R if len(a) == 1 or int(r['month']) == a[1])
+        if name == 'flag_units':
+            return len({r['geo_id'] for r in R if r[a[0]] == '1'})
+        if name == 'season':
+            lo, hi = FULL_YEARS[a[0]]
+            by_month = {c: [] for c in range(1, 13)}
+            for p in self.years:
+                if lo <= int(p[:4]) <= hi:
+                    by_month[int(p[5:])].append(self.agg(p, m))
+            avg = [math.fsum(by_month[c]) / len(by_month[c]) for c in range(1, 13)]
+            return avg[a[1] - 1] / (math.fsum(avg) / 12)
         if name == 'tv_mad':
             d = [abs(math.log(num(r['ntl_pw_tv'])) - math.log(num(r['ntl_pw']))) for r in R
                  if int(r['year']) == a[0] and pos(num(r['ntl_pw'])) and pos(num(r['ntl_pw_tv']))]
             return statistics.median(d)
         if name in ('rank_unit', 'rank_value'):
-            sub = [(r['geo_id'], num(r[m])) for r in R if int(r['year']) == a[0] and not math.isnan(num(r[m]))]
+            sub = [(r['geo_id'], num(r[m])) for r in R if self.t(r) == a[0] and not math.isnan(num(r[m]))]
             g, v = self.kth(sub, a[1])
             u = next(r for r in R if r['geo_id'] == g)
             return f"{u['mun_name']} ({u['dept']})" if name == 'rank_unit' else v
@@ -193,7 +226,7 @@ class Data:
         if name == 'top_share':
             if family_of(m) != 'mean':
                 raise KeyError('top_share: area statistics only')
-            t = [num(r[m]) * int(r['n_px']) if not math.isnan(num(r[m])) else 0.0 for r in R if int(r['year']) == a[0]]
+            t = [num(r[m]) * int(r['n_px']) if not math.isnan(num(r[m])) else 0.0 for r in R if self.t(r) == a[0]]
             return math.fsum(sorted(t, reverse=True)[:a[1]]) / math.fsum(t)
         U = self.unit_row
         inq = lambda g, q: self.fifth[g] == q

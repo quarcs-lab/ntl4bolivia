@@ -3,6 +3,10 @@
 
 {{ m.nav(d, 'README') }}
 
+> **NTL4Bolivia {{ RELEASE }}** adds two monthly datasets, {% for x in MDS.values() %}[`{{ x.id }}`](../{{ x.id }}/README.md){{ ' and ' if loop.first }}{% endfor %}: the
+> statistics of the VIIRS-like series, month by month, April 1992 – December 2024. This dataset is unchanged: its
+> data are version {{ VERSION }}'s, byte for byte ([CHANGELOG.md](CHANGELOG.md)).
+
 This is one of the four datasets of **NTL4Bolivia {{ VERSION }}** ([all four](../../README.md)). For each of Bolivia's
 343 municipalities and indigenous territories (SDSN Bolivia 2025 limits) and each year 1992–2024, it gives
 **{{ cat | length }} zonal statistics** of the {{ s.label }} light of {{ s.source }}: {{ n_area }} over the unit's land pixels

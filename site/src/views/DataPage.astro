@@ -1,9 +1,10 @@
 ---
-// /data/ (the catalogue), /data/<dataset id>/ (×4), /data/shared/, /data/replication/. The head carries schema.org
-// JSON-LD: a DataCatalog on the index, a Dataset on each dataset page.
+// /data/ (the catalogue), /data/<dataset id>/ (×4 annual, ×2 monthly), /data/shared/, /data/replication/. The head
+// carries schema.org JSON-LD: a DataCatalog on the index, a Dataset on each dataset page.
 import Base from '../layouts/Base.astro';
 import DataView, { type DataPageId } from '../components/DataView';
-import { catalog, meta } from '../server/load';
+import { catalog, meta, monthlyMeta } from '../server/load';
+import { MONTHLY, isMonthly, type MonthlyId } from '../lib/periods';
 import { evaluation } from '../server/load';
 import { DATASETS, isDataset, type DatasetId } from '../lib/eras';
 import { recommendedFor, recLabel } from '../lib/evaluation';
@@ -11,6 +12,9 @@ import type { Lang } from '../lib/format';
 const { lang, page } = Astro.props as { lang: Lang; page: DataPageId };
 const es = lang === 'es';
 const M = meta();
+const MM = monthlyMeta();
+const mtitles = Object.fromEntries(MONTHLY.map((d) => [d, MM.datasets[d].title[lang]])) as Record<MonthlyId, string>;
+const mm = isMonthly(page) ? MM.datasets[page] : undefined;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const siteUrl = new URL(base, Astro.site ?? 'https://quarcs-lab.github.io').href;
 const all = catalog().files;
@@ -22,7 +26,7 @@ const titles = Object.fromEntries(DATASETS.map((d) => [d, M.datasets[d].title[la
 const dm = isDataset(page) ? M.datasets[page] : undefined;
 const recs = dm ? recommendedFor(evaluation(), page as DatasetId).map((r) => recLabel(r, lang, true)) : undefined;
 const NAME: Record<string, [string, string]> = { index: ['Data', 'Datos'], shared: ['Data: shared files', 'Datos: archivos comunes'], replication: ['Data: replication', 'Datos: replicación'] };
-const title = dm ? `${es ? 'Datos' : 'Data'}: ${dm.title[lang]}` : NAME[page][es ? 1 : 0];
+const title = dm || mm ? `${es ? 'Datos' : 'Data'}: ${(dm ?? mm)!.title[lang]}` : NAME[page][es ? 1 : 0];
 const abs = (p: string) => new URL(p, siteUrl).href;
 const creator = { '@type': 'Person', name: 'Carlos Mendez', affiliation: { '@type': 'Organization', name: 'Nagoya University' } };
 const catalogLd = { '@type': 'DataCatalog', name: 'NTL4Bolivia', url: abs('data/') };
@@ -42,12 +46,30 @@ const datasetLd = (id: DatasetId) => {
     isBasedOn: `https://doi.org/${s.doi}`, citation: d.cite, includedInDataCatalog: catalogLd,
   };
 };
-const jsonld = dm ? datasetLd(page as DatasetId) : page === 'index'
-  ? { '@context': 'https://schema.org', ...catalogLd, description: 'Four datasets of night lights for Bolivia’s 343 municipalities, 1992–2024, each with many zonal statistics, with their shared files and evaluation.', creator, license: 'https://creativecommons.org/licenses/by/4.0/',
-      dataset: DATASETS.map((id) => ({ '@type': 'Dataset', name: `NTL4Bolivia ${M.datasets[id].title.en}`, identifier: id, url: abs(`data/${id}/`) })) }
+const monthlyLd = (id: MonthlyId) => {
+  const d = MM.datasets[id], s = M.series['viirs-like'];
+  const mine = all.filter((f) => f.ds === id);
+  const fmt: Record<string, string> = { gz: 'application/gzip', zip: 'application/zip', csv: 'text/csv', gpkg: 'application/geopackage+sqlite3' };
+  return {
+    '@context': 'https://schema.org', '@type': 'Dataset', name: `NTL4Bolivia ${d.title.en}`, alternateName: id, identifier: id, version: d.version,
+    description: `Night lights for Bolivia's 343 municipalities and indigenous territories, every month from April 1992 to December 2024, from the monthly ${s.label} series (${s.source}), ${d.kind}: many zonal statistics per unit and month (${d.stats.slice(0, 8).join(', ')}, ...), with flags for months without a clear-sky observation, fires and repeated months, and the same statistics for the departments and Bolivia. Months to March 2012 are reconstructed from DMSP, VIIRS from April 2012: read change within one era. Not evaluated against benchmarks.`,
+    url: abs(`data/${id}/`), license: 'https://creativecommons.org/licenses/by/4.0/', isAccessibleForFree: true, creator, publisher: { '@type': 'Organization', name: 'QuaRCS-lab, Nagoya University' },
+    temporalCoverage: '1992-04/2024-12', spatialCoverage: { '@type': 'Place', name: 'Bolivia', geo: { '@type': 'GeoShape', box: '-22.91 -69.65 -9.67 -57.45' } },
+    keywords: ['night lights', 'nighttime lights', 'Bolivia', 'municipalities', 'monthly', s.label, 'remote sensing', 'panel data', 'seasonality'],
+    variableMeasured: Object.entries(d.vars).map(([k, v]) => ({ '@type': 'PropertyValue', name: v.col ?? k, description: v.label, ...(v.units ? { unitText: v.units } : {}) })),
+    distribution: mine.filter((f) => /\/(data\/panel\.(csv\.gz|dta\.zip)|maps\/.*_wide\.(csv|gpkg))$/.test(f.path))
+      .map((f) => ({ '@type': 'DataDownload', encodingFormat: fmt[f.format] ?? f.format, contentUrl: abs(`data/${f.path}`), contentSize: `${f.bytes} B` })),
+    isBasedOn: `https://doi.org/${s.doi}`, citation: d.cite, includedInDataCatalog: catalogLd,
+  };
+};
+const jsonld = dm ? datasetLd(page as DatasetId) : mm ? monthlyLd(page as MonthlyId) : page === 'index'
+  ? { '@context': 'https://schema.org', ...catalogLd, description: 'Six datasets of night lights for Bolivia’s 343 municipalities, 1992–2024 (four annual, two monthly), each with many zonal statistics, with their shared files and evaluation.', creator, license: 'https://creativecommons.org/licenses/by/4.0/',
+      dataset: [...DATASETS.map((id) => ({ '@type': 'Dataset', name: `NTL4Bolivia ${M.datasets[id].title.en}`, identifier: id, url: abs(`data/${id}/`) })),
+        ...MONTHLY.map((id) => ({ '@type': 'Dataset', name: `NTL4Bolivia ${MM.datasets[id].title.en}`, identifier: id, url: abs(`data/${id}/`) }))] }
   : undefined;
-const desc = dm ? `${dm.title[lang]} (${page}): ${es ? 'panel de 343 municipios × 33 años, mapas, ráster, cuadernos y documentación, CC BY 4.0.' : 'panel of 343 municipalities × 33 years, maps, rasters, notebooks and documentation, CC BY 4.0.'}` : undefined;
+const desc = dm ? `${dm.title[lang]} (${page}): ${es ? 'panel de 343 municipios × 33 años, mapas, ráster, cuadernos y documentación, CC BY 4.0.' : 'panel of 343 municipalities × 33 years, maps, rasters, notebooks and documentation, CC BY 4.0.'}`
+  : mm ? `${mm.title[lang]} (${page}): ${es ? 'panel de 343 municipios × 393 meses (abril de 1992 – diciembre de 2024), mapas, un cuaderno y documentación, CC BY 4.0.' : 'panel of 343 municipalities × 393 months (April 1992 – December 2024), maps, a notebook and documentation, CC BY 4.0.'}` : undefined;
 ---
 <Base lang={lang} title={title} description={desc} active="data" wide jsonld={jsonld}>
-  <DataView client:idle lang={lang} page={page} files={files} counts={counts} total={all.length} siteUrl={siteUrl} meta={dm} recs={recs} titles={titles} />
+  <DataView client:idle lang={lang} page={page} files={files} counts={counts} total={all.length} siteUrl={siteUrl} meta={dm} recs={recs} titles={titles} mmeta={mm} mtitles={mtitles} />
 </Base>

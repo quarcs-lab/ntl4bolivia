@@ -1,6 +1,6 @@
 // The content of the AI & LLMs page (/ai/, English only), shared by the page and its Markdown copy (/ai/index.md).
 
-export const WHEEL = 'ntl4bolivia_mcp-2.0.0-py3-none-any.whl';
+export const WHEEL = 'ntl4bolivia_mcp-2.1.0-py3-none-any.whl';
 
 export type Install = { client: string; where?: string; code: string; lang: 'sh' | 'json' };
 export const installs = (site: string): Install[] => {

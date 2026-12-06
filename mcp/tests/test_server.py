@@ -38,10 +38,11 @@ def names_the_answer(r, dataset, statistic):
 async def test_tools_listed(mcp_call):
     async with mcp_call.session() as s:
         tools = {t.name: t for t in (await s.list_tools()).tools}
-    assert {"list_datasets", "list_statistics", "find_unit", "growth", "run_sql", "get_findings", "read_document"} <= set(tools)
-    assert len(tools) == 20
+    assert {"list_datasets", "list_statistics", "find_unit", "growth", "run_sql", "get_findings", "read_document",
+            "get_monthly_series", "seasonality"} <= set(tools)
+    assert len(tools) == 22
     for name in ("get_unit", "get_series", "get_cross_section", "compare_units", "growth", "rank", "department_summary",
-                 "correlate_with_benchmark"):
+                 "correlate_with_benchmark", "get_monthly_series", "seasonality"):
         prop = tools[name].input_schema["properties"]["statistic"]
         assert prop["default"] == "ntl_mean", name
 
@@ -50,7 +51,7 @@ async def test_list_datasets(mcp_call):
     r = await mcp_call("list_datasets")
     assert [d["id"] for d in r["datasets"]] == list(N_STATS) or sorted(d["id"] for d in r["datasets"]) == sorted(N_STATS)
     assert {d["id"]: d["statistics"] for d in r["datasets"]} == N_STATS
-    assert r["default"] == {"dataset": "viirs-like-original", "statistic": "ntl_mean"} and r["version"] == "2.0"
+    assert r["default"] == {"dataset": "viirs-like-original", "statistic": "ntl_mean"} and r["version"] == "2.1"
     assert r["v1_ids"]["viirs-like-reharmonized-pw"] == "viirs-like-reharmonized/ntl_pw"
 
 
@@ -282,6 +283,7 @@ async def test_compare_units_refuses_and_offers_within_eras(mcp_call):
 async def test_tools_json_describes_every_tool():
     from ntl4bolivia_mcp.describe import describe
     d = await describe()
-    assert d["version"] == "2.0.0" and d["data_version"] == "2.0"
-    assert sum(len(g["tools"]) for g in d["groups"]) == 20
+    assert d["version"] == "2.1.0" and d["data_version"] == "2.1"
+    assert sum(len(g["tools"]) for g in d["groups"]) == 22
+    assert [t["name"] for g in d["groups"] if g["group"] == "monthly datasets" for t in g["tools"]] == ["get_monthly_series", "seasonality"]
     json.dumps(d)

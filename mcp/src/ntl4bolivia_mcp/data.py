@@ -1,5 +1,7 @@
 """Where the data comes from: the NTL4Bolivia website (its JSON API at api/v2/ and the dataset CSVs), downloaded on
 first use, checked against the published SHA-256 checksums, cached on disk, and loaded into an in-memory DuckDB database.
+The four annual datasets make the SQL database (read-only to SQL); each monthly dataset (2.1) is loaded into a second,
+private database only when a monthly tool first asks for it (its panel is read from the cached panel.csv.gz).
 
 Environment:
   NTL4B_BASE    the website's base URL (default https://quarcs-lab.github.io/ntl4bolivia/); a local preview works too
@@ -7,6 +9,7 @@ Environment:
 """
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 import logging
@@ -30,6 +33,8 @@ Z = 1.96          # the panels' 95 % factor: lo, hi = value x exp(-/+ 1.96 link_
 KEYS = "types={'geo_id': 'VARCHAR', 'ine_mun_id': 'VARCHAR'}"     # text keys (an INE code keeps its leading zero)
 ZONE = "types={'zone': 'VARCHAR'}"
 ANOM = "types={'geo_id': 'VARCHAR', 'ine_mun_id': 'VARCHAR', 'window': 'VARCHAR', 'context_tag': 'VARCHAR', 'detail': 'VARCHAR'}"
+TEXT = {"geo_id", "ine_mun_id", "period", "mun_name", "dept", "level", "zone", "name"}    # the monthly files' text columns
+SHARES = ("obs_none_light_share", "fire_light_share", "obs_none_share", "fire_share")     # clouds and fires, by month
 
 
 class DataVersionError(RuntimeError):
@@ -62,6 +67,9 @@ class Store:
         self._db: duckdb.DuckDBPyConnection | None = None
         self._catalog: dict[str, dict] | None = None
         self._build = ""          # SHA-256 of the website's data/catalog.json: which build the cached JSON and documents are from
+        self._mlock = threading.Lock()
+        self._mdb: duckdb.DuckDBPyConnection | None = None     # the monthly datasets, loaded one by one on first use
+        self._mcols: dict[str, tuple[set[str], set[str]]] = {}  # monthly dataset -> (panel columns, aggregates columns)
         self.client = httpx.Client(timeout=120, follow_redirects=True, headers={"User-Agent": f"ntl4bolivia-mcp/{__version__}"})
 
     # ------------------------------------------------------------------------------------------ files
@@ -162,16 +170,53 @@ class Store:
     def dataset_ids(self) -> list[str]:
         return [d["id"] for d in self.datasets()]
 
+    def monthly(self) -> list[dict]:
+        """The monthly datasets (2.1), one line each (datasets.json 'monthly')."""
+        self.index()
+        return self.json(API + "datasets.json").get("monthly", [])
+
+    def monthly_ids(self) -> list[str]:
+        return [d["id"] for d in self.monthly()]
+
+    def is_monthly(self, i: str | None) -> bool:
+        return bool(i) and i in self.monthly_ids()
+
     def dataset(self, i: str) -> dict:
+        """An annual dataset (the tools for years). A monthly id is refused with the tools that read it."""
         ids = self.dataset_ids()
         if i not in ids:
+            for m in self.monthly():
+                if m["id"] == i:
+                    raise ValueError(
+                        f"'{i}' is a monthly dataset (NTL4Bolivia {m.get('version', DATA_VERSION)}); this tool reads the annual "
+                        f"datasets only ({', '.join(ids)}). For its months use get_monthly_series(dataset='{i}', unit=..., "
+                        f"statistic=...) or seasonality(dataset='{i}', unit=..., statistic=...); describe_dataset, list_statistics "
+                        f"and the document tools read it too. Its annual counterpart is {m.get('annual_dataset')}.")
             v1 = self.json(API + "datasets.json").get("v1", {})
             if i in v1:
                 m = v1[i]
                 raise ValueError(f"'{i}' is a dataset id of NTL4Bolivia 1.0. In {DATA_VERSION} it is the statistic {m['stat']} "
                                  f"of the dataset {m['dataset']}: pass dataset='{m['dataset']}', statistic='{m['stat']}'.")
-            raise ValueError(f"unknown dataset '{i}'; one of: {', '.join(ids)}")
+            mids = self.monthly_ids()
+            raise ValueError(f"unknown dataset '{i}'; one of: {', '.join(ids)}"
+                             + (f" (annual), or {', '.join(mids)} (monthly: get_monthly_series, seasonality)" if mids else ""))
         return self.json(f"{API}datasets/{i}.json")
+
+    def monthly_dataset(self, i: str) -> dict:
+        """A monthly dataset (the monthly tools). An annual id is refused with its monthly counterpart."""
+        mids = self.monthly_ids()
+        if i not in mids:
+            if i in self.dataset_ids():
+                twin = [m["id"] for m in self.monthly() if m.get("annual_dataset") == i]
+                raise ValueError(f"'{i}' is an annual dataset; the monthly tools read {', '.join(mids)}"
+                                 + (f" (its monthly counterpart is {twin[0]})" if twin else "")
+                                 + ". For its years use get_series, growth, rank and the other annual tools.")
+            raise ValueError(f"unknown monthly dataset '{i}'; one of: {', '.join(mids)} (list_datasets lists every dataset)")
+        return self.json(f"{API}datasets/{i}.json")
+
+    def any_dataset(self, i: str) -> dict:
+        """An annual or a monthly dataset (describe_dataset, list_statistics, the documents)."""
+        return self.monthly_dataset(i) if self.is_monthly(i) else self.dataset(i)
 
     def statistics(self) -> dict[str, dict]:
         return {s["id"]: s for s in self.json(API + "statistics.json")["statistics"]}
@@ -289,9 +334,68 @@ class Store:
         cols = [c[0] for c in cur.description]
         return [dict(zip(cols, r)) for r in cur.fetchall()]
 
+    # ------------------------------------------------------------------------------------------ the monthly database
+    @staticmethod
+    def monthly_table(i: str) -> tuple[str, str]:
+        """The (panel, aggregates) table names of a monthly dataset in the monthly database."""
+        t = i.replace("-", "_")
+        return t, t + "__aggregates"
+
+    def monthly_columns(self, i: str) -> tuple[set[str], set[str]]:
+        """Load the monthly dataset i on first use (download, checksum, DuckDB) and return its (panel, aggregates) columns."""
+        d = self.monthly_dataset(i)
+        with self._mlock:
+            if i not in self._mcols:
+                if self._mdb is None:
+                    self._mdb = duckdb.connect(":memory:")
+                    self._mdb.execute("SET threads TO 2")
+                self._mcols[i] = self._load_monthly(self._mdb, d)
+        return self._mcols[i]
+
+    def _load_monthly(self, con: duckdb.DuckDBPyConnection, d: dict) -> tuple[set[str], set[str]]:
+        """The monthly panel (data/panel.csv.gz, read by DuckDB as it is cached) and its aggregates, each file checked
+        against data/catalog.json. Kept: the keys, every statistic, the headline bounds, the links' sd, the flags and
+        the cloud and fire shares."""
+        i = d["id"]
+        q = lambda p: "'" + str(p).replace("'", "''") + "'"  # noqa: E731
+        tp, ta = self.monthly_table(i)
+        stats = [s["column"] for s in d["statistics"]]
+        out = []
+        for rel, table, keys in ((f"{i}/data/panel.csv.gz", tp, ["geo_id", "year", "month", "period", "era"]),
+                                 (f"{i}/data/aggregates.csv", ta, ["level", "zone", "name", "year", "month", "period", "era"])):
+            p = self.data_file(rel)
+            with (gzip.open(p, "rt", encoding="utf-8") if rel.endswith(".gz") else open(p, encoding="utf-8")) as f:
+                head = f.readline().strip().split(",")
+            want = set(keys) | set(stats) | {f"{c}_{e}" for c in stats for e in ("lo", "hi")} | set(SHARES) \
+                | {"link_sd_mean", "link_sd_pw"} | {c for c in head if c.startswith("flag_")}
+            keep = [c for c in head if c in want]
+            missing = [c for c in keys + stats if c not in head]
+            if missing:
+                raise RuntimeError(f"data/{rel}: no column(s) {', '.join(missing)}")
+            types = "{" + ", ".join(f"{q(c)}: '{'VARCHAR' if c in TEXT else 'DOUBLE'}'" for c in head) + "}"
+            sel = ", ".join(f"{ident(c)}::INTEGER AS {ident(c)}" if c in ("year", "month", "era") or c.startswith("flag_")
+                            else ident(c) for c in keep)
+            con.execute(f"CREATE TABLE {table} AS SELECT {sel} FROM read_csv({q(p)}, header=true, types={types})")
+            out.append(set(keep))
+        n, k = con.execute(f"SELECT count(*), count(DISTINCT period) FROM {tp}").fetchone()
+        na = con.execute(f"SELECT count(*) FROM {ta}").fetchone()[0]
+        if n != d["rows"] or k != d["n_periods"] or na != 10 * d["n_periods"]:
+            raise RuntimeError(f"{i}: {n} rows and {k} months in the panel, {na} rows in the aggregates; expected "
+                               f"{d['rows']}, {d['n_periods']} and {10 * d['n_periods']}")
+        return out[0], out[1]
+
+    def mquery(self, sql: str, params: list | None = None) -> list[dict]:
+        """A query on the monthly database (the server's own fixed queries; no SQL from the client reaches it)."""
+        if self._mdb is None:
+            raise RuntimeError("no monthly dataset is loaded")
+        cur = self._mdb.cursor()
+        cur.execute(sql, params or [])
+        cols = [c[0] for c in cur.description]
+        return [dict(zip(cols, r)) for r in cur.fetchall()]
+
 
 TABLES = {
-    "panels": "Long: one row per dataset, unit, year and statistic (the four datasets x 343 units x 33 years x each dataset's "
+    "panels": "Long: one row per dataset, unit, year and statistic (the four annual datasets x 343 units x 33 years x each dataset's "
               "statistics): dataset, geo_id, year, era, statistic, value, lo and hi (reharmonized datasets, statistics that scale "
               "with light: the 95 % interval, value x exp(-/+1.96 link_sd of the statistic's family) in era 1, the value in era 2; "
               "NULL elsewhere). Always filter on dataset AND statistic.",
@@ -301,7 +405,7 @@ TABLES = {
     "statistics": "The 37 statistics: statistic, family (mean = land pixels, pw = people), kind (level, spread, extent, size), unit, "
                   "scale, reharmonized ('scaled', 'unchanged', 'original only'), evaluated, menu, label, definition.",
     "dataset_statistics": "Which statistics each dataset carries: dataset, statistic, column (in its data/panel.csv), unit.",
-    "datasets": "The four datasets: dataset, series, kind, title, era1_start, era1_end, era2_start, era2_end, seam_start, seam_end, light_unit.",
+    "datasets": "The four annual datasets: dataset, series, kind, title, era1_start, era1_end, era2_start, era2_end, seam_start, seam_end, light_unit.",
     "links": "Reharmonized datasets: each unit's two links (family mean, pw): link_ln, link_sd, link_common_sd, identified, fifth.",
     "flags": "Long: the panels' flags by dataset, unit and year: flag_mask_change, flag_light_pc10 (original datasets), "
              "flag_rh_dark_mean, flag_rh_dark_pw (reharmonized: 1 = the era-1 source is 0, so the value is 0 x link).",

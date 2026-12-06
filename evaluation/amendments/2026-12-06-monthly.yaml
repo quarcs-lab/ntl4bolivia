@@ -1,0 +1,36 @@
+# Amendment 2 (CRITERIA.md): the monthly VIIRS-like dataset's seam check, machine-readable. Frozen 2026-12-06
+# (owner, checkpoint 1 of NTL4Bolivia 2.1); its SHA-256 is in criteria.lock. evaluation/monthly.py reads every
+# parameter from here.
+version: 2
+frozen: 2026-12-06
+datasets: [viirs-like-monthly-original]
+statistics: [ntl_mean, ntl_pw]
+seam: ['2012-03', '2012-04']
+step: ['2016-12', '2017-01']
+eras: {1: ['1992-04', '2012-03'], 2: ['2012-04', '2024-12']}
+fifths: {file: datasets/_shared/units.csv, column: fifth}
+window_months: 12            # a window is month t -> t + 12 (the same calendar month a year later)
+block_windows: 12            # a block is 12 windows with consecutive start months; its statistic is their mean
+M1:                          # seam continuity by fifth (monthly C1)
+  pass_level: 0.05
+  gradient: [1, 5]
+M2:                          # power of M1 (monthly C2)
+  deltas: [0.25, 0.5, 1.0]
+  profile: {1: 1.0, 2: 0.75, 3: 0.5, 4: 0.25, 5: 0.0}
+  gate_delta: 0.5
+  gate_power: 0.8
+M2_false_alarm: reported    # M2 at delta 0: the share of ordinary blocks M1 flags (not gated)
+M3:                          # the one-month jump March 2012 -> April 2012, seasonally adjusted by era
+  adjust: era calendar-month profile of each unit's log series, centred
+  reference: every other one-month change inside one era, not crossing the step
+  pass_level: 0.05
+  gradient: [1, 5]
+  deltas: [0.25, 0.5, 1.0]   # its power and false alarms, as M2: reported, not gated
+M4:                          # the January 2017 step (descriptive): M1's block and M3's adjusted one-month change
+  descriptive: true
+M5: {descriptive: true}      # annual consistency (pipelines/originals/monthly_vs_annual.py)
+decision:
+  build: viirs-like-monthly-reharmonized
+  unless_all: [M1 passes, M2 power at gate_delta >= gate_power, M3 passes]
+  for_each_statistic: [ntl_mean, ntl_pw]
+  owner: 2026-12-06

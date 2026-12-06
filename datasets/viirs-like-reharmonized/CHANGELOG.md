@@ -2,6 +2,14 @@
 
 `viirs-like-reharmonized` · NTL4Bolivia 2.0 · [README](README.md) · [DATA_GUIDE](DATA_GUIDE.md) · [METHODS](METHODS.md) · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · **CHANGELOG** · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
 
+## 2.1 (2026-12-06): the monthly datasets
+
+NTL4Bolivia 2.1 adds two monthly datasets, [`viirs-like-monthly-original`](../viirs-like-monthly-original/README.md) and [`viirs-like-monthly-reharmonized`](../viirs-like-monthly-reharmonized/README.md), built
+from Cheng et al.'s monthly VIIRS-like images with this dataset's grid, masks, weights and statistics. This dataset
+does not change: its data files are those of version 2.0, byte for byte, and so are its numbers; its README
+gains a note pointing to the monthly datasets, and this entry. The common evaluation and its results are unchanged;
+amendment 2 of its criteria adds the monthly seam check ([`evaluation/MONTHLY.md`](../../evaluation/MONTHLY.md)).
+
 ## 2.0 (2026-12-05): four datasets, each with many statistics
 
 NTL4Bolivia 2.0 has four datasets, one per series and kind, instead of the eight of 1.0 (DECISIONS.md D18).

@@ -1,4 +1,5 @@
-"""The variable dictionary (variables.yaml and registry.STATS), rendered for each dataset and for datasets/_shared.
+"""The variable dictionary (variables.yaml and registry.STATS), rendered for each dataset (the four annual and the two
+monthly) and for datasets/_shared.
 
     uv run python docs/variables.py            write datasets/<id>/data/variables.csv and datasets/_shared/variables.csv
     uv run python docs/variables.py --check    fail if a shipped column has no entry, or a file would change
@@ -16,7 +17,9 @@ import yaml
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from registry import DS, FAMILIES, FROM_EE, HEADLINE, SERIES, SHARED, STATS  # noqa: E402
+from registry import ALL_DS, FAMILIES, FROM_EE, HEADLINE, MSERIES, SERIES, SHARED, STATS  # noqa: E402
+
+ALL_SERIES = {**SERIES, **MSERIES}
 
 Y = yaml.safe_load((HERE / 'variables.yaml').read_text())
 RH = HERE.parent / 'reharmonize' / 'results'
@@ -32,16 +35,19 @@ FAMILY = {'mean': dict(fam='mean link', head='ntl_mean_rh', headdesc='plain mean
 
 
 def context(series, w=None):
-    s = SERIES[series]
-    vl = json.loads((RH / 'viirs_like.json').read_text())['results']
+    s = ALL_SERIES[series]
+    vl = json.loads((RH / ('viirs_like_monthly.json' if s.monthly else 'viirs_like.json')).read_text())['results']
     c0, F = f"{vl['c0']:.6f}", f"{vl['floor']:g}"
+    sep = ' to ' if s.monthly else '-'
     ctx = dict(S=s.label, sid=s.key, U=s.unit, px=s.pixel, src=s.source,
-               e1=f'{s.era1[0]}-{s.era1[1]}', e2=f'{s.era2[0]}-{s.era2[1]}',
+               e1=f'{s.era1[0]}{sep}{s.era1[1]}', e2=f'{s.era2[0]}{sep}{s.era2[1]}',
                e1n=s.era_names[0], e2n=s.era_names[1], seam=f'{s.seam[0]} to {s.seam[1]}',
-               c0=c0, F=F, partial=' and '.join(map(str, s.partial_years)) or 'none', q='', thr='')
+               c0=c0, F=F, partial=' and '.join(map(str, s.partial_years)) or 'none', q='', thr='',
+               mimg=" (here each year's image is the mean of its monthly images)" if s.monthly else '',
+               alld='every dataset of NTL4Bolivia, annual and monthly' if s.monthly else 'all four datasets')
     if w:
         ctx.update(FAMILY[w], w=w)
-        if series == 'viirs-like':
+        if s.stats_key == 'viirs-like':
             ctx.update(e1rh='', e2rh=f'the VIIRS value with the January 2017 offset c0 = {c0} nW removed from 2017 '
                                      f'(max(V - c0, 0)) and every value below the floor F = {F} nW set to 0, the same '
                                      f'pixels in both families (the original dataset has neither correction)')
@@ -52,7 +58,7 @@ def context(series, w=None):
 
 
 def threshold(series, k):
-    s = SERIES[series]
+    s = ALL_SERIES[series]
     return f'above {s.lit[k]:g} {s.unit_short}'
 
 
@@ -75,13 +81,18 @@ def stat_entry(st, series, kind):
     """The dictionary entry of a statistic in a dataset of `series` and `kind` (its column: registry's col)."""
     y = Y['statistics'][st.id]
     rh = kind == 'reharmonized' and st.kind != 'size'
+    monthly = ALL_SERIES[series].monthly
     ctx = context(series, st.family if rh else None)
     ctx.update(q=st.q, thr=threshold(series, st.threshold) if st.threshold else '')
     definition = y['definition']
     if not rh and st.kind != 'size':
-        definition += ' ' + y.get('note_original', Y['ee_note'] if st.id in FROM_EE else Y['engine_note'])
+        if monthly:                     # the local engine, every month (ntl_pw_tv: Earth Engine's only, as annual)
+            definition += ' ' + (y['note_original'] if st.id == 'ntl_pw_tv' else Y['engine_note_monthly'])
+        else:
+            definition += ' ' + y.get('note_original', Y['ee_note'] if st.id in FROM_EE else Y['engine_note'])
     if rh:
-        definition += ' ' + Y['rh_note'] + ' ' + (Y['rh_headline'] if st.id == HEADLINE[st.family] else Y['rh_other'])
+        definition += ' ' + Y['rh_note_monthly' if monthly else 'rh_note'] + ' ' + \
+            (Y['rh_headline_monthly' if monthly else 'rh_headline'] if st.id == HEADLINE[st.family] else Y['rh_other'])
     v = dict(name=st.id + ('_rh' if rh else ''), type='integer' if st.unit == 'count' else 'float',
              format=y.get('format', st.stata_format), units=UNITS[st.unit], definition=definition,
              label=y['label_rh'] if rh else y['label'])
@@ -103,7 +114,7 @@ def catalogue(file, series, kind):
             by[e['name']] = e
     if file in STAT_FILES and kind:
         for st in STATS.values():
-            if series in st.series and (kind == 'original' or st.rh):
+            if ALL_SERIES[series].stats_key in st.series and (kind == 'original' or st.rh):
                 e = stat_entry(st, series, kind)
                 by[e['name']] = e
     return by
@@ -128,9 +139,10 @@ def entries(d, file):
 
 
 def dta_entries(d):
-    """The .dta's variables: mun_id first, then the panel's columns."""
-    mun = fill(next(v for v in Y['variables'] if v['name'] == 'mun_id'), context(d.series.key))
-    return [mun] + entries(d, 'panel')
+    """The .dta's variables: mun_id first (and, monthly, the Stata date ym), then the panel's columns."""
+    first = [fill(v, context(d.series.key)) for v in Y['variables']
+             if 'dta' in v['files'] and v['files'] == ['dta'] and applies(v, d.series.key)]
+    return first + entries(d, 'panel')
 
 
 def value_label(v, series):
@@ -202,7 +214,7 @@ def check_catalogue():
     extra = [s for s in Y['statistics'] if s not in STATS]
     if missing or extra:
         raise SystemExit(f'variables.yaml statistics: missing {missing}, not in the registry {extra}')
-    for d in DS.values():
+    for d in ALL_DS.values():
         for file in FILES:
             for name in catalogue(file, d.series.key, d.kind):
                 if len(name) > 32:
@@ -211,7 +223,7 @@ def check_catalogue():
 
 def main(check=False):
     check_catalogue()
-    targets = {d.folder / 'data' / 'variables.csv': rows(d) for d in DS.values()}
+    targets = {d.folder / 'data' / 'variables.csv': rows(d) for d in ALL_DS.values()}
     targets[SHARED / 'variables.csv'] = rows()
     changed = []
     for path, rs in targets.items():
@@ -220,7 +232,7 @@ def main(check=False):
             changed.append(path)
             if not check:
                 path.write_text(text, encoding='utf-8')
-    for d in DS.values():                      # the Stata commands build (labels <= 80 characters)
+    for d in ALL_DS.values():                  # the Stata commands build (labels <= 80 characters)
         stata_labels(d)
     rel = [str(p.relative_to(HERE.parents[1])) for p in changed]
     if check:

@@ -1,18 +1,21 @@
 ---
-// /gee-apps/: the four Google Earth Engine apps, one per dataset (components/GeeAppsView.tsx, lib/geeApps.ts).
+// /gee-apps/: the Google Earth Engine apps, one per dataset (components/GeeAppsView.tsx, lib/geeApps.ts).
 import Base from '../layouts/Base.astro';
 import GeeAppsView from '../components/GeeAppsView';
-import { meta } from '../server/load';
+import { meta, monthlyMeta } from '../server/load';
+import { MONTHLY, type MonthlyId } from '../lib/periods';
 import { DATASETS, type DatasetId } from '../lib/eras';
 import type { Lang } from '../lib/format';
 const { lang } = Astro.props as { lang: Lang };
 const es = lang === 'es';
 const M = meta();
 const titles = Object.fromEntries(DATASETS.map((d) => [d, M.datasets[d].title[lang]])) as Record<DatasetId, string>;
+const MM = monthlyMeta();
+const mtitles = Object.fromEntries(MONTHLY.map((d) => [d, MM.datasets[d].title[lang]])) as Record<MonthlyId, string>;
 const description = es
-  ? 'Cuatro apps de Google Earth Engine, una por conjunto de datos: el mapa de las imágenes de luz de cada conjunto sobre Bolivia y, al hacer clic, su media simple o media ponderada en anillos de 1, 5 y 10 km, 1992–2024, calculada al instante.'
-  : 'Four Google Earth Engine apps, one per dataset: each dataset’s light images mapped over Bolivia and, on a click, its plain mean or PW mean in rings of 1, 5 and 10 km, 1992–2024, computed on the fly.';
+  ? 'Apps de Google Earth Engine, una por conjunto de datos (cuatro anuales, dos mensuales): el mapa de las imágenes de luz de cada conjunto sobre Bolivia y, al hacer clic, su media simple o media ponderada en anillos de 1, 5 y 10 km, calculada al instante.'
+  : 'Google Earth Engine apps, one per dataset (four annual, two monthly): each dataset’s light images mapped over Bolivia and, on a click, its plain mean or PW mean in rings of 1, 5 and 10 km, computed on the fly.';
 ---
 <Base lang={lang} title={es ? 'Apps GEE' : 'GEE Apps'} description={description} active="apps" wide>
-  <GeeAppsView client:load lang={lang} titles={titles} />
+  <GeeAppsView client:load lang={lang} titles={titles} mtitles={mtitles} />
 </Base>

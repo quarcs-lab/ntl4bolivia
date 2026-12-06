@@ -482,8 +482,8 @@ export default function HomeView({ lang }: { lang: Lang }) {
   const [ev, setEv] = useState<Evaluation | null>(null);
   useEffect(() => { loadMeta().then(setMeta).catch(() => {}); loadEvaluation().then(setEv).catch(() => {}); }, []);
   const doors = [
-    { k: es ? 'Investigación' : 'Research', h: es ? 'Cuatro conjuntos listos para analizar' : 'Four analysis-ready datasets',
-      p: es ? 'Muchos estadísticos zonales por municipio, departamento y país, en CSV, Stata y mapas, con diccionario, registro de calidad, una evaluación común y un kit que replica todo con un comando.' : 'Many zonal statistics for every municipality, department and the country, in CSV, Stata and maps, with a dictionary, a quality register, a common evaluation and a kit that replicates everything with one command.',
+    { k: es ? 'Investigación' : 'Research', h: es ? 'Seis conjuntos listos para analizar' : 'Six analysis-ready datasets',
+      p: es ? 'Muchos estadísticos zonales por municipio, departamento y país, por año (cuatro conjuntos) y por mes (dos), en CSV, Stata y mapas, con diccionario, registro de calidad, una evaluación común y un kit que replica todo con un comando.' : 'Many zonal statistics for every municipality, department and the country, by year (four datasets) and by month (two), in CSV, Stata and maps, with a dictionary, a quality register, a common evaluation and a kit that replicates everything with one command.',
       href: link('data', lang), cta: es ? 'Descargar los datos' : 'Download the data' },
     { k: es ? 'Políticas públicas' : 'Policy', h: es ? 'Una ficha por municipio' : 'A profile for every municipality',
       p: es ? 'Luz total y su puesto, crecimiento dentro de cada era, censos y el Atlas ODS, en una página.' : 'Total light and its rank, growth within each era, census and the SDG Atlas, on one page.',
@@ -525,6 +525,13 @@ export default function HomeView({ lang }: { lang: Lang }) {
         </div>
         <HeroStage lang={lang} />
       </section>
+
+      <a href={link('monthly', lang)} class="mt-8 card px-5 py-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 hover:border-white/25 group">
+        <span class="chip !text-sand !border-sand/40">{es ? 'Nuevo en 2.1' : 'New in 2.1'}</span>
+        <span class="text-[15px] font-semibold">{es ? 'Series mensuales: cada mes de abril de 1992 a diciembre de 2024' : 'Monthly series: every month from April 1992 to December 2024'}</span>
+        <span class="text-[13.5px] text-ink-2">{es ? 'Estaciones y choques breves para cada municipio, con banderas de nubes, incendios y meses repetidos.' : 'Seasons and short shocks for every municipality, with flags for clouds, fires and repeated months.'}</span>
+        <span class="ml-auto text-sand text-[14px] group-hover:underline">→</span>
+      </a>
 
       <section class="mt-20">
         <div class="eyebrow">{es ? 'Cuatro conjuntos, una evaluación' : 'Four datasets, one evaluation'}</div>

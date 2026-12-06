@@ -102,14 +102,16 @@ def vstar(x: np.ndarray, year: int, c0: float, F: float) -> np.ndarray:
 class Emulator:
     """E2 with sigma_s = 1 (legacy selection). Pixels of `mask` (flat bool) train h."""
 
-    def __init__(self, mask: np.ndarray, truncate: float | None, s: int = 1, dmsp_override: dict | None = None):
+    def __init__(self, mask: np.ndarray, truncate: float | None, s: int = 1, dmsp_override: dict | None = None,
+                 source=None):
         self.M, self.trunc, self.s = mask, truncate, s
         self.R, self.D, self.Dt = {}, {}, {}
         self.override = dmsp_override or {}
+        self.source = source            # year -> the reconstruction's image (2.1 monthly: the mean of its months)
 
     def r(self, y):
         if y not in self.R:
-            self.R[y] = src('viirs-like', y)
+            self.R[y] = src('viirs-like', y) if self.source is None else self.source(y)
         return self.R[y]
 
     def dt(self, y):

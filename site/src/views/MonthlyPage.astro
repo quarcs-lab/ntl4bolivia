@@ -1,0 +1,25 @@
+---
+// /monthly/: the two monthly datasets (2.1), April 1992 – December 2024 (components/MonthlyView.tsx, lib/periods.ts).
+// The view is client-only; its summary is rendered here too, so search and tools without JavaScript see what it holds.
+import Base from '../layouts/Base.astro';
+import MonthlyView from '../components/MonthlyView';
+import { link } from '../lib/links';
+import type { Lang } from '../lib/format';
+const { lang } = Astro.props as { lang: Lang };
+const es = lang === 'es';
+const title = es ? 'Series mensuales' : 'Monthly series';
+const description = es
+  ? 'Luces nocturnas de los 343 municipios de Bolivia mes a mes, de abril de 1992 a diciembre de 2024 (VIIRS-like mensual, original y rearmonizado): mapas por mes, la serie de cada municipio, su estacionalidad por era y las banderas de nubes, incendios y meses repetidos.'
+  : 'Night lights for Bolivia’s 343 municipalities month by month, April 1992 – December 2024 (VIIRS-like monthly, original and reharmonized): a map of any month, each municipality’s series, its seasonality by era, and the flags for clouds, fires and repeated months.';
+---
+<Base lang={lang} title={title} description={description} active="monthly" wide>
+  <noscript>
+    <div class="pt-10 max-w-[860px]">
+      <h1 class="text-[32px] font-semibold">{title}</h1>
+      <p class="mt-3 text-ink-2">{description}</p>
+      <p class="mt-3 text-ink-2">{es ? 'Esta página es interactiva y necesita JavaScript. Sus datos están en la API JSON y en las descargas:' : 'This page is interactive and needs JavaScript. Its data are in the JSON API and the downloads:'}
+        <a href={link('data', lang, 'viirs-like-monthly-original')}>viirs-like-monthly-original</a>, <a href={link('data', lang, 'viirs-like-monthly-reharmonized')}>viirs-like-monthly-reharmonized</a>.</p>
+    </div>
+  </noscript>
+  <MonthlyView client:only="preact" lang={lang} />
+</Base>

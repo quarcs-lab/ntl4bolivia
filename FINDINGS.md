@@ -1,12 +1,12 @@
-# NTL4Bolivia 2.0: main findings
+# NTL4Bolivia 2.1: main findings
 
-What the project found, in 24 findings: which dataset to use for which purpose, what the light shows,
-the problems found in the data, and the methods in brief. Every number below is computed from the published files
-and re-derived by independent code (`pipelines/docs/verify_claims.py`); the 107 numbers are listed at the
+What the project found, in 28 findings: which dataset to use for which purpose, what the light shows,
+the problems found in the data, the monthly datasets of version 2.1, and the methods in brief. Every number below is computed from the published files
+and re-derived by independent code (`pipelines/docs/verify_claims.py`); the 139 numbers are listed at the
 end, with where each comes from. The same findings, structured, are in
 [`pipelines/docs/results/findings.json`](pipelines/docs/results/findings.json).
 
-Version 2.0, 2026-12-05. Licence CC BY 4.0. Cite the dataset you use ([README](README.md#license-and-citation)).
+Version 2.1, 2026-12-06. Licence CC BY 4.0. Cite the dataset you use ([README](README.md#license-and-citation)).
 
 **How to read change.** Both light series join two satellite eras. Change is reported within an era only: VIIRS-like
 1992–2011 and 2012–2024 (1992 and 2012 cover nine months, so 1993 and 2013 are the endpoints), DMSP-like 1992–2013 and
@@ -15,7 +15,8 @@ Version 2.0, 2026-12-05. Licence CC BY 4.0. Cite the dataset you use ([README](R
 - [Which series for which purpose](#1-which-series-for-which-purpose)
 - [What the light shows](#2-what-the-light-shows)
 - [Problems found in the data](#3-problems-found-in-the-data)
-- [Methods in brief](#4-methods-in-brief)
+- [The monthly datasets](#4-the-monthly-datasets)
+- [Methods in brief](#5-methods-in-brief)
 
 ## 1. Which series for which purpose
 
@@ -192,7 +193,43 @@ A descriptive check, outside the frozen evaluation, sets each menu statistic's m
 
 Sources: [`datasets/viirs-like-reharmonized/DATA_GUIDE.md`](datasets/viirs-like-reharmonized/DATA_GUIDE.md), [`pipelines/reharmonize/results/seam_stats.json`](pipelines/reharmonize/results/seam_stats.json).
 
-## 4. Methods in brief
+## 4. The monthly datasets
+
+Two datasets added in version 2.1 give the same statistics of the VIIRS-like series month by month, April 1992 – December 2024. Their seam was judged by a check frozen before it ran; their census and atlas fit was not judged, because those criteria are annual.
+
+### N1. The monthly series breaks at its seam, so a reharmonized monthly dataset was built
+
+Amendment 2 of the frozen criteria tests the monthly seam, March to April 2012, with 12-month changes between the same calendar months, by fifth of brightness. In the darkest fifth the block of changes that straddle the seam lies at z = 13.5 from the ordinary blocks for `viirs-like-monthly-original/ntl_mean` and z = 66.0 for `viirs-like-monthly-original/ntl_pw`; in log points the seam adds +0.93 and +5.03 to that fifth's 12-month change. The test could see a seam of 0.5 log points (power 1.00 and 1.00). Both statistics fail, so the owner's rule required `viirs-like-monthly-reharmonized`.
+
+- *Caveat.* Each fifth and the gradient are tested at 5 %, as criterion C1 does; a seamless series would fail somewhere about 20 % of the time. The darkest fifth's z is far beyond that.
+
+Sources: [`evaluation/MONTHLY.md`](evaluation/MONTHLY.md), [`evaluation/results/monthly/viirs-like-monthly-original/ntl_mean.json`](evaluation/results/monthly/viirs-like-monthly-original/ntl_mean.json), [`pipelines/reharmonize/results/seam_stats_monthly.json`](pipelines/reharmonize/results/seam_stats_monthly.json).
+
+### N2. The reharmonized monthly dataset removes most of the darkest units' seam, but not all of the seam
+
+Linked unit by unit on the yearly means of the months, `viirs-like-monthly-reharmonized` brings the darkest fifth's seam to −0.13 log points for the plain mean and +0.33 for the PW mean. In the second to fourth fifths a seam of the other sign remains: −0.44, −0.26 and −0.29 for the PW mean, where the original had +1.00, +0.31 and +0.11. Part of it is in the source: its first VIIRS months, April to December 2012, sit low in every fifth (the 12-month changes from them exceed the ordinary ones by +0.18 log points in the plain mean's darkest fifth and +0.12 in its brightest).
+
+- *Caveat.* The owner published the dataset with this residual documented and a flag for the first VIIRS months (`flag_viirs_2012`), rather than tune the links to the test. For growth over years, the annual reharmonized dataset was evaluated and is the better choice.
+
+Sources: [`datasets/viirs-like-monthly-reharmonized/QUALITY.md`](datasets/viirs-like-monthly-reharmonized/QUALITY.md), [`pipelines/reharmonize/results/seam_stats_monthly.json`](pipelines/reharmonize/results/seam_stats_monthly.json).
+
+### N3. Light has a seasonal cycle, and part of it is clouds and fires
+
+In the VIIRS era (2013–2024) Bolivia's plain mean is lowest in January–March and highest in August: 0.88 times the average month in January and 1.10 in August. The wet months are also when VIIRS often saw no clear night, and the source then records 0: of the 1,353 unit-months with more than 10 % of their usual light unobserved, 332 are in January and 1 in July. Fires, which the source does not screen, are a dry-season matter: of 3,968 unit-months with more than 10 % of their light in fire pixels, 985 are in September.
+
+- *Caveat.* The reconstructed era has a different cycle, lowest in March (0.93) and highest in October (1.08): its seasons come from DMSP-OLS months through a model. Compare a month with the same month of another year.
+
+Sources: [`datasets/viirs-like-monthly-original/DATA_GUIDE.md`](datasets/viirs-like-monthly-original/DATA_GUIDE.md), [`datasets/viirs-like-monthly-original/QUALITY.md`](datasets/viirs-like-monthly-original/QUALITY.md).
+
+### N4. The April 2020 lockdown is hard to see in Bolivia's national night lights
+
+Bolivia's national quarantine began in March 2020. From April 2019 to April 2020 the country's plain mean changes by +0.039 log points and its PW mean by 0.000: no fall in the first, a flat year in the second. From February to April 2020 the plain mean rises by +0.13, about its usual seasonal rise (in the VIIRS era April averages 0.99 and February 0.89 times the average month), and the PW mean by +0.19.
+
+- *Caveat.* A national mean is dominated by street and building lights that a lockdown need not switch off; the series of single municipalities, and of other shocks, are in the monthly datasets and the website's Monthly view.
+
+Sources: [`datasets/viirs-like-monthly-original/EXERCISES.md`](datasets/viirs-like-monthly-original/EXERCISES.md).
+
+## 5. Methods in brief
 
 How the four datasets and their statistics differ, and how they were built and evaluated.
 
@@ -332,10 +369,42 @@ by the key shown (grammar in `pipelines/docs/facts.py`), or **quoted** from a re
 | 98 | P8 | quoted | `pipelines/reharmonize/results/seam_stats.json` | `results/viirs-like/by_statistic/ntl_mean/reharmonized/seam_median_change` | +0.10 |
 | 99 | P8 | quoted | `pipelines/reharmonize/results/seam_stats.json` | `results/viirs-like/by_statistic/ntl_pw/original/seam_median_change` | +0.69 |
 | 100 | P8 | quoted | `pipelines/reharmonize/results/seam_stats.json` | `results/viirs-like/by_statistic/ntl_pw/reharmonized/seam_median_change` | +0.07 |
-| 101 | M1 | computed | `viirs-like-original` | `rows` | 11,319 |
-| 102 | M2 | computed | `viirs-like-original` | `national:2024` | 0.086 |
-| 103 | M2 | computed | `viirs-like-original` | `national:2024` | 28.2 |
-| 104 | M3 | computed | `viirs-like-reharmonized` | `identified` | 309 |
-| 105 | M3 | computed | `dmsp-like-reharmonized` | `identified` | 188 |
-| 106 | M3 | computed | `viirs-like-reharmonized` | `interval_factor_median:1` | 3.4 |
-| 107 | M3 | computed | `viirs-like-reharmonized` | `interval_factor_median:5` | 1.29 |
+| 101 | N1 | quoted | `evaluation/results/monthly/viirs-like-monthly-original/ntl_mean.json` | `M1/by_fifth/1/z` | 13.5 |
+| 102 | N1 | quoted | `evaluation/results/monthly/viirs-like-monthly-original/ntl_pw.json` | `M1/by_fifth/1/z` | 66.0 |
+| 103 | N1 | quoted | `pipelines/reharmonize/results/seam_stats_monthly.json` | `results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/1` | +0.93 |
+| 104 | N1 | quoted | `pipelines/reharmonize/results/seam_stats_monthly.json` | `results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/1` | +5.03 |
+| 105 | N1 | quoted | `evaluation/results/monthly/viirs-like-monthly-original/ntl_mean.json` | `M2/power/0.5` | 1.00 |
+| 106 | N1 | quoted | `evaluation/results/monthly/viirs-like-monthly-original/ntl_pw.json` | `M2/power/0.5` | 1.00 |
+| 107 | N1 | quoted | `evaluation/results/monthly/viirs-like-monthly-original/ntl_mean.json` | `M2/false_alarm` | 20 % |
+| 108 | N2 | quoted | `pipelines/reharmonize/results/seam_stats_monthly.json` | `results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/1` | −0.13 |
+| 109 | N2 | quoted | `pipelines/reharmonize/results/seam_stats_monthly.json` | `results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/1` | +0.33 |
+| 110 | N2 | quoted | `pipelines/reharmonize/results/seam_stats_monthly.json` | `results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/2` | −0.44 |
+| 111 | N2 | quoted | `pipelines/reharmonize/results/seam_stats_monthly.json` | `results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/3` | −0.26 |
+| 112 | N2 | quoted | `pipelines/reharmonize/results/seam_stats_monthly.json` | `results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/4` | −0.29 |
+| 113 | N2 | quoted | `pipelines/reharmonize/results/seam_stats_monthly.json` | `results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/2` | +1.00 |
+| 114 | N2 | quoted | `pipelines/reharmonize/results/seam_stats_monthly.json` | `results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/3` | +0.31 |
+| 115 | N2 | quoted | `pipelines/reharmonize/results/seam_stats_monthly.json` | `results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/4` | +0.11 |
+| 116 | N2 | quoted | `pipelines/reharmonize/results/seam_stats_monthly.json` | `results/runs/viirs-like-monthly-original:ntl_mean/sizes/viirs_2012/1` | +0.18 |
+| 117 | N2 | quoted | `pipelines/reharmonize/results/seam_stats_monthly.json` | `results/runs/viirs-like-monthly-original:ntl_mean/sizes/viirs_2012/5` | +0.12 |
+| 118 | N3 | computed | `viirs-like-monthly-original` | `season:2:1` | 0.88 |
+| 119 | N3 | computed | `viirs-like-monthly-original` | `season:2:8` | 1.10 |
+| 120 | N3 | computed | `viirs-like-monthly-original` | `flag_count:flag_obs_gap` | 1,353 |
+| 121 | N3 | computed | `viirs-like-monthly-original` | `flag_count:flag_obs_gap:1` | 332 |
+| 122 | N3 | computed | `viirs-like-monthly-original` | `flag_count:flag_obs_gap:7` | 1 |
+| 123 | N3 | computed | `viirs-like-monthly-original` | `flag_count:flag_fire` | 3,968 |
+| 124 | N3 | computed | `viirs-like-monthly-original` | `flag_count:flag_fire:9` | 985 |
+| 125 | N3 | computed | `viirs-like-monthly-original` | `season:1:3` | 0.93 |
+| 126 | N3 | computed | `viirs-like-monthly-original` | `season:1:10` | 1.08 |
+| 127 | N4 | computed | `viirs-like-monthly-original` | `national_dlog:2019-04:2020-04` | +0.039 |
+| 128 | N4 | computed | `viirs-like-monthly-original` | `national_dlog:2019-04:2020-04` | 0.000 |
+| 129 | N4 | computed | `viirs-like-monthly-original` | `national_dlog:2020-02:2020-04` | +0.13 |
+| 130 | N4 | computed | `viirs-like-monthly-original` | `season:2:4` | 0.99 |
+| 131 | N4 | computed | `viirs-like-monthly-original` | `season:2:2` | 0.89 |
+| 132 | N4 | computed | `viirs-like-monthly-original` | `national_dlog:2020-02:2020-04` | +0.19 |
+| 133 | M1 | computed | `viirs-like-original` | `rows` | 11,319 |
+| 134 | M2 | computed | `viirs-like-original` | `national:2024` | 0.086 |
+| 135 | M2 | computed | `viirs-like-original` | `national:2024` | 28.2 |
+| 136 | M3 | computed | `viirs-like-reharmonized` | `identified` | 309 |
+| 137 | M3 | computed | `dmsp-like-reharmonized` | `identified` | 188 |
+| 138 | M3 | computed | `viirs-like-reharmonized` | `interval_factor_median:1` | 3.4 |
+| 139 | M3 | computed | `viirs-like-reharmonized` | `interval_factor_median:5` | 1.29 |

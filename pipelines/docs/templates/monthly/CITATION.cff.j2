@@ -1,0 +1,55 @@
+cff-version: 1.2.0
+message: "If you use this dataset, please cite it as below, and cite its sources (references.bib)."
+type: dataset
+title: "NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992-2024 ({{ d.id }})"
+version: "{{ VERSION }}"
+date-released: "{{ DATE }}"
+license: CC-BY-4.0
+authors:
+  - family-names: Mendez
+    given-names: Carlos
+    affiliation: Nagoya University
+keywords:
+  - nighttime lights
+  - Bolivia
+  - municipalities
+  - VIIRS-like
+  - monthly
+  - zonal statistics
+  - {{ 'reharmonized' if rh else 'original' }}
+abstract: >-
+  {{ d.title }}: {{ cat | length }} zonal statistics of Cheng et al.'s monthly VIIRS-like night-light images for Bolivia's 343
+  municipalities and indigenous territories, its 9 departments and the country, every month April 1992 - December
+  2024: of the land pixels (among them the plain mean, the total, the percentiles, the maximum and the spread) and of
+  the people (among them the population-weighted mean), with flags for clouds, fires and repeated months{% if rh %}, and with
+  the satellite eras linked unit by unit, one link for each family, and 95 % intervals for the linked era{% endif %}. One of
+  the two monthly datasets of NTL4Bolivia {{ RELEASE }}; its seam was judged by a check frozen before it ran.
+references:
+  - type: article
+    title: "A temporally consistent global 500 m-resolution monthly VIIRS-like nighttime light dataset (1992-2024)"
+    authors:
+      - family-names: Cheng
+        given-names: Hongquan
+      - family-names: Geng
+        given-names: Mengqing
+      - family-names: Li
+        given-names: Xuecao
+      - family-names: Li
+        given-names: Shijie
+      - family-names: Zhao
+        given-names: Min
+      - family-names: Lin
+        given-names: Chen
+      - family-names: Wang
+        given-names: Jie
+      - family-names: Gong
+        given-names: Peng
+      - family-names: Zhou
+        given-names: Yuyu
+    journal: "Earth System Science Data"
+    volume: 18
+    issue: 5
+    start: 3449
+    end: 3479
+    doi: "10.5194/essd-18-3449-2026"
+    year: 2026

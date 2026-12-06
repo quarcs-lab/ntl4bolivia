@@ -1,4 +1,5 @@
-"""Render the documents of the four datasets from pipelines/docs/templates/.
+"""Render the documents of the six datasets from pipelines/docs/templates/ (the two monthly ones, from 2.1, from
+pipelines/docs/templates/monthly/).
 
     uv run python docs/render.py            write datasets/<id>/{README,DATA_GUIDE,...}.md, CLAIMS.md,
                                             validation/claims.json, CITATION.cff, references.bib, LICENSE.md;
@@ -20,13 +21,16 @@ import jinja2
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 from facts import NO_COLUMN, REPO, Facts  # noqa: E402
-from registry import DS, EVALUATED, MENU_DESIGN, MENU_RULE, RELEASED, SERIES, STATS, V1, VERSION  # noqa: E402
+from registry import (ALL_DS, DS, EVALUATED, MDS, MENU_DESIGN, MENU_RULE, RELEASE, RELEASED, SERIES,  # noqa: E402
+                      STATS, V1, VERSION)
+from registry import RELEASE_DATE as RELEASE_21_DATE  # noqa: E402  (the 2.1 release: the monthly datasets, FINDINGS.md)
 from variables import entries, rows, value_label  # noqa: E402
 
 DOCS = ['README', 'DATA_GUIDE', 'METHODS', 'QUALITY', 'DECISIONS', 'CHANGELOG', 'REPLICATION', 'PRIMER',
         'EXERCISES', 'AUDIT']
 EXTRA = {'CITATION.cff': 'CITATION.cff.j2', 'LICENSE.md': 'LICENSE.md.j2'}
 BIB = HERE / 'references.bib'           # shipped verbatim in every dataset
+MBIB = HERE / 'references_monthly.bib'  # appended in the monthly datasets (the fire flags' source)
 RELEASE_DATE = RELEASED
 NAME = {'ntl_mean': ('the plain mean', 'The plain mean'), 'ntl_pw': ('the PW mean', 'The PW mean')}
 SEAM = 'pipelines/reharmonize/results/seam_stats.json'
@@ -111,7 +115,8 @@ def context(d, F):
     cat = catalogue(d)
     mine = {st.id for st in d.stats()}
     return dict(d=d, s=s, rh=d.rh, viirs=s.key == 'viirs-like', dmsp=s.key == 'dmsp-like',
-                f=F.f, q=F.q, qmax=F.qmax, ev=F.ev, raw=F.raw, rawq=F.rawq, VERSION=VERSION,
+                f=F.f, q=F.q, qmax=F.qmax, ev=F.ev, raw=F.raw, rawq=F.rawq, VERSION=VERSION, V20=VERSION,
+                RELEASE=RELEASE, DATE21=RELEASE_21_DATE, MDS=MDS,
                 DATE=RELEASE_DATE, DS=DS, SERIES=SERIES, STATS=STATS, other=other, rec=rec, twin=d.twin,
                 counterpart=DS[f"{'dmsp-like' if s.key == 'viirs-like' else 'viirs-like'}-{d.kind}"],
                 heads=heads(d), cat=cat, n_area=sum(c['family'] == 'area' for c in cat),
@@ -126,34 +131,73 @@ def context(d, F):
                 b2=s.era2[0] + (1 if s.era2[0] in s.partial_years else 0))
 
 
+# The results files the monthly documents quote (2.1)
+MFILES = dict(
+    EV='evaluation/results/monthly/viirs-like-monthly-original/{}.json', DEC='evaluation/results/monthly/decision.json',
+    AMEND='evaluation/amendments/2026-12-06-monthly.yaml',
+    SEAM='pipelines/reharmonize/results/seam_stats_monthly.json', FIT='pipelines/reharmonize/results/viirs_like_monthly.json',
+    ASM='pipelines/reharmonize/results/assemble_rh_monthly.json', PROV='pipelines/originals/results/provenance_monthly.json',
+    CEE='pipelines/originals/results/check_ee_monthly.json', CZ='pipelines/originals/results/check_zonal_monthly.json',
+    MVA='pipelines/originals/results/monthly_vs_annual.json', P7='pipelines/ee/probes/results/p7_monthly_sources.json',
+    JSP='pipelines/ee/probes/results/js_parity_monthly.json', EERH='pipelines/ee/probes/results/ee_rh_check.json',
+    MENU='pipelines/originals/results/stats_menu_monthly.json', DTA='pipelines/stata/results/check_panel_dta.json')
+
+
+def context_monthly(d, F):
+    """The monthly datasets' documents (templates/monthly/): no common evaluation (C3-C10 are annual), the monthly
+    seam check of amendment 2 instead; the annual VIIRS-like dataset of the same kind holds the shared machinery."""
+    s = d.series
+    cat = catalogue(d)
+    mine = {st.id for st in d.stats()}
+    orig, rhd = MDS['viirs-like-monthly-original'], MDS['viirs-like-monthly-reharmonized']
+    return dict(d=d, s=s, rh=d.rh, f=F.f, q=F.q, qmax=F.qmax, raw=F.raw, rawq=F.rawq, VERSION=d.version, V20=VERSION,
+                RELEASE=RELEASE, DATE=RELEASE_21_DATE, DS=DS, ALL_DS=ALL_DS, MDS=MDS, STATS=STATS, twin=d.twin,
+                orig=orig, rhd=rhd, annual=DS[f'{s.stats_key}-{d.kind}'], A_ORIG=DS[f'{s.stats_key}-original'],
+                A_RH=DS[f'{s.stats_key}-reharmonized'], heads=heads(d), cat=cat,
+                n_area=sum(c['family'] == 'area' for c in cat), n_people=sum(c['family'] == 'people' for c in cat),
+                nonscaling=[st.id for st in orig.stats() if st.id not in mine and st.source != 'ee'] if d.rh else [],
+                MF=MFILES, evm=lambda st, path, spec='': F.q(MFILES['EV'].format(st), path, spec),
+                sm=lambda run, path, spec='': F.q(MFILES['SEAM'], f'results/runs/{run}/{path}', spec),
+                run_o=lambda h: f'{orig.id}:{h["stat"]}', run_r=lambda h: f'{rhd.id}:{h["stat"]}_rh',
+                run_a=lambda h, kind: f'viirs-like-{kind}:{h["stat"]}' + ('_rh' if kind == 'reharmonized' else ''),
+                MENU_RULE=MENU_RULE, MENU_DESIGN=MENU_DESIGN, panel_vars=entries(d, 'panel'),
+                agg_vars=entries(d, 'aggregates'), dict_rows=rows(d), value_label=value_label,
+                MONTHS_ABBR=['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'])
+
+
 def render_dataset(d):
     F = Facts(d)
-    ctx = context(d, F)
+    ctx = context_monthly(d, F) if d.monthly else context(d, F)
+    tdir = 'monthly/' if d.monthly else ''
     out = {}
     for name in DOCS:
         F.doc = f'{name}.md'
-        out[f'{name}.md'] = ENV.get_template(f'{name}.md.j2').render(**ctx)
+        out[f'{name}.md'] = ENV.get_template(f'{tdir}{name}.md.j2').render(**ctx)
     for fname, tpl in EXTRA.items():
         F.doc = fname
-        out[fname] = ENV.get_template(tpl).render(**ctx)
-    if d.rh:
+        out[fname] = ENV.get_template(tdir + tpl).render(**ctx)
+    if d.rh and not d.monthly:
         F.doc = 'rasters/README.md'
         out['rasters/README.md'] = ENV.get_template('RASTERS_README.md.j2').render(**ctx)
-    out['references.bib'] = BIB.read_text(encoding='utf-8')
+    out['references.bib'] = BIB.read_text(encoding='utf-8') + (MBIB.read_text(encoding='utf-8') if d.monthly else '')
     claims = F.claims()
     F.doc = 'CLAIMS.md'
-    out['CLAIMS.md'] = ENV.get_template('CLAIMS.md.j2').render(claims=claims, **ctx)
-    out['validation/claims.json'] = json.dumps(dict(dataset=d.id, version=VERSION, claims=claims), indent=1,
+    out['CLAIMS.md'] = ENV.get_template(f'{tdir}CLAIMS.md.j2').render(claims=claims, **ctx)
+    out['validation/claims.json'] = json.dumps(dict(dataset=d.id, version=d.version, claims=claims), indent=1,
                                                ensure_ascii=False) + '\n'
     return out
 
 
-# The eight evaluated series of findings.yaml (1.0's aliases): (dataset, statistic) and the statistic's column
+# The series of findings.yaml (the eight evaluated series, 1.0's aliases, and the monthly headlines): (dataset,
+# statistic) and the statistic's column
 _PAIRS = dict(VO=('viirs-like-original', 'ntl_mean'), VP=('viirs-like-original', 'ntl_pw'),
               VRM=('viirs-like-reharmonized', 'ntl_mean'), VRP=('viirs-like-reharmonized', 'ntl_pw'),
               DO=('dmsp-like-original', 'ntl_mean'), DP=('dmsp-like-original', 'ntl_pw'),
-              DRM=('dmsp-like-reharmonized', 'ntl_mean'), DRP=('dmsp-like-reharmonized', 'ntl_pw'))
-ALIAS = {k: dict(ds=ds, stat=st, col=DS[ds].col(st), label=f'{ds}/{st}') for k, (ds, st) in _PAIRS.items()}
+              DRM=('dmsp-like-reharmonized', 'ntl_mean'), DRP=('dmsp-like-reharmonized', 'ntl_pw'),
+              # the monthly datasets' headline statistics (2.1; judged at the seam only, by amendment 2)
+              MO=('viirs-like-monthly-original', 'ntl_mean'), MP=('viirs-like-monthly-original', 'ntl_pw'),
+              MRM=('viirs-like-monthly-reharmonized', 'ntl_mean'), MRP=('viirs-like-monthly-reharmonized', 'ntl_pw'))
+ALIAS = {k: dict(ds=ds, stat=st, col=ALL_DS[ds].col(st), label=f'{ds}/{st}') for k, (ds, st) in _PAIRS.items()}
 FINDINGS_JSON = HERE / 'results' / 'findings.json'
 
 
@@ -163,7 +207,7 @@ def render_findings(planned=()):
     be among the files rendered with it (`planned`)."""
     import yaml
     spec = yaml.safe_load((HERE / 'findings.yaml').read_text(encoding='utf-8'))
-    F = {i: Facts(d) for i, d in DS.items()}
+    F = {i: Facts(d) for i, d in ALL_DS.items()}
     log, cur = [], {}
 
     def add(c, dataset):
@@ -195,7 +239,7 @@ def render_findings(planned=()):
         caveats = [' '.join(ENV.from_string(c).render(**ctx).split()) for c in x.get('caveats') or []]
         for ds in x['datasets']:
             dset, _, st = ds.partition('/')
-            assert dset in DS and (not st or st in STATS), f"{x['id']}: unknown dataset or series {ds}"
+            assert dset in ALL_DS and (not st or st in STATS), f"{x['id']}: unknown dataset or series {ds}"
         for s_ in x['sources']:
             src = REPO / s_.split('#')[0]
             assert src.exists() or src in planned, f"{x['id']}: source {s_} does not exist"
@@ -210,9 +254,9 @@ def render_findings(planned=()):
             seen.add(k)
             claims.append(c)
     topics = [dict(id=t['id'], title=t['title'], lead=' '.join(t['lead'].split())) for t in spec['topics']]
-    md = ENV.get_template('FINDINGS.md.j2').render(VERSION=VERSION, DATE=RELEASE_DATE, topics=topics, findings=out,
+    md = ENV.get_template('FINDINGS.md.j2').render(VERSION=RELEASE, DATE=RELEASE_21_DATE, topics=topics, findings=out,
                                                     claims=claims)
-    js = dict(project='NTL4Bolivia', version=VERSION, date=RELEASE_DATE, license='CC BY 4.0',
+    js = dict(project='NTL4Bolivia', version=RELEASE, date=RELEASE_21_DATE, license='CC BY 4.0',
               note='statement and caveats are Markdown; every number is re-derived by pipelines/docs/verify_claims.py',
               topics=topics, findings=out, claims=claims)
     return {REPO / 'FINDINGS.md': md, FINDINGS_JSON: json.dumps(js, indent=1, ensure_ascii=False) + '\n'}
@@ -220,14 +264,14 @@ def render_findings(planned=()):
 
 def render_shared():
     from registry import SHARED
-    text = ENV.get_template('SHARED_README.md.j2').render(VERSION=VERSION, rows_=rows())
+    text = ENV.get_template('SHARED_README.md.j2').render(VERSION=VERSION, RELEASE=RELEASE, MDS=MDS, rows_=rows())
     return {SHARED / 'README.md': text}
 
 
 def main(check=False):
     changed = []
     targets = {}
-    for d in DS.values():
+    for d in ALL_DS.values():
         for rel, text in render_dataset(d).items():
             targets[d.folder / rel] = text
     targets.update(render_shared())

@@ -2,7 +2,8 @@
 the site uses. English only. Every endpoint is a plain GET of a static file; GitHub Pages serves them with
 Access-Control-Allow-Origin: *.
 
-public/api/v2/ (NTL4Bolivia 2.0: four datasets, each with many zonal statistics)
+public/api/v2/ (NTL4Bolivia 2.0: four datasets, each with many zonal statistics; 2.1 adds the two monthly datasets,
+api_monthly.py: datasets/<monthly id>.json, datasets/<monthly id>/aggregates.json, datasets/<monthly id>/units/<geo_id>.json)
 
     index.json                              what is here, licence, how to cite, endpoints
     openapi.json                            OpenAPI 3.1 description of the paths below
@@ -303,6 +304,8 @@ class V2:
 
     # ------------------------------------------------------------------------------------------ build
     def build(self) -> None:
+        from api_monthly import build_monthly
+        self.monthly = build_monthly(self)
         self.build_statistics()
         self.build_datasets()
         self.build_years()
@@ -323,7 +326,8 @@ class V2:
                  "units": {s: self.unit_of(st, s) for s in st.series}, "scale": st.scale, "series": list(st.series),
                  "years": list(st.years), "evaluated": st.evaluated, "menu": st.menu,
                  "reharmonized": beh, "reharmonized_note": note,
-                 "datasets": {i: d.col(st) for i, d in DS.items() if st in d.stats()}}
+                 "datasets": {i: d.col(st) for i, d in DS.items() if st in d.stats()},
+                 "monthly_datasets": self.monthly["columns"].get(k, {})}
             if st.threshold:
                 e["threshold"] = {s: {"key": st.threshold, "value": self.SERIES[s].lit[st.threshold],
                                       "unit": self.SERIES[s].unit_short} for s in st.series}
@@ -359,7 +363,7 @@ class V2:
             md, s = self.meta["datasets"][i], d.series
             stats = d.stats()
             heads = {h: d.col(h) for h in self.EVALUATED}
-            line = {"id": i, "title": d.title, "series": s.key, "kind": d.kind, "version": self.VERSION,
+            line = {"id": i, "title": d.title, "series": s.key, "kind": d.kind, "version": d.version, "frequency": "annual",
                     "statistics": len(stats), "evaluated": {h: f"{i}/{h}" for h in self.EVALUATED}, "headline_columns": heads,
                     "unit": s.unit, "eras": " | ".join(f"{e['from']}-{e['to']}" for e in self.era_list(s.key)),
                     "recommended_for": self.recommended(i), "url": url(f"data/{i}/"), "api": url(f"{API}datasets/{i}.json"),
@@ -416,7 +420,7 @@ class V2:
             }
             self.w(f"datasets/{i}.json", doc)
         self.w("datasets.json", {"version": self.VERSION, "default": {"dataset": "viirs-like-original", "statistic": self.REG.DEFAULT_STAT},
-                                 "datasets": lines, "statistics": url(f"{API}statistics.json"),
+                                 "datasets": lines, "monthly": self.monthly["lines"], "statistics": url(f"{API}statistics.json"),
                                  "how_to_choose": url("learn/which-dataset/"), "how_to_cite": CITE_RULE,
                                  "v1": {k: {**v, "series": f"{v['dataset']}/{v['stat']}"} for k, v in self.ctx["V1"].items()}})
 
@@ -465,7 +469,7 @@ class V2:
                              "'family'); the two headlines' bounds are given. dark_<family> = 1 where the era-1 source is 0, so the "
                              "value is 0 x link." if e1 else " Era 2: no link applies; lo = hi = value.")
                 self.w(f"datasets/{i}/years/{y}.json", {
-                    "dataset": i, "version": self.VERSION, "year": y, "era": int(era[j]), "partial_year": int(part[j]),
+                    "dataset": i, "version": d.version, "year": y, "era": int(era[j]), "partial_year": int(part[j]),
                     s.phase_name: int(phase[j]), "unit": s.unit, "fields": fields, "columns": columns,
                     "units_of_measure": {st.id: self.unit_of(st, s.key) for st in stats},
                     "family": {st.id: st.family for st in stats}, "evaluated": self.EVALUATED,
@@ -483,7 +487,7 @@ class V2:
                 zr = zr.sort_values("year")
                 zones.append({"zone": z, "level": zr.level.iloc[0], "name": zr.name.iloc[0], "units": int(G[z].sum()),
                               "values": {st.id: [num(x, self.digits(st)) for x in zr[d.col(st)]] for st in stats}})
-            doc = {"dataset": i, "version": self.VERSION, "years": self.YEARS, "statistics": [st.id for st in stats],
+            doc = {"dataset": i, "version": d.version, "years": self.YEARS, "statistics": [st.id for st in stats],
                    "columns": {st.id: d.col(st) for st in stats},
                    "units_of_measure": {st.id: self.unit_of(st, s.key) for st in stats},
                    "rule": "Each value is the statistic over all the member pixels of the zone, computed directly: Bolivia's median "
@@ -569,6 +573,7 @@ class V2:
                 "eras": {s: self.era_list(s) for s in self.SERIES},
                 "within_era_endpoints": {s: [list(a) for a in e] for s, e in ends.items()},
                 "datasets": dsv,
+                "monthly": {i: url(f"{API}datasets/{i}/units/{g}.json") for i in self.monthly["ids"]},
                 "statistics": url(f"{API}statistics.json"),
                 "census": [{"year": int(x.census_year), "population": num(x.pop_census, 7), "electrification_rate": num(x.elec_rate),
                             "grid_electrification_rate": num(x.elec_grid_rate)} for x in cz.itertuples()],
@@ -647,50 +652,60 @@ class V2:
             ("findings.json", "The main findings, each number with its source."),
             ("evaluation.json", "The frozen criteria, amendment 1, the recommendation by purpose and its trail, the scorecard and "
                                 "every evaluated series' results."),
-        ]
+        ] + self.monthly["endpoints"]
 
     def build_index(self) -> None:
         DS, ep = self.DS, self.endpoints()
         self.w("index.json", {
             "name": "NTL4Bolivia API", "version": self.VERSION, "base": url(API),
-            "description": "Night lights for Bolivia's 343 municipalities and indigenous territories, 1992-2024, in four datasets "
-                           "(VIIRS-like and DMSP-like, each original and reharmonized), each with many zonal statistics per unit "
-                           "and year. Two statistics of each dataset, the plain mean (ntl_mean) and the population-weighted mean "
-                           "(ntl_pw), were evaluated on common, pre-registered criteria. Static JSON; no key.",
+            "description": "Night lights for Bolivia's 343 municipalities and indigenous territories, 1992-2024, in four annual "
+                           "datasets (VIIRS-like and DMSP-like, each original and reharmonized) and, since 2.1, two monthly datasets "
+                           "(VIIRS-like monthly, original and reharmonized, April 1992 to December 2024), each with many zonal "
+                           "statistics per unit and year or month. Two statistics of each annual dataset, the plain mean (ntl_mean) "
+                           "and the population-weighted mean (ntl_pw), were evaluated on common, pre-registered criteria; the "
+                           "monthly datasets were judged at the seam only (amendment 2). Static JSON; no key.",
             "license": "CC BY 4.0 (data, documents and code).",
             "how_to_cite": CITE_RULE,
-            "datasets": list(DS), "default": {"dataset": "viirs-like-original", "statistic": self.REG.DEFAULT_STAT},
+            "datasets": list(DS), "monthly_datasets": self.monthly["ids"],
+            "default": {"dataset": "viirs-like-original", "statistic": self.REG.DEFAULT_STAT},
             "statistics": len(self.STATS), "evaluated": self.EVALUATED,
             "endpoints": [{"path": p, "url": url(API + p), "description": t} for p, t in ep],
-            "rules": ["Name the dataset, the statistic and version 2.0 with every number.",
+            "rules": ["Name the dataset, the statistic and its version with every number (the annual datasets are version 2.0, "
+                      "the monthly ones 2.1).",
                       "Only ntl_mean and ntl_pw were evaluated; every other statistic is descriptive: say 'not evaluated'.",
                       "Compute change within an era only. Across the seam, use a reharmonized dataset (statistics that scale with "
                       "light) and report its 95 % interval; counts, lit shares, the CV and the Gini cannot be reharmonized "
                       f"({NOT_SCALED}).",
                       "VIIRS-like 1992 and 2012 are partial years (April-December).",
-                      "Zeros are real darkness, common in DMSP-like; say how many units a log growth rate uses."],
+                      "Zeros are real darkness, common in DMSP-like; say how many units a log growth rate uses.",
+                      "Monthly datasets: compare a month with the same calendar month (seasons); the seam is 2012-03 | 2012-04; "
+                      "flag_obs_gap (clouds), flag_fire (fires), flag_repeat_months and flag_viirs_2012 mark months to treat with "
+                      "care; the months do not average to the annual dataset."],
             "also": {"llms_txt": url("llms.txt"), "llms_full_txt": url("llms-full.txt"), "findings": url("findings/"),
                      "ai_page": url("ai/"), "data_catalog": url("data/catalog.json"),
                      "mcp_server": {"page": url("ai/"), "wheel": url(f"mcp/ntl4bolivia_mcp-{self.mcp}-py3-none-any.whl"),
                                     "tools": url("mcp/tools.json")}},
             "v1": {"status": "retired: /api/v1/ serves notices", "map": {k: f"{v['dataset']}/{v['stat']}" for k, v in self.ctx["V1"].items()},
                    "release": RELEASE_V1},
-            "cite": {i: self.meta["datasets"][i]["cite"] for i in DS},
+            "cite": {**{i: self.meta["datasets"][i]["cite"] for i in DS},
+                     **{i: self.ctx["mmeta"]["datasets"][i]["cite"] for i in self.monthly["ids"]}},
         })
-        self.w("openapi.json", openapi(ep, list(DS), list(self.STATS), self.YEARS, self.VERSION))
+        self.w("openapi.json", openapi(ep, list(DS), list(self.STATS), self.YEARS, self.VERSION, self.monthly["ids"], self.monthly["periods"]))
         rows = "".join(f'<li><a href="{p}">{p}</a>: {t}</li>' for p, t in ep if "{" not in p)
         rows += "".join(f"<li><code>{p}</code>: {t}</li>" for p, t in ep if "{" in p)
         (self.out / "index.html").write_text(f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>NTL4Bolivia API {self.VERSION}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1"><link rel="alternate" type="application/json" href="index.json"></head>
 <body style="font:16px/1.5 system-ui,sans-serif;max-width:820px;margin:2rem auto;padding:0 1rem">
-<h1>NTL4Bolivia API {self.VERSION}</h1><p>Static JSON files: plain GET, no key, CORS open. Four datasets, each with many
-statistics; name the dataset, the statistic and the version with every number. Start with <a href="index.json">index.json</a>;
+<h1>NTL4Bolivia API {self.VERSION}</h1><p>Static JSON files: plain GET, no key, CORS open. Four annual and two monthly datasets,
+each with many statistics; name the dataset, the statistic and the version with every number. Start with <a href="index.json">index.json</a>;
 the paths are described in <a href="openapi.json">openapi.json</a>. More: <a href="{url('ai/')}">AI &amp; LLMs</a>.</p><ul>{rows}</ul></body></html>
 """, encoding="utf-8")
 
 
-def openapi(endpoints, ids, stats, years, version) -> dict:
+def openapi(endpoints, ids, stats, years, version, mids=(), periods=()) -> dict:
     p_id = {"name": "id", "in": "path", "required": True, "schema": {"$ref": "#/components/schemas/DatasetId"}, "description": "Dataset id"}
+    p_mid = {"name": "monthly_id", "in": "path", "required": True, "schema": {"$ref": "#/components/schemas/MonthlyDatasetId"},
+             "description": "Monthly dataset id (2.1)"}
     p_year = {"name": "year", "in": "path", "required": True, "schema": {"$ref": "#/components/schemas/Year"}}
     p_geo = {"name": "geo_id", "in": "path", "required": True, "schema": {"$ref": "#/components/schemas/GeoId"},
              "description": "Unit key, e.g. BO-04-17-02 for El Alto (see units.json; INE codes map to geo_id there)"}
@@ -699,6 +714,21 @@ def openapi(endpoints, ids, stats, years, version) -> dict:
         "DatasetId": {"type": "string", "enum": ids},
         "StatisticId": {"type": "string", "enum": stats, "description": "A zonal statistic (statistics.json); not every dataset carries every statistic"},
         "Year": {"type": "integer", "enum": years},
+        "MonthlyDatasetId": {"type": "string", "enum": list(mids)},
+        "Period": {"type": "string", "pattern": "^\\d{4}-\\d{2}$", "description": f"A month, YYYY-MM, {periods[0]} to {periods[-1]}" if periods else "A month, YYYY-MM"},
+        "MonthlyUnit": {"type": "object", "properties": {
+            "unit": {"type": "object"}, "dataset": {"$ref": "#/components/schemas/MonthlyDatasetId"},
+            "periods": {"type": "array", "items": {"$ref": "#/components/schemas/Period"}},
+            "statistics": {"type": "object", "description": "ntl_mean and ntl_pw, one value per period",
+                           "additionalProperties": {"type": "array", "items": num_or_null}},
+            "flags": {"type": "object", "description": "flag -> indices into periods where it is 1",
+                      "additionalProperties": {"type": "array", "items": {"type": "integer"}}},
+            "shares": {"type": "object", "additionalProperties": {"type": "array", "items": num_or_null}},
+            "interval": {"type": "object"}, "link": {"type": "object"}}},
+        "MonthlyAggregates": {"type": "object", "properties": {
+            "dataset": {"$ref": "#/components/schemas/MonthlyDatasetId"},
+            "periods": {"type": "array", "items": {"$ref": "#/components/schemas/Period"}},
+            "zones": {"type": "array", "items": {"type": "object"}}}},
         "GeoId": {"type": "string", "pattern": "^BO-\\d{2}-\\d{2}-\\d{2}$"},
         "Statistic": {"type": "object", "properties": {
             "id": {"$ref": "#/components/schemas/StatisticId"}, "label": {"type": "string"}, "definition": {"type": "string"},
@@ -725,10 +755,12 @@ def openapi(endpoints, ids, stats, years, version) -> dict:
                 "statistics": {"type": "object", "additionalProperties": {"type": "array", "items": num_or_null}},
                 "interval": {"type": "object"}, "link": {"type": "object"}, "anomalies": {"type": "object"}}}}}},
     }
-    resp = {"datasets/{id}/years/{year}.json": "YearFile", "datasets/{id}/aggregates.json": "Aggregates", "units/{geo_id}.json": "Unit"}
+    resp = {"datasets/{id}/years/{year}.json": "YearFile", "datasets/{id}/aggregates.json": "Aggregates", "units/{geo_id}.json": "Unit",
+            "datasets/{monthly_id}/aggregates.json": "MonthlyAggregates", "datasets/{monthly_id}/units/{geo_id}.json": "MonthlyUnit"}
     paths = {}
     for p, t in endpoints:
-        params = ([p_id] if "{id}" in p else []) + ([p_year] if "{year}" in p else []) + ([p_geo] if "{geo_id}" in p else [])
+        params = ([p_id] if "{id}" in p else []) + ([p_mid] if "{monthly_id}" in p else []) + ([p_year] if "{year}" in p else []) \
+            + ([p_geo] if "{geo_id}" in p else [])
         op = p.replace(".json", "").replace("/", "_").replace("{", "").replace("}", "")
         schema = {"$ref": f"#/components/schemas/{resp[p]}"} if p in resp else {"type": "object"}
         if p == "statistics.json":
@@ -749,13 +781,13 @@ def notice_texts(V1: dict, wheel: str) -> dict:
     dataset ('unknown dataset X; one of: <id>'); it must hold no '#', '?' or '%' (it can end up in a URL path) and no
     path segment over 200 bytes (it can end up in a cache path)."""
     pairs = "; ".join(f"{k} is {v['dataset']}/{v['stat']}" for k, v in V1.items())
-    id_ = (f"none - NTL4Bolivia 1.0 is retired. This website now serves NTL4Bolivia 2.0, which this 1.0 MCP server cannot read. "
+    id_ = (f"none - NTL4Bolivia 1.0 is retired. This website now serves NTL4Bolivia 2.1, which this 1.0 MCP server cannot read. "
            f"To upgrade, change the server's command to: uvx --from {wheel} ntl4bolivia-mcp "
            f"(setup: {url('ai/')}); or use the JSON API at {url('api/v2/index.json')}. In 2.0 each 1.0 dataset is one "
            f"statistic of one of four datasets, written dataset/statistic: {pairs}. The 1.0 data stay in the GitHub "
            f"release v1.0: {RELEASE_V1}")
-    short = ("NTL4Bolivia 1.0 is retired: this website now serves NTL4Bolivia 2.0 (four datasets, each with many statistics). "
-             f"A 1.0 client cannot read it. MCP server: install 2.0 (uvx --from {wheel} ntl4bolivia-mcp; setup: {url('ai/')}). "
+    short = ("NTL4Bolivia 1.0 is retired: this website now serves NTL4Bolivia 2.1 (four annual and two monthly datasets, each with many statistics). "
+             f"A 1.0 client cannot read it. MCP server: install 2.1 (uvx --from {wheel} ntl4bolivia-mcp; setup: {url('ai/')}). "
              f"JSON API: {url('api/v2/index.json')}. The 1.0 data: the GitHub release v1.0, {RELEASE_V1}.")
     bad = [s for s in id_.split("/") if len(s.encode()) > 200] + [c for c in "#?%" if c in id_]
     if bad:
@@ -782,8 +814,8 @@ def build_v1(out: Path, ctx: dict, sizes: dict, v2: V2) -> None:
 
     upgrade = {"mcp_server": {"command": f"uvx --from {wheel} ntl4bolivia-mcp", "setup": url("ai/"), "tools": url("mcp/tools.json")},
                "api_v2": url("api/v2/index.json"), "release_v1": RELEASE_V1}
-    entry = {"id": nt["id"], "title": "NTL4Bolivia 1.0 is retired; this website serves NTL4Bolivia 2.0", "notice": NOTICE,
-             "version": "2.0", "moved": {k: moved(k) for k in V1}, "upgrade": upgrade}
+    entry = {"id": nt["id"], "title": "NTL4Bolivia 1.0 is retired; this website serves NTL4Bolivia 2.1", "notice": NOTICE,
+             "version": ctx["VERSION"], "moved": {k: moved(k) for k in V1}, "upgrade": upgrade}
     w("datasets.json", {"version": "1.0 (retired)", "notice": NOTICE, "datasets": [entry], "moved": entry["moved"], "upgrade": upgrade})
     for k in V1:
         m = moved(k)
@@ -794,7 +826,7 @@ def build_v1(out: Path, ctx: dict, sizes: dict, v2: V2) -> None:
         for y in YEARS:
             w(f"datasets/{k}/years/{y}.json", {"id": k, "year": y, "notice": spec + NOTICE, "statistic": m["statistic"],
                                                "moved_to": url(f"{API}datasets/{m['dataset']}/years/{y}.json"), "upgrade": upgrade})
-    short_unit = "NOTICE: this website now serves NTL4Bolivia 2.0, which this 1.0 server cannot read; call list_datasets to see how to upgrade"
+    short_unit = "NOTICE: this website now serves NTL4Bolivia 2.1, which this 1.0 server cannot read; call list_datasets to see how to upgrade"
     ul = [{"geo_id": u.geo_id, "ine_mun_id": u.ine_mun_id, "name": u.mun_name, "name_ascii": u.mun_name_ascii, "dept": u.dept,
            "dept_code": int(u.dept_code), "unit_type": f"{u.unit_type} ({short_unit})", "area_km2": num(u.area_geod_km2, 5),
            "province": u.prov_id, "fifth": int(u.fifth), "api": url(f"{API}units/{u.geo_id}.json"), "page": url(f"municipality/{u.ine_mun_id}/")}
@@ -810,7 +842,7 @@ def build_v1(out: Path, ctx: dict, sizes: dict, v2: V2) -> None:
     w("findings.json", {
         "version": "1.0 (retired)", "notice": NOTICE, "moved_to": url(f"{API}findings.json"),
         "topics": [{"id": t, "title": title, "lead": NOTICE} for t, title in topics],
-        "findings": [{"id": f"NOTICE-{t}", "topic": t, "title": "NTL4Bolivia 1.0 is retired; this website serves NTL4Bolivia 2.0",
+        "findings": [{"id": f"NOTICE-{t}", "topic": t, "title": "NTL4Bolivia 1.0 is retired; this website serves NTL4Bolivia 2.1",
                       "statement": NOTICE + f" The 2.0 findings: {url('findings/')}; the 1.0 findings: {findings_v1}.",
                       "caveats": [f"In 2.0 each 1.0 dataset is one statistic of one of four datasets: {nt['pairs']}."],
                       "datasets": [], "source_urls": [url(f"{API}findings.json"), findings_v1]} for t, _ in topics],
@@ -844,8 +876,8 @@ def build_v1(out: Path, ctx: dict, sizes: dict, v2: V2) -> None:
     (out / "index.html").write_text(f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>NTL4Bolivia API 1.0 (retired)</title>
 <meta name="viewport" content="width=device-width, initial-scale=1"><link rel="alternate" type="application/json" href="index.json"></head>
 <body style="font:16px/1.5 system-ui,sans-serif;max-width:820px;margin:2rem auto;padding:0 1rem">
-<h1>NTL4Bolivia API 1.0 is retired</h1><p>This website now serves NTL4Bolivia 2.0: four datasets, each with many statistics.
-Use the <a href="{url('api/v2/')}">2.0 API</a>; for an AI assistant, install the 2.0 MCP server
+<h1>NTL4Bolivia API 1.0 is retired</h1><p>This website now serves NTL4Bolivia 2.1: four annual and two monthly datasets, each with many statistics.
+Use the <a href="{url('api/v2/')}">v2 API</a>; for an AI assistant, install the 2.1 MCP server
 (<code>uvx --from {wheel} ntl4bolivia-mcp</code>; <a href="{url('ai/')}">setup</a>). The 1.0 data are in the
 <a href="{RELEASE_V1}">GitHub release v1.0</a>.</p><p>In 2.0 each 1.0 dataset is one statistic of one of four datasets:</p><ul>{rows}</ul></body></html>
 """, encoding="utf-8")

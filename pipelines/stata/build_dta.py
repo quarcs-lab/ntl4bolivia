@@ -1,6 +1,6 @@
-"""Build datasets/<id>/data/panel.dta and codebook.pdf for the four datasets with build_panel_dta.do.
+"""Build datasets/<id>/data/panel.dta and codebook.pdf of the datasets with build_panel_dta.do.
 
-    uv run python stata/build_dta.py [<dataset id> ...] [--if-available]      (default: all four)
+    uv run python stata/build_dta.py [<dataset id> ...] [--if-available]      (default: all six)
     (then runs check_panel_dta.py; --if-available: skip quietly when Stata is not installed)
 
 Stata runs in batch mode in a scratch folder (pipelines/work/stata/<id>/). Its batch log carries the
@@ -17,7 +17,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE.parent / 'docs')]
-from registry import DS, VERSION  # noqa: E402
+from registry import ALL_DS  # noqa: E402
 from variables import stata_labels, stata_text  # noqa: E402
 
 WORK = HERE.parent / 'work' / 'stata'
@@ -38,24 +38,39 @@ def stata_binary():
 
 
 def meta(d):
+    VERSION = d.version
     title = f'NTL4Bolivia {VERSION}: {d.title}'
     n = len(d.stats())
     head = 'ntl_mean_rh and ntl_pw_rh' if d.rh else 'ntl_mean and ntl_pw'
+    if d.monthly:
+        when = (f'monthly 1992-04 to 2024-12: {n} zonal statistics of each unit and month (DATA_GUIDE.md lists them; '
+                f'xtset mun_id ym)')
+        judged = ('The monthly seam check (evaluation/CRITERIA.md, amendment 2) judged the original dataset\'s ntl_mean and '
+                  'ntl_pw; no statistic is evaluated against the annual benchmarks (C3-C10).')
+    else:
+        when = f'annual 1992-2024: {n} zonal statistics of each unit and year (DATA_GUIDE.md lists them)'
+        judged = (f'The common evaluation judged {head} only; the other statistics are not evaluated '
+                  f'(evaluation/CRITERIA.md, amendment 1).')
     lines = [
         f'label data `"{stata_text(title)}"\'',
         f'notes _dta: Dataset {d.id}, version {VERSION}: {stata_text(d.title)} night light ({d.series.label}, '
         f'{stata_text(d.series.unit)}, {d.series.source}) for the 343 municipalities and TIOC of Bolivia (SDSN 2025 '
-        f'limits), annual 1992-2024: {n} zonal statistics of each unit and year (DATA_GUIDE.md lists them).',
+        f'limits), {when}.',
         f'notes _dta: Area statistics (ntl_mean ... ntl_sd) are taken over the unit\'s land pixels; population statistics '
-        f'(ntl_pw ...) over all its pixels, weighted by WorldPop 2024. The common evaluation judged {head} only; the other '
-        f'statistics are not evaluated (evaluation/CRITERIA.md, amendment 1).',
+        f'(ntl_pw ...) over all its pixels, weighted by WorldPop 2024. {judged}',
         'notes _dta: Cite: Mendez, C. (2026). NTL4Bolivia: night lights for Bolivia\'s 343 municipalities, 1992-2024 '
         f'[data set {d.id}, version {VERSION}]. Nagoya University. License CC BY 4.0. Sources and their terms: README.md of the dataset.',
-        'notes _dta: Read DATA_GUIDE.md (caveats) and the common evaluation (evaluation/RECOMMENDATION.md) before choosing a statistic.',
+        ('notes _dta: Read DATA_GUIDE.md and QUALITY.md (the seam, cloudy months, fires, the low months of 2012) before '
+         'comparing months.' if d.monthly else
+         'notes _dta: Read DATA_GUIDE.md (caveats) and the common evaluation (evaluation/RECOMMENDATION.md) before choosing a statistic.'),
         f'char _dta[dataset] "{d.id}"',
         f'char _dta[version] "{VERSION}"',
     ]
-    if d.rh:
+    if d.rh and d.monthly:
+        lines.insert(3, 'notes _dta: Reharmonized: the reconstructed months (to 2012-03) are linked to the VIIRS months by a per-unit '
+                        'factor; area statistics use the mean link (link_ln_mean), population statistics the PW link (link_ln_pw); '
+                        '95 % intervals ntl_mean_rh_lo/_hi and ntl_pw_rh_lo/_hi. Not seamless: QUALITY.md. See METHODS.md.')
+    elif d.rh:
         lines.insert(3, 'notes _dta: Reharmonized: era 1 is linked to era 2 by a per-unit factor; area statistics use the mean link '
                         '(link_ln_mean), population statistics the PW link (link_ln_pw); 95 % intervals ntl_mean_rh_lo/_hi and '
                         'ntl_pw_rh_lo/_hi. Counts, lit shares, CV and Gini are in the original dataset only. See METHODS.md.')
@@ -102,14 +117,14 @@ def build(d, stata):
 
 
 def main():
-    ids = [a for a in sys.argv[1:] if not a.startswith('-')] or list(DS)
+    ids = [a for a in sys.argv[1:] if not a.startswith('-')] or list(ALL_DS)
     if '--if-available' in sys.argv and not any(c and (Path(c).exists() or shutil.which(c))
                                                for c in [os.environ.get('STATA')] + CANDIDATES):
         print('Stata not found: panel.dta and codebook.pdf not rebuilt (set STATA to rebuild them)')
         return
     stata = stata_binary()
     for i in ids:
-        build(DS[i], stata)
+        build(ALL_DS[i], stata)
     from check_panel_dta import main as check
     if check():
         sys.exit('check_panel_dta failed')

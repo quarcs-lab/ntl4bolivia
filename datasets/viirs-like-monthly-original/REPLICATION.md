@@ -1,0 +1,63 @@
+# Replication guide: VIIRS-like monthly, original (NTL4Bolivia 2.1)
+
+`viirs-like-monthly-original` · NTL4Bolivia 2.1 · [README](README.md) · [DATA_GUIDE](DATA_GUIDE.md) · [METHODS](METHODS.md) · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · **REPLICATION** · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
+
+## 1. Levels at a glance
+
+| level | what it reproduces | needs | time |
+|---|---|---|---|
+| R0 | the files are the ones released | `shasum` | seconds |
+| R1 | every number in the documents | Python (uv) | a minute |
+| R2 | everything after Earth Engine: panel, aggregates, Stata file, documents, the seam check | Python (uv), Stata for the `.dta` | about an hour (393 months) |
+| R3 | the Earth Engine reductions, the flags and the monthly rasters | an Earth Engine account with access to the project's assets | hours (393 months) |
+
+## 2. Software
+
+As for the annual datasets ([annual REPLICATION §2](../viirs-like-original/REPLICATION.md#2-software)): Python ≥ 3.12 with
+uv (versions locked in `pipelines/uv.lock`), Stata 14 or later for `panel.dta` and `codebook.pdf` only, and for R3
+the `earthengine-api` and Node 18+.
+
+## 3. Commands
+
+From the repository root:
+
+```sh
+# R0: integrity
+cd datasets/viirs-like-monthly-original && shasum -a 256 -c SHA256SUMS && cd ../..
+
+# R1: the claims
+cd pipelines && uv run python docs/verify_claims.py viirs-like-monthly-original
+
+# R2: everything after Earth Engine (no credentials), as run_all.sh --downstream does for every dataset
+uv run python originals/assemble_monthly.py            # the original monthly panel, checked against Earth Engine
+uv run python originals/check_zonal_monthly.py         # the engine against an independent implementation
+uv run python originals/monthly_vs_annual.py           # the months against the annual dataset (descriptive)
+uv run python ../evaluation/monthly.py                 # the frozen seam check (amendment 2)
+uv run python stata/build_dta.py viirs-like-monthly-original
+uv run python docs/render.py
+
+# R3: Earth Engine (needs `earthengine authenticate`)
+uv run python ../rasters/fetch_rasters.py --monthly    # the monthly images over Bolivia
+uv run python ee/originals.py --monthly                # Earth Engine's reductions of every month
+uv run python ee/flags_monthly.py                      # the cloud and fire flags
+uv run python ee/js_parity.py --monthly                # the JavaScript twin on a sample of months
+uv run python originals/provenance_monthly.py          # the asset against HKU's files, on a sample of months
+```
+
+## 4. What to expect
+
+- Panel and aggregates: identical CSV bytes. The zonal engine is exact and deterministic.
+- The Earth Engine reductions (`datasets/_shared/ee_exports/viirs-like-monthly/`) are compared value by value with fresh
+  ones and with the local engine (counts exactly; values within 1e-12 or 1e-9, relative).
+- The Stata file and the codebook PDF differ in their time stamps only.
+
+## 5. Where things are
+
+| what | where |
+|---|---|
+| the dataset registry, the months and the statistics | `pipelines/registry.py` |
+| the monthly rasters and their fetcher | `rasters/viirs-like-monthly/`, `rasters/fetch_rasters.py` |
+| the original monthly dataset and its checks | `pipelines/originals/assemble_monthly.py`, `check_zonal_monthly.py`, `provenance_monthly.py`, `monthly_vs_annual.py` |
+| the flags | `pipelines/ee/flags_monthly.py` |
+| the seam check (amendment 2) | `evaluation/monthly.py`, `evaluation/amendments/2026-12-06-monthly.yaml`, `evaluation/MONTHLY.md` |
+| the documents | `pipelines/docs/templates/monthly/`, `facts.py`, `render.py`, `verify_claims.py` |

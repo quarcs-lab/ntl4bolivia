@@ -1,0 +1,128 @@
+# VIIRS-like monthly, original: night lights for Bolivia's 343 municipalities, month by month, April 1992 – December 2024
+
+`viirs-like-monthly-original` · NTL4Bolivia 2.1 · **README** · [DATA_GUIDE](DATA_GUIDE.md) · [METHODS](METHODS.md) · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
+
+This is one of the two **monthly** datasets of NTL4Bolivia, new in version 2.1 ([all six datasets](../../README.md)).
+For each of Bolivia's 343 municipalities and indigenous territories (SDSN Bolivia 2025 limits) and each month from
+April 1992 to December 2024, it gives **29 zonal statistics** of the light of Cheng et al.'s (2026)
+monthly VIIRS-like series: 19 over the unit's land pixels and 10 over its pixels weighted by where people live.
+They are the statistics of the annual dataset [`viirs-like-original`](../viirs-like-original/README.md), computed in the same way,
+one month at a time. What the months add is what a year averages away: the seasons, and changes that last a few
+weeks.
+
+It is an **original** dataset: the source's values, reduced as they are. The series joins two satellite eras,
+era 1, 1992-04–2012-03 (reconstructed from DMSP), and era 2, 2012-04–2024-12 (VIIRS), and the frozen seam check of the monthly data ([`evaluation/MONTHLY.md`](../../evaluation/MONTHLY.md))
+found that it breaks at 2012-03–2012-04: a change across that month mixes growth with a change of satellite. The
+reharmonized version is [`viirs-like-monthly-reharmonized`](../viirs-like-monthly-reharmonized/README.md).
+
+| | |
+|---|---|
+| units | 343: 335 municipalities, 5 indigenous autonomies and 3 TIOC; key `geo_id` |
+| months | April 1992 – December 2024, 393 months: 134,799 unit-months, no gaps (key `geo_id`, `period` = YYYY-MM); departments and Bolivia in `data/aggregates.csv` |
+| statistics | 29, those of [`viirs-like-original`](../viirs-like-original/DATA_GUIDE.md#7-the-statistics): area statistics over the land pixels of the month's year and people statistics weighted by WorldPop R2025A 2024 |
+| headline statistics | `ntl_mean` (the plain mean) and `ntl_pw` (the PW mean); judged at the seam only, not against census benchmarks |
+| quality flags | `flag_mask_change`, `flag_light_pc10`, `flag_obs_gap` (clouds), `flag_fire` (fires), `flag_repeat_months` (repeated reconstructed months), `flag_viirs_2012` (the first VIIRS months), with the shares behind them |
+| pixels | 15″ (about 464 m), a pixel belongs to the unit that contains its centre |
+| eras | era 1, 1992-04–2012-03 (reconstructed from DMSP), and era 2, 2012-04–2024-12 (VIIRS) |
+| zeros | `ntl_mean` is 0 in 3.7 % of unit-months (era 1: 4.6 %; era 2: 2.2 %); `ntl_pw` is 0 in 6.0 % of unit-months (era 1: 8.5 %; era 2: 2.2 %) |
+| version | 2.1, 2026-12-06 (new in NTL4Bolivia 2.1) |
+| license | CC BY 4.0 ([LICENSE.md](LICENSE.md)); the sources' terms in [DATA_GUIDE.md §2](DATA_GUIDE.md#2-how-to-cite-and-the-license) |
+
+## What the seam check found
+
+The annual datasets were judged by the common evaluation; its census and atlas criteria are annual and were not
+applied to months. The monthly data were judged at the seam only, by amendment 2 of the frozen criteria
+([`evaluation/CRITERIA.md`](../../evaluation/CRITERIA.md#amendment-2-2026-12-06-the-monthly-viirs-like-datasets-seam-check), written and frozen before it ran). Its test
+compares, in each fifth of brightness, the change of the log over the twelve 12-month windows that straddle the seam
+(same calendar month at both ends, so the seasons cancel) with every other block of twelve such windows inside one
+era. The rule was: reharmonize unless both headline statistics pass. **Both failed** (M1 and M3), so
+`viirs-like-monthly-reharmonized` was built.
+
+How far the seam block's change lies from the ordinary blocks' median, in log points, by fifth of brightness
+(`pipelines/reharmonize/results/seam_stats_monthly.json`; the annual datasets' seam, 2011 to 2013 against the ordinary
+two-year changes, for comparison):
+
+| statistic | series | fifth 1 (darkest) | 2 | 3 | 4 | 5 (brightest) |
+|---|---|---|---|---|---|---|
+| the plain mean | monthly original (this dataset) | +0.93 | −0.05 | −0.23 | −0.41 | −0.15 |
+| the plain mean | monthly reharmonized | −0.13 | −0.32 | −0.20 | −0.21 | −0.03 |
+| the plain mean | annual original | +1.38 | +0.40 | −0.12 | −0.24 | −0.02 |
+| the plain mean | annual reharmonized | +0.24 | −0.01 | −0.09 | −0.11 | +0.06 |
+| the PW mean | monthly original (this dataset) | +5.03 | +1.00 | +0.31 | +0.11 | +0.11 |
+| the PW mean | monthly reharmonized | +0.33 | −0.44 | −0.26 | −0.29 | −0.15 |
+| the PW mean | annual original | +5.48 | +1.74 | +0.55 | +0.35 | +0.27 |
+| the PW mean | annual reharmonized | +0.50 | −0.03 | −0.05 | −0.02 | −0.02 |
+
+
+In the darkest fifth the seam adds +0.93 log points to a 12-month change of the plain mean and
++5.03 to one of the PW mean; for the plain mean the brighter fifths go the other way (fourth fifth:
+−0.41). Do not read a change across the seam as growth: use the reharmonized dataset, with its own
+caveats, or stay within an era.
+
+## Read this before you use it
+
+- **Compare a month with the same month.** Light has a seasonal cycle. In the VIIRS era (2013–2024), Bolivia's plain
+  mean is lowest in January–March (0.88, 0.89 and 0.89 times its average month) and highest in August
+  (1.10). Part of the cycle is not a change of light on the ground: clouds (below) and fires (below). Use
+  12-month changes (same calendar month), or a 12-month mean.
+- **Cloudy months read dark.** Where VIIRS saw a pixel through no cloud-free night of the month, the source's value is
+  0. `obs_none_share` and `obs_none_light_share` measure this; `flag_obs_gap` = 1 when more than 10 % of the unit's
+  usual light was unobserved (1,353 unit-months of 270 units, 332 of them in January and
+  226 in December). Before April 2012 the source does not say.
+- **Fires add light.** The source screens no fires; `flag_fire` = 1 when more than 10 % of the month's light lies in
+  pixels with a MODIS active fire (3,968 unit-months, most in August–October: 985 in September).
+- **The seam.** Between 2012-03 and 2012-04 the series changes satellite (table above). Do not let a window cross it.
+- **The first VIIRS months sit low.** April–December 2012 (`flag_viirs_2012` = 1) are low against the VIIRS era's
+  trend in every fifth, in the source itself. Do not use them as a base month.
+- **A step in January 2017.** The source's VIIRS input changed; dim units step up.
+- **Reconstructed months.** Era 1 is reconstructed from DMSP-OLS by a model. In 5,730 unit-months the unit's
+  image repeats another month of the same year exactly (`flag_repeat_months`): there the month-to-month change was
+  not observed.
+- **The people weight is fixed at 2024.** A people statistic moves only with light.
+
+The full list is [DATA_GUIDE.md §8](DATA_GUIDE.md#8-caveats-read-before-you-regress) and [QUALITY.md](QUALITY.md#3-limitations-register).
+
+## Files
+
+| file | content |
+|---|---|
+| `data/panel.csv` | the panel: one row per unit and month, every statistic and flag, UTF-8 |
+| `data/panel.dta` | the same in Stata 14+ format, labelled, `xtset mun_id ym` (`ym` is a monthly date, `%tm`) |
+| `data/aggregates.csv` | the same statistics for the 9 departments and Bolivia, every month (exact zonal statistics) |
+| `data/variables.csv` | the variable dictionary of every file of this dataset |
+| `data/codebook.pdf` | Stata's describe, notes and codebook |
+| `validation/claims.json` | every number in these documents, for `verify_claims.py` |
+| `validation/notebook_summary.json` | every number the notebook's text quotes, written by the notebook |
+| `notebooks/monthly.ipynb`, `.html` | the months, executed: Bolivia month by month, the seasons of each era, clouds and fires, the seam by fifth, the months against the annual dataset |
+| `SHA256SUMS` | checksums of every file |
+
+The monthly source images over Bolivia are in [`rasters/viirs-like-monthly/`](../../rasters/README.md), one GeoTIFF
+per month.
+Shared files (boundaries, units and fifths, census population) are in [`datasets/_shared/`](../_shared/README.md).
+
+## Quick start
+
+```python
+import numpy as np, pandas as pd
+P = pd.read_csv('data/panel.csv', dtype={'geo_id': str, 'ine_mun_id': str})
+W = P.pivot(index='geo_id', columns='period', values='ntl_pw')   # 343 units x 393 months
+g = np.log(W['2024-06']) - np.log(W['2023-06'])                       # a 12-month change: same calendar month
+```
+
+```stata
+use data/panel.dta, clear        // already xtset mun_id ym
+generate d12 = S12.ln_ntl_pw     // the 12-month change of the log
+```
+
+```r
+P <- read.csv("data/panel.csv", colClasses = c(geo_id = "character", ine_mun_id = "character", period = "character"))
+```
+
+## Cite
+
+> Mendez, C. (2026). *NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992–2024* [data set
+> `viirs-like-monthly-original`, version 2.1]. Nagoya University.
+
+and name the statistic you use. Cite also the sources (Cheng et al., 2026, for the light; WorldPop for the people
+weight; EOG and FIRMS for the flags): [DATA_GUIDE.md §2](DATA_GUIDE.md#2-how-to-cite-and-the-license),
+[`references.bib`](references.bib), [`CITATION.cff`](CITATION.cff).

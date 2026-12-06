@@ -1,0 +1,101 @@
+{% import '_macros.j2' as m %}
+{% set M, P_ = heads[0], heads[1] %}
+# Exercises: {{ d.title }} (NTL4Bolivia {{ VERSION }})
+
+{{ m.nav(d, 'EXERCISES') }}
+
+Short exercises on this dataset, in Python (pandas); each gives the answer the shipped files produce, so you can check
+your work. Set `STAT` to `{{ M.col }}` (the plain mean) or `{{ P_.col }}` (the PW mean), the two the answers give, then try
+others. Start from the dataset's folder:
+
+```python
+import numpy as np, pandas as pd
+P = pd.read_csv('data/panel.csv', dtype={'geo_id': str, 'ine_mun_id': str})
+A = pd.read_csv('data/aggregates.csv', dtype={'zone': str})
+U = pd.read_csv('../_shared/units.csv', dtype={'geo_id': str})
+STAT = '{{ M.col }}'
+W = P.pivot(index='geo_id', columns='period', values=STAT)
+fifth = U.set_index('geo_id').fifth.reindex(W.index)
+nat = A[A.level == 'nation'].set_index('period')[STAT]   # Bolivia, month by month
+```
+
+## E1. How much of the panel is dark?
+
+Count the unit-months and the share whose `STAT` is 0, by era.
+
+*Answer:* {{ f('rows', 'int') }} unit-months.
+{% for h in heads %}
+- `{{ h.col }}`: {{ f('zero_share', 'pct1', h.col) }} are 0; {{ f('zero_share:1', 'pct1', h.col) }} of era 1 and {{ f('zero_share:2', 'pct1', h.col) }} of era 2; {{ f('always_lit', '', h.col) }} units are above 0 in every month.
+{% endfor %}
+
+## E2. The seasons
+
+For each era's full years (1993–2011 and 2013–2024), average Bolivia's value of each calendar month, and divide by
+the mean of the twelve averages. Which month is lowest, which highest?
+
+```python
+s = nat.to_frame('v').assign(y=lambda x: x.index.str[:4].astype(int), c=lambda x: x.index.str[5:].astype(int))
+for lo, hi in ((1993, 2011), (2013, 2024)):
+    a = s[s.y.between(lo, hi)].groupby('c').v.mean()
+    print(lo, hi, (a / a.mean()).round(2).tolist())
+```
+
+*Answer* (`{{ M.col }}`): era 2, January {{ f('season:2:1', '.2f', M.col) }}, August {{ f('season:2:8', '.2f', M.col) }}; era 1, March {{ f('season:1:3', '.2f', M.col) }}, October {{ f('season:1:10', '.2f', M.col) }}. Why might
+the eras differ? (DATA_GUIDE §8.1.)
+
+## E3. A 12-month change
+
+Compute ln `STAT`(2024-08) − ln `STAT`(2023-08) for the units above 0 in both months. How many units, and the median?
+
+*Answer:*
+{% for h in heads %}
+- `{{ h.col }}`: {{ f('dlog_n:2023-08:2024-08', '', h.col) }} units, median {{ f('dlog_median:2023-08:2024-08', 'signed3', h.col) }}.
+{% endfor %}
+
+Now do it from 2024-02 to 2024-08, the same year. Why is the answer not growth?
+
+## E4. The April 2020 lockdown
+
+Bolivia's national quarantine began in March 2020. Compare Bolivia's value in April 2020 with April 2019, and with
+February 2020.
+
+*Answer:*
+{% for h in heads %}
+- `{{ h.col }}`: April 2019 to April 2020, {{ f('national_dlog:2019-04:2020-04', 'signed3', h.col) }}; February to April 2020, {{ f('national_dlog:2020-02:2020-04', 'signed3', h.col) }}.
+{% endfor %}
+
+The February-to-April change is about the seasonal rise (E2). At the national level, the lockdown leaves no visible
+dip in night lights. Try the departments' capitals, the brightest units.
+
+## E5. The seam, by fifth
+
+For each fifth, the median 12-month change from April 2011 to April 2012 (across the seam), against April 2013 to April
+2014 (inside era 2).
+
+*Answer* (median Δ ln, by fifth 1 … 5):
+{% for h in heads %}
+- `{{ h.col }}`, across the seam:{% for k in range(1, 6) %} {{ f('dlog_median:2011-04:2012-04:' ~ k, 'signed2', h.col) }}{% endfor %}; inside era 2:{% for k in range(1, 6) %} {{ f('dlog_median:2013-04:2014-04:' ~ k, 'signed2', h.col) }}{% endfor %}.
+{% endfor %}
+
+{% if rh %}What do the second to fourth fifths tell you about the links (QUALITY.md §2.3)?{% else %}Which fifths does the seam move most, and in which direction?{% endif +%}
+
+## E6. Clouds and fires, by month
+
+Count the unit-months with `flag_obs_gap` = 1 and with `flag_fire` = 1 in each calendar month.
+
+*Answer:* `flag_obs_gap`: {{ f('flag_count:flag_obs_gap', 'int') }} in all, {{ f('flag_count:flag_obs_gap:2', 'int') }} in February and {{ f('flag_count:flag_obs_gap:7', 'int') }} in July; `flag_fire`:
+{{ f('flag_count:flag_fire', 'int') }}, {{ f('flag_count:flag_fire:9', 'int') }} in September and {{ f('flag_count:flag_fire:2', 'int') }} in February.
+
+## E7. The brightest unit in a month
+
+Which unit has the largest `STAT` in August 2024, and what is the median over all units?
+
+*Answer:*
+{% for h in heads %}
+- `{{ h.col }}`: {{ f('max_unit:2024-08', '', h.col) }}, {{ f('max:2024-08', '.2f', h.col) }} {{ s.unit }}; median {{ f('median:2024-08', '.3f', h.col) }}.
+{% endfor %}
+
+## E8. The months and the year
+
+Average each unit's twelve months of 2024 and compare with the annual dataset's 2024 value
+(`../{{ annual.id }}/data/panel.csv`). Are they equal? (DATA_GUIDE §8.10.)

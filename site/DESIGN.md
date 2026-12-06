@@ -79,7 +79,7 @@ fifths and the census and atlas benchmarks (`datasets/_shared/`).
 Top nav (the full menu from `xl`, so EN and ES fit; a disclosure menu below):
 
 - **Explore**;
-- **Analyze ▾**: Rankings, Compare the two series, Validation, Anomalies;
+- **Analyze ▾**: Monthly series (2.1), Rankings, Compare the two series, Validation, Anomalies;
 - **Evaluation · Methods · Learn · Docs · Data · GEE Apps · AI & LLMs** (AI & LLMs in the accent colour; the Spanish menu's
   "IA y LLM" opens the English page);
 - search (⌘K: municipalities first, then pages through Pagefind) and EN|ES.
@@ -107,12 +107,13 @@ page are English only and show a "solo en inglés" banner in Spanish.
 | Which dataset | `/learn/which-dataset` | **built** (the evaluation's recommendation in plain words, the four datasets, the menu's statistics by group; `/learn/which-measure` is a notice) |
 | Learn hub, Docs hub, Glossary | `/learn/`, `/docs/`, `/learn/glossary` | **built** |
 | Findings | `/findings/` | **built**: `FINDINGS.md` rendered, with a TOC; links to `findings.json`, the Markdown and the evaluation |
-| Evaluation | `/evaluation/` | **built**, server-rendered: the recommendation by purpose, the scorecard, the criteria C1–C10 and their results |
+| Evaluation | `/evaluation/` | **built**, server-rendered: the recommendation by purpose, the scorecard, the criteria C1–C10 and their results; `#monthly`: amendment 2's seam check of the monthly datasets (M1–M4 by fifth, the rule's verdict, the re-run on the reharmonized monthly dataset) |
 | Methods | `/methods/` | **built**: the four datasets, how they are made, the statistics (definitions and the catalogue), the two links and their interval, the seam by fifth, the replication kit |
-| Docs | `/docs/{dataset}/{doc}` (12 docs × 4), `/docs/shared/readme`, `/docs/evaluation/{criteria,recommendation,scorecard}`, `/docs/sources/{cheng2026,chiovelli2026}` | **built**: rendered from the datasets, KaTeX, left tree (core, teaching, audit; project docs; sources), right TOC |
-| Data | `/data/` (catalogue), `/data/{dataset}/` ×4, `/data/shared/`, `/data/replication/` | **built**: catalogue-driven; code tabs, Colab and GeoLibre links (one per evaluated statistic), cite; JSON-LD `Dataset` on each dataset page |
+| Docs | `/docs/{dataset}/{doc}` (12 docs × 6: four annual, two monthly), `/docs/shared/readme`, `/docs/evaluation/{criteria,recommendation,scorecard}`, `/docs/sources/{cheng2026,chiovelli2026}` | **built**: rendered from the datasets, KaTeX, left tree (core, teaching, audit; project docs; sources), right TOC |
+| Data | `/data/` (catalogue), `/data/{dataset}/` ×4 annual and ×2 monthly, `/data/shared/`, `/data/replication/` | **built**: catalogue-driven; code tabs, Colab and GeoLibre links (one per evaluated statistic), cite; JSON-LD `Dataset` on each dataset page. A monthly dataset's page (`MonthlyDatasetView`) offers the compressed panel (`panel.csv.gz`, `panel.dta.zip`: each decompresses to the file its SHA256SUMS lists), the aggregates and dictionary, code tabs (Stata: `xtset mun_id ym`), notebook 06 on Colab, the flags, limitations and cite |
 | Analysis | `/rankings/`, `/compare-series/`, `/validation/`, `/anomalies/` | **built**, for the four datasets (§4) |
-| GEE Apps | `/gee-apps/` | **built**: the four Earth Engine apps of `gee-apps/` (one per dataset; map the dataset's light images, click for the plain or PW mean in rings of 1, 5 and 10 km, every year), embedded one at a time under the dataset switch (`?ds=`, read after hydration: the page is server-rendered), how they work, each app and script (`src/lib/geeApps.ts`) |
+| GEE Apps | `/gee-apps/` | **built**: the four annual Earth Engine apps of `gee-apps/` (one per dataset; map the dataset's light images, click for the plain or PW mean in rings of 1, 5 and 10 km, every year), embedded one at a time under the dataset switch (`?ds=`, read after hydration: the page is server-rendered), how they work, each app and script (`src/lib/geeApps.ts`); the two monthly apps (any month mapped; a click gives the 12 months of the chosen year), listed with their app and script links |
+| Monthly series | `/monthly/` | **built** (2.1), client-only (§4 "Monthly series"): the two monthly datasets, any month on the map, the selection's monthly series with the annual values, its flags, its typical month by era and the year × month grid; `?ds&stat&p&u&z` |
 | AI & LLMs | `/ai/` (English) | **built** (§10) |
 | Cite, About | `/cite/`, `/about/` | **built** |
 | Notices | `/original/`, `/learn/which-measure/`, the eight 1.0 ids (`/data/<1.0 id>/`, `/docs/<1.0 id>/<doc>/`), the pre-1.0 `/docs/{viirs-like,dmsp-like}/…` and `/data/{viirs-like,dmsp-like}/` | `noindex` pages that name the 2.0 dataset and statistic (1.0 ids, from `meta.v1`) or the archived package (pre-1.0), point to the new pages and to the release `v1.0` or `legacy/` (`src/lib/legacy.ts`) |
@@ -288,6 +289,31 @@ sortable headers). Growth on an original dataset is always computed within one e
 - **Anomalies:** the two evaluated statistics of each dataset: filters, a flag-count map, the most-flagged units, a
   picked unit's series with its flags, and the executed anomaly notebook of the statistic.
 
+### Monthly series (2.1)
+
+`/monthly/` (`MonthlyView.tsx`, `lib/periods.ts`; data from `app-data/v3/monthly.json` and `ds/<monthly id>/`). One
+page, separate from the annual views, which stay annual: the monthly data never enter `unit/<ine>.json` or the
+profiles; the Profile, Explorer and Home link here instead (`?u=<ine>`).
+
+- **Controls:** Original | Reharmonized, the statistic (the monthly menu, grouped; under Reharmonized a statistic
+  it lacks reads "· original only" and switches the dataset), the month (previous / play / next, year and month
+  menus, a slider), context chips (era, the seam, `VIIRS_2012`, the 2017 step). URL state `?ds&stat&p&u&z`;
+  defaults are left out.
+- **Map:** the month on fixed classes for all 393 months (the legend says so), with the undefined hatch.
+- **Side card:** a zone (Bolivia or a department); the value with its 95 % interval (reharmonized, era 1) or its
+  envelope, the same month a year earlier (or "across the seam"), the rank; the unit's flags; the 10 brightest
+  units.
+- **Series:** era band, the seam rule (dashed under Reharmonized, where era 1 is linked), the dotted 2017 rule, the
+  municipalities' percentile bands (p10–p90) for a zone, the interval, the annual dataset's value of each year as a
+  rule over its months (1992 and 2012 start at +0.25: their months begin in April); click to pick a month.
+- **Flags strip** (a unit) or **shares** (a zone: the light without a clear-sky observation, the light in a fire).
+- **Typical month by era:** the median over the era's full years (1993–2011, 2013–2024) of month ÷ year mean − 1
+  (or month − year mean for shares and the Gini), two lines with direct labels.
+- **Year × month grid:** one cell per month on linear scales, the seam as a stepped line between 2012-03 and
+  2012-04, the selected month outlined.
+- **Reading notes:** the seam, the 2017 step (reduced, not removed, under Reharmonized), clouds, fires, the
+  repeated months; links to the data, docs, the notebook, the apps, the evaluation (`#monthly`) and AI & LLMs.
+
 ### Glossary, source papers, About
 - **Glossary:** parsed at build time from the PRIMER's table "The words, in one table" (the build fails if fewer
   than 10 rows parse), plus the site's own words.
@@ -369,6 +395,11 @@ in `scripts/tests/`.
 | DIVERGING (change) | `#7fe3d6 #3fa9a0 #2a7a74` · `#454d4f` · `#93692c #c9953f #f1dcae` | each arm **passes** the ordinal checks (warm: hue spread 13°, 3.83:1; cool: 3°, 3.69:1); the grey midpoint is deliberately low-contrast ("no change") |
 | SERIES | VIIRS-like `#d98a26`, DMSP-like `#27aa9c` | **pass**: CVD ΔE 13.6 (protan), normal 21.9, all ≥ 3:1 |
 | COMPARE (5 slots) | `#dc4a63 #338ced #d28e05 #9887ef #0aac23` | **pass**: CVD ΔE ≥ 21.6 adjacent (tritan 10.8), normal ≥ 28.4, all ≥ 3:1 |
+| Monthly: eras (typical month) | era 1 `#338ced`, era 2 `#d28e05` | **pass** on `#0b1e22` (re-run 2026-12-06): CVD ΔE 28.4 (protan; tritan 24.8), normal 32.0, both ≥ 3:1. `#338ced`/`#9887ef` was tried first and **failed** (CVD ΔE 1.4) |
+| Monthly: shares | no clear-sky observation `#338ced`, fire `#dc4a63` | **pass** on `#0b1e22`: CVD ΔE 21.6 (protan; tritan 33.8), normal 30.4, both ≥ 3:1 |
+
+The monthly series line is the VIIRS-like series colour `#d98a26`; the accent `#dc4a63` marks the selected month
+(rule, dot, the grid cell's outline).
 
 Colours follow the entity, never its rank: the selected unit is always slot 0.
 ## 7. Architecture
@@ -390,7 +421,7 @@ site/
   src/pages/      thin EN and es/ routes; llms.txt.ts · llms-full.txt.ts · robots.txt.ts · [...md].md.ts · 404.astro
   public/  favicon.svg · imagery/ (committed) · app-data/ data/ api/ evaluation/ geolibre/ mcp/ (generated)
 mcp/         the MCP server (pyproject.toml, src/ntl4bolivia_mcp/, tests/)
-notebooks/   01–05, generated by site/scripts/make_notebooks.py
+notebooks/   01–06, generated by site/scripts/make_notebooks.py (06: the monthly datasets)
 ```
 
 - **Links:** every internal link goes through `link(route, lang, arg)`, so the base path and the `/es/` prefix live

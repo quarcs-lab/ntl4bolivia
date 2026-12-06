@@ -14,7 +14,7 @@
     "test": "node --test \"scripts/tests/*.test.mjs\"",
     "geolibre": "node scripts/geolibre.mjs",
     "notebooks": "python3 scripts/make_notebooks.py",
-    "mcp": "rm -rf public/mcp && cd ../mcp && uv build --wheel -o ../site/public/mcp && cp legacy/ntl4bolivia_mcp-1.0.0-py3-none-any.whl ../site/public/mcp/ && uv run python -m ntl4bolivia_mcp.describe > ../site/public/mcp/tools.json && rm -f ../site/public/mcp/.gitignore",
+    "mcp": "rm -rf public/mcp && cd ../mcp && uv build --wheel -o ../site/public/mcp && cp legacy/ntl4bolivia_mcp-1.0.0-py3-none-any.whl legacy/ntl4bolivia_mcp-2.0.0-py3-none-any.whl ../site/public/mcp/ && uv run python -m ntl4bolivia_mcp.describe > ../site/public/mcp/tools.json && rm -f ../site/public/mcp/.gitignore",
     "check:links": "node scripts/check_links.mjs dist"
   },
   "dependencies": {

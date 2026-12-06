@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { bounds, normAgg, scaled, type Agg, type AggFile, type Core, type LinkFile, type Meta, type StatFile, type UnitFile } from '../lib/data';
 import { isRH, type DatasetId, type StatId } from '../lib/eras';
+import type { MonthlyMeta } from '../lib/periods';
 
 const APP = resolve(process.cwd(), 'public/app-data/v3');
 const cache = new Map<string, any>();
@@ -15,6 +16,8 @@ const read = <T,>(p: string): T => {
   return cache.get(p);
 };
 export const meta = () => read<Meta>('meta.json');
+/** The two monthly datasets (2.1): app-data/v3/monthly.json. */
+export const monthlyMeta = () => read<MonthlyMeta>('monthly.json');
 export const statFile = (ds: DatasetId, stat: StatId) => read<StatFile>(`ds/${ds}/stat/${stat}.json`);
 export const link = (ds: DatasetId) => read<LinkFile>(`ds/${ds}/link.json`);
 export const agg = (ds: DatasetId): Agg => { const k = `agg:${ds}`; if (!cache.has(k)) cache.set(k, normAgg(read<AggFile>(`ds/${ds}/agg.json`))); return cache.get(k); };

@@ -142,7 +142,11 @@ def plural(n, one, many=None):
 
 
 def link(path_from_repo: str, text=None):
-    """A link from a notebook (datasets/<id>/notebooks/) to a file of the repository."""
+    """A link from a notebook (datasets/<id>/notebooks/) to a file of the repository. A dataset's file is linked as
+    ../../<id>/<file>, which resolves both in the repository and on the website (which serves datasets/<id>/ at
+    data/<id>/); any other file by its repository path (the website serves evaluation/ at its root for these links)."""
+    if path_from_repo.startswith('datasets/'):
+        return f'[{text or "`" + path_from_repo + "`"}](../../{path_from_repo[len("datasets/"):]})'
     return f'[{text or "`" + path_from_repo + "`"}](../../../{path_from_repo})'
 
 

@@ -1,10 +1,12 @@
 // Citations: each dataset's own (its README's "Cite" block, carried in meta.json) and the sources'.
-import type { DatasetMeta, SeriesMeta } from './data';
+import type { SeriesMeta } from './data';
+/** What a citation needs of a dataset (annual or monthly). */
+type Citable = { id: string; version: string; cite: string };
 
 /** The dataset's citation as its README gives it, with the licence. */
-export const apa = (d: DatasetMeta) => `${d.cite} License CC BY 4.0.`;
-export const bibkey = (d: DatasetMeta) => `mendez2026_${d.id.replace(/-/g, '_')}`;
-export const bibtex = (d: DatasetMeta, year = 2026) => `@misc{${bibkey(d)},
+export const apa = (d: Citable) => `${d.cite} License CC BY 4.0.`;
+export const bibkey = (d: Citable) => `mendez2026_${d.id.replace(/-/g, '_')}`;
+export const bibtex = (d: Citable, year = 2026) => `@misc{${bibkey(d)},
   author       = {Mendez, Carlos},
   title        = {{NTL4Bolivia}: night lights for {Bolivia}'s 343 municipalities, 1992--2024 [data set {${d.id}}]},
   year         = {${year}},

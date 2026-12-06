@@ -10,6 +10,7 @@ import { recommendedFor, recLabel, type Evaluation } from '../lib/evaluation';
 import { t as ui } from '../i18n/ui';
 import type { Lang } from '../lib/format';
 import { REPO } from './Footer';
+import { MONTHLY, isMRH, type MonthlyDatasetMeta, type MonthlyId } from '../lib/periods';
 
 /** The documents every dataset has, in reading order (docs_sync.mjs writes them as <dataset>/<doc>.md). */
 export const DOCS: [string, string, string][] = [
@@ -58,6 +59,11 @@ export function WhichDataset({ lang, meta, ev, titles }: { lang: Lang; meta: Met
         <Q q={L('Totals for departments or the country', 'Totales para departamentos o el país')}>
           <p>{L('Use total light (ntl_sum), which adds up across municipalities, within one era. Every dataset has it, and every statistic has its department and Bolivia values in data/aggregates.csv.', 'Use la luz total (ntl_sum), que se suma entre municipios, dentro de una era. Todos los conjuntos la tienen, y cada estadístico tiene sus valores de departamento y de Bolivia en data/aggregates.csv.')}</p>
           <p class="text-[13px] text-ink-3">{L('Light is a proxy for activity, not GDP: gas flares, mines and roads are lit too.', 'La luz aproxima la actividad, no el PIB: las quemas de gas, las minas y las carreteras también se iluminan.')}</p>
+        </Q>
+        <Q q={L('Seasons, or a shock that lasts a few months', 'Estaciones, o un choque que dura pocos meses')}>
+          <p>{L('Use the monthly series (new in 2.1): ', 'Use la serie mensual (nueva en 2.1): ')}<Pair d={'viirs-like-monthly-original' as DatasetId} />{L(', every month from April 1992 to December 2024. Compare a month with the same month of another year of the same era, and drop the flagged months (clouds, fires, repeated months). ', ', cada mes de abril de 1992 a diciembre de 2024. Compare un mes con el mismo mes de otro año de la misma era y descarte los meses con bandera (nubes, incendios, meses repetidos). ')}
+            <a class="text-sand hover:underline" href={link('monthly', lang)}>{s.nav.monthly} →</a></p>
+          <p class="text-[13px] text-ink-3">{L('The monthly datasets are not evaluated against benchmarks; their seam check fails, and the reharmonized one reduces the January 2017 step without removing it. For yearly levels and growth, use the annual datasets: the months do not average to them.', 'Los conjuntos mensuales no se evalúan contra referencias; su prueba de costura falla, y el rearmonizado reduce el cambio de enero de 2017 sin eliminarlo. Para niveles y crecimiento anuales, use los conjuntos anuales: los meses no promedian a ellos.')}</p>
         </Q>
         <Q q={L('Another statistic (percentiles, extremes, spread, extent of light)', 'Otro estadístico (percentiles, extremos, dispersión, extensión de la luz)')}>
           <p>{L('Every dataset carries many zonal statistics. They were not evaluated: read each one’s caveat, prefer the original dataset for counts and shares (a link cannot rescale them), and read change within one era.', 'Cada conjunto lleva muchos estadísticos zonales. No fueron evaluados: lea la advertencia de cada uno, prefiera el conjunto original para conteos y proporciones (un enlace no puede reescalarlos) y lea el cambio dentro de una era.')}</p>
@@ -116,12 +122,13 @@ function Copy({ text, label }: { text: string; label: string }) {
   return <button class="btn !py-1 !px-2.5 text-[12.5px]" onClick={async () => { try { await navigator.clipboard.writeText(text); setOk(true); setTimeout(() => setOk(false), 1400); } catch {} }}>{ok ? '✓' : label}</button>;
 }
 
-export function CiteView({ lang, datasets, series }: { lang: Lang; datasets: Record<DatasetId, DatasetMeta>; series: Record<SeriesKey, SeriesMeta> }) {
+export function CiteView({ lang, datasets, series, monthly }: { lang: Lang; datasets: Record<DatasetId, DatasetMeta>; series: Record<SeriesKey, SeriesMeta>;
+  monthly: Record<MonthlyId, MonthlyDatasetMeta> }) {
   const es = lang === 'es', L = (en: string, sp: string) => (es ? sp : en);
   return (
     <div class="pt-10 max-w-[900px]">
       <h1 class="text-[36px] font-semibold tracking-tight">{L('How to cite', 'Cómo citar')}</h1>
-      <p class="mt-3 text-ink-2">{L('Cite the dataset you used, with its id and version, name the statistic (for example ntl_mean), and cite the light source it is built from. All four datasets are licensed CC BY 4.0.', 'Cite el conjunto de datos que usó, con su identificador y versión, nombre el estadístico (por ejemplo ntl_mean) y cite la fuente de luz de la que parte. Los cuatro conjuntos tienen licencia CC BY 4.0.')}</p>
+      <p class="mt-3 text-ink-2">{L('Cite the dataset you used, with its id and version, name the statistic (for example ntl_mean), and cite the light source it is built from. All six datasets are licensed CC BY 4.0.', 'Cite el conjunto de datos que usó, con su identificador y versión, nombre el estadístico (por ejemplo ntl_mean) y cite la fuente de luz de la que parte. Los seis conjuntos tienen licencia CC BY 4.0.')}</p>
       {SERIES_KEYS.map((sk) => {
         const src = sourceOf(series[sk]);
         return (
@@ -142,11 +149,26 @@ export function CiteView({ lang, datasets, series }: { lang: Lang; datasets: Rec
           </section>
         );
       })}
+      <section class="mt-10">
+        <h2 class="text-[22px] font-semibold flex items-center gap-2">{dot('viirs-like')}{L('VIIRS-like monthly', 'VIIRS-like mensual')}</h2>
+        <p class="mt-2 text-[14px] text-ink-2">{L('Source', 'Fuente')}: {L('the monthly series of', 'la serie mensual de')} {sourceOf(series['viirs-like']).text} <a class="text-sand underline decoration-sand/40 hover:decoration-sand" href={sourceOf(series['viirs-like']).url}>doi:{sourceOf(series['viirs-like']).doi}</a>{L('; the flags cite EOG (VIIRS cloud-free coverage) and NASA FIRMS (fires).', '; las banderas citan a EOG (cobertura VIIRS sin nubes) y a NASA FIRMS (incendios).')}</p>
+        {MONTHLY.map((id) => {
+          const d = monthly[id];
+          return (
+            <div class="card p-5 mt-4">
+              <div class="flex items-center gap-2 flex-wrap"><h3 class="text-[16px] font-semibold">{d.title[lang]}</h3><span class="font-mono text-[12px] text-ink-3">{id} · v{d.version}</span></div>
+              <p class="mt-2 text-[14px] text-ink leading-relaxed">{apa(d)}</p>
+              <pre class="mt-3 text-[12px] bg-[#0a191c] border border-white/[.08] rounded-xl p-3 overflow-x-auto">{bibtex(d)}</pre>
+              <div class="mt-3 flex gap-2"><Copy text={apa(d)} label="APA" /><Copy text={bibtex(d)} label="BibTeX" /><a class="btn !py-1 !px-2.5 text-[12.5px]" href={link('data', lang, id)}>{L('Files', 'Archivos')}</a></div>
+            </div>
+          );
+        })}
+      </section>
     </div>
   );
 }
 
-export function Hub({ lang, kind, titles }: { lang: Lang; kind: 'learn' | 'docs'; titles: Record<DatasetId, string> }) {
+export function Hub({ lang, kind, titles, mtitles }: { lang: Lang; kind: 'learn' | 'docs'; titles: Record<DatasetId, string>; mtitles?: Record<MonthlyId, string> }) {
   const es = lang === 'es', L = (en: string, sp: string) => (es ? sp : en);
   const s = ui(lang);
   const Card = ({ h, title, p, en }: { h: string; title: string; p: string; en?: boolean }) => (
@@ -173,17 +195,18 @@ export function Hub({ lang, kind, titles }: { lang: Lang; kind: 'learn' | 'docs'
   return (
     <div class="pt-10">
       <h1 class="text-[36px] font-semibold tracking-tight">{s.nav.docs}</h1>
-      <p class="mt-3 text-ink-2 max-w-[75ch]">{L('Every document of the four datasets and of the project, rendered from the repository’s Markdown at each build. The documents are in English.', 'Todos los documentos de los cuatro conjuntos y del proyecto, generados desde el Markdown del repositorio en cada compilación. Los documentos están en inglés.')}</p>
+      <p class="mt-3 text-ink-2 max-w-[75ch]">{L('Every document of the six datasets and of the project, rendered from the repository’s Markdown at each build. The documents are in English.', 'Todos los documentos de los seis conjuntos y del proyecto, generados desde el Markdown del repositorio en cada compilación. Los documentos están en inglés.')}</p>
       <h2 class="mt-8 text-[20px] font-semibold">{L('The project', 'El proyecto')}</h2>
       <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Card h={link('findings', lang)} title={L('Main findings', 'Hallazgos principales')} p={L('Every finding with its numbers, verified against the data.', 'Cada hallazgo con sus cifras, verificadas contra los datos.')} en />
         <Card h={link('docs', lang, 'evaluation/criteria')} title={L('Evaluation criteria', 'Criterios de evaluación')} p={L('The ten criteria and the decision rules, frozen before the run.', 'Los diez criterios y las reglas de decisión, congelados antes de ejecutar.')} en />
         <Card h={link('docs', lang, 'evaluation/recommendation')} title={L('Recommendation', 'Recomendación')} p={L('Which dataset for which purpose, and why.', 'Qué conjunto para qué propósito, y por qué.')} en />
         <Card h={link('docs', lang, 'evaluation/scorecard')} title={L('Scorecard', 'Tabla de resultados')} p={L('Every criterion for every evaluated series.', 'Cada criterio para cada serie evaluada.')} en />
+        <Card h={link('docs', lang, 'evaluation/monthly')} title={L('The monthly seam check', 'La prueba de la costura mensual')} p={L('Amendment 2: the monthly datasets’ seam, by fifth, and its verdict.', 'Enmienda 2: la costura de los conjuntos mensuales, por quinto, y su veredicto.')} en />
         <Card h={link('docs', lang, 'shared/readme')} title={L('Shared files', 'Archivos compartidos')} p={L('Units, fifths, benchmarks, rasters and the Earth Engine cache.', 'Unidades, quintos, referencias, ráster y la caché de Earth Engine.')} en />
         <Card h={link('methods', lang)} title={s.nav.methods} p={L('The method in plain words, in English and Spanish.', 'El método en palabras sencillas, en inglés y español.')} />
       </div>
-      <h2 class="mt-12 text-[20px] font-semibold">{L('The four datasets', 'Los cuatro conjuntos de datos')}</h2>
+      <h2 class="mt-12 text-[20px] font-semibold">{L('The four annual datasets', 'Los cuatro conjuntos anuales')}</h2>
       <div class="mt-4 grid gap-4 md:grid-cols-2">
         {DATASETS.map((d) => (
           <div class="card p-5">
@@ -195,6 +218,20 @@ export function Hub({ lang, kind, titles }: { lang: Lang; kind: 'learn' | 'docs'
           </div>
         ))}
       </div>
+      {mtitles && <>
+        <h2 class="mt-12 text-[20px] font-semibold">{L('The two monthly datasets (2.1)', 'Los dos conjuntos mensuales (2.1)')}</h2>
+        <div class="mt-4 grid gap-4 md:grid-cols-2">
+          {MONTHLY.map((d) => (
+            <div class="card p-5">
+              <div class="flex items-center gap-2">{dot('viirs-like', isMRH(d))}<h3 class="text-[16px] font-semibold">{mtitles[d]}</h3></div>
+              <div class="mt-0.5 font-mono text-[11.5px] text-ink-3">{d}</div>
+              <div class="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[13.5px]">
+                {DOCS.map(([doc, en, sp]) => <a class="text-sand hover:underline" href={link('docs', lang, `${d}/${doc}`)}>{es ? sp : en}</a>)}
+              </div>
+            </div>
+          ))}
+        </div>
+      </>}
     </div>
   );
 }
@@ -208,8 +245,8 @@ export function AboutView({ lang, built, version }: { lang: Lang; built?: string
     <div class="pt-10 max-w-[860px]">
       <h1 class="text-[36px] font-semibold tracking-tight">{L('About', 'Acerca de')}</h1>
       <p class="mt-3 text-[17px] text-ink-2">{L(
-        `NTL4Bolivia ${version} presents nighttime light for Bolivia’s 343 municipalities and indigenous territories, 1992–2024, in four datasets: two light series, each original or reharmonized, each with many zonal statistics per municipality and year (means, totals, extremes, percentiles, spread, the extent of light, and their population-weighted versions). All four come from one pipeline; their plain and population-weighted means are evaluated on the same criteria, frozen before the run; and they come with their full documentation and every file needed to reuse or rebuild them.`,
-        `NTL4Bolivia ${version} presenta las luces nocturnas de los 343 municipios y territorios indígenas de Bolivia, 1992–2024, en cuatro conjuntos de datos: dos series de luz, cada una original o rearmonizada, cada una con muchos estadísticos zonales por municipio y año (medias, totales, extremos, percentiles, dispersión, la extensión de la luz y sus versiones ponderadas por población). Los cuatro salen de un mismo proceso; sus medias simple y ponderada se evalúan con los mismos criterios, congelados antes de ejecutar; e incluyen su documentación completa y todos los archivos necesarios para reutilizarlos o reconstruirlos.`)}</p>
+        `NTL4Bolivia ${version} presents nighttime light for Bolivia’s 343 municipalities and indigenous territories, 1992–2024, in four annual datasets: two light series, each original or reharmonized, each with many zonal statistics per municipality and year (means, totals, extremes, percentiles, spread, the extent of light, and their population-weighted versions); since 2.1, two monthly datasets add every month from April 1992 to December 2024. All come from one pipeline; their plain and population-weighted means are evaluated on the same criteria, frozen before the run; and they come with their full documentation and every file needed to reuse or rebuild them.`,
+        `NTL4Bolivia ${version} presenta las luces nocturnas de los 343 municipios y territorios indígenas de Bolivia, 1992–2024, en cuatro conjuntos anuales: dos series de luz, cada una original o rearmonizada, cada una con muchos estadísticos zonales por municipio y año (medias, totales, extremos, percentiles, dispersión, la extensión de la luz y sus versiones ponderadas por población); desde 2.1, dos conjuntos mensuales añaden cada mes de abril de 1992 a diciembre de 2024. Todos salen de un mismo proceso; sus medias simple y ponderada se evalúan con los mismos criterios, congelados antes de ejecutar; e incluyen su documentación completa y todos los archivos necesarios para reutilizarlos o reconstruirlos.`)}</p>
 
       <div class="mt-8 grid gap-4">
         <section class="card p-6">
@@ -217,6 +254,7 @@ export function AboutView({ lang, built, version }: { lang: Lang; built?: string
           <ul class="mt-3 grid gap-2 text-[15px] text-ink-2 list-disc pl-5">
             <li><strong class="text-ink">VIIRS-like</strong>: {L('radiance from the annual VIIRS-like composites of Cheng et al. (2026), about 464 m; reconstructed from DMSP for 1992–2011, VIIRS from 2012.', 'radiancia de los compuestos anuales VIIRS-like de Cheng et al. (2026), de unos 464 m; reconstruida a partir de DMSP para 1992–2011, VIIRS desde 2012.')}</li>
             <li><strong class="text-ink">DMSP-like</strong>: {L('digital numbers from the harmonized series of Chiovelli et al. (2026), about 928 m; DMSP for 1992–2013, derived from VIIRS from 2014.', 'números digitales de la serie armonizada de Chiovelli et al. (2026), de unos 928 m; DMSP para 1992–2013, derivada de VIIRS desde 2014.')}</li>
+            <li><strong class="text-ink">{L('VIIRS-like monthly', 'VIIRS-like mensual')}</strong>: {L('the monthly series of Cheng et al. (2026), April 1992 – December 2024, with flags for clouds, fires and repeated months.', 'la serie mensual de Cheng et al. (2026), abril de 1992 – diciembre de 2024, con banderas de nubes, incendios y meses repetidos.')}{' '}<a class={a} href={link('monthly', lang)}>{L('Monthly series', 'Series mensuales')}</a></li>
             <li>{L('Each series as published (original) and linked across its change of instrument, unit by unit, with a 95 % interval (reharmonized); each statistic computed over land or weighted by where people live (WorldPop 2024).', 'Cada serie tal como se publicó (original) y enlazada a través de su cambio de instrumento, unidad por unidad, con un intervalo del 95 % (rearmonizada); cada estadístico calculado sobre la tierra o ponderado por dónde vive la gente (WorldPop 2024).')}</li>
             <li>{L('Census, SDG Atlas and GDP benchmarks, a common evaluation, executed validation and anomaly notebooks, a claims register that re-derives every number, and replication code.', 'Referencias del censo, del Atlas ODS y del PIB, una evaluación común, cuadernos ejecutados de validación y anomalías, un registro que re-deriva cada cifra y código de replicación.')}</li>
             <li>{L('A layer for AI tools: llms.txt, Markdown copies of the pages, a JSON API and a local MCP server.', 'Una capa para herramientas de IA: llms.txt, copias en Markdown de las páginas, una API JSON y un servidor MCP local.')}{' '}<a class={a} href={link('ai', lang)} hreflang={es ? 'en' : undefined}>{L('AI & LLMs', 'IA y LLM')}</a></li>
@@ -252,8 +290,8 @@ export function AboutView({ lang, built, version }: { lang: Lang; built?: string
         <section class="card p-6">
           <h2 class="text-[18px] font-semibold">{L('Licences', 'Licencias')}</h2>
           <p class="mt-3 text-[15px] text-ink-2">{L(
-            'Everything here is released under CC BY 4.0: the four datasets, their documentation and the code (the data processing, this website and the MCP server). Share and adapt it for any purpose, with attribution. The sources keep their own terms; each dataset’s LICENSE document lists them.',
-            'Todo se publica con licencia CC BY 4.0: los cuatro conjuntos de datos, su documentación y el código (el procesamiento de los datos, este sitio web y el servidor MCP). Puede compartirlo y adaptarlo con cualquier fin, citando la autoría. Las fuentes conservan sus propios términos; el documento LICENSE de cada conjunto los detalla.')}</p>
+            'Everything here is released under CC BY 4.0: the six datasets, their documentation and the code (the data processing, this website and the MCP server). Share and adapt it for any purpose, with attribution. The sources keep their own terms; each dataset’s LICENSE document lists them.',
+            'Todo se publica con licencia CC BY 4.0: los seis conjuntos de datos, su documentación y el código (el procesamiento de los datos, este sitio web y el servidor MCP). Puede compartirlo y adaptarlo con cualquier fin, citando la autoría. Las fuentes conservan sus propios términos; el documento LICENSE de cada conjunto los detalla.')}</p>
           <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[14px]">
             <a class={a} href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
             <a class={a} href="https://github.com/quarcs-lab/ntl4bolivia/blob/main/LICENSE">{L('Legal code (LICENSE)', 'Texto legal (LICENSE)')}</a>

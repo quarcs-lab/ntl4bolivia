@@ -1,7 +1,8 @@
 # NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992–2024
 
-NTL4Bolivia 2.0 is a set of **four municipal night-light datasets** for Bolivia's 343 municipalities and indigenous
-territories (SDSN Bolivia 2025 limits; 335 municipalities, 5 indigenous autonomies and 3 TIOC), every year 1992–2024.
+NTL4Bolivia 2.1 is a set of **six municipal night-light datasets** for Bolivia's 343 municipalities and indigenous
+territories (SDSN Bolivia 2025 limits; 335 municipalities, 5 indigenous autonomies and 3 TIOC): four **annual**
+datasets, every year 1992–2024, and two **monthly** ones, every month from April 1992 to December 2024 (new in 2.1).
 Each carries **many zonal statistics** of the light (the plain mean, the population-weighted mean, the total, the
 percentiles, the brightest pixel, the spread, the share of people in lit pixels, ...) for every municipality, every
 department and the country. One **common evaluation** says which of the two headline statistics to use for what.
@@ -13,6 +14,7 @@ reharmonizes each for Bolivia's municipalities:
 |---|---|---|
 | **VIIRS-like** | [`viirs-like-original`](datasets/viirs-like-original/README.md) | [`viirs-like-reharmonized`](datasets/viirs-like-reharmonized/README.md) |
 | **DMSP-like** | [`dmsp-like-original`](datasets/dmsp-like-original/README.md) | [`dmsp-like-reharmonized`](datasets/dmsp-like-reharmonized/README.md) |
+| **VIIRS-like, monthly** (2.1) | [`viirs-like-monthly-original`](datasets/viirs-like-monthly-original/README.md) | [`viirs-like-monthly-reharmonized`](datasets/viirs-like-monthly-reharmonized/README.md) |
 
 - **The two series.** VIIRS-like (Cheng et al., 2026; radiance, 15″ pixels) reconstructs 1992–2011 from DMSP-OLS and
   uses VIIRS from 2012. DMSP-like (Chiovelli et al., 2026; digital numbers, 30″ pixels) uses DMSP-OLS until 2013 and
@@ -26,9 +28,17 @@ reharmonizes each for Bolivia's municipalities:
   unit, the older era to the newer one where they meet, with a 95 % interval for the link, and correct the January
   2017 step of the VIIRS input. Each unit has two links, one for the area statistics and one for the people
   statistics; counts and shares, which a link cannot rescale, are only in the original datasets.
+- **The monthly datasets (2.1).** Cheng et al.'s monthly VIIRS-like images (April 1992 to December 2024; VIIRS from
+  April 2012), on the same units, grid, masks, weights and statistics as `viirs-like-original`, month by month, with
+  three flags: months without a cloud-free VIIRS observation, light in fire pixels (MODIS), and repeated
+  reconstructed months. A frozen check (amendment 2 of the criteria) found a seam in March to April 2012, so the
+  reharmonized monthly dataset re-fits the VIIRS-like links on the yearly means of the months. It removes most of the
+  darkest units' seam but leaves a downward one in the second to fourth fifths; its documents say so. Use the months
+  for the seasons and short shocks, and the annual datasets for years.
 - **Version 1.0** had eight datasets, one per series, kind and headline. They are the two headlines of the four 2.0
   datasets, with every value unchanged; each dataset's CHANGELOG maps every 1.0 column. The 1.0 packages are kept in
-  the GitHub release `v1.0`.
+  the GitHub release `v1.0`. Version 2.1 adds the monthly datasets and leaves every data file of the four annual
+  ones unchanged.
 
 ## Which dataset and statistic for what
 
@@ -51,11 +61,13 @@ the criteria). The result is in [`evaluation/RECOMMENDATION.md`](evaluation/RECO
 - **The other statistics** were not evaluated. They are exact and checked, and each dataset's DATA_GUIDE says which
   of them say little (most land pixels are dark, so the minimum and most percentiles are 0 in most units) and which
   jump at the seam.
+- **The monthly datasets** were judged at the seam only ([`evaluation/MONTHLY.md`](evaluation/MONTHLY.md)): the
+  census and atlas benchmarks are annual. Growth across March to April 2012 is not recommended from either.
 
 Read a dataset's README, then its DATA_GUIDE (caveats) before using it, and name the statistic you use.
 
-**Main findings.** [`FINDINGS.md`](FINDINGS.md) states what the project found in 24 findings (the evaluation, what the
-light shows within each era, the problems found in the data, the methods in brief), every number re-derived by
+**Main findings.** [`FINDINGS.md`](FINDINGS.md) states what the project found in 28 findings (the evaluation, what the
+light shows within each era, the problems found in the data, the monthly datasets, the methods in brief), every number re-derived by
 independent code; the same findings, structured, are in
 [`pipelines/docs/results/findings.json`](pipelines/docs/results/findings.json).
 
@@ -65,20 +77,21 @@ independent code; the same findings, structured, are in
 
 ## What is where
 
-- **[`datasets/`](datasets/)**: the four datasets, each with its panel (CSV and Stata), the department and national
+- **[`datasets/`](datasets/)**: the six datasets, each with its panel (CSV and Stata), the department and national
   aggregates, dictionary, codebook, documents (README, DATA_GUIDE, METHODS, QUALITY, CLAIMS, DECISIONS, CHANGELOG,
   REPLICATION, PRIMER, EXERCISES, AUDIT), executed notebooks and, for the reharmonized ones, the per-unit links and
   the pixel rasters; and
   [`datasets/_shared/`](datasets/_shared/README.md): units and fifths, benchmarks, boundaries, the masks and weights, and
   the cached Earth Engine results.
-- **[`pipelines/`](pipelines/)**: the one pipeline that builds all four: Earth Engine (Python and a JavaScript twin),
+- **[`pipelines/`](pipelines/)**: the one pipeline that builds all six: Earth Engine (Python and a JavaScript twin),
   the zonal engine and its independent check, the original datasets, the reharmonization, the checks against 1.0, the dictionary, the Stata files, the documents (every number generated
   and re-derived), the notebooks. `pipelines/run_all.sh --downstream` rebuilds everything after Earth Engine without
   credentials.
 - **[`evaluation/`](evaluation/)**: the frozen criteria, the code that applies them, the scorecard and the
-  recommendation.
-- **[`rasters/`](rasters/README.md)**: the source night-light images, one Cloud-Optimized GeoTIFF per year and series,
-  cropped to Bolivia on the source's grid (`fetch_rasters.py` reads them from Earth Engine).
+  recommendation; the monthly seam check (amendment 2) in [`MONTHLY.md`](evaluation/MONTHLY.md).
+- **[`rasters/`](rasters/README.md)**: the source night-light images, one Cloud-Optimized GeoTIFF per year and series
+  (and per month for the monthly series), cropped to Bolivia on the source's grid (`fetch_rasters.py` reads them from
+  Earth Engine).
 - **[`legacy/`](legacy/README.md)**: the four earlier packages (two original panels, two reharmonized packages),
   unchanged, for reference.
 - **[`AUDIT_2026-12.md`](AUDIT_2026-12.md)** and [`audit/2026-12/`](audit/2026-12/): the independent audit of the earlier
@@ -110,7 +123,7 @@ the documents and the code (the pipelines, the evaluation, the website, the MCP 
 archive). The legal code is in [LICENSE](LICENSE). Cite the dataset you use (its `CITATION.cff`) and its light source;
 the sources keep their own terms (each dataset's DATA_GUIDE §2).
 
-> Mendez, C. (2026). *NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992–2024* [data set, version 2.0].
+> Mendez, C. (2026). *NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992–2024* [data set, version 2.1].
 > Nagoya University.
 
 and name the dataset and the statistic you use.

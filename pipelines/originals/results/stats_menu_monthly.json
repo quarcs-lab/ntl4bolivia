@@ -1,0 +1,210 @@
+{
+ "rule": {
+  "year": 2024,
+  "max_share_one_value": 0.5,
+  "pooled": "the 343 units x the 12 months of the year"
+ },
+ "by_statistic": {
+  "ntl_mean": {
+   "max_share_one_value": 0.014577259475218658,
+   "passes": true,
+   "menu_annual": true,
+   "menu": true,
+   "left_out_by_design": null
+  },
+  "ntl_sum": {
+   "max_share_one_value": 0.014577259475218658,
+   "passes": true,
+   "menu_annual": true,
+   "menu": true,
+   "left_out_by_design": null
+  },
+  "ntl_min": {
+   "max_share_one_value": 0.9975704567541303,
+   "passes": false,
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": null
+  },
+  "ntl_p10": {
+   "max_share_one_value": 0.9873663751214772,
+   "passes": false,
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": null
+  },
+  "ntl_p25": {
+   "max_share_one_value": 0.9769193391642371,
+   "passes": false,
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": null
+  },
+  "ntl_p50": {
+   "max_share_one_value": 0.9409620991253644,
+   "passes": false,
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": null
+  },
+  "ntl_p75": {
+   "max_share_one_value": 0.8644314868804664,
+   "passes": false,
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": null
+  },
+  "ntl_p90": {
+   "max_share_one_value": 0.7303206997084548,
+   "passes": false,
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": null
+  },
+  "ntl_p99": {
+   "max_share_one_value": 0.18221574344023322,
+   "passes": true,
+   "menu_annual": true,
+   "menu": true,
+   "left_out_by_design": null
+  },
+  "ntl_max": {
+   "max_share_one_value": 0.014577259475218658,
+   "passes": true,
+   "menu_annual": true,
+   "menu": true,
+   "left_out_by_design": null
+  },
+  "ntl_pc_census": {
+   "max_share_one_value": 0.014577259475218658,
+   "passes": true,
+   "menu_annual": true,
+   "menu": true,
+   "left_out_by_design": null
+  },
+  "ntl_sd": {
+   "max_share_one_value": 0.014577259475218658,
+   "passes": true,
+   "menu_annual": true,
+   "menu": true,
+   "left_out_by_design": null
+  },
+  "ntl_cv": {
+   "max_share_one_value": 0.014577259475218658,
+   "passes": true,
+   "menu_annual": true,
+   "menu": true,
+   "left_out_by_design": null
+  },
+  "ntl_gini": {
+   "max_share_one_value": 0.014577259475218658,
+   "passes": true,
+   "menu_annual": true,
+   "menu": true,
+   "left_out_by_design": null
+  },
+  "n_px_lit": {
+   "max_share_one_value": 0.015063168124392614,
+   "passes": true,
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": "restates share_lit (a count of the same pixels)"
+  },
+  "share_lit": {
+   "max_share_one_value": 0.015063168124392614,
+   "passes": true,
+   "menu_annual": true,
+   "menu": true,
+   "left_out_by_design": null
+  },
+  "ntl_sum_lit": {
+   "max_share_one_value": 0.015063168124392614,
+   "passes": true,
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": "restates ntl_sum (almost all light is in lit pixels)"
+  },
+  "ntl_mean_lit": {
+   "max_share_one_value": 0.015063168124392614,
+   "passes": true,
+   "menu_annual": true,
+   "menu": true,
+   "left_out_by_design": null
+  },
+  "ntl_pw": {
+   "max_share_one_value": 0.014577259475218658,
+   "passes": true,
+   "menu_annual": true,
+   "menu": true,
+   "left_out_by_design": null
+  },
+  "ntl_pw_p10": {
+   "max_share_one_value": 0.8836248785228377,
+   "passes": false,
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": null
+  },
+  "ntl_pw_p50": {
+   "max_share_one_value": 0.4866375121477162,
+   "passes": true,
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": null
+  },
+  "ntl_pw_p90": {
+   "max_share_one_value": 0.043245869776482024,
+   "passes": true,
+   "menu_annual": true,
+   "menu": true,
+   "left_out_by_design": null
+  },
+  "ntl_pw_tv": {
+   "max_share_one_value": 0.014577259475218658,
+   "passes": true,
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": "ten years only (2015-2024), and a check of the fixed 2024 weights rather than a measure"
+  },
+  "ntl_pw_sd": {
+   "max_share_one_value": 0.014577259475218658,
+   "passes": true,
+   "menu_annual": true,
+   "menu": true,
+   "left_out_by_design": null
+  },
+  "pop_lit": {
+   "max_share_one_value": 0.015063168124392614,
+   "passes": true,
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": "restates pop_share_lit (a count of the same people)"
+  },
+  "pop_share_lit": {
+   "max_share_one_value": 0.015063168124392614,
+   "passes": true,
+   "menu_annual": true,
+   "menu": true,
+   "left_out_by_design": null
+  }
+ },
+ "menu": [
+  "ntl_mean",
+  "ntl_sum",
+  "ntl_p99",
+  "ntl_max",
+  "ntl_pc_census",
+  "ntl_sd",
+  "ntl_cv",
+  "ntl_gini",
+  "share_lit",
+  "ntl_mean_lit",
+  "ntl_pw",
+  "ntl_pw_p90",
+  "ntl_pw_sd",
+  "pop_share_lit"
+ ],
+ "differs_from_annual": [
+  "ntl_pw_p50"
+ ]
+}

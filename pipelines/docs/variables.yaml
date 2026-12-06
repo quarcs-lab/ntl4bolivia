@@ -1,4 +1,5 @@
-# The variables of the four NTL4Bolivia datasets and of datasets/_shared: one entry per column.
+# The variables of the NTL4Bolivia datasets (the four annual and, from 2.1, the two monthly) and of datasets/_shared:
+# one entry per column.
 # pipelines/docs/variables.py renders from this file and from pipelines/registry.py (the statistics)
 #   datasets/<id>/data/variables.csv      (the dictionary of the dataset's panel, aggregates, links, placebo
 #                                          and anomaly files)
@@ -18,14 +19,20 @@
 #   variables.py appends rh_note to its definition. Placeholders: {q} the percentile, {thr} the lit threshold.
 # Placeholders, filled per dataset: {S} series label, {U} unit of light, {px} pixel, {e1} {e2} era years,
 #   {e1n} {e2n} era names, {seam} the years compared across the seam, {c0} {F} the VIIRS-like 2017
-#   offset and floor, {src} the source of the series, {sid} the series key (viirs-like, dmsp-like).
+#   offset and floor, {src} the source of the series, {sid} the series key (viirs-like, dmsp-like,
+#   viirs-like-monthly), {mimg} '' for an annual series and, for the monthly one, a note that its yearly images are
+#   the means of the year's monthly images. A monthly dataset matches an entry whose `applies` names no series or
+#   names viirs-like-monthly; entries for the annual series only name them.
 
 value_labels:
   era:
     viirs-like: {1: 'era 1: reconstructed from DMSP (1992-2011)', 2: 'era 2: VIIRS (2012-2024)'}
     dmsp-like: {1: 'era 1: DMSP-OLS (1992-2013)', 2: 'era 2: derived from VIIRS (2014-2024)'}
+    viirs-like-monthly: {1: 'era 1: reconstructed from DMSP (1992-04 to 2012-03)', 2: 'era 2: VIIRS (2012-04 to 2024-12)'}
   viirs_phase: {0: 'reconstructed 1992-2011', 1: 'VIIRS 2012-2016', 2: 'VIIRS 2017-2024 (new input)'}
   vnl_phase: {0: 'DMSP-OLS 1992-2013', 1: 'derived 2014-2016', 2: 'derived 2017-2024 (new input)'}
+  viirs_phase_m: {0: 'reconstructed 1992-04 to 2012-03', 1: 'VIIRS 2012-04 to 2016-12', 2: 'VIIRS 2017-01 to 2024-12 (new input)'}
+  month: {1: 'January', 2: 'February', 3: 'March', 4: 'April', 5: 'May', 6: 'June', 7: 'July', 8: 'August', 9: 'September', 10: 'October', 11: 'November', 12: 'December'}
   yesno: {0: 'no', 1: 'yes'}
   fifth: {1: '1 darkest', 2: '2', 3: '3', 4: '4', 5: '5 brightest'}
   unit_type: {1: 'municipality', 2: 'indigenous autonomy', 3: 'TIOC'}
@@ -36,14 +43,29 @@ rh_note: >-
   pixel is the era-1 source{e1rh} times the unit's link exp(`link_ln_{w}`), so that era 1 is on the era-2
   scale; in era 2 ({e2}) each pixel is {e2rh}. In era 1 its 95 % interval is the value times
   exp(-1.96 `link_sd_{w}`) to exp(+1.96 `link_sd_{w}`) (the panel carries it for `{head}` only).
+rh_note_monthly: >-
+  Reharmonized: the same statistic of the {fam}'s image of the month (not shipped: pipelines/reharmonize/monthly_rh.py
+  rebuilds any month, and Earth Engine builds the same image): in era 1 ({e1}) each pixel is the reconstructed month
+  times the unit's link exp(`link_ln_{w}`), so that era 1 is on the era-2 scale; in era 2 ({e2}) each pixel is
+  {e2rh}. In era 1 its 95 % interval is the value times exp(-1.96 `link_sd_{w}`) to exp(+1.96 `link_sd_{w}`) (the
+  panel carries it for `{head}` only).
 rh_headline: >-
   The link was fitted on this statistic, and the common evaluation judges it (evaluation/CRITERIA.md).
   Computed by the reharmonization (pipelines/reharmonize) and checked against the zonal engine on the
   rasters and against Earth Engine's image of the family.
+rh_headline_monthly: >-
+  The link was fitted on this statistic (on the yearly means of the months). The monthly seam check of the
+  evaluation (amendment 2) judged the original monthly dataset, not this one; its descriptive run on this
+  statistic is in pipelines/reharmonize/results/seam_stats_monthly.json (QUALITY.md). Computed by the
+  reharmonization (pipelines/reharmonize) and checked against the zonal engine on each month's image and
+  against Earth Engine's image of the family on a sample of months.
 # The source of an original dataset's statistic, unless its entry has note_original: Earth Engine for
 # registry.FROM_EE, the local zonal engine for the rest.
 ee_note: >-
   Computed in Earth Engine, as in NTL4Bolivia 1.0, and checked against the local zonal engine.
+engine_note_monthly: >-
+  Computed by the local zonal engine (pipelines/lib/zonal.py) for every month, checked against Earth Engine's
+  reductions of the same months and against an independent implementation (METHODS.md).
 engine_note: >-
   Computed by the local zonal engine (pipelines/lib/zonal.py) and checked against an independent
   implementation and, for the minimum, the maximum and the SDs, against Earth Engine (METHODS.md).
@@ -55,12 +77,30 @@ variables:
 # ---------------------------------------------------------------------------------------------- identifiers
 - name: mun_id
   files: [dta]
+  applies: {series: [viirs-like, dmsp-like]}
   type: integer
   format: '%06.0f'
   label: 'Panel id: INE 2024 municipal code as a number (xtset mun_id year)'
   definition: >-
     The INE 2024 code (`ine_mun_id`) as a number, unique for each of the 343 units. In the Stata file only,
     so that `xtset mun_id year` works; the format %06.0f shows the leading zero.
+- name: mun_id
+  files: [dta]
+  applies: {series: [viirs-like-monthly]}
+  type: integer
+  format: '%06.0f'
+  label: 'Panel id: INE 2024 municipal code as a number (xtset mun_id ym)'
+  definition: >-
+    The INE 2024 code (`ine_mun_id`) as a number, unique for each of the 343 units. In the Stata file only,
+    so that `xtset mun_id ym` works; the format %06.0f shows the leading zero.
+- name: ym
+  files: [dta]
+  applies: {series: [viirs-like-monthly]}
+  type: integer
+  format: '%tm'
+  label: 'Stata monthly date of the month, ym(year, month) (xtset mun_id ym)'
+  definition: >-
+    The month as a Stata monthly date, ym(`year`, `month`), shown as 1992m4 ... 2024m12. In the Stata file only.
 - name: geo_id
   files: [panel, links, placebo, units, anomalies]
   type: string
@@ -92,12 +132,38 @@ variables:
   definition: The department's name, or Bolivia.
 - name: year
   files: [panel, aggregates]
+  applies: {series: [viirs-like, dmsp-like]}
   type: integer
   format: '%4.0f'
   label: 'Calendar year of the annual composite'
   definition: The year of the annual light composite, 1992 to 2024.
+- name: year
+  files: [panel, aggregates]
+  applies: {series: [viirs-like-monthly]}
+  type: integer
+  format: '%4.0f'
+  label: 'Calendar year of the month'
+  definition: The calendar year of the monthly light image, 1992 to 2024 (1992 starts in April).
+- name: month
+  files: [panel, aggregates]
+  applies: {series: [viirs-like-monthly]}
+  type: integer
+  format: '%2.0f'
+  value_label: month
+  label: 'Calendar month of the image (1 = January ... 12 = December)'
+  definition: The calendar month of the monthly light image, 1 to 12.
+- name: period
+  files: [panel, aggregates]
+  applies: {series: [viirs-like-monthly]}
+  type: string
+  format: '%7s'
+  label: 'The month as text, YYYY-MM (1992-04 ... 2024-12): the time key'
+  definition: >-
+    The month as text, YYYY-MM, from 1992-04 to 2024-12 (393 months): with `geo_id` (or `zone`), the key of a
+    row. It sorts in time order.
 - name: era
   files: [panel, aggregates]
+  applies: {series: [viirs-like, dmsp-like]}
   type: integer
   format: '%1.0f'
   value_label: era
@@ -105,6 +171,16 @@ variables:
   definition: >-
     The era of the {S} series: 1 = {e1n}, {e1}; 2 = {e2n}, {e2}. The two eras come from different satellites;
     in the original dataset a change across {seam} mixes growth with the change of source.
+- name: era
+  files: [panel, aggregates]
+  applies: {series: [viirs-like-monthly]}
+  type: integer
+  format: '%1.0f'
+  value_label: era
+  label: 'Era: 1 = reconstructed from DMSP (to 2012-03), 2 = VIIRS (from 2012-04)'
+  definition: >-
+    The era of the month: 1 = {e1n}, {e1}; 2 = {e2n}, {e2}. The two eras come from different sources; in the
+    original dataset a change across {seam} mixes growth with the change of source.
 - name: viirs_phase
   files: [panel, aggregates]
   applies: {series: [viirs-like]}
@@ -116,6 +192,17 @@ variables:
     The input phase of the VIIRS-like series: 0 = reconstructed from DMSP (1992-2011); 1 = VIIRS 2012-2016;
     2 = VIIRS 2017-2024, when the source changed its VIIRS input (a step in January 2017, largest in dim
     units).
+- name: viirs_phase
+  files: [panel, aggregates]
+  applies: {series: [viirs-like-monthly]}
+  type: integer
+  format: '%1.0f'
+  value_label: viirs_phase_m
+  label: 'Input phase: 0 = to 2012-03, 1 = 2012-04 to 2016-12, 2 = from 2017-01'
+  definition: >-
+    The input phase of the month: 0 = reconstructed from DMSP (1992-04 to 2012-03); 1 = VIIRS 2012-04 to
+    2016-12; 2 = VIIRS from 2017-01, when the source changed its VIIRS input (a step in January 2017, largest in
+    dim units).
 - name: vnl_phase
   files: [panel, aggregates]
   applies: {series: [dmsp-like]}
@@ -140,7 +227,7 @@ variables:
 # ---------------------------------------------------------------------------------------------- original: flags, logs
 - name: flag_mask_change
   files: [panel]
-  applies: {kind: [original]}
+  applies: {series: [viirs-like, dmsp-like], kind: [original]}
   type: integer
   format: '%1.0f'
   value_label: yesno
@@ -151,7 +238,7 @@ variables:
     partly be a change of the area.
 - name: flag_light_pc10
   files: [panel]
-  applies: {kind: [original]}
+  applies: {series: [viirs-like, dmsp-like], kind: [original]}
   type: integer
   format: '%1.0f'
   value_label: yesno
@@ -159,6 +246,113 @@ variables:
   definition: >-
     1 if `ntl_pc_census` exceeds ten times the national ratio of light to census population that year:
     light without matching residents, such as industrial sites.
+- name: flag_mask_change
+  files: [panel]
+  applies: {series: [viirs-like-monthly], kind: [original]}
+  type: integer
+  format: '%1.0f'
+  value_label: yesno
+  label: '1 = water mask moved n_px by more than 1 % since the month before'
+  definition: >-
+    1 if the unit's land-pixel count `n_px` differs from the previous month's by more than 1 %; 0 otherwise and
+    in 1992-04. The water mask is yearly, so a flag falls in a January. A change in an area statistic in a
+    flagged month may come from the mask.
+- name: flag_light_pc10
+  files: [panel]
+  applies: {series: [viirs-like-monthly], kind: [original]}
+  type: integer
+  format: '%1.0f'
+  value_label: yesno
+  label: '1 = light per person above 10 x the national ratio that month'
+  definition: >-
+    1 if `ntl_pc_census` exceeds ten times the national ratio of light to census population that month:
+    light without matching residents, such as industrial sites.
+- name: flag_repeat_months
+  files: [panel]
+  applies: {series: [viirs-like-monthly]}
+  type: integer
+  format: '%1.0f'
+  value_label: yesno
+  label: '1 = a reconstructed month whose image of the unit repeats another month'
+  definition: >-
+    1 for a month of era 1 whose image of the unit repeats another month of the same year exactly (`ntl_sum`
+    and `ntl_pw` equal bit for bit) while the unit has some light; 0 otherwise. The reconstruction gives such
+    months the same values, mostly in near-dark units: their month-to-month change is not observed.
+- name: flag_obs_gap
+  files: [panel]
+  applies: {series: [viirs-like-monthly]}
+  type: integer
+  format: '%1.0f'
+  value_label: yesno
+  label: '1 = more than 10 % of the unit''s light had no clear-sky observation'
+  definition: >-
+    1 if `obs_none_light_share` exceeds 0.10 (from 2012-04; 0 before): more than a tenth of the unit's usual
+    light fell on pixels that VIIRS did not see under clear sky that month, which the source records as 0, so
+    the month reads darker than it was. Most common in the rainy season (December to March).
+- name: flag_fire
+  files: [panel]
+  applies: {series: [viirs-like-monthly]}
+  type: integer
+  format: '%1.0f'
+  value_label: yesno
+  label: '1 = more than 10 % of the month''s light fell on pixels with an active fire'
+  definition: >-
+    1 if `fire_light_share` exceeds 0.10 (from 2000-11; 0 before): more than a tenth of the unit's light that
+    month fell on pixels where NASA FIRMS detected an active fire (confidence 30 or more). The source does not
+    remove fires: such a month's light may be burning, not settlement. Most common from July to October.
+- name: flag_viirs_2012
+  files: [panel]
+  applies: {series: [viirs-like-monthly]}
+  type: integer
+  format: '%1.0f'
+  value_label: yesno
+  label: '1 = one of the first VIIRS months, April to December 2012 (they sit low)'
+  definition: >-
+    1 in 2012-04 ... 2012-12, the source's first nine VIIRS months; 0 otherwise. In every fifth of units they
+    sit 0.09 to 0.20 log points below the VIIRS era's trend (in the source itself; the annual 2012 composite
+    too), so a change that starts or ends in them overstates or understates growth (QUALITY.md).
+- name: obs_none_share
+  files: [panel, aggregates]
+  applies: {series: [viirs-like-monthly]}
+  type: float
+  format: '%6.4f'
+  units: 'share (0-1)'
+  label: 'Share of the unit''s land pixels with no clear-sky VIIRS observation that month'
+  definition: >-
+    The share of the unit's land pixels (`n_px`) with no cloud-free VIIRS observation in the month (`cf_cvg` = 0
+    in NOAA/VIIRS/DNB/MONTHLY_V1/VCMCFG, read on the source's grid); missing before 2012-04. The source records
+    such pixels as 0. For a department or Bolivia: over its units' pixels.
+- name: obs_none_light_share
+  files: [panel, aggregates]
+  applies: {series: [viirs-like-monthly]}
+  type: float
+  format: '%6.4f'
+  units: 'share (0-1)'
+  label: 'Share of the unit''s usual light on pixels not observed that month'
+  definition: >-
+    The share of the unit's light in the year's annual VIIRS-like image (land pixels) that falls on pixels with
+    no cloud-free observation in the month: how much of the unit's usual light the month could not see;
+    missing before 2012-04. For a department or Bolivia: the units' light, summed.
+- name: fire_share
+  files: [panel, aggregates]
+  applies: {series: [viirs-like-monthly]}
+  type: float
+  format: '%6.4f'
+  units: 'share (0-1)'
+  label: 'Share of the unit''s land pixels with an active fire that month (FIRMS)'
+  definition: >-
+    The share of the unit's land pixels inside a NASA FIRMS active-fire detection (MODIS, confidence 30 or more)
+    on some day of the month; missing before 2000-11. For a department or Bolivia: over its units' pixels.
+- name: fire_light_share
+  files: [panel, aggregates]
+  applies: {series: [viirs-like-monthly]}
+  type: float
+  format: '%6.4f'
+  units: 'share (0-1)'
+  label: 'Share of the month''s light on pixels with an active fire'
+  definition: >-
+    The share of the unit's light that month (land pixels) on pixels inside a FIRMS active-fire detection;
+    missing before 2000-11. For a department or Bolivia: the units' light, summed.
 - name: ln_ntl_mean
   files: [panel]
   applies: {kind: [original]}
@@ -198,7 +392,7 @@ variables:
     Era 1: the era-1 {headdesc} times exp(`link_ln_{w}` + 1.96 x `link_sd_{w}`). Era 2: equal to `{head}`.
 - name: 'ntl_{w}_rh_rs'
   files: [panel]
-  applies: {series: [viirs-like], kind: [reharmonized]}
+  applies: {series: [viirs-like, viirs-like-monthly], kind: [reharmonized]}
   family: true
   type: float
   format: '%10.4f'
@@ -315,7 +509,7 @@ variables:
   value_label: fifth
   label: 'Common fifth of brightness (1 = darkest; VIIRS-like PW mean 2009-2011)'
   definition: >-
-    The unit's fifth of brightness, the same in all four datasets: quintiles of the mean of the PW mean of
+    The unit's fifth of brightness, the same in {alld}: quintiles of the mean of the PW mean of
     viirs-like-original (`ntl_pw`) over 2009-2011 (69, 69, 68, 69, 68 units), ties at zero broken by
     `geo_id`. Used for error scales, shrinkage groups and the evaluation.
 
@@ -351,31 +545,31 @@ variables:
 # ---------------------------------------------------------------------------------------------- links.csv
 - name: a_viirs
   files: [links]
-  applies: {series: [viirs-like]}
+  applies: {series: [viirs-like, viirs-like-monthly]}
   type: float
   label: 'Anchor, VIIRS side: ln m(V*) in 2013 (or its first usable year, shifted)'
   definition: >-
-    The VIIRS-side anchor: ln of the family's headline statistic (`ntl_mean` or `ntl_pw`) of the corrected VIIRS image V* in 2013. A unit not
+    The VIIRS-side anchor: ln of the family's headline statistic (`ntl_mean` or `ntl_pw`) of the corrected VIIRS image V* in 2013{mimg}. A unit not
     usable in 2013 takes its first usable year t of 2014-2016, less its fifth's median change from 2013 to t.
     Missing if no year is usable.
 - name: a_recon
   files: [links]
-  applies: {series: [viirs-like]}
+  applies: {series: [viirs-like, viirs-like-monthly]}
   type: float
   label: 'Anchor, reconstruction side: ln m of the reconstruction emulated to 2013'
   definition: >-
     The reconstruction-side anchor: ln of the family's headline statistic of the reconstruction emulated from 2011
-    to 2013.
+    to 2013{mimg}.
     Missing if not usable.
 - name: viirs_year_used
   files: [links]
-  applies: {series: [viirs-like]}
+  applies: {series: [viirs-like, viirs-like-monthly]}
   type: integer
   label: 'Year of the VIIRS-side anchor (2013-2016; 0 = none usable)'
   definition: The year whose VIIRS image gave `a_viirs` (2013, or 2014-2016 for units dark in 2013); 0 if none.
 - name: shift_var
   files: [links]
-  applies: {series: [viirs-like]}
+  applies: {series: [viirs-like, viirs-like-monthly]}
   type: float
   label: 'Variance added for an anchor taken after 2013 (the shift''s spread)'
   definition: >-
@@ -470,7 +664,7 @@ variables:
   type: integer
   label: 'Backtest task (VIIRS-like: origin year b; DMSP-like: emulated year t)'
   definition: >-
-    VIIRS-like: the origin year b of a backtest in which the reconstruction is emulated from b to b + 2.
+    VIIRS-like: the origin year b of a backtest in which the reconstruction is emulated from b to b + 2{mimg}.
     DMSP-like: the year t emulated by an emulator trained on t + 1 (t = 2014, 2015, 2017-2023).
 - name: target_year
   files: [placebo]

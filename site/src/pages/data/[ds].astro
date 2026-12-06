@@ -2,9 +2,10 @@
 import Page from '../../views/DataPage.astro';
 import Notice from '../../views/NoticePage.astro';
 import { DATASETS } from '../../lib/eras';
+import { MONTHLY } from '../../lib/periods';
 import { OLD_DATA_PAGES, type Old } from '../../lib/legacy';
 export function getStaticPaths() {
-  return [...[...DATASETS, 'shared', 'replication'].map((ds) => ({ params: { ds }, props: { old: null } })),
+  return [...[...DATASETS, ...MONTHLY, 'shared', 'replication'].map((ds) => ({ params: { ds }, props: { old: null } })),
     ...OLD_DATA_PAGES.map(([ds, old]) => ({ params: { ds }, props: { old } }))];
 }
 const { ds } = Astro.params; const lang = 'en';

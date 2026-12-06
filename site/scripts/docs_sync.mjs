@@ -1,6 +1,6 @@
 // NTL4Bolivia: copy the datasets' Markdown documents into the site, unchanged in substance.
 //
-// datasets/<id>/*.md, datasets/_shared/README.md, evaluation/{CRITERIA,RECOMMENDATION,scorecard}.md and the
+// datasets/<id>/*.md, datasets/_shared/README.md, evaluation/{CRITERIA,RECOMMENDATION,scorecard,MONTHLY}.md and the
 // root FINDINGS.md are the single source of truth: this script copies each into src/content/techdocs/<group>/<slug>.md
 // (git-ignored, never edited by hand), adds frontmatter (title, group, source path, sha256), drops the
 // document's own H1 and navigation line (the page renders its own), and rewrites every relative link to a
@@ -18,9 +18,11 @@ const ROOT = resolve(SITE, '..');
 const OUT = resolve(SITE, 'src/content/techdocs');
 export const REPO = 'https://github.com/quarcs-lab/ntl4bolivia/blob/main';
 
-// The four datasets, in the registry's order (pipelines/registry.py), read from the built meta.json.
+// The six datasets, in the registry's order (pipelines/registry.py): the four annual ones from the built meta.json,
+// then the two monthly ones (2.1) from monthly.json.
 const meta = JSON.parse(readFileSync(resolve(SITE, 'public/app-data/v3/meta.json'), 'utf8'));
-export const DATASETS = meta.order;
+const monthly = JSON.parse(readFileSync(resolve(SITE, 'public/app-data/v3/monthly.json'), 'utf8'));
+export const DATASETS = [...meta.order, ...monthly.order];
 
 // slug, file, group, order, EN title, ES title
 export const DOCS = [
@@ -43,6 +45,7 @@ export const PROJECT_DOCS = [
   ['evaluation', 'criteria', 'evaluation/CRITERIA.md', 'Evaluation criteria (frozen)', 'Criterios de evaluación (congelados)'],
   ['evaluation', 'recommendation', 'evaluation/RECOMMENDATION.md', 'Recommendation', 'Recomendación'],
   ['evaluation', 'scorecard', 'evaluation/scorecard.md', 'Scorecard', 'Tabla de resultados'],
+  ['evaluation', 'monthly', 'evaluation/MONTHLY.md', 'The monthly seam check (amendment 2)', 'La prueba de la costura mensual (enmienda 2)'],
   ['project', 'findings', 'FINDINGS.md', 'Main findings', 'Hallazgos principales'],
 ];
 const ROUTE_OF = {}; // repository path -> site route
@@ -81,7 +84,8 @@ function registry(id) {
   for (const m of read('QUALITY.md').matchAll(/^\*\*(L\d{2})\. ([^*]+?)\.?\*\*/gm)) reg.ids[m[1]] = { doc: 'quality', title: short(plain(m[2])) };
   for (const line of read('DECISIONS.md').split('\n')) {
     const m = line.match(/^\| *(D\d{2}) *\|/);
-    if (m && !reg.ids[m[1]]) { const c = cells(line); reg.ids[m[1]] = { doc: 'decisions', title: short(plain(c.length > 3 ? c[2] : c[1])) }; }
+    // tables are `| id | decision | by | why |` or `| id | concerns | decision | by | why |`
+    if (m && !reg.ids[m[1]]) { const c = cells(line); reg.ids[m[1]] = { doc: 'decisions', title: short(plain(c.length >= 5 ? c[2] : c[1])) }; }
   }
   // the variable dictionary: DATA_GUIDE §7 (its panel and aggregates tables), rows whose second cell names a variable
   const dict = read('DATA_GUIDE.md').split(/^## /m).find((sec) => /^7\. (The statistics|Variable dictionary)/.test(sec)) ?? '';

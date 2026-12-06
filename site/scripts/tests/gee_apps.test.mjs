@@ -1,4 +1,4 @@
-// The four Earth Engine apps (gee-apps/): each published script is the source with its dataset set, is valid
+// The Earth Engine apps (gee-apps/), four annual and two monthly: each published script is the source with its dataset set, is valid
 // JavaScript, and builds the right dataset's images (build() run with a stub of the Earth Engine client).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +13,7 @@ const APPS = join(ROOT, 'gee-apps');
 const DATASETS = ['viirs-like-original', 'viirs-like-reharmonized', 'dmsp-like-original', 'dmsp-like-reharmonized'];
 const require = createRequire(import.meta.url);
 
-test('the four published scripts are up to date with ntl4bolivia_app.js', () => {
+test('the six published scripts are up to date with their sources (build.mjs --check)', () => {
   execFileSync(process.execPath, [join(APPS, 'build.mjs'), '--check'], { stdio: 'pipe' });
 });
 
@@ -68,4 +68,53 @@ test('build() opens the dataset’s own images', () => {
     assert.ok(!opened.some((id) => /aux\/\w+_(15s|30s)$/.test(id) && !id.endsWith(grid)), `${d}: only its own grid`);
   }
   assert.throws(() => build(stubEE().ee, 'viirs-like-original-mean'));
+});
+
+// ------------------------------------------------------------------------------------------------ monthly (2.1)
+const MONTHLY = ['viirs-like-monthly-original', 'viirs-like-monthly-reharmonized'];
+
+test('the two monthly scripts are valid JavaScript, name their dataset, and the reharmonized one carries 343 links', () => {
+  for (const d of MONTHLY) {
+    const f = join(APPS, `${d}.js`);
+    execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' });
+    const js = readFileSync(f, 'utf8');
+    assert.match(js, new RegExp(`^var DATASET = '${d}';$`, 'm'));
+    assert.match(js, /Written by gee-apps\/build\.mjs from gee-apps\/ntl4bolivia_monthly_app\.js/);
+    const rows = js.match(/^\s+\['BO-\d\d-\d\d-\d\d', -?[\d.e-]+, -?[\d.e-]+\],?$/gm) ?? [];
+    assert.equal(rows.length, d.endsWith('reharmonized') ? 343 : 0, d);
+  }
+});
+
+test('a monthly build() opens the monthly source, knows its months, and only the reharmonized one rescales', () => {
+  const A = 'projects/ee-carlosmendez777/assets';
+  for (const d of MONTHLY) {
+    const build = require(join(APPS, `${d}.js`));
+    const { ee, opened } = stubEE();
+    ee.Array = () => ({});
+    const api = build(ee, d);
+    assert.equal(api.id, d);
+    assert.equal(api.kind, d.endsWith('reharmonized') ? 'reharmonized' : 'original');
+    assert.equal(api.years.length, 33);
+    assert.deepEqual(api.months(1992), [4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    assert.equal(api.months(2012).length, 12);
+    assert.equal(api.period(2012, 4), '2012-04');
+    assert.equal(api.seam, '2012-04');
+    assert.equal(api.step, '2017-01');
+    assert.deepEqual(api.radii, [1000, 5000, 10000]);
+    assert.equal(!!api.rh, d.endsWith('reharmonized'));
+    if (api.rh) assert.equal(api.rh.links.length, 343);
+    api.light('mean', 2011, 6); api.light('pw', 2018, 6); api.land(2011);
+    for (const id of [`${A}/viirs_like_monthly`, `${A}/bolivia/bolivia343`, `${A}/ntl4bolivia/aux/pop2024_15s`, `${A}/ntl4bolivia/aux/water_15s`, `${A}/ntl4bolivia/aux/saltB_15s`]) {
+      assert.ok(opened.includes(id), `${d}: opens ${id}`);
+    }
+    assert.equal(opened.includes(`${A}/ntl4bolivia/units/units_15s`), d.endsWith('reharmonized'), `${d}: unit labels only to rescale`);
+    assert.throws(() => build(stubEE().ee, 'viirs-like-original'));
+  }
+});
+
+test('the site links the two monthly apps by dataset id', () => {
+  const ts = readFileSync(join(ROOT, 'site', 'src', 'lib', 'geeApps.ts'), 'utf8');
+  assert.match(ts, /import type \{ MonthlyId \} from '\.\/periods'/);
+  const view = readFileSync(join(ROOT, 'site', 'src', 'components', 'GeeAppsView.tsx'), 'utf8');
+  assert.match(view, /MONTHLY\.map\(\(d\) =>/);
 });

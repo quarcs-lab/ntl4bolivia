@@ -35,6 +35,7 @@ function build(ee) {
   var AUX = ASSETS + '/ntl4bolivia/aux';
   var BOUNDARIES = ASSETS + '/bolivia/bolivia343';
   var SOURCE = {'viirs-like': ASSETS + '/viirs_like_annual', 'dmsp-like': ASSETS + '/dmsp_like_econ'};
+  var MONTHLY = ASSETS + '/viirs_like_monthly';   // 2.1: the monthly VIIRS-like images (properties year, month)
   // Each grid's own crsTransform, exactly as the assets store it (pipelines/lib/grid.py).
   var GRID = {
     'viirs-like': {key: '15s', transform: [0.0041666667, 0, -180.00208333335, 0, -0.0041666667, 75.00208333335]},
@@ -45,8 +46,10 @@ function build(ee) {
   var SALT_SHARE = 0.5;
   var SALT_BAND = 'B';
 
-  function light(series, year) {
-    return ee.ImageCollection(SOURCE[series]).filter(ee.Filter.eq('year', year)).first().select([0]).toDouble();
+  // month (optional, 1-12): the monthly VIIRS-like image of that month, on the same grid and masks (2.1)
+  function light(series, year, month) {
+    var col = month ? ee.ImageCollection(MONTHLY).filter(ee.Filter.eq('month', month)) : ee.ImageCollection(SOURCE[series]);
+    return col.filter(ee.Filter.eq('year', year)).first().select([0]).toDouble();
   }
 
   function land(series, year) {
@@ -56,8 +59,8 @@ function build(ee) {
     return water.eq(0).and(salt.eq(0));
   }
 
-  function unweightedImage(series, year) {
-    var x = light(series, year);
+  function unweightedImage(series, year, month) {
+    var x = light(series, year, month);
     var m = land(series, year);
     var bands = [ee.Image.constant(1).toDouble().rename('all'), x.updateMask(m).rename('ntl')];
     LIT[series].forEach(function (kt) {
@@ -80,12 +83,12 @@ function build(ee) {
   }
 
   // The four reductions of one series and year, as FeatureCollections (pw_tv only for 2015-2024).
-  function reductions(series, year) {
+  function reductions(series, year, month) {
     var g = GRID[series];
-    var x = light(series, year);
+    var x = light(series, year, month);
     var pop = ee.Image(AUX + '/pop2024_' + g.key).select('pop');
     var out = {
-      unweighted: reduce(unweightedImage(series, year), UNW_REDUCER, series),
+      unweighted: reduce(unweightedImage(series, year, month), UNW_REDUCER, series),
       pw: reduce(ee.Image.cat([x.rename('ntl'), pop.rename('w')]), PW_REDUCER, series),
       pop: reduce(pop.rename('pop'), ee.Reducer.sum().unweighted(), series)
     };
@@ -99,9 +102,9 @@ function build(ee) {
   // The Earth Engine check of the statistics 2.0 adds (pipelines/ee/originals.py --stats).
   var STATS_AREA_REDUCER = ee.Reducer.minMax().unweighted()
     .combine({reducer2: ee.Reducer.stdDev().unweighted(), sharedInputs: true});
-  function statistics(series, year) {
+  function statistics(series, year, month) {
     var g = GRID[series];
-    var x = light(series, year);
+    var x = light(series, year, month);
     var pop = ee.Image(AUX + '/pop2024_' + g.key).select('pop');
     return {
       area: reduce(x.updateMask(land(series, year)).rename('ntl'), STATS_AREA_REDUCER, series),

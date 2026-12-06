@@ -6,7 +6,7 @@ import Search from './Search';
 
 type Props = { lang: Lang; active?: Route; langHref?: string };
 
-/** Explore · Analyze ▾ (Rankings, Compare the two series, Validation, Anomalies) · Evaluation · Methods · Learn · Docs · Data · GEE Apps · AI & LLMs · search · ES */
+/** Explore · Analyze ▾ (Monthly, Rankings, Compare the two series, Validation, Anomalies) · Evaluation · Methods · Learn · Docs · Data · GEE Apps · AI & LLMs · search · ES */
 export default function Header({ lang, active, langHref }: Props) {
   const s = t(lang);
   const [open, setOpen] = useState(false);
@@ -15,7 +15,7 @@ export default function Header({ lang, active, langHref }: Props) {
     <a href={link(r, lang)} aria-current={active === r ? 'page' : undefined} hreflang={r === 'ai' && lang === 'es' ? 'en' : undefined}
       class={`px-2.5 py-2 rounded-lg text-[14px] whitespace-nowrap ${active === r ? 'text-ink bg-surface-2' : 'text-ink-2 hover:text-ink hover:bg-surface-1'} ${extra}`}>{label}</a>
   );
-  const analyze: [Route, string][] = [['rankings', s.nav.rankings], ['compare', s.nav.compare], ['validation', s.nav.validation], ['anomalies', s.nav.anomalies]];
+  const analyze: [Route, string][] = [['monthly', s.nav.monthly], ['rankings', s.nav.rankings], ['compare', s.nav.compare], ['validation', s.nav.validation], ['anomalies', s.nav.anomalies]];
   const after: [Route, string][] = [['evaluation', s.nav.evaluation], ['methods', s.nav.methods], ['learn', s.nav.learn], ['docs', s.nav.docs], ['data', s.nav.data], ['apps', s.nav.apps]];
   const inAnalyze = analyze.some(([r]) => r === active);
   return (

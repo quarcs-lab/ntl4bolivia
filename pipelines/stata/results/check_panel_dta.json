@@ -15,6 +15,14 @@
   "viirs-like-reharmonized": {
    "ok": true,
    "failures": []
+  },
+  "viirs-like-monthly-original": {
+   "ok": true,
+   "failures": []
+  },
+  "viirs-like-monthly-reharmonized": {
+   "ok": true,
+   "failures": []
   }
  }
 }

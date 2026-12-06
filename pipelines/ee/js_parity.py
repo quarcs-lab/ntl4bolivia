@@ -28,6 +28,7 @@ CACHE = REPO / 'datasets' / '_shared' / 'ee_exports'
 
 
 CHUNK = 6
+MONTHLY_SAMPLE = ['1992-04', '2000-09', '2011-12', '2012-03', '2012-04', '2014-01', '2016-12', '2017-01', '2020-04', '2024-12']
 
 
 def token():
@@ -64,6 +65,10 @@ def main():
     stats = '--stats' in args
     if stats:
         args.remove('--stats')
+    monthly = '--monthly' in args
+    if monthly:
+        args.remove('--monthly')
+        return main_monthly(args, stats)
     only = None
     if '--series' in args:
         i = args.index('--series')
@@ -91,6 +96,29 @@ def main():
     out = dict(sorted(out.items()))
     res = {'series_years_compared': len(out), 'all_equal': all(v['mismatches'] == 0 for v in out.values()),
            'by_series_year': out}
+    res_path.write_text(json.dumps(res, indent=1))
+    print('ALL EQUAL' if res['all_equal'] else 'MISMATCH')
+
+
+def main_monthly(args, stats):
+    periods = args or MONTHLY_SAMPLE
+    name = 'js_parity_monthly_stats.json' if stats else 'js_parity_monthly.json'
+    res_path = HERE / 'probes' / 'results' / name
+    js = {}
+    for i in range(0, len(periods), CHUNK):
+        part = periods[i:i + CHUNK]
+        env = dict(os.environ, EE_TOKEN=token(), EE_PROJECT=PROJECT, **({'EE_STATS': '1'} if stats else {}))
+        r = subprocess.run(['node', 'parity.js', 'viirs-like', *part], cwd=HERE / 'node', env=env,
+                           capture_output=True, text=True, check=True)
+        js.update(json.loads(r.stdout))
+        print('monthly', part[0], '-', part[-1], 'reduced by the JS twin', flush=True)
+    out = {}
+    for p in periods:
+        py = json.loads((CACHE / 'viirs-like-monthly' / ('stats' if stats else '') / f'{p}.json').read_text())
+        n, worst, bad = compare(py, js[p])
+        out[p] = {'values': n, 'max_rel_diff': worst, 'mismatches': len(bad), 'first': bad[:5]}
+        print('monthly', p, n, 'values; max rel diff', worst, '; mismatches', len(bad), flush=True)
+    res = {'months_compared': len(out), 'all_equal': all(v['mismatches'] == 0 for v in out.values()), 'by_month': out}
     res_path.write_text(json.dumps(res, indent=1))
     print('ALL EQUAL' if res['all_equal'] else 'MISMATCH')
 

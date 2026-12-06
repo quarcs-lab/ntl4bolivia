@@ -26,6 +26,11 @@ ntl_pw_rh in datasets/<series>-reharmonized/data/panel.csv): |EE - local| <= 1e-
     uv run python ee/reharmonized_ee.py check-assets   the exported assets reduce to the panel too
     uv run python ee/reharmonized_ee.py compare-cogs   the assets lie on the COGs' grids (all); pixels equal, margin masked (sample years)
     uv run python ee/reharmonized_ee.py acl            every asset is readable by all Earth Engine users
+    uv run python ee/reharmonized_ee.py check-monthly [--force]
+        2.1: the reharmonized MONTHLY images (viirs-like-monthly-reharmonized-{mean,pw}), built the same way from
+        the monthly asset with run_viirs.py --monthly's c0 and F (reharmonize/monthly_rh.image), on a sample of
+        months (MONTHLY_SAMPLE: both sides of the seam and of the January 2017 step); no asset is exported (the
+        GEE app builds them on the fly). Cached in pipelines/work/ee_rh_monthly/ (local).
 
 Results: datasets/_shared/ee_exports/<family id>/<year>.json, ee/probes/results/ee_rh_check.json
 """
@@ -314,8 +319,75 @@ def acl():
     return not bad and not short
 
 
+MONTHLY_SAMPLE = ['1992-04', '2000-09', '2011-12', '2012-03', '2012-04', '2014-01', '2016-12', '2017-01', '2020-04', '2024-12']
+MCACHE = HERE.parent / 'work' / 'ee_rh_monthly'          # local (work/ is not committed)
+
+
+def check_monthly():
+    """The monthly reharmonized images in Earth Engine = the monthly panel's headlines, on MONTHLY_SAMPLE."""
+    from registry import MDS
+    d = MDS['viirs-like-monthly-reharmonized']
+    r = json.loads((HERE.parent / 'reharmonize' / 'results' / 'viirs_like_monthly.json').read_text())['results']
+    c0, F = r['c0'], r['floor']
+    P, gids = panel(d)
+    g = GRIDS[d.series.stats_key]
+    lab = ee.Image(f'{LABELS}/units_{g.key}').select('unit')
+    force = '--force' in sys.argv
+
+    def one_m(w, t):
+        path = MCACHE / f'{d.series.key}-reharmonized-{w}' / f'{t}.json'
+        if path.exists() and not force:
+            return json.loads(path.read_text())
+        y, m = int(t[:4]), int(t[5:])
+        pt = P[P.period == t].set_index('geo_id')
+        x = light('viirs-like', y, m)
+        if t < d.series.era2[0]:
+            arr = ee.Image(ee.Array([float(v) for v in np.exp(pt[f'link_ln_{w}']).reindex(gids)]))
+            img = x.multiply(arr.arrayGet(lab.subtract(1).max(0)).toDouble().updateMask(lab.gt(0)))
+        else:
+            if t >= '2017-01':
+                x = x.subtract(c0).max(0).where(x.lte(0), 0)
+            img = x.where(x.lt(F), 0).updateMask(lab.gt(0))
+        img = img.rename('ntl')
+        if w == 'mean':
+            img = img.updateMask(land('viirs-like', y))
+            res = reduce(ee.Image.cat([ee.Image.constant(1).toDouble().rename('all'), img]), UNW_REDUCER, 'viirs-like')
+            key = 'ntl_mean'
+        else:
+            pop = ee.Image(f'{AUX}/pop2024_{g.key}').select('pop')
+            res = reduce(ee.Image.cat([img, pop.rename('w')]), PW_REDUCER, 'viirs-like')
+            key = 'mean'
+        out = {'dataset': d.id, 'family': w, 'period': t, 'values': {x_: (res[x_].get(key) if x_ in res else None) for x_ in gids}}
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(out, indent=0, sort_keys=True))
+        return out
+
+    rows = {}
+    with ThreadPoolExecutor(6) as ex:
+        futs = {ex.submit(one_m, w, t): (w, t) for w in ('mean', 'pw') for t in MONTHLY_SAMPLE}
+        for f in as_completed(futs):
+            w, t = futs[f]
+            o = f.result()
+            loc = P[P.period == t].set_index('geo_id')[f'ntl_{w}_rh']
+            e = pd.Series(o['values'], dtype=float).reindex(loc.index)
+            both = e.notna() & loc.notna()
+            diff = (e[both] - loc[both]).abs() / np.maximum(loc[both].abs(), 1.0)
+            rows[(w, t)] = dict(n=int(both.sum()), ee_only=int((e.notna() & loc.isna()).sum()),
+                                local_only=int((e.isna() & loc.notna()).sum()), max_rel=float(diff.max()) if len(diff) else 0.0)
+    rep = json.loads(RESULT.read_text()) if RESULT.exists() else {}
+    rep['monthly_images'] = {f'{d.series.key}-reharmonized-{w}': {t: rows[(w, t)] for t in MONTHLY_SAMPLE} for w in ('mean', 'pw')}
+    ok = all(r['max_rel'] <= TOL and r['ee_only'] == 0 and r['local_only'] == 0 for r in rows.values())
+    rep['monthly_images_all_equal'] = ok
+    RESULT.write_text(json.dumps(rep, indent=1, sort_keys=True))
+    worst = max(rows.items(), key=lambda kv: kv[1]['max_rel'])
+    print('monthly: checked', len(rows), 'family-months; worst', worst[0], worst[1], '; ALL EQUAL' if ok else '; NOT EQUAL')
+    return ok
+
+
 if __name__ == '__main__':
     cmd = sys.argv[1]
+    if cmd == 'check-monthly':
+        sys.exit(0 if check_monthly() else 1)
     if cmd == 'check':
         sys.exit(0 if check('image') else 1)
     if cmd == 'check-assets':

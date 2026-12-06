@@ -1,6 +1,7 @@
-# `datasets/_shared/`: what the four NTL4Bolivia datasets share
+# `datasets/_shared/`: what the six NTL4Bolivia datasets share
 
-The files here are common to the four datasets of NTL4Bolivia 2.0 ([`../../README.md`](../../README.md)): the
+The files here are common to the six datasets of NTL4Bolivia 2.1 ([`../../README.md`](../../README.md)), the four
+annual ones and the two monthly ones (`viirs-like-monthly-original`, `viirs-like-monthly-reharmonized`): the
 units and their common fifths, the census population, the benchmarks, the boundaries, the rasters the pipeline uses
 on each light grid, and the cached Earth Engine results from which everything downstream rebuilds. (The series-wide
 auxiliaries of 1.0 are now columns of the original datasets' panels.) The dictionary of
@@ -24,16 +25,19 @@ the CSV files below is [`variables.csv`](variables.csv) (generated from `pipelin
 | `rasters/pop2024_{15s,30s}.tif` | WorldPop 2024 people per light pixel (the weight of every people statistic) |
 | `membership/` | Earth Engine's exceptions to the exact rule, and their summary |
 | `ee_exports/<series>/<year>.json`, `ee_exports/<series>/stats/<year>.json` | the Earth Engine reductions of the light series, cached: the 1.0 statistics, and the minimum, maximum, SDs and people on lit pixels that check the local engine |
+| `ee_exports/viirs-like-monthly/<YYYY-MM>.json`, `ee_exports/viirs-like-monthly/stats/<YYYY-MM>.json` | the same for each month of the monthly VIIRS-like series (2.1) |
+| `ee_exports/viirs-like-monthly/flags/<YYYY-MM>.json` | the monthly flags' sources reduced per unit and month: land pixels without a cloud-free VIIRS observation (EOG `cf_cvg`), land pixels on fire (FIRMS), and the light in each |
 | `ee_exports/<series>-reharmonized-{mean,pw}/<year>.json` | the reductions of the reharmonized images of each link family in Earth Engine (`_asset`: of the exported public assets) |
 | `variables.csv` | the dictionary of the CSV files here |
 | `SHA256SUMS` | the SHA-256 of every file here (`shasum -a 256 -c SHA256SUMS`) |
 
-The grids: `15s` is the VIIRS-like grid (15″), `30s` the DMSP-like grid (30″).
+The grids: `15s` is the VIIRS-like grid (15″), `30s` the DMSP-like grid (30″). The monthly VIIRS-like images are on
+the `15s` grid, so the monthly datasets use its rasters; a month uses the water band of its year.
 
 ## The common fifths
 
 `fifth` ranks the 343 units by the mean of `ntl_pw` of `viirs-like-original` (1.0's `viirs-like-original-pw`) over
-2009–2011 and cuts them into five groups of 68 or 69 units (1 = darkest), ties at zero broken by `geo_id`. All four
+2009–2011 and cuts them into five groups of 68 or 69 units (1 = darkest), ties at zero broken by `geo_id`. All six
 datasets and the evaluation use this one definition (DECISIONS D07 of any dataset).
 
 ## Variables

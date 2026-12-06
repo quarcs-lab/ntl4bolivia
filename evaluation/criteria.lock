@@ -4,6 +4,10 @@
 9e2277168de425e616393a22808b942864b8757f5988449572452f80298302a4  evaluation/criteria.yaml
 # Amendment 1, frozen 2026-12-05 (owner, checkpoint 2 of NTL4Bolivia 2.0): CRITERIA.md with the amendment, its
 # machine-readable form and the 1.0 outputs it must reproduce.
-5d652eb93629b260e08680047fe0099a234e06223c29fce90981c57fe344d938  evaluation/CRITERIA.md
+5d652eb93629b260e08680047fe0099a234e06223c29fce90981c57fe344d938  evaluation/CRITERIA.md  prefix=10895
 639176b4ba44acec4868a29861666032a95e4dec76440b650564943fad24988d  evaluation/amendments/2026-12-05.yaml
 e3d0f16cfc511f1069407fa1b49cac2c440bf7b7fe3cfab79daff9fcf92b32c6  evaluation/amendments/2026-12-05.v1.sha256
+# Amendment 2, frozen 2026-12-06 (owner, checkpoint 1 of NTL4Bolivia 2.1): CRITERIA.md with the amendment and
+# its machine-readable form (the monthly seam check, evaluation/monthly.py).
+17c43c8999da1a9ee8bf2f229953eee962f21ed60ed4d4fa3d03b1b5d87358e2  evaluation/CRITERIA.md
+b78a2d8918bb1094d50a2fbd37515531b20e06e526688d880a41722b99694622  evaluation/amendments/2026-12-06-monthly.yaml

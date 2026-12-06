@@ -44,7 +44,15 @@ export const evalIds = (ev: Evaluation) => ev.amendment.labels;
 export type Rec = { choice: EvalId | null; detail: { trail?: { step: string; best?: string; tied?: string[]; kept?: string[] }[]; holm_adjusted_p?: Record<string, number>;
   failed?: string[] | Record<string, string>; reason?: string } };
 export type Evaluation = { frozen: string; seed: number; amendment: { date: string; labels: EvalId[]; frozen_labels: Record<EvalId, string> };
-  lock: { sha256: string; path: string; prefix: number | null }[]; results: Record<EvalId, Record<string, any>>; recommendation: Record<string, Rec> };
+  lock: { sha256: string; path: string; prefix: number | null }[]; results: Record<EvalId, Record<string, any>>; recommendation: Record<string, Rec>;
+  monthly?: MonthlyEval };
+/** One test of amendment 2 (M1, M3, or M4's two parts): z, rank p and fail by fifth and for the gradient Q1 − Q5. */
+export type MTest = { by_fifth: Record<string, { z: number | null; rank_p: number | null; fails: boolean }>; gradient: { z: number; rank_p: number; fails: boolean }; passes: boolean };
+/** Amendment 2's seam check of the monthly datasets (build_data.py monthly_eval). Runs are `<dataset>/<column>`; only
+ *  the original's are the evaluation's (`evaluated`); the reharmonized's re-run the check after the links. */
+export type MonthlyEval = { amendment: string; seam: [string, string]; decision: { missed: string[]; reharmonize: boolean; why: string };
+  runs: Record<string, { M1: MTest; M2: { power: Record<string, number>; false_alarm: number; has_power: boolean };
+    M3: MTest & { power: Record<string, number>; false_alarm: number }; M4: { block: MTest; one_month: MTest }; seam_check_passes: boolean; evaluated: boolean }> };
 
 /** The recommendation for a purpose: among all eight series (scope 'overall', levels only) or within a series. */
 export const recOf = (ev: Evaluation, p: Purpose, scope: SeriesKey | 'overall'): Rec | undefined => ev.recommendation[`${p}:${scope}`];

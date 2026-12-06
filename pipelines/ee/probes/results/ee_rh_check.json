@@ -3020,5 +3020,132 @@
   }
  },
  "images_all_equal": true,
+ "monthly_images": {
+  "viirs-like-monthly-reharmonized-mean": {
+   "1992-04": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 2.2000312723662046e-15,
+    "n": 343
+   },
+   "2000-09": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 3.6691118903818164e-15,
+    "n": 343
+   },
+   "2011-12": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 8.457372060241351e-15,
+    "n": 343
+   },
+   "2012-03": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.72890600526659e-15,
+    "n": 343
+   },
+   "2012-04": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 3.5684435873445524e-15,
+    "n": 343
+   },
+   "2014-01": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.669986333100893e-15,
+    "n": 343
+   },
+   "2016-12": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 2.9602386134770894e-15,
+    "n": 343
+   },
+   "2017-01": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.417888360170764e-14,
+    "n": 343
+   },
+   "2020-04": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 3.3639757646142243e-14,
+    "n": 343
+   },
+   "2024-12": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.0182080713057076e-14,
+    "n": 343
+   }
+  },
+  "viirs-like-monthly-reharmonized-pw": {
+   "1992-04": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.629186259966789e-15,
+    "n": 343
+   },
+   "2000-09": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.3680827127712926e-15,
+    "n": 343
+   },
+   "2011-12": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.541701585852139e-15,
+    "n": 343
+   },
+   "2012-03": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 6.0983948644585945e-15,
+    "n": 343
+   },
+   "2012-04": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.780419606448899e-15,
+    "n": 343
+   },
+   "2014-01": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.662137425588298e-15,
+    "n": 343
+   },
+   "2016-12": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.268507002546044e-15,
+    "n": 343
+   },
+   "2017-01": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 5.662137425588298e-15,
+    "n": 343
+   },
+   "2020-04": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 4.476915618168264e-15,
+    "n": 343
+   },
+   "2024-12": {
+    "ee_only": 0,
+    "local_only": 0,
+    "max_rel": 1.0010617438318018e-14,
+    "n": 343
+   }
+  }
+ },
+ "monthly_images_all_equal": true,
  "tolerance": 1e-09
 }

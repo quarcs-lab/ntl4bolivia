@@ -1,4 +1,4 @@
-"""Write the Colab quick-start notebooks in notebooks/ (outputs cleared), for NTL4Bolivia 2.0.
+"""Write the Colab quick-start notebooks in notebooks/ (outputs cleared), for NTL4Bolivia 2.0 and 2.1.
 
     python3 site/scripts/make_notebooks.py           # write
     python3 site/scripts/make_notebooks.py --check   # exit 1 if a notebook differs from this script
@@ -8,7 +8,9 @@ NTL4B_BASE environment variable (a local build: NTL4B_BASE=http://127.0.0.1:4321
 To test them: NTL4B_BASE=... jupyter nbconvert --to notebook --execute <file>.
 
 NTL4Bolivia 2.0 has four datasets (pipelines/registry.py: DS), each with many zonal statistics (STATS); only the plain
-mean and the PW mean were evaluated (EVALUATED). The notebooks choose a dataset AND a statistic.
+mean and the PW mean were evaluated (EVALUATED). The notebooks choose a dataset AND a statistic. Notebook 06 is the
+quick start of the two monthly datasets of 2.1 (MVERSION; registry MSERIES), whose panels the site serves gzipped
+(data/panel.csv.gz).
 
 In the cell sources below, @@NAME@@ stands for a constant of this script (fill()), so the code needs no brace escaping.
 """
@@ -38,6 +40,11 @@ CONST = {
     "WHICH": SITE + "learn/which-dataset/",
     "EVALUATION": SITE + "evaluation/",
     "FINDINGS": SITE + "findings/",
+    # the monthly datasets, new in 2.1 (notebook 06)
+    "MVERSION": "2.1",
+    "MO": "viirs-like-monthly-original",
+    "MR": "viirs-like-monthly-reharmonized",
+    "DOCS": SITE + "docs/",
 }
 
 
@@ -56,18 +63,28 @@ def code(text: str) -> dict:
     return {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": fill(text).strip("\n")}
 
 
-def header(file: str, title: str, lede: str) -> dict:
+ABOUT = """
+Part of [NTL4Bolivia @@VERSION@@](@@SITE@@): night light for Bolivia's 343 municipalities and indigenous territories,
+1992–2024, in four datasets (two series, VIIRS-like and DMSP-like, each original and reharmonized), each with many
+zonal statistics (CC BY 4.0). [Which dataset for what](@@WHICH@@) · [the main findings](@@FINDINGS@@).
+"""
+
+ABOUT_MONTHLY = """
+Part of [NTL4Bolivia @@MVERSION@@](@@SITE@@): night light for Bolivia's 343 municipalities and indigenous territories,
+1992–2024, in six datasets: four annual (two series, VIIRS-like and DMSP-like, each original and reharmonized) and two
+monthly (VIIRS-like, original and reharmonized), each with many zonal statistics (CC BY 4.0).
+[Which dataset for what](@@WHICH@@) · [the main findings](@@FINDINGS@@).
+"""
+
+
+def header(file: str, title: str, lede: str, about: str = ABOUT) -> dict:
     return md(f"""
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)]({COLAB}{file})
 
 # {title}
 
 {lede}
-
-Part of [NTL4Bolivia @@VERSION@@](@@SITE@@): night light for Bolivia's 343 municipalities and indigenous territories,
-1992–2024, in four datasets (two series, VIIRS-like and DMSP-like, each original and reharmonized), each with many
-zonal statistics (CC BY 4.0). [Which dataset for what](@@WHICH@@) · [the main findings](@@FINDINGS@@).
-""")
+{about}""")
 
 
 SETUP_PY = """
@@ -1173,6 +1190,390 @@ Before you use any of this, read [Quality and limitations](@@QUALITY@@). Cite th
 """),
 ]
 
+# --------------------------------------------------------------------------------------------- 06
+SETUP_MONTHLY = """
+import os
+import pathlib
+import urllib.request
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# The website's data folder; set NTL4B_BASE to read a local build instead
+BASE = os.environ.get("NTL4B_BASE", "@@BASE@@")
+CACHE = pathlib.Path("ntl4bolivia_data")
+# The two monthly datasets of NTL4Bolivia @@MVERSION@@, each with the annual dataset of the same kind
+MONTHLY = {"@@MO@@": "@@VO@@", "@@MR@@": "@@VR@@"}
+
+
+def fetch(path):
+    \"\"\"Download a published file once and return its local path.\"\"\"
+    local = CACHE / path
+    if not local.exists():
+        local.parent.mkdir(parents=True, exist_ok=True)
+        urllib.request.urlretrieve(BASE + path, local)
+    return local
+
+
+def panel(dataset):
+    \"\"\"A dataset's panel: monthly, 343 units x 393 months (served gzipped, 14-18 MB); annual, 343 units x 33 years.
+    The codes are text (INE 020101 keeps its zero).\"\"\"
+    file = "panel.csv.gz" if dataset in MONTHLY else "panel.csv"
+    return pd.read_csv(fetch(f"{dataset}/data/{file}"), dtype={"geo_id": str, "ine_mun_id": str, "period": str})
+
+
+def aggregates(dataset):
+    \"\"\"The same statistics for the 9 departments (level 'dept') and Bolivia (level 'nation'), every month.\"\"\"
+    return pd.read_csv(fetch(f"{dataset}/data/aggregates.csv"), dtype={"zone": str, "period": str})
+
+
+def dictionary(dataset):
+    \"\"\"data/variables.csv: every column of every file of the dataset, with its label, units and definition.\"\"\"
+    return pd.read_csv(fetch(f"{dataset}/data/variables.csv"))
+"""
+
+NB06 = [
+    header("06_monthly_python.ipynb", "Monthly data in Python: seasons, same-month changes and flags",
+           "NTL4Bolivia @@MVERSION@@ adds two monthly datasets: the light of the 343 units month by month, April 1992 – "
+           "December 2024. Load the monthly panel, follow one municipality through 393 months, read its seasons era by "
+           "era, compare a month with the same month a year before (2020 against 2019), drop the flagged months, "
+           "carry the reharmonized dataset's interval across the seam, and see why twelve months do not average to "
+           "the annual dataset.", about=ABOUT_MONTHLY),
+    code(SETUP_MONTHLY),
+    md("""
+## Two monthly datasets
+
+| dataset | statistics | era 1 (1992-04 … 2012-03) |
+|---|---|---|
+| `@@MO@@` | 29, those of the annual `@@VO@@` | the source's reconstructed months, as they are |
+| `@@MR@@` | 20, those of the annual `@@VR@@` (names end in `_rh`) | put on the scale of era 2, unit by unit, with a 95 % interval |
+
+Each is one panel, `data/panel.csv` (served gzipped, `panel.csv.gz`): one row per unit and month, 343 units ×
+393 months = 134,799 rows, keyed by `geo_id` and `period` (`YYYY-MM`), with `year` and `month` as its parts. The
+statistics are those of the annual VIIRS-like datasets, computed one month at a time from Cheng et al.'s (2026)
+monthly VIIRS-like images: the plain mean over land `ntl_mean`, the population-weighted mean `ntl_pw` (the two
+headline statistics), the percentiles, the shares lit, and so on.
+"""),
+    code("""
+df = panel("@@MO@@")
+assert len(df) == 343 * 393 and df["ine_mun_id"].str.len().eq(6).all()
+print(df.shape, "|", df["period"].min(), "to", df["period"].max(), "|", df["period"].nunique(), "months")
+
+DICT = dictionary("@@MO@@")
+DICT = DICT[DICT["file"] == "data/panel.csv"].set_index("variable").fillna("")
+df[["geo_id", "ine_mun_id", "mun_name", "period", "year", "month", "era", "viirs_phase", "ntl_mean", "ntl_pw"]].head()
+"""),
+    md("""
+## The rules of the months
+
+- **Two eras.** Era 1, 1992-04 … 2012-03, is reconstructed from DMSP; era 2, 2012-04 … 2024-12, is VIIRS. The
+  seam falls between March and April 2012. In the original dataset a change across it mixes growth with a change of
+  satellite, so every line below stops at the seam.
+- **The January 2017 step** (`viirs_phase` 2): the source's VIIRS input changed, and dim units step up. A dotted line.
+- **April–December 2012**, the first VIIRS months (`flag_viirs_2012`), sit low: never use one as a base month.
+  Hollow markers.
+- **The seasons.** Light has a seasonal cycle, and the two eras do not share it. Compare a month with the same
+  calendar month, or use 12-month means; read a seasonal profile within one era, over its full years (1993–2011,
+  2013–2024).
+
+## One municipality, month by month
+"""),
+    code("""
+STAT = "ntl_mean"   # or "ntl_pw", the other headline statistic, or any statistic of the panel
+UNIT = "020101"     # Nuestra Señora de La Paz; try "070101" (Santa Cruz de la Sierra) or any INE code
+
+LABEL, UNITS = DICT.loc[STAT, "label"], DICT.loc[STAT, "units"]
+COLOR = "#d98a26"
+SEAM, STEP = pd.Timestamp("2012-04-01"), pd.Timestamp("2017-01-01")
+
+
+def when(t):
+    \"\"\"The middle of each month, for the x axis.\"\"\"
+    return pd.to_datetime(t["period"] + "-15")
+
+
+def eras(ax, t, col, color=COLOR, label=None, lw=1.0):
+    \"\"\"One line per era: none crosses the seam.\"\"\"
+    for era, e in t.groupby("era"):
+        ax.plot(when(e), e[col], color=color, lw=lw, label=label if era == 1 else None)
+
+
+def frame(ax, title, units=""):
+    ax.axvspan(pd.Timestamp("1992-04-01"), SEAM, color="0.93", zorder=0)
+    top = ax.get_xaxis_transform()
+    ax.text(pd.Timestamp("2002-04-01"), 0.97, "reconstructed from DMSP (era 1)", transform=top, ha="center", va="top", fontsize=9)
+    ax.text(pd.Timestamp("2018-08-01"), 0.97, "VIIRS (era 2)", transform=top, ha="center", va="top", fontsize=9)
+    ax.axvline(SEAM, color="0.35", lw=1)
+    ax.axvline(STEP, color="0.5", lw=1, ls=":")
+    ax.set_ylabel(units)
+    ax.set_title(title, loc="left", pad=10)
+    ax.spines[["top", "right"]].set_visible(False)
+
+
+u = df[df["ine_mun_id"] == UNIT].sort_values("period").copy()
+NAME, GEO = u["mun_name"].iloc[0], u["geo_id"].iloc[0]
+u["m12"] = u.groupby("era")[STAT].transform(lambda s: s.rolling(12).mean())   # the last 12 months, within the era
+
+fig, ax = plt.subplots(figsize=(10, 4.2))
+eras(ax, u, STAT, color="#eebb80", label="month")
+eras(ax, u, "m12", lw=2, label="mean of the last 12 months (within the era)")
+low = u[u["flag_viirs_2012"] == 1]
+ax.plot(when(low), low[STAT], "o", mfc="white", mec=COLOR, ms=5, label="April–December 2012 (sit low)")
+frame(ax, f"{LABEL}\\n{NAME} (@@MO@@, {STAT})", UNITS)
+ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.08), ncol=3, fontsize=9)
+plt.show()
+"""),
+    md("""
+## The seasons, era by era
+
+Each calendar month's value, averaged over an era's full years and divided by the mean of the twelve: 1 is an
+average month. Bolivia's comes from `data/aggregates.csv` (`level` = `nation`, every month): the statistic of all
+of Bolivia's pixels, not an average of units. `profile()` works for any unit, department or Bolivia.
+"""),
+    code("""
+FULL = {1: (1993, 2011), 2: (2013, 2024)}   # each era's full years
+MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def profile(t, col):
+    \"\"\"Each calendar month's mean over an era's full years, over the mean of the twelve: 1 is an average month.\"\"\"
+    out = {}
+    for era, (y0, y1) in FULL.items():
+        m = t[t["year"].between(y0, y1)].groupby("month")[col].mean()
+        out[f"era {era}, {y0}–{y1}"] = m / m.mean()
+    return pd.DataFrame(out).set_axis(MON)
+
+
+agg = aggregates("@@MO@@")
+bolivia = agg[agg["level"] == "nation"]
+fig, axes = plt.subplots(1, 2, figsize=(11, 3.8), sharey=True)
+for ax, (t, where) in zip(axes, [(bolivia, "Bolivia"), (u, NAME)]):
+    prof = profile(t, STAT)
+    for c, color in zip(prof, ["0.55", COLOR]):
+        ax.plot(range(1, 13), prof[c], "o-", color=color, lw=2, ms=4, label=c)
+    ax.axhline(1, color="0.7", lw=0.8)
+    ax.set_xticks(range(1, 13), MON)
+    ax.set_title(f"{where}: {STAT} over the average month", loc="left", fontsize=10)
+    ax.spines[["top", "right"]].set_visible(False)
+axes[0].legend(frameon=False)
+plt.tight_layout()
+plt.show()
+profile(bolivia, STAT).T.round(2)
+"""),
+    md("""
+In the VIIRS era Bolivia's light is lowest in January–March, the rainy season, and highest in the dry season; the
+reconstructed era's cycle is flatter and peaks later: its seasons come from DMSP months through a model. Part
+of the VIIRS cycle is not light on the ground: clouds hide light in the wet months and fires add it in the dry months
+(the flags, below). A seasonal adjustment fitted on one era does not carry over to the other.
+
+## Same month, a year apart: 2020 against 2019
+
+A one-month change is mostly the season. A **same-month change** (each month against the same calendar month a year
+before) lets the seasons cancel. Below, every unit's change from each month of 2019 to the same month of 2020, in log
+points, ln(x₂₀₂₀ / x₂₀₁₉); a unit at 0 in either month has no log change and is left out. Bolivia's national
+quarantine began in late March 2020: April and May were its first full months. Set 2020 against **ordinary years**:
+pairs of years inside one VIIRS phase (not across January 2017) and not involving 2020.
+"""),
+    code("""
+# One row per unit and calendar month, one column per year; the log is missing where the statistic is 0
+L = np.log(df.pivot(index=["geo_id", "month"], columns="year", values=STAT).pipe(lambda w: w.where(w > 0)))
+
+
+def same_month(y0, y1, logs=L):
+    \"\"\"Every unit's change from each month of y0 to the same month of y1, in log points (missing where either is 0).\"\"\"
+    return logs[y1] - logs[y0]
+
+
+def by_month(d, how="median"):
+    \"\"\"Summarize the units' changes by calendar month.\"\"\"
+    return d.groupby(level="month").agg(how).set_axis(MON)
+
+
+ORDINARY = [(y - 1, y) for y in range(2014, 2025) if y != 2017 and 2020 not in (y - 1, y)]
+d20 = same_month(2019, 2020)
+print("ordinary pairs:", ", ".join(f"{a}→{b}" for a, b in ORDINARY))
+print(f"2019 → 2020: {int(d20.notna().sum())} unit-months above 0 in both years, {int(d20.isna().sum())} left out")
+
+fig, ax = plt.subplots(figsize=(9, 4))
+ax.axvspan(3.5, 5.5, color="0.93", zorder=0)
+ax.text(4.5, 0.97, "first full months\\nof quarantine", transform=ax.get_xaxis_transform(), ha="center", va="top", fontsize=9)
+for i, (a, b) in enumerate(ORDINARY):
+    ax.plot(range(1, 13), by_month(same_month(a, b)), color="0.75", lw=1, label="ordinary years" if i == 0 else None)
+ax.plot(range(1, 13), by_month(same_month(2016, 2017)), color="0.4", lw=1.2, ls=":", label="2016 → 2017 (crosses the January 2017 step)")
+ax.plot(range(1, 13), by_month(d20), "o-", color=COLOR, lw=2, ms=4, label="2019 → 2020")
+ax.axhline(0, color="0.6", lw=0.8)
+ax.set_xticks(range(1, 13), MON)
+ax.set(ylabel="log points", title=f"Same-month change of {STAT}: the median unit")
+ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.08), ncol=3, fontsize=9)
+ax.spines[["top", "right"]].set_visible(False)
+plt.show()
+
+ordinary = pd.concat([by_month(same_month(a, b)) for a, b in ORDINARY], axis=1)
+pd.DataFrame({"median unit, 2019 → 2020": by_month(d20), "ordinary years, min": ordinary.min(axis=1),
+              "ordinary years, max": ordinary.max(axis=1), f"{NAME}, 2019 → 2020": d20.xs(GEO, level="geo_id").set_axis(MON)}).round(2)
+"""),
+    md("""
+Read it with care. With `ntl_mean` or `ntl_pw`, April and May 2020 were no darker than 2019 in the median unit: both
+lie inside the range of ordinary years. Night light measures lighting, not activity, and a quarantine that closes
+shops need not dim a town. A same-month change is the difference of two noisy months: set it against ordinary years
+before you read a shock into it. Try `STAT = "ntl_pw"`: there August and October 2020 fall below every ordinary year,
+while April and May still do not. The dotted line crosses the January 2017 step: with `ntl_mean` it lies above every
+ordinary year in most months. That is the step, not growth; it is largest in dim units.
+
+## The flags, and how to drop flagged months
+
+Each flag marks a unit-month with a known reason to doubt it as light on the ground; the value itself is the
+source's. The original dataset also carries `flag_mask_change` and `flag_light_pc10` (see the dictionary).
+"""),
+    code("""
+FLAGS = ["flag_obs_gap", "flag_fire", "flag_viirs_2012", "flag_repeat_months"]
+for f in FLAGS:
+    print(f"{f:19s} {DICT.loc[f, 'label']}")
+df.groupby("era")[FLAGS].sum()
+"""),
+    md("""
+Clouds are a matter of era 2 (the source records them from April 2012) and of the wet season; fires of the dry season,
+from November 2000; repeated months of era 1 only. Drop the flags that matter for your question: for light on the
+ground, clouds (`flag_obs_gap`: the month reads dark) and fires (`flag_fire`: it reads bright); for a base month,
+`flag_viirs_2012`; for a month-to-month change in era 1, `flag_repeat_months`. Say how many unit-months you dropped.
+"""),
+    code("""
+flagged = u.loc[u[FLAGS].any(axis=1), ["period", STAT] + FLAGS]
+print(f"{NAME}: {len(flagged)} flagged months (" + ", ".join(f"{f} {int(u[f].sum())}" for f in FLAGS) + "); the first 15:")
+print(flagged.head(15).to_string(index=False))
+
+DROP = ["flag_obs_gap", "flag_fire"]   # light hidden by clouds, light added by fires
+kept = df[DROP].eq(0).all(axis=1)
+print(f"\\ndropping {' and '.join(DROP)}: {int((~kept).sum()):,} of {len(df):,} unit-months")
+clean = df.assign(v=df[STAT].where(kept)).pivot(index=["geo_id", "month"], columns="year", values="v")
+Lc = np.log(clean.where(clean > 0))
+dc = same_month(2019, 2020, Lc)
+pd.DataFrame({"all months: median": by_month(d20), "units": by_month(d20, "count"),
+              "flagged dropped: median": by_month(dc), "units kept": by_month(dc, "count")}).round(3)
+"""),
+    md("""
+## Across the seam: the reharmonized monthly dataset
+
+`@@MR@@` puts every era-1 month on the scale of era 2, unit by unit: area statistics are multiplied by
+exp(`link_ln_mean`), people statistics (`ntl_pw…`) by exp(`link_ln_pw`). In era 2 it keeps VIIRS with two corrections
+the original does not make: from January 2017 an offset is subtracted, and values below a floor of 0.17 nW are set to
+0. A link rescales light, so it cannot fix a count or a share: the statistics above a threshold (`share_lit`,
+`pop_share_lit`, …), the CV and the Gini are only in the original. The links are estimates, so an
+era-1 value carries a 95 % interval: the value × exp(∓1.96 `link_sd_<family>`). The panel carries it for the headline
+statistics (`ntl_mean_rh_lo`, `_hi`, `ntl_pw_rh_lo`, `_hi`); for any other, compute it the same way.
+"""),
+    code("""
+rh = panel("@@MR@@")
+
+
+def interval(t, stat):
+    \"\"\"The 95 % interval of a reharmonized statistic: in era 1 the value x exp(-/+1.96 link_sd of its family).\"\"\"
+    family = "pw" if stat.startswith("ntl_pw") else "mean"   # people statistics: the PW link; area statistics: the mean link
+    sd = t[f"link_sd_{family}"].where(t["era"] == 1, 0.0)    # era 2 is not linked
+    v = t[f"{stat}_rh"]
+    return v * np.exp(-1.96 * sd), v * np.exp(1.96 * sd)
+
+
+for s in ["ntl_mean", "ntl_pw"]:   # the formula gives the published intervals
+    lo, hi = interval(rh, s)
+    assert np.allclose(lo, rh[f"{s}_rh_lo"], rtol=1e-9, equal_nan=True)
+    assert np.allclose(hi, rh[f"{s}_rh_hi"], rtol=1e-9, equal_nan=True)
+
+S = STAT if f"{STAT}_rh" in rh.columns else "ntl_mean"   # a share, CV or Gini has no reharmonized version
+if S != STAT:
+    print(f"{STAT} is only in the original dataset (a link cannot rescale it): showing ntl_mean instead")
+ur = rh[rh["ine_mun_id"] == UNIT].sort_values("period")
+lo, hi = interval(ur, S)
+e1 = ur["era"] == 1
+fig, ax = plt.subplots(figsize=(10, 4.2))
+ax.fill_between(when(ur)[e1], lo[e1], hi[e1], color=COLOR, alpha=0.25, lw=0, label="95 % interval (era 1)")
+eras(ax, u, S, color="0.6", label=f"original ({S}, by era)")
+ax.plot(when(ur), ur[f"{S}_rh"], color=COLOR, lw=1.2, label=f"reharmonized ({S}_rh)")
+frame(ax, f"{NAME}, original and reharmonized: {S}", DICT.loc[S, "units"])
+ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.08), ncol=3, fontsize=9)
+plt.show()
+
+fam = "pw" if S.startswith("ntl_pw") else "mean"
+link, f = np.exp(ur[f"link_ln_{fam}"].iloc[0]), np.exp(1.96 * ur[f"link_sd_{fam}"].iloc[0])
+print(f"{NAME}: every era-1 month is multiplied by exp(link_ln_{fam}) = {link:.2f}; "
+      f"its 95 % interval runs from the value / {f:.2f} to the value x {f:.2f}")
+
+# 12-month means; a unit's link is the same in every month, so its interval scales with them
+y = ur.assign(lo=lo, hi=hi).groupby("year")[[f"{S}_rh", "lo", "hi"]].mean()
+v = f"{S}_rh"
+print(f"{v}, mean of the months, 1993 -> 2024: {np.log(y.loc[2024, v] / y.loc[1993, v]):+.2f} log points, 95 % interval "
+      f"[{np.log(y.loc[2024, v] / y.loc[1993, 'hi']):+.2f}, {np.log(y.loc[2024, v] / y.loc[1993, 'lo']):+.2f}]")
+"""),
+    md("""
+**The seam is smaller here, not gone.** The links remove most of it in the darkest units and leave a seam of the
+other sign in the middle fifths of brightness (the table in the [README](@@DOCS@@@@MR@@/readme/)). The
+January 2017 step is reduced, not removed, in dim units: keep a dummy for 2017–2024. A change across the seam is
+reported with its interval, and with that caveat.
+
+## Twelve months and the annual dataset
+
+The mean of a year's months, unit by unit, against the annual dataset of the same kind (`@@VO@@`), as a ratio:
+era 1 (1992–2011; in 1992 both cover April–December), 2012 apart, and era 2 (2013–2024).
+"""),
+    code("""
+an = panel("@@VO@@")   # the annual dataset: 343 units x 33 years
+m12 = df.groupby(["geo_id", "year"])[STAT].mean().rename("months")   # each calendar year's mean of the months
+cmp = an.set_index(["geo_id", "year"])[[STAT]].rename(columns={STAT: "annual"}).join(m12)
+cmp["ratio"] = cmp["months"] / cmp["annual"].where(cmp["annual"] > 0)
+yr = cmp.index.get_level_values("year")
+groups = {"era 1, 1992–2011": yr <= 2011, "2012": yr == 2012, "era 2, 2013–2024": yr >= 2013}
+summary = {}
+for g, k in groups.items():
+    r = cmp.loc[k, "ratio"]   # missing where the annual value is 0: never within 5 %
+    summary[g] = {"median ratio": r.median(), "share within 5 %": (r - 1).abs().le(0.05).mean(),
+                  "unit-years": len(r), "annual at 0": int(r.isna().sum())}
+
+uc = cmp.loc[GEO]
+fig, ax = plt.subplots(figsize=(9, 4))
+ax.axvspan(1991.5, 2011.5, color="0.93", zorder=0)
+for i, part in enumerate([uc.index <= 2011, uc.index >= 2013]):
+    ax.plot(uc.index[part], uc["annual"][part], "o-", color="0.3", lw=1, ms=4, label="@@VO@@ (annual)" if i == 0 else None)
+    ax.plot(uc.index[part], uc["months"][part], "o-", color=COLOR, lw=2, ms=4, label="@@MO@@ (mean of the months)" if i == 0 else None)
+ax.plot(2012, uc.loc[2012, "annual"], "o", mfc="white", mec="0.3", ms=6)
+ax.plot(2012, uc.loc[2012, "months"], "o", mfc="white", mec=COLOR, ms=6, label="2012 (hollow): not comparable")
+ax.set(ylabel=UNITS, title=f"{NAME}: {STAT}, the annual value and the mean of the months")
+ax.legend(frameon=False, loc="lower right", fontsize=9)
+ax.spines[["top", "right"]].set_visible(False)
+plt.show()
+
+print(f"{STAT}: the mean of the months over the annual value, all units")
+pd.DataFrame.from_dict(summary, orient="index").round(3)
+"""),
+    md("""
+Close, not equal. The source recalibrated its annual composites, and its months are a separate product: a year's
+annual value is not the mean of its twelve months. 2012 differs most: the annual value averages April–December, VIIRS
+months only, while the twelve months include January–March, reconstructed. So never
+splice the two in one series. A monthly analysis stays monthly; for levels and long-run growth, the annual datasets,
+which the common evaluation judged, are the guide.
+
+## Before you use it
+
+- **Pick the dataset by purpose**: the months for the seasons and short changes; for levels and long-run growth, the
+  annual datasets ([which dataset for what](@@WHICH@@)).
+- **Compare a month with the same calendar month**, or use 12-month means: a one-month change is mostly the season.
+- **In the original dataset, never let a window cross 2012-03 → 2012-04.** Across it, use the reharmonized dataset and
+  its interval: the seam is smaller there, not gone.
+- **Mind the January 2017 step** (a dummy for 2017–2024, or stay on one side), and never use April–December 2012 as
+  base months.
+- **Clouds read dark, fires read bright**: drop or control for `flag_obs_gap` and `flag_fire`, and say how many
+  unit-months you dropped.
+- **The months were judged at the seam only**, by amendment 2 of the frozen evaluation criteria, not against the census
+  and atlas benchmarks of the common evaluation, which are annual.
+- Every limitation, with its code: Quality of [`@@MO@@`](@@DOCS@@@@MO@@/quality/) and of
+  [`@@MR@@`](@@DOCS@@@@MR@@/quality/).
+
+**Cite the dataset, the statistic and the version**, e.g. "`@@MO@@`, statistic `ntl_mean`, NTL4Bolivia
+@@MVERSION@@", and the sources: Cheng et al. (2026) for the light, WorldPop for the people weight, EOG and FIRMS for
+the flags.
+"""),
+]
+
 PY_META = {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
            "language_info": {"name": "python"}, "colab": {"provenance": []}}
 R_META = {"kernelspec": {"display_name": "R", "language": "R", "name": "ir"},
@@ -1184,6 +1585,7 @@ NOTEBOOKS = {
     "03_compare_series.ipynb": (NB03, PY_META),
     "04_quickstart_r.ipynb": (NB04_R, R_META),
     "05_zonal_statistics.ipynb": (NB05, PY_META),
+    "06_monthly_python.ipynb": (NB06, PY_META),
 }
 
 

@@ -7,7 +7,9 @@
 #   q(file, path, spec)          a value of any results file
 # and is logged as a claim of the finding, which verify_claims.py re-derives independently.
 # The eight evaluated series (1.0's datasets), as aliases: VO VP VRM VRP (viirs-like original/reharmonized, the plain
-# mean ntl_mean / the PW mean ntl_pw), DO DP DRM DRP (dmsp-like). `datasets:` lists <dataset>/<statistic> labels.
+# mean ntl_mean / the PW mean ntl_pw), DO DP DRM DRP (dmsp-like); and the monthly headlines (2.1): MO MP
+# (viirs-like-monthly-original), MRM MRP (viirs-like-monthly-reharmonized); in a monthly key a time is YYYY-MM.
+# `datasets:` lists <dataset>/<statistic> labels.
 # Sources are repository paths (links in FINDINGS.md; the website maps them to its pages).
 
 topics:
@@ -27,6 +29,12 @@ topics:
     title: Problems found in the data
     lead: >-
       What the checks and the evaluation found in the source series and in the datasets, and what to do about it.
+  - id: monthly
+    title: The monthly datasets
+    lead: >-
+      Two datasets added in version 2.1 give the same statistics of the VIIRS-like series month by month, April
+      1992 – December 2024. Their seam was judged by a check frozen before it ran; their census and atlas fit was
+      not judged, because those criteria are annual.
   - id: methods
     title: Methods in brief
     lead: >-
@@ -373,6 +381,82 @@ findings:
         Each link was fitted on its family's headline, so it makes that headline continuous, not every statistic it
         multiplies. The reconstructed era of VIIRS-like is a model's output, which need not reproduce the extremes of a
         unit's pixels as VIIRS records them. Do not read a change of `ntl_max` or `ntl_sd` across the seam as growth.
+
+  # ------------------------------------------------------------------------------------------------ monthly (2.1)
+  - id: N1
+    topic: monthly
+    title: The monthly series breaks at its seam, so a reharmonized monthly dataset was built
+    statement: >-
+      Amendment 2 of the frozen criteria tests the monthly seam, March to April 2012, with 12-month changes between
+      the same calendar months, by fifth of brightness. In the darkest fifth the block of changes that straddle the
+      seam lies at z = {{ q('evaluation/results/monthly/viirs-like-monthly-original/ntl_mean.json', 'M1/by_fifth/1/z', '.1f') }} from the ordinary blocks for
+      `viirs-like-monthly-original/ntl_mean` and z = {{ q('evaluation/results/monthly/viirs-like-monthly-original/ntl_pw.json', 'M1/by_fifth/1/z', '.1f') }} for
+      `viirs-like-monthly-original/ntl_pw`; in log points the seam adds {{ q('pipelines/reharmonize/results/seam_stats_monthly.json', 'results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/1', 'signed2') }} and
+      {{ q('pipelines/reharmonize/results/seam_stats_monthly.json', 'results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/1', 'signed2') }} to that fifth's 12-month change. The test could see a seam of 0.5 log points
+      (power {{ q('evaluation/results/monthly/viirs-like-monthly-original/ntl_mean.json', 'M2/power/0.5', '.2f') }} and {{ q('evaluation/results/monthly/viirs-like-monthly-original/ntl_pw.json', 'M2/power/0.5', '.2f') }}). Both
+      statistics fail, so the owner's rule required `viirs-like-monthly-reharmonized`.
+    datasets: [viirs-like-monthly-original/ntl_mean, viirs-like-monthly-original/ntl_pw]
+    sources: [evaluation/MONTHLY.md, evaluation/results/monthly/viirs-like-monthly-original/ntl_mean.json, pipelines/reharmonize/results/seam_stats_monthly.json]
+    caveats:
+      - >-
+        Each fifth and the gradient are tested at 5 %, as criterion C1 does; a seamless series would fail somewhere
+        about {{ q('evaluation/results/monthly/viirs-like-monthly-original/ntl_mean.json', 'M2/false_alarm', 'pct0') }} of the time. The darkest fifth's z is far beyond that.
+
+  - id: N2
+    topic: monthly
+    title: The reharmonized monthly dataset removes most of the darkest units' seam, but not all of the seam
+    statement: >-
+      Linked unit by unit on the yearly means of the months, `viirs-like-monthly-reharmonized` brings the darkest
+      fifth's seam to {{ q('pipelines/reharmonize/results/seam_stats_monthly.json', 'results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/1', 'signed2') }} log points for the plain mean and {{ q('pipelines/reharmonize/results/seam_stats_monthly.json', 'results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/1', 'signed2') }} for the
+      PW mean. In the second to fourth fifths a seam of the other sign remains: {{ q('pipelines/reharmonize/results/seam_stats_monthly.json', 'results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/2', 'signed2') }},
+      {{ q('pipelines/reharmonize/results/seam_stats_monthly.json', 'results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/3', 'signed2') }} and {{ q('pipelines/reharmonize/results/seam_stats_monthly.json', 'results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/4', 'signed2') }} for the PW mean, where the original had
+      {{ q('pipelines/reharmonize/results/seam_stats_monthly.json', 'results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/2', 'signed2') }}, {{ q('pipelines/reharmonize/results/seam_stats_monthly.json', 'results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/3', 'signed2') }} and {{ q('pipelines/reharmonize/results/seam_stats_monthly.json', 'results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/4', 'signed2') }}. Part of it is in
+      the source: its first VIIRS months, April to December 2012, sit low in every fifth (the 12-month changes from
+      them exceed the ordinary ones by {{ q('pipelines/reharmonize/results/seam_stats_monthly.json', 'results/runs/viirs-like-monthly-original:ntl_mean/sizes/viirs_2012/1', 'signed2') }} log points in the plain mean's darkest
+      fifth and {{ q('pipelines/reharmonize/results/seam_stats_monthly.json', 'results/runs/viirs-like-monthly-original:ntl_mean/sizes/viirs_2012/5', 'signed2') }} in its brightest).
+    datasets: [viirs-like-monthly-reharmonized/ntl_mean, viirs-like-monthly-reharmonized/ntl_pw]
+    sources: [datasets/viirs-like-monthly-reharmonized/QUALITY.md, pipelines/reharmonize/results/seam_stats_monthly.json]
+    caveats:
+      - >-
+        The owner published the dataset with this residual documented and a flag for the first VIIRS months
+        (`flag_viirs_2012`), rather than tune the links to the test. For growth over years, the annual reharmonized
+        dataset was evaluated and is the better choice.
+
+  - id: N3
+    topic: monthly
+    title: Light has a seasonal cycle, and part of it is clouds and fires
+    statement: >-
+      In the VIIRS era (2013–2024) Bolivia's plain mean is lowest in January–March and highest in August:
+      {{ f(MO, 'season:2:1', '.2f') }} times the average month in January and {{ f(MO, 'season:2:8', '.2f') }} in August. The wet
+      months are also when VIIRS often saw no clear night, and the source then records 0: of the
+      {{ f(MO, 'flag_count:flag_obs_gap', 'int') }} unit-months with more than 10 % of their usual light unobserved,
+      {{ f(MO, 'flag_count:flag_obs_gap:1', 'int') }} are in January and {{ f(MO, 'flag_count:flag_obs_gap:7', 'int') }} in July. Fires, which
+      the source does not screen, are a dry-season matter: of {{ f(MO, 'flag_count:flag_fire', 'int') }} unit-months with more
+      than 10 % of their light in fire pixels, {{ f(MO, 'flag_count:flag_fire:9', 'int') }} are in September.
+    datasets: [viirs-like-monthly-original/ntl_mean]
+    sources: [datasets/viirs-like-monthly-original/DATA_GUIDE.md, datasets/viirs-like-monthly-original/QUALITY.md]
+    caveats:
+      - >-
+        The reconstructed era has a different cycle, lowest in March ({{ f(MO, 'season:1:3', '.2f') }}) and highest in
+        October ({{ f(MO, 'season:1:10', '.2f') }}): its seasons come from DMSP-OLS months through a model. Compare a month
+        with the same month of another year.
+
+  - id: N4
+    topic: monthly
+    title: The April 2020 lockdown is hard to see in Bolivia's national night lights
+    statement: >-
+      Bolivia's national quarantine began in March 2020. From April 2019 to April 2020 the country's plain mean
+      changes by {{ f(MO, 'national_dlog:2019-04:2020-04', 'signed3') }} log points and its PW mean by
+      {{ f(MP, 'national_dlog:2019-04:2020-04', 'signed3') }}: no fall in the first, a flat year in the second. From February to April
+      2020 the plain mean rises by {{ f(MO, 'national_dlog:2020-02:2020-04', 'signed2') }}, about its usual seasonal rise (in the VIIRS era
+      April averages {{ f(MO, 'season:2:4', '.2f') }} and February {{ f(MO, 'season:2:2', '.2f') }} times the average month), and the PW mean by
+      {{ f(MP, 'national_dlog:2020-02:2020-04', 'signed2') }}.
+    datasets: [viirs-like-monthly-original/ntl_mean, viirs-like-monthly-original/ntl_pw]
+    sources: [datasets/viirs-like-monthly-original/EXERCISES.md]
+    caveats:
+      - >-
+        A national mean is dominated by street and building lights that a lockdown need not switch off; the series
+        of single municipalities, and of other shocks, are in the monthly datasets and the website's Monthly view.
 
   # ------------------------------------------------------------------------------------------------ methods
   - id: M1

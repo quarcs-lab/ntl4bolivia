@@ -1,0 +1,21 @@
+{
+ "missed": [
+  "viirs-like-monthly-original/ntl_mean: M1, M3",
+  "viirs-like-monthly-original/ntl_pw: M1, M3"
+ ],
+ "reharmonize": true,
+ "rule": {
+  "build": "viirs-like-monthly-reharmonized",
+  "for_each_statistic": [
+   "ntl_mean",
+   "ntl_pw"
+  ],
+  "owner": "2026-12-06",
+  "unless_all": [
+   "M1 passes",
+   "M2 power at gate_delta >= gate_power",
+   "M3 passes"
+  ]
+ },
+ "why": "Missed: viirs-like-monthly-original/ntl_mean: M1, M3; viirs-like-monthly-original/ntl_pw: M1, M3."
+}

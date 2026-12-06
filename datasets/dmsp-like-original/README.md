@@ -2,6 +2,10 @@
 
 `dmsp-like-original` · NTL4Bolivia 2.0 · **README** · [DATA_GUIDE](DATA_GUIDE.md) · [METHODS](METHODS.md) · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
 
+> **NTL4Bolivia 2.1** adds two monthly datasets, [`viirs-like-monthly-original`](../viirs-like-monthly-original/README.md) and [`viirs-like-monthly-reharmonized`](../viirs-like-monthly-reharmonized/README.md): the
+> statistics of the VIIRS-like series, month by month, April 1992 – December 2024. This dataset is unchanged: its
+> data are version 2.0's, byte for byte ([CHANGELOG.md](CHANGELOG.md)).
+
 This is one of the four datasets of **NTL4Bolivia 2.0** ([all four](../../README.md)). For each of Bolivia's
 343 municipalities and indigenous territories (SDSN Bolivia 2025 limits) and each year 1992–2024, it gives
 **37 zonal statistics** of the DMSP-like light of Chiovelli et al. (2026): 27 over the unit's land pixels

@@ -1,11 +1,13 @@
-// GEE Apps: the four Google Earth Engine apps, one per dataset, embedded one at a time (a dataset switch
-// picks the app; ?ds= keeps the choice in the URL). The apps live in gee-apps/ (lib/geeApps.ts).
+// GEE Apps: the Google Earth Engine apps, one per dataset: the four annual ones embedded one at a time (a dataset
+// switch picks the app; ?ds= keeps the choice in the URL), and the two monthly ones (2.1) listed. The apps live in
+// gee-apps/ (lib/geeApps.ts).
 import { useEffect, useState } from 'preact/hooks';
 import type { Lang } from '../lib/format';
 import { DATASETS, DEFAULT_DS, isRH, type DatasetId } from '../lib/eras';
 import { link } from '../lib/links';
 import { geeAppUrl, geeScriptUrl, GEE_FOLDER } from '../lib/geeApps';
 import { DatasetSwitch, DatasetChip, PageHead, syncSel, tr, urlDS } from './analysis';
+import { MONTHLY, type MonthlyId } from '../lib/periods';
 
 /** The page's dataset. The page is rendered on the server (unlike the analysis pages, which are client-only), and
  *  hydration keeps the server's attributes: so the dataset in the URL is read once mounted, not in the first
@@ -19,7 +21,7 @@ function usePageDS(): [DatasetId | null, (d: DatasetId) => void] {
 
 const btn = 'inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-[13px] text-ink-2 hover:text-ink hover:border-white/30';
 
-export default function GeeAppsView({ lang, titles }: { lang: Lang; titles: Record<DatasetId, string> }) {
+export default function GeeAppsView({ lang, titles, mtitles }: { lang: Lang; titles: Record<DatasetId, string>; mtitles: Record<MonthlyId, string> }) {
   const t = tr(lang);
   const [picked, setDs] = usePageDS();
   const ds = picked ?? DEFAULT_DS;
@@ -76,7 +78,7 @@ export default function GeeAppsView({ lang, titles }: { lang: Lang; titles: Reco
       </section>
 
       <section class="mt-10 mb-12">
-        <h2 class="text-[22px] font-semibold tracking-tight">{t('The four apps', 'Las cuatro apps')}</h2>
+        <h2 class="text-[22px] font-semibold tracking-tight">{t('The four annual apps', 'Las cuatro apps anuales')}</h2>
         <ul class="mt-4 grid grid-cols-1 gap-2 md:grid-cols-2">
           {DATASETS.map((d) => (
             <li class={`card px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 ${d === ds ? 'border-white/25' : ''}`}>
@@ -96,6 +98,22 @@ export default function GeeAppsView({ lang, titles }: { lang: Lang; titles: Reco
           {t(' holds it, the check against the panels, and how to run or publish an app in the Earth Engine Code Editor. Adapted from Jeff Howarth’s (Middlebury College) “lights change time neighborhood” app.',
             ' lo contiene, junto con la verificación frente a los paneles y cómo ejecutar o publicar una app en el Code Editor de Earth Engine. Adaptado de la app “lights change time neighborhood” de Jeff Howarth (Middlebury College).')}
         </p>
+        <h2 class="mt-10 text-[22px] font-semibold tracking-tight">{t('The two monthly apps (2.1)', 'Las dos apps mensuales (2.1)')}</h2>
+        <p class="mt-2 text-[13.5px] text-ink-2 max-w-[110ch]">{t('The monthly datasets’ apps map any month (April 1992 – December 2024) and, on a click, give the 12 months of the chosen year in the same three rings. The reharmonized app builds its era-1 images from the units’ links, as the panel does. Checked against the panels for eight units and nine months, both headline statistics.',
+          'Las apps de los conjuntos mensuales muestran cualquier mes (abril de 1992 – diciembre de 2024) y, con un clic, dan los 12 meses del año elegido en los mismos tres anillos. La app rearmonizada construye sus imágenes de la era 1 con los enlaces de las unidades, como el panel. Verificadas frente a los paneles para ocho unidades y nueve meses, en los dos estadísticos principales.')}{' '}
+          <a class="text-sand hover:underline" href={link('monthly', lang)}>{t('Monthly series', 'Series mensuales')} →</a></p>
+        <ul class="mt-4 grid grid-cols-1 gap-2 md:grid-cols-2">
+          {MONTHLY.map((d) => (
+            <li class="card px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <span class="text-[14.5px] font-medium text-ink">{mtitles[d]}</span>
+              <span class="font-mono text-[12px] text-ink-3">{d}</span>
+              <span class="ml-auto flex gap-3 text-[13px]">
+                <a class="text-sand hover:underline" href={geeAppUrl(d, lang)} target="_blank" rel="noopener">{t('App', 'App')} ↗</a>
+                <a class="text-sand hover:underline" href={geeScriptUrl(d)}>{t('Script', 'Script')}</a>
+              </span>
+            </li>
+          ))}
+        </ul>
       </section>
     </>
   );
