@@ -221,9 +221,19 @@ Rebuild instructions: [REPLICATION.md](REPLICATION.md).
 - **Family.** An **area** statistic is taken over the unit's land pixels of the year (water and salt flats left out),
   each pixel counting once and a dark pixel as 0. A **people** statistic is taken over all the unit's pixels, each
   weighted by its WorldPop 2024 population, so unpopulated pixels do not count.
-- **Menu.** The website's dashboard offers a statistic when, in {{ MENU_RULE.year }}, fewer than half of the units share one value
-  in every series that has it (a frozen rule, `pipelines/registry.py`); the others are in the Explorer's list of all
-  statistics. Some pass the rule but stay out by design because they restate a menu statistic or cover few years.
+{% set MJ = 'pipelines/originals/results/stats_menu.json' %}
+- **Menu.** The website's dashboard offers the statistics marked "yes". A statistic is admitted when, in {{ MENU_RULE.year }}, fewer
+  than half of the units share one value in every series that has it (a frozen rule, `pipelines/registry.py`); among
+  those admitted, the menu keeps one statistic for each question (DECISIONS D47): the two evaluated means, the total,
+  the brightest pixel, light per person (census){% if not rh %}, the mean of the lit land, the share of people in lit pixels{% endif %} and four
+  statistics of inequality inside the unit: the Gini of the light people live under (`{{ d.col('ntl_pw_gini') }}`), the same among
+  the people with light (`{{ d.col('ntl_pw_gini_lit') }}`), the Gini of light per person (`{{ d.col('ntl_lpp_gini') }}`) and the brightest
+  settlement's share of the light (`{{ d.col('primacy_light') }}`). The others are in the Explorer's list of all statistics: they
+  restate a menu statistic (a rank correlation across the units of at least {{ q(MJ, 'restates_min', '.1f') }} in every series, as
+  the 99th percentile{% if rh %} and the SD{% else %}, the SD and the lit share{% endif %} do with the plain mean), cover few years, or answer a narrower
+  question. The Gini of the land (`{{ d.col('ntl_gini') }}`) mostly says how much of the land is dark: in {{ MENU_RULE.year }}{% if rh %}, in the original
+  series,{% endif %} the median unit's is {{ q(MJ, 'land_gini/' ~ s.key ~ '/ntl_gini_median', '.2f') }}, and it orders the units as the plain mean does, reversed
+  (Spearman ρ {{ q(MJ, 'correlations/ntl_gini~ntl_mean/' ~ s.key, 'signed2') }}).
 - **Evaluated.** Only {{ heads[0].name }} and {{ heads[1].name }} were judged by the common evaluation (§1). The other statistics
   are described here and in `notebooks/statistics.html`, not evaluated.
 - **Inequality.** The {{ n_ineq }} inequality statistics (from `{{ d.col('ntl_theil') }}` on) describe how the light is spread inside
@@ -452,7 +462,7 @@ DMSP-like integers, |z| can be large while the rank p shows an ordinary change; 
 They describe how light is spread over pixels and people, not income; where many people live in dark pixels, those
 of the people mostly measure who has light. Every index is a lower bound that depends on the pixel size, and a change
 of satellite changes how light is spread among pixels, which no link can undo: compare years within one era. The
-descriptive seam check above covers the menu statistics only. [INEQUALITY.md](INEQUALITY.md) §5 lists what they cannot
+descriptive seam check above covers statistics that scale with light only. [INEQUALITY.md](INEQUALITY.md) §5 lists what they cannot
 tell.
 
 ## 9. Windows for analysis

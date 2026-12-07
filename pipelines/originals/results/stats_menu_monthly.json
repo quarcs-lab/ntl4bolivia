@@ -64,9 +64,9 @@
   "ntl_p99": {
    "max_share_one_value": 0.18221574344023322,
    "passes": true,
-   "menu_annual": true,
-   "menu": true,
-   "left_out_by_design": null
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": "restates ntl_mean (rank correlation across the units in 2024 of at least 0.9 in every series; stats_menu.json)"
   },
   "ntl_max": {
    "max_share_one_value": 0.014577259475218658,
@@ -85,44 +85,44 @@
   "ntl_sd": {
    "max_share_one_value": 0.014577259475218658,
    "passes": true,
-   "menu_annual": true,
-   "menu": true,
-   "left_out_by_design": null
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": "restates ntl_mean (rank correlation across the units in 2024 of at least 0.9 in every series; stats_menu.json)"
   },
   "ntl_cv": {
    "max_share_one_value": 0.014577259475218658,
    "passes": true,
-   "menu_annual": true,
-   "menu": true,
-   "left_out_by_design": null
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": "the land view of inequality: it mostly says how much of the land is dark (it falls as ntl_mean rises); ntl_pw_gini and ntl_lpp_gini measure inequality among people"
   },
   "ntl_gini": {
    "max_share_one_value": 0.014577259475218658,
    "passes": true,
-   "menu_annual": true,
-   "menu": true,
-   "left_out_by_design": null
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": "the land view of inequality: it mostly says how much of the land is dark (it falls as ntl_mean rises); ntl_pw_gini and ntl_lpp_gini measure inequality among people"
   },
   "n_px_lit": {
    "max_share_one_value": 0.015063168124392614,
    "passes": true,
    "menu_annual": false,
    "menu": false,
-   "left_out_by_design": "restates share_lit (a count of the same pixels)"
+   "left_out_by_design": "restates ntl_sum (rank correlation across the units in 2024 of at least 0.9 in every series; stats_menu.json)"
   },
   "share_lit": {
    "max_share_one_value": 0.015063168124392614,
    "passes": true,
-   "menu_annual": true,
-   "menu": true,
-   "left_out_by_design": null
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": "restates ntl_mean (rank correlation across the units in 2024 of at least 0.9 in every series; stats_menu.json)"
   },
   "ntl_sum_lit": {
    "max_share_one_value": 0.015063168124392614,
    "passes": true,
    "menu_annual": false,
    "menu": false,
-   "left_out_by_design": "restates ntl_sum (almost all light is in lit pixels)"
+   "left_out_by_design": "restates ntl_sum (rank correlation across the units in 2024 of at least 0.9 in every series; stats_menu.json)"
   },
   "ntl_mean_lit": {
    "max_share_one_value": 0.015063168124392614,
@@ -155,23 +155,23 @@
   "ntl_pw_p90": {
    "max_share_one_value": 0.043245869776482024,
    "passes": true,
-   "menu_annual": true,
-   "menu": true,
-   "left_out_by_design": null
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": "restates ntl_pw (rank correlation across the units in 2024 of at least 0.9 in every series; stats_menu.json)"
   },
   "ntl_pw_tv": {
    "max_share_one_value": 0.014577259475218658,
    "passes": true,
    "menu_annual": false,
    "menu": false,
-   "left_out_by_design": "ten years only (2015-2024), and a check of the fixed 2024 weights rather than a measure"
+   "left_out_by_design": "ten years only (2015-2024): the statistic again with each year's people, a check of the fixed 2024 weights"
   },
   "ntl_pw_sd": {
    "max_share_one_value": 0.014577259475218658,
    "passes": true,
-   "menu_annual": true,
-   "menu": true,
-   "left_out_by_design": null
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": "restates ntl_pw (rank correlation across the units in 2024 of at least 0.9 in every series; stats_menu.json)"
   },
   "pop_lit": {
    "max_share_one_value": 0.015063168124392614,
@@ -192,87 +192,86 @@
    "passes": true,
    "menu_annual": false,
    "menu": false,
-   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+   "left_out_by_design": "the land view of inequality: it mostly says how much of the land is dark (it falls as ntl_mean rises); ntl_pw_gini and ntl_lpp_gini measure inequality among people"
   },
   "ntl_top1": {
    "max_share_one_value": 0.16763848396501457,
    "passes": true,
    "menu_annual": false,
    "menu": false,
-   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+   "left_out_by_design": "the land view of inequality: it mostly says how much of the land is dark (it falls as ntl_mean rises); ntl_pw_gini and ntl_lpp_gini measure inequality among people"
   },
   "ntl_pw_gini": {
    "max_share_one_value": 0.014577259475218658,
    "passes": true,
-   "menu_annual": false,
-   "menu": false,
-   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+   "menu_annual": true,
+   "menu": true,
+   "left_out_by_design": null
   },
   "ntl_pw_theil": {
    "max_share_one_value": 0.014577259475218658,
    "passes": true,
    "menu_annual": false,
    "menu": false,
-   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+   "left_out_by_design": "restates ntl_pw_gini (rank correlation across the units in 2024 of at least 0.9 in every series; stats_menu.json)"
   },
   "ntl_pw_top10": {
    "max_share_one_value": 0.028668610301263362,
    "passes": true,
    "menu_annual": false,
    "menu": false,
-   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+   "left_out_by_design": "restates ntl_pw_gini (rank correlation across the units in 2024 of at least 0.9 in every series; stats_menu.json)"
   },
   "ntl_pw_gini_lit": {
    "max_share_one_value": 0.015063168124392614,
    "passes": true,
-   "menu_annual": false,
-   "menu": false,
-   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+   "menu_annual": true,
+   "menu": true,
+   "left_out_by_design": null
   },
   "ntl_lpp_gini": {
    "max_share_one_value": 0.014577259475218658,
    "passes": true,
-   "menu_annual": false,
-   "menu": false,
-   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+   "menu_annual": true,
+   "menu": true,
+   "left_out_by_design": null
   },
   "ntl_lpp_theil": {
    "max_share_one_value": 0.014577259475218658,
    "passes": true,
    "menu_annual": false,
    "menu": false,
-   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+   "left_out_by_design": "restates ntl_lpp_gini (rank correlation across the units in 2024 of at least 0.9 in every series; stats_menu.json)"
   },
   "ntl_lpp_top10": {
    "max_share_one_value": 0.028668610301263362,
    "passes": true,
    "menu_annual": false,
    "menu": false,
-   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+   "left_out_by_design": "restates ntl_lpp_gini (rank correlation across the units in 2024 of at least 0.9 in every series; stats_menu.json)"
   },
   "ntl_nldi": {
    "max_share_one_value": 0.014577259475218658,
    "passes": true,
    "menu_annual": false,
    "menu": false,
-   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+   "left_out_by_design": "restates ntl_pw_gini (rank correlation across the units in 2024 of at least 0.9 in every series; stats_menu.json)"
   }
  },
  "menu": [
   "ntl_mean",
   "ntl_sum",
-  "ntl_p99",
   "ntl_max",
   "ntl_pc_census",
-  "ntl_sd",
-  "ntl_cv",
-  "ntl_gini",
-  "share_lit",
   "ntl_mean_lit",
   "ntl_pw",
-  "ntl_pw_p90",
-  "ntl_pw_sd",
-  "pop_share_lit"
+  "pop_share_lit",
+  "ntl_pw_gini",
+  "ntl_pw_gini_lit",
+  "ntl_lpp_gini"
+ ],
+ "annual_only": [
+  "primacy_light"
  ],
  "differs_from_annual": [
   "ntl_pw_p50"

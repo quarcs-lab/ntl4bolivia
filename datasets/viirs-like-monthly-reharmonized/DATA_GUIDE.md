@@ -170,24 +170,24 @@ Rebuild instructions: [REPLICATION.md](REPLICATION.md).
 | `ntl_p50_rh` | Reharmonized median land pixel, nW/cm²/sr (mean link) | area | Explorer |  |
 | `ntl_p75_rh` | Reharmonized 75th percentile of land pixels, nW/cm²/sr (mean link) | area | Explorer |  |
 | `ntl_p90_rh` | Reharmonized 90th percentile of land pixels, nW/cm²/sr (mean link) | area | Explorer |  |
-| `ntl_p99_rh` | Reharmonized 99th percentile of land pixels, nW/cm²/sr (mean link) | area | yes |  |
+| `ntl_p99_rh` | Reharmonized 99th percentile of land pixels, nW/cm²/sr (mean link) | area | Explorer |  |
 | `ntl_max_rh` | Reharmonized brightest land pixel (maximum), nW/cm²/sr (mean link) | area | yes |  |
 | `ntl_pc_census_rh` | Reharmonized total light per person (census): ntl_sum_rh / pop_census | area | yes |  |
-| `ntl_sd_rh` | Reharmonized SD of light over land pixels, nW/cm²/sr (mean link) | area | yes |  |
-| `ntl_cv_rh` | Coefficient of variation of reharmonized light, land pixels (mean link image) | area | yes |  |
-| `ntl_gini_rh` | Gini of reharmonized light over land pixels (mean link image) | area | yes |  |
+| `ntl_sd_rh` | Reharmonized SD of light over land pixels, nW/cm²/sr (mean link) | area | Explorer |  |
+| `ntl_cv_rh` | Coefficient of variation of reharmonized light, land pixels (mean link image) | area | Explorer |  |
+| `ntl_gini_rh` | Gini of reharmonized light over land pixels (mean link image) | area | Explorer |  |
 | `ntl_pw_rh` | Reharmonized PW mean light, nW/cm²/sr (PW link) | people | yes | yes |
 | `ntl_pw_p10_rh` | Reharmonized light of the 10th-percentile person, nW/cm²/sr (PW link) | people | Explorer |  |
 | `ntl_pw_p50_rh` | Reharmonized light of the median person, nW/cm²/sr (PW link) | people | Explorer |  |
-| `ntl_pw_p90_rh` | Reharmonized light of the 90th-percentile person, nW/cm²/sr (PW link) | people | yes |  |
-| `ntl_pw_sd_rh` | Reharmonized PW SD of light among residents, nW/cm²/sr (PW link) | people | yes |  |
+| `ntl_pw_p90_rh` | Reharmonized light of the 90th-percentile person, nW/cm²/sr (PW link) | people | Explorer |  |
+| `ntl_pw_sd_rh` | Reharmonized PW SD of light among residents, nW/cm²/sr (PW link) | people | Explorer |  |
 | `ntl_theil_rh` | Reharmonized Theil T of land light (mean link image) | area | Explorer |  |
 | `ntl_top1_rh` | Reharmonized top 1 % share of land light (mean link image) | area | Explorer |  |
-| `ntl_pw_gini_rh` | Reharmonized Gini of light among people (PW link image) | people | Explorer |  |
+| `ntl_pw_gini_rh` | Reharmonized Gini of light among people (PW link image) | people | yes |  |
 | `ntl_pw_theil_rh` | Reharmonized Theil T of light among people (PW link image) | people | Explorer |  |
 | `ntl_pw_top10_rh` | Reharmonized top 10 % share of light among people (PW link image) | people | Explorer |  |
-| `ntl_pw_gini_lit_rh` | Reharmonized Gini of light among people, lit only (PW link image) | people | Explorer |  |
-| `ntl_lpp_gini_rh` | Reharmonized Gini of light per person (PW link image) | people | Explorer |  |
+| `ntl_pw_gini_lit_rh` | Reharmonized Gini of light among people, lit only (PW link image) | people | yes |  |
+| `ntl_lpp_gini_rh` | Reharmonized Gini of light per person (PW link image) | people | yes |  |
 | `ntl_lpp_theil_rh` | Reharmonized Theil T of light per person (PW link image) | people | Explorer |  |
 | `ntl_lpp_top10_rh` | Reharmonized top 10 % share of light per person (PW link image) | people | Explorer |  |
 | `ntl_nldi_rh` | Reharmonized Night Light Development Index (PW link image) | people | Explorer |  |
@@ -196,9 +196,10 @@ Rebuild instructions: [REPLICATION.md](REPLICATION.md).
 Gini) are those of the annual dataset: [its §7](../viirs-like-reharmonized/DATA_GUIDE.md#7-the-statistics). The
 inequality statistics (from `ntl_theil_rh` on) are a core set of the annual dataset's, defined in
 [INEQUALITY.md](INEQUALITY.md); the columns new in 2.2 are written to 6 significant digits. The menu
-rule is the annual one, applied to the 343 units × 12 months of 2024 pooled; the monthly menu is the annual menu.
-On the pooled months the rule would also admit the light of the median resident (`ntl_pw_p50`: one value is shared
-by 49 % of the unit-months, just under half); it stays in the Explorer's list, as in the annual series, so that the two
+rule is the annual one, applied to the 343 units × 12 months of 2024 pooled; the monthly menu is the annual menu
+(DECISIONS D47) less the brightest settlement's share of the light, which the monthly datasets do not carry. On the
+pooled months the rule would also admit the light of the median resident (`ntl_pw_p50`: one value is shared by
+49 % of the unit-months, just under half); it stays in the Explorer's list, as in the annual series, so that the two
 menus agree (`pipelines/originals/results/stats_menu_monthly.json`).
 
 ### 7.2 Months

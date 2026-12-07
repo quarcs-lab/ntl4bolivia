@@ -164,9 +164,9 @@ def limits(B, d):
 def menu(B):
     J = B.json.loads((B.ROOT / "pipelines" / "originals" / "results" / "stats_menu_monthly.json").read_text())
     m = J["menu"]
-    annual = [k for k, st in B.STATS.items() if st.menu]
+    annual = [k for k, st in B.STATS.items() if st.menu and "monthly" in st.freqs]
     if m != annual:
-        B.fail("the monthly menu differs from the annual menu (DECISIONS D35 says they are the same)")
+        B.fail("the monthly menu differs from the annual menu less the annual-only statistics (DECISIONS D35, D47)")
     return m
 
 

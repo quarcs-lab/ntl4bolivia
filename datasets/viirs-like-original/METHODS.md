@@ -130,7 +130,8 @@ without credentials. The checks:
 | every number of the documents re-derived (`verify_claims.py`) | [CLAIMS.md](CLAIMS.md) |
 
 **The other statistics at the seam (descriptive).** `pipelines/reharmonize/seam_stats.py` sets, for each statistic
-of the dashboard's menu that scales with light, the median unit's log change across the seam against the
+that scales with light in the dashboard's menu up to 2.2 (`registry.SEAM_CHECK`, kept when the menu was curated: DECISIONS
+D47), the median unit's log change across the seam against the
 25 ordinary windows of the same length inside an era (no partial year, not across January 2017), as criterion
 C1 does for the two evaluated statistics: z = (seam − ordinary median) / (1.4826 MAD) and the seam's rank p. It is a
 description, not part of the frozen evaluation; the results are in [DATA_GUIDE.md §8.8](DATA_GUIDE.md#88-the-other-statistics-at-the-seam).

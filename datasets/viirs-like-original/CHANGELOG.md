@@ -4,6 +4,12 @@
 
 ## 2.2 (2026-12-07): inequality within the units
 
+**Website update (2026-12-07, after the release; no data file changed).** The dashboard's menu is curated (DECISIONS.md
+D47): it now offers the Gini of the light people live under, the same among the people with light, the Gini of light per
+person and the brightest settlement's share of the light; the 99th percentile,
+the SDs, the lit share, the PW 90th percentile and the land CV and Gini, which restate a menu statistic or mostly say
+how much of the land is dark, moved to the Explorer's list of all statistics.
+
 NTL4Bolivia 2.2 adds statistics of how unequal the light is **inside** each unit to all six datasets
 ([INEQUALITY.md](INEQUALITY.md); DECISIONS.md D39–D46). Every column of version 2.1 is kept, with the same text,
 cell by cell (`pipelines/regression/v21_columns.py` checks it against a hash of each 2.1 column); the new

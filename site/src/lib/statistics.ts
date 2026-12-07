@@ -31,8 +31,8 @@ export const statsOf = (meta: Meta, ds: DatasetId) => meta.stat_order.filter((s)
 export const commonStats = (meta: Meta, a: DatasetId, b: DatasetId) => statsOf(meta, a).filter((s) => hasStat(meta, b, s));
 
 export type MenuItem = { stat: Stat; enabled: boolean; reason?: string };
-/** The statistics a selector offers for a dataset, grouped. The menu (all = false) holds the series' statistics the frozen
- *  menu rule admits; all = true holds every statistic of the series. In a reharmonized dataset the statistics a link
+/** The statistics a selector offers for a dataset, grouped. The menu (all = false) holds the series' statistics of the
+ *  curated menu (registry: admitted by the frozen rule, D22, and chosen, D47); all = true holds every statistic of the series. In a reharmonized dataset the statistics a link
  *  cannot rescale stay in the list, disabled, with the reason. */
 export function menuOf(meta: Meta, ds: DatasetId, lang: Lang, all = false): { group: Group; items: MenuItem[] }[] {
   const s = seriesOf(ds);

@@ -178,9 +178,10 @@ Rebuild instructions: [REPLICATION.md](REPLICATION.md).
 Gini{% if not rh %}, lit pixels{% endif %}) are those of the annual dataset: [its §7](../{{ annual.id }}/DATA_GUIDE.md#7-the-statistics). The
 inequality statistics (from `{{ d.col('ntl_theil') }}` on) are a core set of the annual dataset's, defined in
 [INEQUALITY.md](INEQUALITY.md); the columns new in {{ RELEASE }} are written to 6 significant digits. The menu
-rule is the annual one, applied to the 343 units × 12 months of {{ MENU_RULE.year }} pooled; the monthly menu is the annual menu.
-On the pooled months the rule would also admit the light of the median resident (`ntl_pw_p50`: one value is shared
-by {{ q(MF.MENU, 'by_statistic/ntl_pw_p50/max_share_one_value', 'pct0') }} of the unit-months, just under half); it stays in the Explorer's list, as in the annual series, so that the two
+rule is the annual one, applied to the 343 units × 12 months of {{ MENU_RULE.year }} pooled; the monthly menu is the annual menu
+(DECISIONS D47) less the brightest settlement's share of the light, which the monthly datasets do not carry. On the
+pooled months the rule would also admit the light of the median resident (`ntl_pw_p50`: one value is shared by
+{{ q(MF.MENU, 'by_statistic/ntl_pw_p50/max_share_one_value', 'pct0') }} of the unit-months, just under half); it stays in the Explorer's list, as in the annual series, so that the two
 menus agree (`pipelines/originals/results/stats_menu_monthly.json`).
 
 ### 7.2 Months

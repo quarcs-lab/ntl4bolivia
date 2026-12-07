@@ -1,8 +1,8 @@
 """A descriptive check of every statistic at the seam (not part of the frozen evaluation, which judges only the
 plain mean and the PW mean: evaluation/CRITERIA.md, amendment 1).
 
-For each series, kind and menu statistic that scales with light (registry.STATS; the near-constant ones have too
-few units above 0 for a median log change): the median unit's log change across the seam
+For each series, kind and statistic of registry.SEAM_CHECK (the statistics of the 2.0-2.2 dashboard menu that scale
+with light, fixed so that the check does not move with the menu; DECISIONS D26, D47): the median unit's log change across the seam
 (VIIRS-like 2011 -> 2013, DMSP-like 2013 -> 2014), set against the same median over every ordinary window of the
 same length inside one era (no partial year, not across January 2017), as criterion C1 does for the whole
 sample: z = (seam - median of ordinary) / (1.4826 MAD of ordinary), and the seam's rank among all windows
@@ -21,7 +21,7 @@ import pandas as pd
 from common import record
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from registry import DS, SERIES, STATS  # noqa: E402
+from registry import DS, SEAM_CHECK, SERIES, STATS  # noqa: E402
 
 STEP = 2017
 
@@ -43,7 +43,7 @@ def main():
         W = windows(S, b - a)
         res[s] = {'seam': [a, b], 'ordinary_windows': len(W), 'by_statistic': {}}
         for st in STATS.values():
-            if not (st.rh and st.menu) or st.kind == 'size' or st.id == 'ntl_pc_census' or s not in st.series:
+            if st.id not in SEAM_CHECK or s not in st.series:
                 continue
             row = {}
             for kind in ('original', 'reharmonized'):

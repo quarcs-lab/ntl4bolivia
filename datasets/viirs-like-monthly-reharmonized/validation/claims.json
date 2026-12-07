@@ -4350,6 +4350,141 @@
    "source": "pipelines/ee/probes/results/p4_salt.json"
   },
   {
+   "document": "DECISIONS.md",
+   "key": "restates_min",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".1f",
+   "text": "0.9",
+   "source": "pipelines/originals/results/stats_menu.json"
+  },
+  {
+   "document": "DECISIONS.md",
+   "key": "restates/ntl_p99/rank_correlation/viirs-like",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".2f",
+   "text": "0.98",
+   "source": "pipelines/originals/results/stats_menu.json"
+  },
+  {
+   "document": "DECISIONS.md",
+   "key": "restates/ntl_sd/rank_correlation/viirs-like",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".2f",
+   "text": "0.93",
+   "source": "pipelines/originals/results/stats_menu.json"
+  },
+  {
+   "document": "DECISIONS.md",
+   "key": "restates/share_lit/rank_correlation/viirs-like",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".2f",
+   "text": "0.98",
+   "source": "pipelines/originals/results/stats_menu.json"
+  },
+  {
+   "document": "DECISIONS.md",
+   "key": "restates/ntl_pw_p90/rank_correlation/viirs-like",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".2f",
+   "text": "0.98",
+   "source": "pipelines/originals/results/stats_menu.json"
+  },
+  {
+   "document": "DECISIONS.md",
+   "key": "restates/ntl_pw_sd/rank_correlation/viirs-like",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".2f",
+   "text": "0.95",
+   "source": "pipelines/originals/results/stats_menu.json"
+  },
+  {
+   "document": "DECISIONS.md",
+   "key": "land_gini/viirs-like/ntl_gini_median",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".2f",
+   "text": "0.97",
+   "source": "pipelines/originals/results/stats_menu.json"
+  },
+  {
+   "document": "DECISIONS.md",
+   "key": "correlations/ntl_gini~ntl_mean/viirs-like",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.89",
+   "source": "pipelines/originals/results/stats_menu.json"
+  },
+  {
+   "document": "DECISIONS.md",
+   "key": "correlations/ntl_cv~ntl_gini/viirs-like",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".2f",
+   "text": "0.96",
+   "source": "pipelines/originals/results/stats_menu.json"
+  },
+  {
+   "document": "DECISIONS.md",
+   "key": "restates/ntl_pw_top10/rank_correlation/viirs-like",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".2f",
+   "text": "0.97",
+   "source": "pipelines/originals/results/stats_menu.json"
+  },
+  {
+   "document": "DECISIONS.md",
+   "key": "restates/ntl_pw_theil/rank_correlation/viirs-like",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".2f",
+   "text": "1.00",
+   "source": "pipelines/originals/results/stats_menu.json"
+  },
+  {
+   "document": "DECISIONS.md",
+   "key": "correlations/ntl_pw_gini_lit~pop_share_lit/viirs-like",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "+0.20",
+   "source": "pipelines/originals/results/stats_menu.json"
+  },
+  {
+   "document": "DECISIONS.md",
+   "key": "correlations/ntl_pw_gini~pop_share_lit/viirs-like",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.92",
+   "source": "pipelines/originals/results/stats_menu.json"
+  },
+  {
+   "document": "DECISIONS.md",
+   "key": "correlations/ntl_lpp_gini~ntl_pw_gini/viirs-like",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".2f",
+   "text": "0.87",
+   "source": "pipelines/originals/results/stats_menu.json"
+  },
+  {
+   "document": "DECISIONS.md",
+   "key": "correlations/primacy_light~ntl_pw_gini/viirs-like",
+   "column": "",
+   "kind": "quoted",
+   "spec": "signed2",
+   "text": "−0.45",
+   "source": "pipelines/originals/results/stats_menu.json"
+  },
+  {
    "document": "CHANGELOG.md",
    "key": "months",
    "column": "",

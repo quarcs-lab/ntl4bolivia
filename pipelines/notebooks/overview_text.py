@@ -22,6 +22,7 @@ def render(d, stat, J):
     rows = O['catalogue']
     by = {r['statistic']: r for r in rows}
     n, menu = O['n_statistics'], O['menu']
+    mi = O.get('menu_inequality', [])
     rh = d.kind == 'reharmonized'
     first, last = O['first_year'], O['last_year']
     seam = O['seam']
@@ -69,11 +70,11 @@ The text is rendered from the numbers this run wrote to `../validation/notebook_
     rule = O['menu_rule']
     T['catalogue'] = f"""## 1. The catalogue and the menu rule
 
-The dashboard's statistic menu offers a statistic when, in {rule['year']}, fewer than
+The dashboard's statistic menu draws on the statistics that vary: one is admitted when, in {rule['year']}, fewer than
 {pct(rule['max_share_one_value'])} of the units share one value, in every series that has it (a frozen rule:
 `pipelines/registry.py`). A statistic that fails it is near-constant: one value, usually 0, describes most units.
-Some statistics pass the rule but stay out of the menu by design, because they restate a menu statistic or cover few
-years; the Explorer lists every statistic."""
+Among those admitted, the menu keeps one statistic for each question (DECISIONS D47); the others restate a menu
+statistic, cover few years or answer a narrower question, and the Explorer lists every statistic."""
     near = [r['statistic'] for r in rows if r['kind'] != 'size' and r['one value 2024'] >= rule['max_share_one_value']]
     design = [k for k in by if k in MENU_DESIGN and by[k]['one value 2024'] < rule['max_share_one_value'] and not by[k]['menu']]
     miss = [r for r in rows if r['missing'] > 0]
@@ -85,7 +86,8 @@ years; the Explorer lists every statistic."""
     miss_why = ((f" A ratio is missing where its denominator is 0 ({'; '.join(why)})." if why else '')
                 + (f" {_names(tv)} {'is' if len(tv) == 1 else 'are'} missing before 2015, when the yearly WorldPop begins."
                    if tv else ''))
-    T['catalogue_after'] = f"""- **In the menu:** {len(menu)} of the {n} statistics: {_names(menu)}.
+    mi_t = (f"; with {len(mi)} inequality statistics ({_names(mi)}), described in `inequality.ipynb`" if mi else '')
+    T['catalogue_after'] = f"""- **In the menu:** {len(menu)} of the {n} statistics here: {_names(menu)}{mi_t}.
 - **Near-constant in {rule['year']}** (one value shared by at least {pct(rule['max_share_one_value'])} of the units):
   {_shares(rows, 'one value 2024', near) if near else 'none'}.
 - **Out of the menu by design:** {_names(design)}.
@@ -116,8 +118,9 @@ A log scale drops the zeros, and a statistic at 0 in most units cannot rank thos
         ev_t = f"- **The two evaluated statistics:** ρ = {num(R[ev[0]][ev[1]])} between `{ev[0]}` and `{ev[1]}`.\n"
     T['ranks'] = """## 3. How differently the statistics rank the units
 
-Spearman's ρ among the menu statistics, over the units in 2024. Two statistics with ρ near 1 put the units in
-almost the same order; a low ρ means that the choice of statistic changes which units count as bright."""
+Spearman's ρ among the statistics of the dashboard's menu up to version 2.2, over the units in 2024. Two statistics
+with ρ near 1 put the units in almost the same order; a low ρ means that the choice of statistic changes which units
+count as bright. Where two of them order the units almost alike, the curated menu keeps one (DECISIONS D47)."""
     fam_of = {r['statistic']: r['family'] for r in rows}
     ks = list(R)
     within = [R[a][b] for i, a in enumerate(ks) for b in ks[i + 1:] if fam_of[a] == fam_of[b]]
@@ -135,7 +138,7 @@ almost the same order; a low ρ means that the choice of statistic changes which
     N = O['nation']
     T['nation'] = f"""## 4. Bolivia over time
 
-Each menu statistic for the whole country, from `data/aggregates.csv` (level `nation`). These are exact zonal
+Each of these statistics for the whole country, from `data/aggregates.csv` (level `nation`). These are exact zonal
 statistics over all of Bolivia's member pixels, not averages of the units' values: Bolivia's median pixel is not the
 median of the units' medians. The shaded band marks the seam ({seam[0]} to {seam[1]})."""
     hl = [k for k in O['evaluated'] if k in N]
@@ -149,7 +152,7 @@ median of the units' medians. The shaded band marks the seam ({seam[0]} to {seam
     SZ = O['seam_z']
     T['seam'] = f"""## 5. Each statistic at the seam
 
-The seam joins two different sources ({seam[0]} to {seam[1]}). For each menu statistic of light, the median unit's
+The seam joins two different sources ({seam[0]} to {seam[1]}). For each of these statistics of light, the median unit's
 log change across the seam is set against the same median over the {O['seam_check']['windows']} ordinary windows of the
 same length inside one era: z measures how far the seam lies from them (in robust standard deviations), and p is the
 seam's rank among all windows. This is what criterion C1 of the evaluation asks of {_names(O['evaluated'])}, applied
@@ -190,10 +193,11 @@ here descriptively to every statistic; it reproduces `pipelines/reharmonize/resu
     # ------------------------------------------------------------------------------------- summary
     T['summary'] = f"""## 6. Summary
 
-- **{n} statistics**, {len(menu)} of them in the dashboard's menu; the others are near-constant, restate a menu
-  statistic or cover few years, and the Explorer lists them.
+- **{n} statistics**, {len(menu)} of them in the dashboard's menu{f' (beside {len(mi)} inequality statistics)' if mi else ''};
+  the others are near-constant, restate a menu statistic, cover few years or answer a narrower question, and the
+  Explorer lists them.
 - **Zeros:** {len(half_last)} statistics are at 0 in at least half the units in {y1}.
-- **Rankings:** the menu statistics do not all order the units alike (section 3); a ranking names its statistic.
+- **Rankings:** the statistics do not all order the units alike (section 3); a ranking names its statistic.
 - **The seam:** of the {len(SZ)} statistics checked, {len(near_)} cross it within the ordinary range of change and
   {len(beyond)} change more across it than in any ordinary window.
 

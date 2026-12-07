@@ -10,6 +10,7 @@ import { DATASETS, EVALUATED, isRH, seriesOf, type DatasetId } from '../lib/eras
 import { SOURCES } from '../lib/sources';
 import { installs, PROMPTS, apiExamples } from '../lib/aiContent';
 import { geeAppUrl, geeScriptUrl, GEE_FOLDER } from '../lib/geeApps';
+import { doiOf, projectApa } from '../lib/cite';
 
 const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 /** The site's absolute base URL, e.g. https://quarcs-lab.github.io/ntl4bolivia/ */
@@ -370,10 +371,16 @@ ${recTable()}
 - Data: ${url('data/index.md')}
 - Documentation: ${url('docs/index.md')}
 
+## How to cite
+
+${projectApa({ version: meta().version, doi: doiOf(meta().datasets[DATASETS[0]]) })}
+
+Also name the dataset and the statistic you use, and cite the light source it is built from; each dataset's citation: ${url('cite/index.md')}. The DOI covers every version, archived on Zenodo, and always resolves to the latest.
+
 ## Rules for AI assistants
 
 ${RULES.map((r) => `- ${r}`).join('\n')}` },
-    'explore/': { title: 'Explore the map', body: `An interactive map of the 343 units: choose a series (VIIRS-like or DMSP-like), original or reharmonized, a statistic, and a year; click a unit for its profile. The menu holds the statistics that vary across units; "All statistics" lists every one. The default is \`viirs-like-original\`, \`ntl_mean\`.\n\nThe statistics of the menu:\n\n${statsList()}\n\n${apiLine('datasets/viirs-like-original/years/2024.json')} Replace the dataset id and the year as needed.` },
+    'explore/': { title: 'Explore the map', body: `An interactive map of the 343 units: choose a series (VIIRS-like or DMSP-like), original or reharmonized, a statistic, and a year; click a unit for its profile. The menu holds the most useful statistics, one for each question, among those that vary across units (four of them measure inequality inside the unit); "All statistics" lists every one. The default is \`viirs-like-original\`, \`ntl_mean\`.\n\nThe statistics of the menu:\n\n${statsList()}\n\n${apiLine('datasets/viirs-like-original/years/2024.json')} Replace the dataset id and the year as needed.` },
     'rankings/': { title: 'Rankings', body: `Ranks the 343 units by any statistic of a dataset in one year, or by its change within one era (never across the seam). Departments can be filtered; departments and Bolivia are the same statistic over all their pixels.\n\nIn one year: ${url('api/v2/datasets/{id}/years/{year}.json')} (fields \`rank_ntl_mean\`, \`rank_ntl_pw\`; 1 = largest). ${apiLine('datasets/{id}/aggregates.json')}` },
     'compare-series/': { title: 'Compare the two series', body: 'Puts VIIRS-like and DMSP-like side by side for the same units, years and statistic (one both series carry), as levels and as change within the eras the two series share. Units dark at one end are excluded from a growth rate and counted.\n\n' + apiLine('units/{geo_id}.json') + ' Each unit file holds every statistic of the four datasets.' },
     'validation/': { title: 'Validation', body: `The two evaluated statistics (the plain mean and the PW mean) of each dataset against the census (electrification, population, assets), the SDSN atlas and departmental GDP, plus the seam by fifth of brightness. The executed notebooks: ${url('data/{id}/notebooks/validation_ntl_mean.html')} and ${url('data/{id}/notebooks/validation_ntl_pw.html')}; an overview of every statistic: ${url('data/{id}/notebooks/statistics.html')}.\n\nThe evaluation results: ${url('api/v2/evaluation.json')}.` },

@@ -166,7 +166,7 @@ The frozen evaluation judged only the plain mean and the PW mean (amendment 1 of
   maximum; the SDs, the CV, the Gini and the other inequality statistics against an independent implementation.
 - **Many say little about most units**: the minimum and the lower percentiles of land pixels are 0 in most units, and
   the dashboard offers only the statistics that vary ([DATA_GUIDE.md §7.3](DATA_GUIDE.md#73-statistics-that-say-little-about-most-units)).
-- **At the seam** (2011 to 2013), a descriptive check sets each menu statistic's median log change across it against the
+- **At the seam** (2011 to 2013), a descriptive check sets the median log change across it of the main statistics that scale with light against the
   25 ordinary windows of the same length ([DATA_GUIDE.md §8.8](DATA_GUIDE.md#88-the-other-statistics-at-the-seam)):
   `ntl_max` and `ntl_sd` change more across the seam than in any ordinary window;
   `ntl_mean`, `ntl_sum`, `ntl_pw`, `ntl_pw_p90` and `ntl_pw_sd` stay within the ordinary range (|z| < 2).
@@ -175,7 +175,7 @@ The frozen evaluation judged only the plain mean and the PW mean (amendment 1 of
   A link was fitted on its family's headline only: it makes that headline continuous, not every statistic it multiplies.
 - **Their relation to the benchmarks** was not measured. The validation notebooks describe the two evaluated
   statistics; `notebooks/statistics.html` shows how all the statistics rank the units relative to each other.
-- **The inequality statistics** are not in the seam check (they are not in the dashboard's menu); what they can and
+- **The inequality statistics** are not in the seam check, which keeps the statistics of the 2.0–2.2 menu (DECISIONS D26, D47); what they can and
   cannot tell is in [INEQUALITY.md](INEQUALITY.md) and §3 below.
 
 ### 2.8 Provenance and reproducibility

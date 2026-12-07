@@ -2,7 +2,13 @@
 import Base from '../layouts/Base.astro';
 import HomeView from '../components/HomeView';
 import type { Lang } from '../lib/format';
+import { meta } from '../server/load';
+import { doiOf } from '../lib/cite';
 const { lang } = Astro.props as { lang: Lang };
+// the project's citation (README), from the web data: the release and the DOI that ends every dataset's citation
+const M = meta();
+const cite = { version: M.version, doi: doiOf(M.datasets[M.order[0]]) };
+if (!cite.doi) throw new Error('HomePage: the datasets\' citations carry no DOI');
 const siteUrl = `${(import.meta.env.SITE ?? 'https://quarcs-lab.github.io').replace(/\/$/, '')}${import.meta.env.BASE_URL.replace(/\/?$/, '/')}`;
 ---
 <Base lang={lang} title="NTL4Bolivia" wide jsonld={[{
@@ -10,7 +16,7 @@ const siteUrl = `${(import.meta.env.SITE ?? 'https://quarcs-lab.github.io').repl
   description: 'Night lights for Bolivia’s 343 municipalities, 1992–2024, in four annual datasets with many zonal statistics, evaluated on common criteria, and two monthly ones.',
   license: 'https://creativecommons.org/licenses/by/4.0/',
   creator: { '@type': 'Person', name: 'Carlos Mendez', affiliation: { '@type': 'Organization', name: 'Nagoya University' } },
-  hasPart: [{ '@type': 'DataCatalog', name: 'NTL4Bolivia data', url: `${siteUrl}data/` }],
+  hasPart: [{ '@type': 'DataCatalog', name: 'NTL4Bolivia data', url: `${siteUrl}data/`, identifier: `https://doi.org/${cite.doi}` }],
 }]}>
-  <HomeView client:load lang={lang} />
+  <HomeView client:load lang={lang} cite={cite} />
 </Base>

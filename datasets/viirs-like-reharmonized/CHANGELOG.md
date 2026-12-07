@@ -4,6 +4,12 @@
 
 ## 2.2 (2026-12-07): inequality within the units
 
+**Website update (2026-12-07, after the release; no data file changed).** The dashboard's menu is curated (DECISIONS.md
+D47): it now offers the Gini of the light people live under, the same among the people with light, the Gini of light per
+person and the brightest settlement's share of the light; the 99th percentile,
+the SDs, the lit share, the PW 90th percentile and the land CV and Gini, which restate a menu statistic or mostly say
+how much of the land is dark, moved to the Explorer's list of all statistics.
+
 NTL4Bolivia 2.2 adds statistics of how unequal the light is **inside** each unit to all six datasets
 ([INEQUALITY.md](INEQUALITY.md); DECISIONS.md D39–D46). Every column of version 2.1 is kept, with the same text,
 cell by cell (`pipelines/regression/v21_columns.py` checks it against a hash of each 2.1 column); the new
@@ -19,8 +25,8 @@ statistics are new columns.
   yearly WorldPop rasters (2015–2023) are now in `datasets/_shared/rasters/` (D25, amended; D46).
 - **Computed on this dataset's images**, with the lit pixels of the source image (D42): wherever the image is the
   source times one factor per unit they equal [`viirs-like-original`](../viirs-like-original/INEQUALITY.md)'s. `ntl_gini_rh`
-  and `ntl_cv_rh` are new here: in 2.0 the Gini and the CV were in the original datasets only. They now enter
-  this dataset's menu on the website, as in the original's (D44).
+  and `ntl_cv_rh` are new here: in 2.0 the Gini and the CV were in the original datasets only. They entered
+  this dataset's menu on the website, as in the original's (D44), until the curated menu (D47).
 - **Departments and Bolivia** (`data/aggregates.csv`): every inequality statistic over the zone's own pixels and, for
   each view, the Theil T and the MLD of the lit split into a part within units and a part between them.
 - **Documents**: INEQUALITY.md, new; the statistics in [DATA_GUIDE.md §7](DATA_GUIDE.md#7-the-statistics), the

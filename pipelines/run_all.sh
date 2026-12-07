@@ -95,6 +95,7 @@ rh run_viirs.py --monthly                         # the links of both families, 
 rh assemble_rh_monthly.py --workers "$W"         # the reharmonized monthly panel, with its gates
 rh seam_stats_monthly.py                          # the seam of every monthly run, by fifth (descriptive)
 py regression/v21_columns.py check                # every 2.1 column of the six datasets, unchanged (2.2)
+py originals/menu_evidence.py                     # the dashboard's menu: the frozen rule and the curation (D22, D35, D47)
 py stata/build_dta.py --if-available             # panel.dta + codebook.pdf, then their check (needs Stata)
 py notebooks/build_validation.py --all            # validation notebooks, one per evaluated statistic (executed)
 py notebooks/build_anomaly.py --all               # anomaly notebooks and validation/anomalies.csv (after validation)

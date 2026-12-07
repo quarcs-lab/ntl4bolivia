@@ -14,7 +14,6 @@ Writes:
     datasets/<series>-original/data/panel.csv        one row per unit and year
     datasets/<series>-original/data/aggregates.csv   one row per department (and Bolivia) and year
     pipelines/originals/results/check_ee.json        the local engine against Earth Engine, every value
-    pipelines/originals/results/stats_menu.json      the evidence of the menu rule (registry.MENU_RULE)
 and checks datasets/_shared/units.csv (the 343 units and the common fifths, frozen since 1.0): the fifths
 are recomputed from ntl_pw and must equal the file.
 
@@ -32,7 +31,7 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent / 'lib'), str(HERE.parent)]
-from registry import DS, FROM_EE, MENU_DESIGN, MENU_RULE, SERIES, SHARED, STATS, YEARS  # noqa: E402
+from registry import DS, FROM_EE, SERIES, SHARED, STATS, YEARS  # noqa: E402
 
 CACHE = SHARED / 'ee_exports'
 MASK_FLAG = 0.01          # flag_mask_change: |n_px(t) - n_px(t-1)| > 1 % of n_px(t-1)
@@ -124,27 +123,6 @@ def zonal_all(series):
         for lev, df in Z.year(y, tv=True).items():
             out[lev].append(df)
     return {lev: pd.concat(v, ignore_index=True) for lev, v in out.items()}
-
-
-def menu_evidence(panels):
-    """The share of units sharing one value in MENU_RULE['year'], per statistic and series, against the menu."""
-    y, cap = MENU_RULE['year'], MENU_RULE['max_share_one_value']
-    ev, bad = {}, []
-    for st in STATS.values():
-        if st.kind == 'size' or st.years[1] < y:
-            continue
-        shares = {}
-        for s in st.series:
-            v = panels[s].loc[panels[s].year == y, st.id]
-            shares[s] = float(v.fillna(-np.inf).value_counts().iloc[0] / len(v))
-        passes = all(x < cap for x in shares.values())
-        ev[st.id] = {'max_share_one_value': shares, 'passes': passes, 'menu': st.menu,
-                     'left_out_by_design': MENU_DESIGN.get(st.id)}
-        if st.menu and not passes:
-            bad.append(f'{st.id}: in the menu but near-constant {shares}')
-        if not st.menu and passes and st.id not in MENU_DESIGN:
-            bad.append(f'{st.id}: passes the menu rule but is not in the menu {shares}')
-    return {'rule': MENU_RULE, 'by_statistic': ev, 'disagreements': bad}
 
 
 def main():
@@ -252,10 +230,6 @@ def main():
 
     (HERE / 'results').mkdir(exist_ok=True)
     (HERE / 'results' / 'check_ee.json').write_text(json.dumps(report, indent=1))
-    menu = menu_evidence(panels)
-    (HERE / 'results' / 'stats_menu.json').write_text(json.dumps(menu, indent=1))
-    if menu['disagreements']:
-        raise SystemExit('the menu rule disagrees with registry.STATS: ' + '; '.join(menu['disagreements']))
     print('fifth sizes', U.fifth.value_counts().sort_index().to_dict())
 
 

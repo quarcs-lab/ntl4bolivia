@@ -25,6 +25,7 @@ import { epsOf, fmtStat, statName, statsOf, unitOf, varOf } from '../lib/statist
 import { recommendedFor, recLabel, type Evaluation } from '../lib/evaluation';
 import { stretchAt, stretchPos, type Stretch } from '../lib/imagery';
 import { asset, link, linkQ } from '../lib/links';
+import { PROJECT_TITLE, projectApa, projectBibtex, type ProjectCite } from '../lib/cite';
 import { fmt, int, type Lang } from '../lib/format';
 import { t } from '../i18n/ui';
 
@@ -476,7 +477,46 @@ function DatasetGrid({ lang, meta, ev }: { lang: Lang; meta: Meta | null; ev: Ev
   );
 }
 
-export default function HomeView({ lang }: { lang: Lang }) {
+function CopyBtn({ text, label, done }: { text: string; label: string; done: string }) {
+  const [ok, setOk] = useState(false);
+  return <button class="btn !py-1.5 text-[13px]" onClick={async () => { try { await navigator.clipboard.writeText(text); setOk(true); setTimeout(() => setOk(false), 1400); } catch {} }}>{ok ? done : label}</button>;
+}
+
+/** The project's citation (README "License and citation"), with the Zenodo DOI; each dataset's own is on the cite page. */
+function CiteHome({ lang, cite }: { lang: Lang; cite: ProjectCite }) {
+  const es = lang === 'es';
+  const doiUrl = `https://doi.org/${cite.doi}`;
+  return (
+    <section id="cite" class="mt-20 scroll-mt-24">
+      <div class="eyebrow">{es ? 'Citar' : 'Cite'}</div>
+      <h2 class="mt-2 text-[24px] font-semibold tracking-tight">{es ? 'Cómo citar NTL4Bolivia' : 'How to cite NTL4Bolivia'}</h2>
+      <div class="mt-5 card p-5 lg:p-6">
+        <p class="text-[15.5px] text-ink leading-relaxed max-w-[95ch]">
+          Mendez, C. (2026). <em>{PROJECT_TITLE}</em> [data set, version {cite.version}]. Nagoya University.{' '}
+          <a class="text-sand underline decoration-sand/40 hover:decoration-sand break-all" href={doiUrl}>{doiUrl}</a>
+        </p>
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+          <CopyBtn text={projectApa(cite)} label={es ? 'Copiar APA' : 'Copy APA'} done={es ? 'Copiado ✓' : 'Copied ✓'} />
+          <CopyBtn text={projectBibtex(cite)} label={es ? 'Copiar BibTeX' : 'Copy BibTeX'} done={es ? 'Copiado ✓' : 'Copied ✓'} />
+          <a class="btn !py-1.5 text-[13px]" href={link('cite', lang)}>{es ? 'La cita de cada conjunto' : 'Each dataset’s citation'} →</a>
+          <span class="ml-auto inline-flex items-center gap-2 text-[13px]">
+            <span class="chip !py-0.5">DOI</span>
+            <a class="font-mono text-sand underline decoration-sand/40 hover:decoration-sand" href={doiUrl}>{cite.doi}</a>
+          </span>
+        </div>
+        <details class="mt-4 group">
+          <summary class="cursor-pointer text-[13px] text-ink-2 hover:text-ink">BibTeX</summary>
+          <pre class="mt-2 text-[12px] bg-[#0a191c] border border-white/[.08] rounded-xl p-3 overflow-x-auto">{projectBibtex(cite)}</pre>
+        </details>
+        <p class="mt-4 text-[13px] text-ink-3 max-w-[95ch]">{es
+          ? 'Nombre también el conjunto de datos y el estadístico que usa (por ejemplo viirs-like-original, ntl_mean), y cite la fuente de luz de la que parte. El DOI reúne todas las versiones, archivadas en Zenodo, y siempre lleva a la última. Licencia CC BY 4.0.'
+          : 'Also name the dataset and the statistic you use (for example viirs-like-original, ntl_mean), and cite the light source it is built from. The DOI covers every version, archived on Zenodo, and always resolves to the latest. Licence CC BY 4.0.'}</p>
+      </div>
+    </section>
+  );
+}
+
+export default function HomeView({ lang, cite }: { lang: Lang; cite: ProjectCite }) {
   const es = lang === 'es';
   const [meta, setMeta] = useState<Meta | null>(null);
   const [ev, setEv] = useState<Evaluation | null>(null);
@@ -520,6 +560,7 @@ export default function HomeView({ lang }: { lang: Lang }) {
               <a class="btn btn-primary" href={link('explore', lang)}>{es ? 'Explorar el mapa' : 'Explore the map'} →</a>
               <a class="btn" href={link('evaluation', lang)}>{es ? 'Qué usar para qué' : 'Which to use for what'}</a>
               <a class="btn" href={link('findings', lang)}>{es ? 'Hallazgos' : 'Findings'}</a>
+              <a class="btn" href="#cite">{es ? 'Citar' : 'Cite'}</a>
             </div>
           </div>
         </div>
@@ -617,6 +658,8 @@ export default function HomeView({ lang }: { lang: Lang }) {
           <a class="mt-4 inline-block text-[14px] text-sand hover:underline" href={link('evaluation', lang)}>{es ? 'La evaluación' : 'The evaluation'} →</a>
         </div>
       </section>
+
+      <CiteHome lang={lang} cite={cite} />
     </div>
   );
 }

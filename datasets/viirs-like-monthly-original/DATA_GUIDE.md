@@ -163,31 +163,31 @@ Rebuild instructions: [REPLICATION.md](REPLICATION.md).
 | `ntl_p50` | Median land pixel (50th percentile), nW/cm²/sr | area | Explorer |  |
 | `ntl_p75` | 75th percentile of land pixels, nW/cm²/sr | area | Explorer |  |
 | `ntl_p90` | 90th percentile of land pixels, nW/cm²/sr | area | Explorer |  |
-| `ntl_p99` | 99th percentile of land pixels, nW/cm²/sr | area | yes |  |
+| `ntl_p99` | 99th percentile of land pixels, nW/cm²/sr | area | Explorer |  |
 | `ntl_max` | Brightest land pixel (maximum), nW/cm²/sr | area | yes |  |
 | `ntl_pc_census` | Total light per person (census population): ntl_sum / pop_census | area | yes |  |
-| `ntl_sd` | Standard deviation of light over land pixels, nW/cm²/sr | area | yes |  |
-| `ntl_cv` | Coefficient of variation of land pixels: ntl_sd / ntl_mean | area | yes |  |
-| `ntl_gini` | Gini of light over land pixels (0 = even; near 1 = in one pixel) | area | yes |  |
+| `ntl_sd` | Standard deviation of light over land pixels, nW/cm²/sr | area | Explorer |  |
+| `ntl_cv` | Coefficient of variation of land pixels: ntl_sd / ntl_mean | area | Explorer |  |
+| `ntl_gini` | Gini of light over land pixels (0 = even; near 1 = in one pixel) | area | Explorer |  |
 | `n_px_lit` | Land pixels above 0.4 nW | area | Explorer |  |
-| `share_lit` | Share of land pixels above 0.4 nW | area | yes |  |
+| `share_lit` | Share of land pixels above 0.4 nW | area | Explorer |  |
 | `ntl_sum_lit` | Light summed over land pixels above 0.4 nW | area | Explorer |  |
 | `ntl_mean_lit` | Mean light of land pixels above 0.4 nW (missing if none) | area | yes |  |
 | `ntl_pw` | Population-weighted mean light, nW/cm²/sr (WorldPop 2024 weight, fixed) | people | yes | yes |
 | `ntl_pw_p10` | Light of the 10th-percentile person, nW/cm²/sr (WorldPop 2024) | people | Explorer |  |
 | `ntl_pw_p50` | Light of the median person, nW/cm²/sr (WorldPop 2024) | people | Explorer |  |
-| `ntl_pw_p90` | Light of the 90th-percentile person, nW/cm²/sr (WorldPop 2024) | people | yes |  |
+| `ntl_pw_p90` | Light of the 90th-percentile person, nW/cm²/sr (WorldPop 2024) | people | Explorer |  |
 | `ntl_pw_tv` | PW mean light with the same year's WorldPop weight (2015-2024 only), nW/cm²/sr | people | Explorer |  |
-| `ntl_pw_sd` | Population-weighted SD of light among residents, nW/cm²/sr | people | yes |  |
+| `ntl_pw_sd` | Population-weighted SD of light among residents, nW/cm²/sr | people | Explorer |  |
 | `pop_lit` | WorldPop 2024 population on pixels above 0.4 nW | people | Explorer |  |
 | `pop_share_lit` | Share of people (WorldPop 2024) on pixels above 0.4 nW | people | yes |  |
 | `ntl_theil` | Theil T of land light | area | Explorer |  |
 | `ntl_top1` | Top 1 % share of land light | area | Explorer |  |
-| `ntl_pw_gini` | Gini of light among people | people | Explorer |  |
+| `ntl_pw_gini` | Gini of light among people | people | yes |  |
 | `ntl_pw_theil` | Theil T of light among people | people | Explorer |  |
 | `ntl_pw_top10` | Top 10 % share of light among people | people | Explorer |  |
-| `ntl_pw_gini_lit` | Gini of light among people, lit only | people | Explorer |  |
-| `ntl_lpp_gini` | Gini of light per person | people | Explorer |  |
+| `ntl_pw_gini_lit` | Gini of light among people, lit only | people | yes |  |
+| `ntl_lpp_gini` | Gini of light per person | people | yes |  |
 | `ntl_lpp_theil` | Theil T of light per person | people | Explorer |  |
 | `ntl_lpp_top10` | Top 10 % share of light per person | people | Explorer |  |
 | `ntl_nldi` | Night Light Development Index: people against light (Elvidge et al. 2012) | people | Explorer |  |
@@ -196,9 +196,10 @@ Rebuild instructions: [REPLICATION.md](REPLICATION.md).
 Gini, lit pixels) are those of the annual dataset: [its §7](../viirs-like-original/DATA_GUIDE.md#7-the-statistics). The
 inequality statistics (from `ntl_theil` on) are a core set of the annual dataset's, defined in
 [INEQUALITY.md](INEQUALITY.md); the columns new in 2.2 are written to 6 significant digits. The menu
-rule is the annual one, applied to the 343 units × 12 months of 2024 pooled; the monthly menu is the annual menu.
-On the pooled months the rule would also admit the light of the median resident (`ntl_pw_p50`: one value is shared
-by 49 % of the unit-months, just under half); it stays in the Explorer's list, as in the annual series, so that the two
+rule is the annual one, applied to the 343 units × 12 months of 2024 pooled; the monthly menu is the annual menu
+(DECISIONS D47) less the brightest settlement's share of the light, which the monthly datasets do not carry. On the
+pooled months the rule would also admit the light of the median resident (`ntl_pw_p50`: one value is shared by
+49 % of the unit-months, just under half); it stays in the Explorer's list, as in the annual series, so that the two
 menus agree (`pipelines/originals/results/stats_menu_monthly.json`).
 
 ### 7.2 Months

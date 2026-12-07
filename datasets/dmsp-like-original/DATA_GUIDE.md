@@ -170,14 +170,14 @@ Rebuild instructions: [REPLICATION.md](REPLICATION.md).
 | `ntl_p50` | Median land pixel (50th percentile), DN | area | Explorer |  |
 | `ntl_p75` | 75th percentile of land pixels, DN | area | Explorer |  |
 | `ntl_p90` | 90th percentile of land pixels, DN | area | Explorer |  |
-| `ntl_p99` | 99th percentile of land pixels, DN | area | yes |  |
+| `ntl_p99` | 99th percentile of land pixels, DN | area | Explorer |  |
 | `ntl_max` | Brightest land pixel (maximum), DN | area | yes |  |
 | `ntl_pc_census` | Total light per person (census population): ntl_sum / pop_census | area | yes |  |
-| `ntl_sd` | Standard deviation of light over land pixels, DN | area | yes |  |
-| `ntl_cv` | Coefficient of variation of land pixels: ntl_sd / ntl_mean | area | yes |  |
-| `ntl_gini` | Gini of light over land pixels (0 = even; near 1 = in one pixel) | area | yes |  |
+| `ntl_sd` | Standard deviation of light over land pixels, DN | area | Explorer |  |
+| `ntl_cv` | Coefficient of variation of land pixels: ntl_sd / ntl_mean | area | Explorer |  |
+| `ntl_gini` | Gini of light over land pixels (0 = even; near 1 = in one pixel) | area | Explorer |  |
 | `n_px_lit` | Land pixels above 0 DN | area | Explorer |  |
-| `share_lit` | Share of land pixels above 0 DN | area | yes |  |
+| `share_lit` | Share of land pixels above 0 DN | area | Explorer |  |
 | `ntl_sum_lit` | Light summed over land pixels above 0 DN | area | Explorer |  |
 | `ntl_mean_lit` | Mean light of land pixels above 0 DN (missing if none) | area | yes |  |
 | `n_px_litt` | Land pixels above 9 DN | area | Explorer |  |
@@ -191,9 +191,9 @@ Rebuild instructions: [REPLICATION.md](REPLICATION.md).
 | `ntl_pw` | Population-weighted mean light, DN (WorldPop 2024 weight, fixed) | people | yes | yes |
 | `ntl_pw_p10` | Light of the 10th-percentile person, DN (WorldPop 2024) | people | Explorer |  |
 | `ntl_pw_p50` | Light of the median person, DN (WorldPop 2024) | people | Explorer |  |
-| `ntl_pw_p90` | Light of the 90th-percentile person, DN (WorldPop 2024) | people | yes |  |
+| `ntl_pw_p90` | Light of the 90th-percentile person, DN (WorldPop 2024) | people | Explorer |  |
 | `ntl_pw_tv` | PW mean light with the same year's WorldPop weight (2015-2024 only), DN | people | Explorer |  |
-| `ntl_pw_sd` | Population-weighted SD of light among residents, DN | people | yes |  |
+| `ntl_pw_sd` | Population-weighted SD of light among residents, DN | people | Explorer |  |
 | `pop_lit` | WorldPop 2024 population on pixels above 0 DN | people | Explorer |  |
 | `pop_share_lit` | Share of people (WorldPop 2024) on pixels above 0 DN | people | yes |  |
 | `ntl_theil` | Theil T of land light | area | Explorer |  |
@@ -203,17 +203,17 @@ Rebuild instructions: [REPLICATION.md](REPLICATION.md).
 | `ntl_gini_lit` | Gini of land light, lit only | area | Explorer |  |
 | `ntl_theil_lit` | Theil T of land light, lit only | area | Explorer |  |
 | `ntl_mld_lit` | MLD of land light, lit only | area | Explorer |  |
-| `ntl_pw_gini` | Gini of light among people | people | Explorer |  |
+| `ntl_pw_gini` | Gini of light among people | people | yes |  |
 | `ntl_pw_cv` | CV of light among people | people | Explorer |  |
 | `ntl_pw_theil` | Theil T of light among people | people | Explorer |  |
 | `ntl_pw_atk05` | Atkinson (0.5) of light among people | people | Explorer |  |
 | `ntl_pw_hoover` | Hoover of light among people | people | Explorer |  |
 | `ntl_pw_top10` | Top 10 % share of light among people | people | Explorer |  |
 | `ntl_pw_top1` | Top 1 % share of light among people | people | Explorer |  |
-| `ntl_pw_gini_lit` | Gini of light among people, lit only | people | Explorer |  |
+| `ntl_pw_gini_lit` | Gini of light among people, lit only | people | yes |  |
 | `ntl_pw_theil_lit` | Theil T of light among people, lit only | people | Explorer |  |
 | `ntl_pw_mld_lit` | MLD of light among people, lit only | people | Explorer |  |
-| `ntl_lpp_gini` | Gini of light per person | people | Explorer |  |
+| `ntl_lpp_gini` | Gini of light per person | people | yes |  |
 | `ntl_lpp_theil` | Theil T of light per person | people | Explorer |  |
 | `ntl_lpp_atk05` | Atkinson (0.5) of light per person | people | Explorer |  |
 | `ntl_lpp_hoover` | Hoover of light per person | people | Explorer |  |
@@ -224,7 +224,7 @@ Rebuild instructions: [REPLICATION.md](REPLICATION.md).
 | `ntl_lpp_mld_lit` | MLD of light per person, lit only | people | Explorer |  |
 | `ntl_nldi` | Night Light Development Index: people against light (Elvidge et al. 2012) | people | Explorer |  |
 | `n_clusters_lit` | Clusters of lit land pixels in the unit (8-connected) | area | Explorer |  |
-| `primacy_light` | Share of the unit's lit light in its brightest lit cluster | area | Explorer |  |
+| `primacy_light` | Share of the unit's lit light in its brightest lit cluster | area | yes |  |
 | `primacy_pop` | Share of the unit's people (WorldPop 2024) in its brightest lit cluster | area | Explorer |  |
 | `moran_i` | Moran's I of light over land pixels (queen contiguity inside the unit) | area | Explorer |  |
 | `share_light_nopop` | Share of the unit's light in pixels with no people (WorldPop 2024) | people | Explorer |  |
@@ -262,9 +262,17 @@ Rebuild instructions: [REPLICATION.md](REPLICATION.md).
 - **Family.** An **area** statistic is taken over the unit's land pixels of the year (water and salt flats left out),
   each pixel counting once and a dark pixel as 0. A **people** statistic is taken over all the unit's pixels, each
   weighted by its WorldPop 2024 population, so unpopulated pixels do not count.
-- **Menu.** The website's dashboard offers a statistic when, in 2024, fewer than half of the units share one value
-  in every series that has it (a frozen rule, `pipelines/registry.py`); the others are in the Explorer's list of all
-  statistics. Some pass the rule but stay out by design because they restate a menu statistic or cover few years.
+- **Menu.** The website's dashboard offers the statistics marked "yes". A statistic is admitted when, in 2024, fewer
+  than half of the units share one value in every series that has it (a frozen rule, `pipelines/registry.py`); among
+  those admitted, the menu keeps one statistic for each question (DECISIONS D47): the two evaluated means, the total,
+  the brightest pixel, light per person (census), the mean of the lit land, the share of people in lit pixels and four
+  statistics of inequality inside the unit: the Gini of the light people live under (`ntl_pw_gini`), the same among
+  the people with light (`ntl_pw_gini_lit`), the Gini of light per person (`ntl_lpp_gini`) and the brightest
+  settlement's share of the light (`primacy_light`). The others are in the Explorer's list of all statistics: they
+  restate a menu statistic (a rank correlation across the units of at least 0.9 in every series, as
+  the 99th percentile, the SD and the lit share do with the plain mean), cover few years, or answer a narrower
+  question. The Gini of the land (`ntl_gini`) mostly says how much of the land is dark: in 2024 the median unit's is 0.97, and it orders the units as the plain mean does, reversed
+  (Spearman ρ −0.91).
 - **Evaluated.** Only the plain mean and the PW mean were judged by the common evaluation (§1). The other statistics
   are described here and in `notebooks/statistics.html`, not evaluated.
 - **Inequality.** The 61 inequality statistics (from `ntl_theil` on) describe how the light is spread inside
@@ -758,7 +766,7 @@ Do not read a change across the seam of any of them as growth.
 They describe how light is spread over pixels and people, not income; where many people live in dark pixels, those
 of the people mostly measure who has light. Every index is a lower bound that depends on the pixel size, and a change
 of satellite changes how light is spread among pixels, which no link can undo: compare years within one era. The
-descriptive seam check above covers the menu statistics only. [INEQUALITY.md](INEQUALITY.md) §5 lists what they cannot
+descriptive seam check above covers statistics that scale with light only. [INEQUALITY.md](INEQUALITY.md) §5 lists what they cannot
 tell.
 
 ## 9. Windows for analysis

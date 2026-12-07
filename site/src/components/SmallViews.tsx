@@ -67,7 +67,7 @@ export function WhichDataset({ lang, meta, ev, titles }: { lang: Lang; meta: Met
         </Q>
         <Q q={L('Another statistic (percentiles, extremes, spread, extent of light)', 'Otro estadístico (percentiles, extremos, dispersión, extensión de la luz)')}>
           <p>{L('Every dataset carries many zonal statistics. They were not evaluated: read each one’s caveat, prefer the original dataset for counts and shares (a link cannot rescale them), and read change within one era.', 'Cada conjunto lleva muchos estadísticos zonales. No fueron evaluados: lea la advertencia de cada uno, prefiera el conjunto original para conteos y proporciones (un enlace no puede reescalarlos) y lea el cambio dentro de una era.')}</p>
-          <p class="text-[13px] text-ink-3">{L('Many low percentiles are nearly constant because most units are mostly dark; the dashboards list only the informative statistics, and the Explorer has all of them.', 'Muchos percentiles bajos son casi constantes porque la mayoría de las unidades son casi todo oscuridad; los tableros listan solo los estadísticos informativos, y el Explorador los tiene todos.')}</p>
+          <p class="text-[13px] text-ink-3">{L('Many low percentiles are nearly constant because most units are mostly dark; the dashboards list the most useful statistics, and the Explorer has all of them.', 'Muchos percentiles bajos son casi constantes porque la mayoría de las unidades son casi todo oscuridad; los tableros listan los estadísticos más útiles, y el Explorador los tiene todos.')}</p>
         </Q>
       </div>
 
@@ -87,7 +87,7 @@ export function WhichDataset({ lang, meta, ev, titles }: { lang: Lang; meta: Met
       </div>
 
       <h2 class="mt-12 text-[22px] font-semibold">{L('The statistics of the menu', 'Los estadísticos del menú')}</h2>
-      <p class="mt-2 text-ink-2 max-w-[75ch] text-[14.5px]">{L('The dashboards offer these statistics; the Explorer’s “all statistics” adds the nearly constant ones, the inequality statistics of 2.2 and the sizes and weights. ★ marks the two evaluated ones.', 'Los tableros ofrecen estos estadísticos; “todos los estadísticos” del Explorador añade los casi constantes, los estadísticos de desigualdad de 2.2 y los tamaños y ponderaciones. ★ marca los dos evaluados.')}{' '}
+      <p class="mt-2 text-ink-2 max-w-[75ch] text-[14.5px]">{L('The dashboards offer these statistics; the Explorer’s “all statistics” adds the others: the nearly constant ones, those that order the units almost as a menu statistic does, the other inequality statistics and the sizes and weights. ★ marks the two evaluated ones.', 'Los tableros ofrecen estos estadísticos; “todos los estadísticos” del Explorador añade los demás: los casi constantes, los que ordenan las unidades casi como un estadístico del menú, los otros estadísticos de desigualdad y los tamaños y ponderaciones. ★ marca los dos evaluados.')}{' '}
         <a class="text-sand hover:underline" href={`${link('methods', lang)}#statistics`}>{L('The full catalogue', 'El catálogo completo')} →</a></p>
       {GROUPS.map((g) => {
         const items = menu.filter((x) => groupOf(x) === g);

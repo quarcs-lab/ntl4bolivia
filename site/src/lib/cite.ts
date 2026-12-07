@@ -16,5 +16,18 @@ export const bibtex = (d: Citable, year = 2026) => `@misc{${bibkey(d)},
   howpublished = {Nagoya University},
   doi          = {${doiOf(d)}}
 }`;
+/** The project's citation, as the repository's README gives it ("License and citation"): the release and the concept DOI. */
+export const PROJECT_TITLE = "NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992–2024";
+export type ProjectCite = { version: string; doi: string };
+export const projectApa = ({ version, doi }: ProjectCite) =>
+  `Mendez, C. (2026). ${PROJECT_TITLE} [data set, version ${version}]. Nagoya University. https://doi.org/${doi}`;
+export const projectBibtex = ({ version, doi }: ProjectCite) => `@misc{mendez2026_ntl4bolivia,
+  author       = {Mendez, Carlos},
+  title        = {{NTL4Bolivia}: night lights for {Bolivia}'s 343 municipalities, 1992--2024},
+  year         = {2026},
+  note         = {Data set, version ${version}. License CC BY 4.0},
+  howpublished = {Nagoya University},
+  doi          = {${doi}}
+}`;
 /** The light source of a series, as the dataset's references cite it. */
 export const sourceOf = (s: SeriesMeta) => ({ text: s.source, doi: s.doi, url: `https://doi.org/${s.doi}` });

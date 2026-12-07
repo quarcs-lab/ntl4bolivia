@@ -257,19 +257,19 @@ def _stats():
                       (100, 'Brightest land pixel (maximum)', 'Píxel de tierra más brillante (máximo)')):
         name = {0: 'ntl_min', 100: 'ntl_max'}.get(q, f'ntl_p{q}')
         short = {0: 'min', 100: 'max'}.get(q, f'p{q}')
-        add(Stat(name, 'mean', 'level', 'bright', 'log', True, q in (99, 100), (en, short), (es, short), q=q))
+        add(Stat(name, 'mean', 'level', 'bright', 'log', True, q == 100, (en, short), (es, short), q=q))
     add(Stat('ntl_pc_census', 'mean', 'level', 'pc', 'log', True, True, ('Light per person (census)', 'per person'), ('Luz por persona (censo)', 'por persona')))
     # spread, area
-    add(Stat('ntl_sd', 'mean', 'spread', 'bright', 'log', True, True, ('Spread of land pixels (SD)', 'SD'), ('Dispersión de los píxeles (DE)', 'DE')))
-    add(Stat('ntl_cv', 'mean', 'spread', 'ratio', 'log', False, True, ('Coefficient of variation', 'CV'), ('Coeficiente de variación', 'CV'), shape=True, view='ntl'))
-    add(Stat('ntl_gini', 'mean', 'spread', 'ratio', 'linear', False, True, ('Concentration of light (Gini)', 'Gini'), ('Concentración de la luz (Gini)', 'Gini'), stata_format='%6.4f', shape=True, view='ntl'))
+    add(Stat('ntl_sd', 'mean', 'spread', 'bright', 'log', True, False, ('Spread of land pixels (SD)', 'SD'), ('Dispersión de los píxeles (DE)', 'DE')))
+    add(Stat('ntl_cv', 'mean', 'spread', 'ratio', 'log', False, False, ('Coefficient of variation', 'CV'), ('Coeficiente de variación', 'CV'), shape=True, view='ntl'))
+    add(Stat('ntl_gini', 'mean', 'spread', 'ratio', 'linear', False, False, ('Concentration of light (Gini)', 'Gini'), ('Concentración de la luz (Gini)', 'Gini'), stata_format='%6.4f', shape=True, view='ntl'))
     # extent, area: above the series' lit thresholds
     for k, ser, en, es in (('lit', ('viirs-like', 'dmsp-like'), 'lit', 'iluminados'),
                            ('litt', ('dmsp-like',), 'strictly lit (DN > 9)', 'claramente iluminados (DN > 9)'),
                            ('gt63', ('dmsp-like',), 'above DN 63', 'sobre DN 63')):
         main = k == 'lit'
         add(Stat(f'n_px_{k}', 'mean', 'extent', 'count', 'log', False, False, (f'Land pixels {en}', f'px {k}'), (f'Píxeles de tierra {es}', f'px {k}'), series=ser, threshold=k, stata_format='%9.0f'))
-        add(Stat(f'share_{k}', 'mean', 'extent', 'share', 'linear', False, main, (f'Share of land {en}', f'share {k}'), (f'Proporción de tierra {es}', f'prop. {k}'), series=ser, threshold=k, stata_format='%6.4f'))
+        add(Stat(f'share_{k}', 'mean', 'extent', 'share', 'linear', False, False, (f'Share of land {en}', f'share {k}'), (f'Proporción de tierra {es}', f'prop. {k}'), series=ser, threshold=k, stata_format='%6.4f'))
         add(Stat(f'ntl_sum_{k}', 'mean', 'extent', 'sum', 'log', False, False, (f'Total light of pixels {en}', f'total {k}'), (f'Luz total de los píxeles {es}', f'total {k}'), series=ser, threshold=k))
         add(Stat(f'ntl_mean_{k}', 'mean', 'extent', 'bright', 'log', False, main, (f'Mean light of pixels {en}', f'mean {k}'), (f'Luz media de los píxeles {es}', f'media {k}'), series=ser, threshold=k))
     # level, people
@@ -277,10 +277,10 @@ def _stats():
     for q, en, es in ((10, 'Light of the 10th-percentile person', 'Luz de la persona del percentil 10'),
                       (50, 'Light of the median person', 'Luz de la persona mediana'),
                       (90, 'Light of the 90th-percentile person', 'Luz de la persona del percentil 90')):
-        add(Stat(f'ntl_pw_p{q}', 'pw', 'level', 'bright', 'log', True, q == 90, (en, f'PW p{q}'), (es, f'PP p{q}'), q=q))
+        add(Stat(f'ntl_pw_p{q}', 'pw', 'level', 'bright', 'log', True, False, (en, f'PW p{q}'), (es, f'PP p{q}'), q=q))
     add(Stat('ntl_pw_tv', 'pw', 'level', 'bright', 'log', False, False, ('PW mean with each year\'s people (2015-2024)', 'PW mean, yearly people'), ('Media PP con la población de cada año (2015-2024)', 'media PP, población anual'), years=(2015, 2024), source='ee'))
     # spread, people
-    add(Stat('ntl_pw_sd', 'pw', 'spread', 'bright', 'log', True, True, ('Spread of light among people (PW SD)', 'PW SD'), ('Dispersión de la luz entre la gente (DE PP)', 'DE PP')))
+    add(Stat('ntl_pw_sd', 'pw', 'spread', 'bright', 'log', True, False, ('Spread of light among people (PW SD)', 'PW SD'), ('Dispersión de la luz entre la gente (DE PP)', 'DE PP')))
     # extent, people
     add(Stat('pop_lit', 'pw', 'extent', 'persons', 'log', False, False, ('People in lit pixels', 'people lit'), ('Personas en píxeles iluminados', 'personas ilum.'), threshold='lit', stata_format='%12.1f'))
     add(Stat('pop_share_lit', 'pw', 'extent', 'share', 'linear', False, True, ('Share of people in lit pixels', 'people lit, share'), ('Proporción de personas en píxeles iluminados', 'prop. personas ilum.'), threshold='lit', stata_format='%6.4f'))
@@ -293,17 +293,17 @@ def _stats():
     add(Stat('ntl_gini_lit', 'mean', 'inequality', 'ratio', 'linear', False, False, ('Gini of land light, lit only', 'Gini lit'), ('Gini de la luz de la tierra, solo iluminados', 'Gini ilum.'), shape=True, view='ntl', freqs=('annual',), threshold='lit', stata_format='%6.4f'))
     add(Stat('ntl_theil_lit', 'mean', 'inequality', 'ratio', 'linear', False, False, ('Theil T of land light, lit only', 'Theil T lit'), ('Theil T de la luz de la tierra, solo iluminados', 'Theil T ilum.'), shape=True, view='ntl', freqs=('annual',), threshold='lit', stata_format='%7.4f'))
     add(Stat('ntl_mld_lit', 'mean', 'inequality', 'ratio', 'linear', False, False, ('MLD of land light, lit only', 'MLD lit'), ('DLM de la luz de la tierra, solo iluminados', 'DLM ilum.'), shape=True, view='ntl', freqs=('annual',), threshold='lit', stata_format='%7.4f'))
-    add(Stat('ntl_pw_gini', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Gini of light among people', 'PW Gini'), ('Gini de la luz entre la gente', 'Gini PP'), shape=True, view='ntl_pw', freqs=('annual', 'monthly'), stata_format='%6.4f'))
+    add(Stat('ntl_pw_gini', 'pw', 'inequality', 'ratio', 'linear', False, True, ('Gini of light among people', 'PW Gini'), ('Gini de la luz entre la gente', 'Gini PP'), shape=True, view='ntl_pw', freqs=('annual', 'monthly'), stata_format='%6.4f'))
     add(Stat('ntl_pw_cv', 'pw', 'inequality', 'ratio', 'linear', False, False, ('CV of light among people', 'PW CV'), ('CV de la luz entre la gente', 'CV PP'), shape=True, view='ntl_pw', freqs=('annual',), stata_format='%9.4f'))
     add(Stat('ntl_pw_theil', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Theil T of light among people', 'PW Theil T'), ('Theil T de la luz entre la gente', 'Theil T PP'), shape=True, view='ntl_pw', freqs=('annual', 'monthly'), stata_format='%7.4f'))
     add(Stat('ntl_pw_atk05', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Atkinson (0.5) of light among people', 'PW Atkinson (0.5)'), ('Atkinson (0,5) de la luz entre la gente', 'Atkinson (0,5) PP'), shape=True, view='ntl_pw', freqs=('annual',), stata_format='%6.4f'))
     add(Stat('ntl_pw_hoover', 'pw', 'inequality', 'share', 'linear', False, False, ('Hoover of light among people', 'PW Hoover'), ('Hoover de la luz entre la gente', 'Hoover PP'), shape=True, view='ntl_pw', freqs=('annual',), stata_format='%6.4f'))
     add(Stat('ntl_pw_top10', 'pw', 'inequality', 'share', 'linear', False, False, ('Top 10 % share of light among people', 'PW top 10 %'), ('Parte del 10 % superior de la luz entre la gente', 'sup. 10 % PP'), shape=True, view='ntl_pw', freqs=('annual', 'monthly'), stata_format='%6.4f'))
     add(Stat('ntl_pw_top1', 'pw', 'inequality', 'share', 'linear', False, False, ('Top 1 % share of light among people', 'PW top 1 %'), ('Parte del 1 % superior de la luz entre la gente', 'sup. 1 % PP'), shape=True, view='ntl_pw', freqs=('annual',), stata_format='%6.4f'))
-    add(Stat('ntl_pw_gini_lit', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Gini of light among people, lit only', 'PW Gini lit'), ('Gini de la luz entre la gente, solo iluminados', 'Gini PP ilum.'), shape=True, view='ntl_pw', freqs=('annual', 'monthly'), threshold='lit', stata_format='%6.4f'))
+    add(Stat('ntl_pw_gini_lit', 'pw', 'inequality', 'ratio', 'linear', False, True, ('Gini of light among people, lit only', 'PW Gini lit'), ('Gini de la luz entre la gente, solo iluminados', 'Gini PP ilum.'), shape=True, view='ntl_pw', freqs=('annual', 'monthly'), threshold='lit', stata_format='%6.4f'))
     add(Stat('ntl_pw_theil_lit', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Theil T of light among people, lit only', 'PW Theil T lit'), ('Theil T de la luz entre la gente, solo iluminados', 'Theil T PP ilum.'), shape=True, view='ntl_pw', freqs=('annual',), threshold='lit', stata_format='%7.4f'))
     add(Stat('ntl_pw_mld_lit', 'pw', 'inequality', 'ratio', 'linear', False, False, ('MLD of light among people, lit only', 'PW MLD lit'), ('DLM de la luz entre la gente, solo iluminados', 'DLM PP ilum.'), shape=True, view='ntl_pw', freqs=('annual',), threshold='lit', stata_format='%7.4f'))
-    add(Stat('ntl_lpp_gini', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Gini of light per person', 'LPP Gini'), ('Gini de la luz por persona', 'Gini LPP'), shape=True, view='ntl_lpp', freqs=('annual', 'monthly'), stata_format='%6.4f'))
+    add(Stat('ntl_lpp_gini', 'pw', 'inequality', 'ratio', 'linear', False, True, ('Gini of light per person', 'LPP Gini'), ('Gini de la luz por persona', 'Gini LPP'), shape=True, view='ntl_lpp', freqs=('annual', 'monthly'), stata_format='%6.4f'))
     add(Stat('ntl_lpp_theil', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Theil T of light per person', 'LPP Theil T'), ('Theil T de la luz por persona', 'Theil T LPP'), shape=True, view='ntl_lpp', freqs=('annual', 'monthly'), stata_format='%7.4f'))
     add(Stat('ntl_lpp_atk05', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Atkinson (0.5) of light per person', 'LPP Atkinson (0.5)'), ('Atkinson (0,5) de la luz por persona', 'Atkinson (0,5) LPP'), shape=True, view='ntl_lpp', freqs=('annual',), stata_format='%6.4f'))
     add(Stat('ntl_lpp_hoover', 'pw', 'inequality', 'share', 'linear', False, False, ('Hoover of light per person', 'LPP Hoover'), ('Hoover de la luz por persona', 'Hoover LPP'), shape=True, view='ntl_lpp', freqs=('annual',), stata_format='%6.4f'))
@@ -314,7 +314,7 @@ def _stats():
     add(Stat('ntl_lpp_mld_lit', 'pw', 'inequality', 'ratio', 'linear', False, False, ('MLD of light per person, lit only', 'LPP MLD lit'), ('DLM de la luz por persona, solo iluminados', 'DLM LPP ilum.'), shape=True, view='ntl_lpp', freqs=('annual',), threshold='lit', stata_format='%7.4f'))
     add(Stat('ntl_nldi', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Night Light Development Index (NLDI)', 'NLDI'), ('Índice de Desarrollo de Luz Nocturna (NLDI)', 'NLDI'), shape=True, view='nldi', freqs=('annual', 'monthly'), stata_format='%6.4f'))
     add(Stat('n_clusters_lit', 'mean', 'inequality', 'clusters', 'linear', False, False, ('Clusters of lit land', 'lit clusters'), ('Grupos de tierra iluminada', 'grupos ilum.'), shape=True, view='spatial', freqs=('annual',), threshold='lit', stata_format='%6.0f'))
-    add(Stat('primacy_light', 'mean', 'inequality', 'share', 'linear', False, False, ('Light in the brightest cluster', 'light primacy'), ('Luz en el grupo más brillante', 'primacía luz'), shape=True, view='spatial', freqs=('annual',), threshold='lit', stata_format='%6.4f'))
+    add(Stat('primacy_light', 'mean', 'inequality', 'share', 'linear', False, True, ('Light in the brightest cluster', 'light primacy'), ('Luz en el grupo más brillante', 'primacía luz'), shape=True, view='spatial', freqs=('annual',), threshold='lit', stata_format='%6.4f'))
     add(Stat('primacy_pop', 'mean', 'inequality', 'share', 'linear', False, False, ('People in the brightest cluster', 'people primacy'), ('Gente en el grupo más brillante', 'primacía gente'), shape=True, view='spatial', freqs=('annual',), threshold='lit', stata_format='%6.4f'))
     add(Stat('moran_i', 'mean', 'inequality', 'ratio', 'linear', False, False, ("Spatial clustering of light (Moran's I)", "Moran's I"), ('Agrupamiento espacial de la luz (I de Moran)', 'I de Moran'), shape=True, view='spatial', freqs=('annual',), stata_format='%7.4f'))
     add(Stat('share_light_nopop', 'pw', 'inequality', 'share', 'linear', False, False, ('Light where no one lives', 'light, no people'), ('Luz donde no vive nadie', 'luz sin gente'), shape=True, view='lpp', freqs=('annual',), stata_format='%6.4f'))
@@ -362,21 +362,54 @@ FROM_EE = ('n_px', 'n_px_all', 'pop_wp_2024', 'ntl_mean', 'ntl_sum', 'ntl_pw', '
 DEFAULT_STAT = 'ntl_mean'
 EVALUATED = [s for s in STATS if STATS[s].evaluated]          # ['ntl_mean', 'ntl_pw']
 HEADLINE = {'mean': 'ntl_mean', 'pw': 'ntl_pw'}                 # the statistic each link was fitted on
-# The menu rule, frozen: a statistic is offered in the dashboard's menu if, in 2024, fewer than half of the
-# 343 units share one value, in every series that has it (originals/assemble.py checks it and writes the
-# evidence to originals/results/stats_menu.json). Size statistics and the counts and sums that restate a
-# menu share (n_px_lit, ntl_sum_lit, pop_lit) are left to the Explorer's list by design.
+# The menu rule, frozen: a statistic is admitted to the dashboard's menu if, in 2024, fewer than half of the
+# 343 units share one value, in every series that has it (D22; originals/menu_evidence.py checks it and writes the
+# evidence to originals/results/stats_menu.json and stats_menu_monthly.json).
 MENU_RULE = {'year': 2024, 'max_share_one_value': 0.5}
-MENU_DESIGN = {      # statistics the rule would admit but the menu leaves to the Explorer's list, and why
-    **{s.id: 'an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 '
-             '(owner, 2026-12-06)' for s in STATS.values() if s.kind == 'inequality'},
-    'pop_share_lit_tv': 'ten years only (2015-2024): the margin to read the yearly-people inequality statistics with',
-    'n_px_lit': 'restates share_lit (a count of the same pixels)',
-    'ntl_sum_lit': 'restates ntl_sum (almost all light is in lit pixels)',
+# The menu is curated among the admitted statistics (D47, owner, 2026-12-07): one statistic for each question, the
+# `menu` flag of each Stat above. The two evaluated means; the total, the brightest pixel, light per person (census)
+# and the mean of the lit land; the share of people in lit pixels; and, inside the unit, the Gini of the light people
+# live under, the same among the lit, the Gini of light per person and the brightest settlement's share of the light.
+# The monthly menu is the same, less the statistics the monthly datasets do not carry (primacy_light).
+#
+# MENU_RESTATES: an admitted statistic left out because it restates a menu statistic: their Spearman rank correlation
+# across the 343 units in MENU_RULE['year'] is at least RESTATES_MIN in absolute value, in every series that has both
+# (menu_evidence.py checks it).
+RESTATES_MIN = 0.9
+MENU_RESTATES = {
+    'ntl_p99': 'ntl_mean', 'ntl_sd': 'ntl_mean', 'share_lit': 'ntl_mean', 'n_px_lit': 'ntl_sum', 'ntl_sum_lit': 'ntl_sum',
+    'ntl_pw_p90': 'ntl_pw', 'ntl_pw_sd': 'ntl_pw',
+    **{k: 'ntl_pw_gini' for k in ('ntl_pw_cv', 'ntl_pw_theil', 'ntl_pw_atk05', 'ntl_pw_hoover', 'ntl_pw_top10', 'ntl_pw_top1',
+                                  'ntl_nldi')},
+    **{k: 'ntl_pw_gini_lit' for k in ('ntl_pw_theil_lit', 'ntl_pw_mld_lit')},
+    **{k: 'ntl_lpp_gini' for k in ('ntl_lpp_theil', 'ntl_lpp_atk05', 'ntl_lpp_hoover', 'ntl_lpp_top10')},
+}
+_LAND = ('the land view of inequality: it mostly says how much of the land is dark (it falls as ntl_mean rises); '
+         'ntl_pw_gini and ntl_lpp_gini measure inequality among people')
+MENU_DESIGN = {      # statistics the rule admits but the menu leaves to the Explorer's list, and why
+    **{k: f'restates {v} (rank correlation across the units in {MENU_RULE["year"]} of at least {RESTATES_MIN} in every '
+          f'series; stats_menu.json)' for k, v in MENU_RESTATES.items()},
+    **{k: _LAND for k in ('ntl_cv', 'ntl_gini', 'ntl_theil', 'ntl_atk05', 'ntl_hoover', 'ntl_top1')},
+    **{k: 'the land among the lit: it mostly follows how bright the lit land is (ntl_mean_lit, ntl_max); the menu keeps '
+          'one Gini among the lit, of the people (ntl_pw_gini_lit)' for k in ('ntl_gini_lit', 'ntl_theil_lit', 'ntl_mld_lit')},
+    'ntl_lpp_top1': 'the light-per-person view: ntl_lpp_gini stands for it in the menu',
+    **{k: 'light per person among the lit also measures how many people share each lit pixel; the menu keeps one Gini '
+          'among the lit, of the people (ntl_pw_gini_lit)' for k in ('ntl_lpp_gini_lit', 'ntl_lpp_theil_lit', 'ntl_lpp_mld_lit')},
+    **{k: 'the spatial structure: primacy_light stands for it in the menu' for k in ('n_clusters_lit', 'primacy_pop', 'moran_i')},
+    'share_light_nopop': 'the light the light-per-person view leaves out (where no one lives): a check of that view',
+    **{s.id: 'ten years only (2015-2024): the statistic again with each year\'s people, a check of the fixed 2024 weights'
+       for s in STATS.values() if s.id.endswith('_tv')},
     'pop_lit': 'restates pop_share_lit (a count of the same people)',
-    'ntl_pw_tv': 'ten years only (2015-2024), and a check of the fixed 2024 weights rather than a measure',
     **{f'{a}_{k}': 'one series only (DMSP-like)' for k in ('litt', 'gt63') for a in ('n_px', 'share', 'ntl_sum', 'ntl_mean')},
 }
+# The menu of 2.0-2.2, before the curation (D22, D47). The descriptive seam check (D26, reharmonize/seam_stats.py) and
+# the statistics notebook's comparisons (notebooks/build_overview.py, sections 3-5) keep it, so that they do not move
+# with the menu; the notebook's rank correlations among these statistics are the evidence of the curation.
+MENU_V20 = ('ntl_mean', 'ntl_sum', 'ntl_p99', 'ntl_max', 'ntl_pc_census', 'ntl_sd', 'ntl_cv', 'ntl_gini', 'share_lit',
+            'ntl_mean_lit', 'ntl_pw', 'ntl_pw_p90', 'ntl_pw_sd', 'pop_share_lit')
+# the statistics of MENU_V20 that scale with light (a link rescales them), less light per person (census)
+SEAM_CHECK = tuple(k for k in MENU_V20 if STATS[k].rh and STATS[k].kind != 'size' and k != 'ntl_pc_census')
+assert SEAM_CHECK == ('ntl_mean', 'ntl_sum', 'ntl_p99', 'ntl_max', 'ntl_sd', 'ntl_pw', 'ntl_pw_p90', 'ntl_pw_sd')
 
 # 1.0 -> 2.0: each 1.0 dataset is a family of a 2.0 dataset; its headline column keeps its name
 V1 = {f'{s}-{k}-{w}': {'dataset': f'{s}-{k}', 'family': w, 'stat': HEADLINE[w],

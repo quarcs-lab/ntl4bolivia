@@ -23,7 +23,6 @@ Writes:
     datasets/viirs-like-monthly-original/data/panel.csv        one row per unit and month (343 x 393)
     datasets/viirs-like-monthly-original/data/aggregates.csv   one row per department (and Bolivia) and month
     pipelines/originals/results/check_ee_monthly.json          the local engine against Earth Engine, every value
-    pipelines/originals/results/stats_menu_monthly.json        the menu rule (registry.MENU_RULE) on the 2024 months
 The engine's monthly results are cached in pipelines/work/monthly/zonal/ (not committed; --force recomputes).
 
 Usage:  uv run python originals/assemble_monthly.py [--workers 4] [--force]
@@ -39,7 +38,7 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent / 'lib'), str(HERE.parent)]
-from registry import FROM_EE, MDS, MENU_DESIGN, MENU_RULE, MONTHS, SHARED, STATS, VIIRS_2012, era_of, phase_of  # noqa: E402
+from registry import FROM_EE, MDS, MONTHS, SHARED, STATS, VIIRS_2012, era_of, phase_of  # noqa: E402
 
 D = MDS['viirs-like-monthly-original']
 S = D.series
@@ -179,24 +178,6 @@ def repeat_months(p):
     return (p.era.eq(1) & dup & p.ntl_sum.gt(0)).astype(int).to_numpy()
 
 
-def menu_evidence(panel):
-    """The frozen menu rule on the monthly dataset: a statistic is near-constant if, pooled over the 343 units and
-    the 12 months of MENU_RULE['year'], half or more of the values are one value."""
-    y, cap = MENU_RULE['year'], MENU_RULE['max_share_one_value']
-    ev = {}
-    for st in D.stats():
-        if st.kind == 'size' or st.years[1] < y:
-            continue
-        v = panel.loc[panel.year == y, st.id]
-        share = float(v.fillna(-np.inf).value_counts().iloc[0] / len(v))
-        ev[st.id] = {'max_share_one_value': share, 'passes': share < cap, 'menu_annual': st.menu,
-                     'menu': share < cap and (st.menu or st.id not in MENU_DESIGN) and st.menu,
-                     'left_out_by_design': MENU_DESIGN.get(st.id)}
-    differs = [k for k, v in ev.items() if v['passes'] != v['menu_annual'] and not v['left_out_by_design']]
-    return {'rule': {**MENU_RULE, 'pooled': 'the 343 units x the 12 months of the year'}, 'by_statistic': ev,
-            'menu': [k for k, v in ev.items() if v['menu']], 'differs_from_annual': differs}
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--workers', type=int, default=4)
@@ -299,9 +280,6 @@ def main():
     six_digits(A, NEW22 + decomp_cols(cols)).to_csv(D.folder / 'data' / 'aggregates.csv', index=False, float_format='%.10g')
     print('panel', out.shape, 'aggregates', A.shape)
 
-    menu = menu_evidence(out)
-    (HERE / 'results' / 'stats_menu_monthly.json').write_text(json.dumps(menu, indent=1))
-    print('monthly menu:', menu['menu'], 'differs from annual:', menu['differs_from_annual'])
 
 
 if __name__ == '__main__':

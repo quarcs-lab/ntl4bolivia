@@ -16,7 +16,7 @@ export default function Header({ lang, active, langHref }: Props) {
       class={`px-2.5 py-2 rounded-lg text-[14px] whitespace-nowrap ${active === r ? 'text-ink bg-surface-2' : 'text-ink-2 hover:text-ink hover:bg-surface-1'} ${extra}`}>{label}</a>
   );
   const analyze: [Route, string][] = [['monthly', s.nav.monthly], ['rankings', s.nav.rankings], ['compare', s.nav.compare], ['validation', s.nav.validation], ['anomalies', s.nav.anomalies]];
-  const after: [Route, string][] = [['evaluation', s.nav.evaluation], ['methods', s.nav.methods], ['learn', s.nav.learn], ['docs', s.nav.docs], ['data', s.nav.data], ['apps', s.nav.apps]];
+  const after: [Route, string][] = [['evaluation', s.nav.evaluation], ['methods', s.nav.methods], ['learn', s.nav.learn], ['docs', s.nav.docs], ['data', s.nav.data]];
   const inAnalyze = analyze.some(([r]) => r === active);
   return (
     <header class="sticky top-0 z-40 border-b border-white/[.07] bg-night/85 backdrop-blur-md">
@@ -30,6 +30,7 @@ export default function Header({ lang, active, langHref }: Props) {
           <span class="font-semibold tracking-tight text-[16px]">NTL<span class="text-sand">4</span>Bolivia</span>
         </a>
         <nav class="hidden xl:flex items-center gap-0.5 ml-3" aria-label="Main">
+          {item('apps', s.nav.apps)}
           {item('explore', s.nav.explore)}
           <div class="relative" onMouseLeave={() => setMenu(false)}>
             <button class={`px-2.5 py-2 rounded-lg text-[14px] ${inAnalyze ? 'text-ink bg-surface-2' : 'text-ink-2 hover:text-ink hover:bg-surface-1'}`}
@@ -55,6 +56,7 @@ export default function Header({ lang, active, langHref }: Props) {
       {open && (
         <nav class="xl:hidden border-t border-white/[.07] px-4 py-3 grid gap-1" aria-label="Main (mobile)">
           <div class="mb-2 md:hidden"><Search lang={lang} /></div>
+          {item('apps', s.nav.apps)}
           {item('explore', s.nav.explore)}
           <p class="px-3 pt-1 text-[11.5px] uppercase tracking-wide text-ink-3">{s.nav.analyze}</p>
           {analyze.map(([r, l]) => item(r, l, 'pl-6'))}

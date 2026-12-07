@@ -183,17 +183,17 @@ Rebuild instructions: [REPLICATION.md](REPLICATION.md).
 | `ntl_p50_rh` | Reharmonized median land pixel, DN (mean link) | area | Explorer |  |
 | `ntl_p75_rh` | Reharmonized 75th percentile of land pixels, DN (mean link) | area | Explorer |  |
 | `ntl_p90_rh` | Reharmonized 90th percentile of land pixels, DN (mean link) | area | Explorer |  |
-| `ntl_p99_rh` | Reharmonized 99th percentile of land pixels, DN (mean link) | area | yes |  |
+| `ntl_p99_rh` | Reharmonized 99th percentile of land pixels, DN (mean link) | area | Explorer |  |
 | `ntl_max_rh` | Reharmonized brightest land pixel (maximum), DN (mean link) | area | yes |  |
 | `ntl_pc_census_rh` | Reharmonized total light per person (census): ntl_sum_rh / pop_census | area | yes |  |
-| `ntl_sd_rh` | Reharmonized SD of light over land pixels, DN (mean link) | area | yes |  |
-| `ntl_cv_rh` | Coefficient of variation of reharmonized light, land pixels (mean link image) | area | yes |  |
-| `ntl_gini_rh` | Gini of reharmonized light over land pixels (mean link image) | area | yes |  |
+| `ntl_sd_rh` | Reharmonized SD of light over land pixels, DN (mean link) | area | Explorer |  |
+| `ntl_cv_rh` | Coefficient of variation of reharmonized light, land pixels (mean link image) | area | Explorer |  |
+| `ntl_gini_rh` | Gini of reharmonized light over land pixels (mean link image) | area | Explorer |  |
 | `ntl_pw_rh` | Reharmonized PW mean light, DN (PW link) | people | yes | yes |
 | `ntl_pw_p10_rh` | Reharmonized light of the 10th-percentile person, DN (PW link) | people | Explorer |  |
 | `ntl_pw_p50_rh` | Reharmonized light of the median person, DN (PW link) | people | Explorer |  |
-| `ntl_pw_p90_rh` | Reharmonized light of the 90th-percentile person, DN (PW link) | people | yes |  |
-| `ntl_pw_sd_rh` | Reharmonized PW SD of light among residents, DN (PW link) | people | yes |  |
+| `ntl_pw_p90_rh` | Reharmonized light of the 90th-percentile person, DN (PW link) | people | Explorer |  |
+| `ntl_pw_sd_rh` | Reharmonized PW SD of light among residents, DN (PW link) | people | Explorer |  |
 | `ntl_theil_rh` | Reharmonized Theil T of land light (mean link image) | area | Explorer |  |
 | `ntl_atk05_rh` | Reharmonized Atkinson (0.5) of land light (mean link image) | area | Explorer |  |
 | `ntl_hoover_rh` | Reharmonized Hoover of land light (mean link image) | area | Explorer |  |
@@ -201,17 +201,17 @@ Rebuild instructions: [REPLICATION.md](REPLICATION.md).
 | `ntl_gini_lit_rh` | Reharmonized Gini of land light, lit only (mean link image) | area | Explorer |  |
 | `ntl_theil_lit_rh` | Reharmonized Theil T of land light, lit only (mean link image) | area | Explorer |  |
 | `ntl_mld_lit_rh` | Reharmonized MLD of land light, lit only (mean link image) | area | Explorer |  |
-| `ntl_pw_gini_rh` | Reharmonized Gini of light among people (PW link image) | people | Explorer |  |
+| `ntl_pw_gini_rh` | Reharmonized Gini of light among people (PW link image) | people | yes |  |
 | `ntl_pw_cv_rh` | Reharmonized CV of light among people (PW link image) | people | Explorer |  |
 | `ntl_pw_theil_rh` | Reharmonized Theil T of light among people (PW link image) | people | Explorer |  |
 | `ntl_pw_atk05_rh` | Reharmonized Atkinson (0.5) of light among people (PW link image) | people | Explorer |  |
 | `ntl_pw_hoover_rh` | Reharmonized Hoover of light among people (PW link image) | people | Explorer |  |
 | `ntl_pw_top10_rh` | Reharmonized top 10 % share of light among people (PW link image) | people | Explorer |  |
 | `ntl_pw_top1_rh` | Reharmonized top 1 % share of light among people (PW link image) | people | Explorer |  |
-| `ntl_pw_gini_lit_rh` | Reharmonized Gini of light among people, lit only (PW link image) | people | Explorer |  |
+| `ntl_pw_gini_lit_rh` | Reharmonized Gini of light among people, lit only (PW link image) | people | yes |  |
 | `ntl_pw_theil_lit_rh` | Reharmonized Theil T of light among people, lit only (PW link image) | people | Explorer |  |
 | `ntl_pw_mld_lit_rh` | Reharmonized MLD of light among people, lit only (PW link image) | people | Explorer |  |
-| `ntl_lpp_gini_rh` | Reharmonized Gini of light per person (PW link image) | people | Explorer |  |
+| `ntl_lpp_gini_rh` | Reharmonized Gini of light per person (PW link image) | people | yes |  |
 | `ntl_lpp_theil_rh` | Reharmonized Theil T of light per person (PW link image) | people | Explorer |  |
 | `ntl_lpp_atk05_rh` | Reharmonized Atkinson (0.5) of light per person (PW link image) | people | Explorer |  |
 | `ntl_lpp_hoover_rh` | Reharmonized Hoover of light per person (PW link image) | people | Explorer |  |
@@ -222,7 +222,7 @@ Rebuild instructions: [REPLICATION.md](REPLICATION.md).
 | `ntl_lpp_mld_lit_rh` | Reharmonized MLD of light per person, lit only (PW link image) | people | Explorer |  |
 | `ntl_nldi_rh` | Reharmonized Night Light Development Index (PW link image) | people | Explorer |  |
 | `n_clusters_lit_rh` | Clusters of lit land pixels in the unit (lit in the source image) | area | Explorer |  |
-| `primacy_light_rh` | Share of the unit's lit light in its brightest lit cluster (mean link image) | area | Explorer |  |
+| `primacy_light_rh` | Share of the unit's lit light in its brightest lit cluster (mean link image) | area | yes |  |
 | `primacy_pop_rh` | Share of the unit's people in its brightest lit cluster (mean link image) | area | Explorer |  |
 | `moran_i_rh` | Moran's I of reharmonized light over land pixels (mean link image) | area | Explorer |  |
 | `share_light_nopop_rh` | Share of the unit's reharmonized light in pixels with no people (PW link image) | people | Explorer |  |
@@ -259,9 +259,18 @@ Rebuild instructions: [REPLICATION.md](REPLICATION.md).
 - **Family.** An **area** statistic is taken over the unit's land pixels of the year (water and salt flats left out),
   each pixel counting once and a dark pixel as 0. A **people** statistic is taken over all the unit's pixels, each
   weighted by its WorldPop 2024 population, so unpopulated pixels do not count.
-- **Menu.** The website's dashboard offers a statistic when, in 2024, fewer than half of the units share one value
-  in every series that has it (a frozen rule, `pipelines/registry.py`); the others are in the Explorer's list of all
-  statistics. Some pass the rule but stay out by design because they restate a menu statistic or cover few years.
+- **Menu.** The website's dashboard offers the statistics marked "yes". A statistic is admitted when, in 2024, fewer
+  than half of the units share one value in every series that has it (a frozen rule, `pipelines/registry.py`); among
+  those admitted, the menu keeps one statistic for each question (DECISIONS D47): the two evaluated means, the total,
+  the brightest pixel, light per person (census) and four
+  statistics of inequality inside the unit: the Gini of the light people live under (`ntl_pw_gini_rh`), the same among
+  the people with light (`ntl_pw_gini_lit_rh`), the Gini of light per person (`ntl_lpp_gini_rh`) and the brightest
+  settlement's share of the light (`primacy_light_rh`). The others are in the Explorer's list of all statistics: they
+  restate a menu statistic (a rank correlation across the units of at least 0.9 in every series, as
+  the 99th percentile and the SD do with the plain mean), cover few years, or answer a narrower
+  question. The Gini of the land (`ntl_gini_rh`) mostly says how much of the land is dark: in 2024, in the original
+  series, the median unit's is 0.97, and it orders the units as the plain mean does, reversed
+  (Spearman ρ −0.91).
 - **Evaluated.** Only the plain mean and the PW mean were judged by the common evaluation (§1). The other statistics
   are described here and in `notebooks/statistics.html`, not evaluated.
 - **Inequality.** The 61 inequality statistics (from `ntl_theil_rh` on) describe how the light is spread inside
@@ -794,7 +803,7 @@ Treat a change across the seam of a statistic other than the two evaluated ones 
 They describe how light is spread over pixels and people, not income; where many people live in dark pixels, those
 of the people mostly measure who has light. Every index is a lower bound that depends on the pixel size, and a change
 of satellite changes how light is spread among pixels, which no link can undo: compare years within one era. The
-descriptive seam check above covers the menu statistics only. [INEQUALITY.md](INEQUALITY.md) §5 lists what they cannot
+descriptive seam check above covers statistics that scale with light only. [INEQUALITY.md](INEQUALITY.md) §5 lists what they cannot
 tell.
 
 ## 9. Windows for analysis

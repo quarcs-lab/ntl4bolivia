@@ -27,7 +27,7 @@ const STATS = [
   stat('share_gt63', { kind: 'extent', unit: 'share', scale: 'linear', rh: false, series: ['dmsp-like'] }),
   stat('ntl_pw', { family: 'pw', evaluated: true }),
   stat('pop_share_lit', { family: 'pw', kind: 'extent', unit: 'share', scale: 'linear', rh: false }),
-  stat('ntl_pw_gini', { family: 'pw', kind: 'inequality', unit: 'ratio', scale: 'linear', rh: false, menu: false, shape: true, view: 'ntl_pw' }),
+  stat('ntl_pw_gini', { family: 'pw', kind: 'inequality', unit: 'ratio', scale: 'linear', rh: false, shape: true, view: 'ntl_pw' }),
   stat('n_clusters_lit', { kind: 'inequality', unit: 'clusters', scale: 'linear', rh: false, menu: false, shape: true, view: 'spatial' }),
 ];
 const vm = (col, o = {}) => ({ col, label: col, units: '', definition: '', eps: null, eps_auto: 0.01, min: 0, max: 10, p005: 0, p995: 9, one2024: 0.1, zero2024: 0, missing: 0, ...o });
@@ -61,15 +61,16 @@ test('a dataset has only its own statistics, in the registry order, under its ow
 test('the menu: grouped, menu statistics only unless all; a reharmonized dataset shows the others disabled with the reason', () => {
   const ids = (m) => m.flatMap((g) => g.items.map((x) => x.stat.id));
   const m = S.menuOf(meta, 'viirs-like-original', 'en');
-  assert.deepEqual(m.map((g) => g.group), ['level', 'spread', 'extent', 'people']);
-  assert.deepEqual(ids(m), ['ntl_mean', 'ntl_sum', 'ntl_sd', 'ntl_gini', 'share_lit', 'ntl_pw', 'pop_share_lit']);
+  assert.deepEqual(m.map((g) => g.group), ['level', 'spread', 'extent', 'people', 'inequality']);
+  assert.deepEqual(ids(m), ['ntl_mean', 'ntl_sum', 'ntl_sd', 'ntl_gini', 'share_lit', 'ntl_pw', 'pop_share_lit', 'ntl_pw_gini']);
   assert.ok(m.every((g) => g.items.every((x) => x.enabled)));
   const all = S.menuOf(meta, 'viirs-like-original', 'en', true);
   assert.ok(ids(all).includes('ntl_min') && ids(all).includes('n_px'));
   assert.equal(all.at(-1).group, 'size');
   assert.deepEqual(all.find((g) => g.group === 'inequality').items.map((x) => x.stat.id), ['ntl_pw_gini', 'n_clusters_lit'],
-    'the inequality statistics: their own group (a people one too), in the full list only');
-  assert.ok(!m.some((g) => g.group === 'inequality'));
+    'the inequality statistics: their own group (a people one too)');
+  assert.deepEqual(m.find((g) => g.group === 'inequality').items.map((x) => x.stat.id), ['ntl_pw_gini'],
+    'an inequality statistic in the menu (D47) is in the inequality group; the others in the full list only');
   assert.ok(!ids(all).includes('share_gt63'), 'a statistic of the other series only is not offered');
   assert.ok(ids(S.menuOf(meta, 'dmsp-like-original', 'en')).includes('share_gt63'));
   const rh = S.menuOf(meta, 'viirs-like-reharmonized', 'es').flatMap((g) => g.items);
@@ -77,6 +78,7 @@ test('the menu: grouped, menu statistics only unless all; a reharmonized dataset
   assert.equal(share.enabled, false);
   assert.equal(share.reason, S.NOT_SCALED.es);
   assert.equal(rh.find((x) => x.stat.id === 'ntl_gini').enabled, true, 'the Gini: recomputed in a reharmonized dataset (2.2)');
+  assert.equal(rh.find((x) => x.stat.id === 'ntl_pw_gini').enabled, true, 'an inequality statistic of the menu: enabled in a reharmonized dataset');
   assert.equal(rh.find((x) => x.stat.id === 'ntl_mean').enabled, true);
 });
 

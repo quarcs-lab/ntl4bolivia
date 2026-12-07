@@ -11,7 +11,7 @@ export type StatKind = 'level' | 'spread' | 'extent' | 'size' | 'inequality';
 /** A zonal statistic (pipelines/registry.py STATS, with the site's descriptions from scripts/stats_text.json).
  *  rh: a link rescales it, so the reharmonized datasets carry it; shape: an inequality statistic (2.2, or the CV and the
  *  Gini), which ignores scale, so the reharmonized datasets recompute it on their images; view: its view (INEQUALITY.md);
- *  menu: the frozen menu rule admits it;
+ *  menu: in the dashboard's menu (admitted by the frozen rule, then chosen: DECISIONS D22, D47);
  *  limit: the topic of the QUALITY.md limitation behind its caveat; note: why it is left out of the menu. */
 export type Stat = { id: StatId; family: Family; kind: StatKind; unit: StatUnit; scale: 'log' | 'linear'; rh: boolean; shape?: boolean; view?: string; menu: boolean; evaluated: boolean;
   series: SeriesKey[]; years: [number, number]; source: string; threshold: string; q: number; limit: string; en: StatText; es: StatText };

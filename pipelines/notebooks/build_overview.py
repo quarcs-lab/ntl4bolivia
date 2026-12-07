@@ -37,7 +37,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from IPython.display import display
 import nbstats as ns
-from registry import DS, MENU_RULE, STATS, YEARS
+from registry import DS, MENU_RULE, MENU_V20, STATS, YEARS
 
 DATASET = HERE.parent.name
 assert DATASET == '{{dataset}}'
@@ -53,7 +53,10 @@ A = pd.read_csv(d.folder / 'data' / 'aggregates.csv', dtype={'zone': str})
 STATLIST = [st for st in d.stats() if st.kind != 'inequality']     # the inequality statistics: inequality.ipynb
 COL = {st.id: d.col(st) for st in STATLIST}
 MENU = [st.id for st in STATLIST if st.menu]
-S = {'dataset': DATASET, 'kind': d.kind, 'series': s.key, 'n_statistics': len(STATLIST), 'menu': MENU,
+# sections 3-5 compare the statistics of the 2.0-2.2 menu (registry.MENU_V20): the evidence of the curated menu (D47)
+CORE = [st.id for st in STATLIST if st.id in MENU_V20]
+S = {'dataset': DATASET, 'kind': d.kind, 'series': s.key, 'n_statistics': len(STATLIST), 'menu': MENU, 'core': CORE,
+     'menu_inequality': [st.id for st in d.stats() if st.kind == 'inequality' and st.menu],
      'n_inequality': sum(st.kind == 'inequality' for st in d.stats()),
      'evaluated': [st.id for st in STATLIST if st.evaluated], 'seam': list(s.seam), 'era1': list(s.era1),
      'era2': list(s.era2), 'unit': s.unit, 'first_year': YEARS[0], 'last_year': YEARS[-1],
@@ -101,33 +104,33 @@ S['zeros'] = {k: {int(y0): float(v) for y0, v in r.items()} for k, r in Z.iterro
 
 RANKS = r'''
 # 3. How differently do the statistics rank the units? Spearman correlations over the units in 2024 among the
-# menu statistics (pairwise complete: a unit missing one of the two drops out of that pair). Close to 1: the two
+# statistics of the 2.0-2.2 menu (pairwise complete: a unit missing one of the two drops out of that pair). Close to 1: the two
 # order the units alike; far from 1: they tell different stories about which units are bright.
-R = y[[COL[k] for k in MENU]].rank().corr()
-R.index = R.columns = MENU
-fig, ax = plt.subplots(figsize=(0.5 * len(MENU) + 2.5, 0.5 * len(MENU) + 1.5))
+R = y[[COL[k] for k in CORE]].rank().corr()
+R.index = R.columns = CORE
+fig, ax = plt.subplots(figsize=(0.5 * len(CORE) + 2.5, 0.5 * len(CORE) + 1.5))
 im = ax.imshow(R.to_numpy(), cmap='RdBu_r', vmin=-1, vmax=1)
-ax.set_xticks(range(len(MENU))); ax.set_xticklabels(MENU, rotation=90, fontsize=7)
-ax.set_yticks(range(len(MENU))); ax.set_yticklabels(MENU, fontsize=7)
-for i in range(len(MENU)):
-    for j in range(len(MENU)):
+ax.set_xticks(range(len(CORE))); ax.set_xticklabels(CORE, rotation=90, fontsize=7)
+ax.set_yticks(range(len(CORE))); ax.set_yticklabels(CORE, fontsize=7)
+for i in range(len(CORE)):
+    for j in range(len(CORE)):
         ax.text(j, i, f'{R.iloc[i, j]:.2f}', ha='center', va='center', fontsize=6,
                 color='white' if abs(R.iloc[i, j]) > .6 else 'black')
 fig.colorbar(im, ax=ax, fraction=0.04, label='Spearman rho, 2024')
-ax.set_title('Rank agreement among the menu statistics, 2024')
+ax.set_title('Rank agreement among the statistics of the 2.0-2.2 menu, 2024')
 plt.show()
-pairs = sorted(((a, b, float(R.loc[a, b])) for i, a in enumerate(MENU) for b in MENU[i + 1:]), key=lambda t: t[2])
-S['spearman_2024'] = {a: {b: float(R.loc[a, b]) for b in MENU} for a in MENU}
+pairs = sorted(((a, b, float(R.loc[a, b])) for i, a in enumerate(CORE) for b in CORE[i + 1:]), key=lambda t: t[2])
+S['spearman_2024'] = {a: {b: float(R.loc[a, b]) for b in CORE} for a in CORE}
 S['spearman_lowest'] = pairs[:4]
 S['spearman_highest'] = pairs[-4:][::-1]
 '''
 
 NATION = r'''
-# 4. Bolivia over time: each menu statistic for the whole country (data/aggregates.csv, level 'nation': an exact
+# 4. Bolivia over time: each of these statistics for the whole country (data/aggregates.csv, level 'nation': an exact
 # zonal statistic over all the country's member pixels, not an average of units). Log axis for statistics of
 # light, linear for shares and ratios; the shaded band is the seam.
 N = A[A.level == 'nation'].set_index('year').reindex(YEARS)
-show = [k for k in MENU if COL[k] in N]
+show = [k for k in CORE if COL[k] in N]
 nc = 4
 nr = -(-len(show) // nc)
 fig, axes = plt.subplots(nr, nc, figsize=(14, 2.2 * nr), sharex=True, squeeze=False)
@@ -141,7 +144,7 @@ for ax, sid in zip(axes.flat, show):
     ax.grid(axis='y', color='#e5e5e5', lw=.5)
 for ax in list(axes.flat)[len(show):]:
     ax.axis('off')
-fig.suptitle(f'Bolivia, {d.title}: each menu statistic by year (shaded: the seam, {s.seam[0]}-{s.seam[1]})', fontsize=10)
+fig.suptitle(f'Bolivia, {d.title}: each statistic by year (shaded: the seam, {s.seam[0]}-{s.seam[1]})', fontsize=10)
 fig.tight_layout()
 plt.show()
 S['nation'] = {sid: {str(y0): (None if pd.isna(N.loc[y0, COL[sid]]) else float(N.loc[y0, COL[sid]]))
@@ -152,10 +155,10 @@ SEAM = r'''
 # 5. The seam, statistic by statistic: the median unit's log change across the seam, against the same median over
 # every ordinary window of the same length inside one era (no partial year, not across January 2017):
 # z = (seam - ordinary median) / (1.4826 MAD), and p = the seam's rank among all windows. This is what criterion
-# C1 of the evaluation asks of the plain mean and the PW mean, applied descriptively to every menu statistic of
-# light (ntl_pc_census left out: its log change is ntl_sum's less census population growth). Units at 0 in either year drop
+# C1 of the evaluation asks of the plain mean and the PW mean, applied descriptively to every statistic of
+# light of the 2.0-2.2 menu (ntl_pc_census left out: its log change is ntl_sum's less census population growth). Units at 0 in either year drop
 # out. In a reharmonized dataset the original's numbers stand beside, so the link's effect can be read off.
-seam_ids = [k for k in MENU if STATS[k].kind != 'size' and k != 'ntl_pc_census']
+seam_ids = [k for k in CORE if STATS[k].kind != 'size' and k != 'ntl_pc_census']
 T = {k: ns.seam_z(P, COL[k], s) for k in seam_ids}
 SE = pd.DataFrame({k: {'seam change': v['seam_median_change'], 'ordinary median': v['ordinary_median'],
                        'z': v['z'], 'p': v['rank_p']} for k, v in T.items()}).T
