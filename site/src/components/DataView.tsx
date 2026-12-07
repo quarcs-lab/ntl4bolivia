@@ -3,7 +3,7 @@
 // code snippets read the files straight from this site.
 import { useState } from 'preact/hooks';
 import { bytes, int, type Lang } from '../lib/format';
-import { asset, link } from '../lib/links';
+import { asset, link, linkQ } from '../lib/links';
 import { SERIES } from '../lib/palette';
 import { DATASETS, DEFAULT_DS, KINDS, SERIES_KEYS, dsOf, isRH, seriesOf, type DatasetId } from '../lib/eras';
 import type { DatasetMeta } from '../lib/data';
@@ -195,6 +195,7 @@ function DatasetView({ lang, page, files, siteUrl, meta, recs }: Props) {
             <div class="mt-3 flex flex-wrap gap-2">{quick.map((f) => <a class="btn" href={asset(`data/${f.path}`)}>{name(f)} <span class="text-ink-3 text-[12px]">{bytes(f.bytes, lang)}</span></a>)}</div>
             <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13.5px]">
               <a class="text-sand hover:underline" href={link('docs', lang, `${ds}/data-guide`)}>{L('Data guide', 'Guía de datos')}</a>
+              <a class="text-sand hover:underline" href={linkQ('dictionary', lang, `ds=${ds}`)}>{L('Data dictionary', 'Diccionario de datos')}</a>
               <a class="text-sand hover:underline" href={link('docs', lang, `${ds}/quality`)}>{L('Quality and limitations', 'Calidad y limitaciones')}</a>
               <a class="text-sand hover:underline" href={link('docs', lang, `${ds}/readme`)}>README</a>
               <a class="text-sand hover:underline" href={`${link('explore', lang)}${ds === DEFAULT_DS ? '' : `?ds=${ds}`}`}>{L('See it on the map', 'Verlo en el mapa')}</a>
@@ -384,6 +385,7 @@ function MonthlyDatasetView({ lang, page, files, siteUrl, mmeta }: Props) {
             <div class="mt-3 flex flex-wrap gap-2">{quick.map((f) => <a class="btn" href={asset(`data/${f.path}`)}>{name(f)} <span class="text-ink-3 text-[12px]">{bytes(f.bytes, lang)}</span></a>)}</div>
             <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13.5px]">
               <a class="text-sand hover:underline" href={link('docs', lang, `${ds}/data-guide`)}>{L('Data guide', 'Guía de datos')}</a>
+              <a class="text-sand hover:underline" href={linkQ('dictionary', lang, `ds=${ds}`)}>{L('Data dictionary', 'Diccionario de datos')}</a>
               <a class="text-sand hover:underline" href={link('docs', lang, `${ds}/quality`)}>{L('Quality and limitations', 'Calidad y limitaciones')}</a>
               <a class="text-sand hover:underline" href={link('docs', lang, `${ds}/readme`)}>README</a>
               <a class="text-sand hover:underline" href={`${link('monthly', lang)}${rh ? `?ds=${ds}` : ''}`}>{L('See it month by month', 'Verlo mes a mes')}</a>

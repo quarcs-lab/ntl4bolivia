@@ -4,7 +4,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { getCollection } from 'astro:content';
-import { meta, monthlyMeta, evaluation, catalog } from './load';
+import { meta, monthlyMeta, evaluation, catalog, dictIndex } from './load';
 import { MONTHLY } from '../lib/periods';
 import { DATASETS, EVALUATED, isRH, seriesOf, type DatasetId } from '../lib/eras';
 import { SOURCES } from '../lib/sources';
@@ -122,6 +122,7 @@ ${DATASETS.slice(0, 2).flatMap((d) => docs.map((doc) => `- [${d} · ${doc}](${ur
 - [llms-full.txt](${url('llms-full.txt')}): findings, recommendation, scorecard and every dataset's README and caveats in one file
 - [AI & LLMs page](${url('ai/index.md')}): example prompts, the MCP server, the API
 - [Source papers](${url('docs/sources/cheng2026/index.md')}): summaries of the two source series
+- [Data dictionary](${url('dictionary/index.md')}): every column of the six datasets' panel.csv and aggregates.csv, in plain words (English and Spanish), with how it was constructed, its units and codes, and the parts of a column name
 - [GEE Apps](${url('gee-apps/index.md')}): Google Earth Engine apps, one per dataset: the light images mapped, and the plain mean or PW mean in rings of 1, 5 and 10 km around a clicked point, computed on the fly (the monthly apps: the 12 months of a year)
 - [Repository](${REPO}): code, pipelines and the replication kit
 `;
@@ -348,6 +349,25 @@ ${x.cite}
 }
 
 type Simple = { title: string; body: string };
+/** The dictionary page's Markdown copy: where the machine-readable dictionaries are, and how to read a column name. */
+function dictionaryMd(): string {
+  const x = dictIndex();
+  const n = x.datasets.reduce((a, d) => a + d.n.panel + d.n.aggregates, 0);
+  return `Every column of the six datasets' \`data/panel.csv\` (one row per unit and year, or unit and month) and \`data/aggregates.csv\` (the nine departments and Bolivia), ${n} in all: its meaning in plain words (English and Spanish), how it was constructed, its type, Stata format, units and codes, whether the dashboard offers it and the common evaluation judges it, the version that added it, an example value and its typical values in each year. The page has a beginner and an expert view.
+
+Each dataset's own dictionary, one row per column of every file (position, type, format, label, value labels, units, definition):
+
+${x.datasets.map((d) => `- \`${d.id}\` (${d.n.panel} panel columns, ${d.n.aggregates} aggregates columns): ${url(`data/${d.id}/data/variables.csv`)}`).join('\n')}
+
+All six as JSON, with the plain texts in English and Spanish: ${x.datasets.map((d) => url(`app-data/v3/dict/${d.id}.json`)).join(', ')}; which dataset has which column: ${url('app-data/v3/dict/index.json')} (\`matrix\`).
+
+## How to read a column name
+
+A name is short parts joined by underscores, read from left to right: \`ntl_pw_gini_lit\` is night-time light (\`ntl\`), weighted by people (\`pw\`), its Gini coefficient (\`gini\`), among the lit pixels only (\`lit\`). A reharmonized dataset adds \`_rh\` to the statistics it rescales or recomputes, and \`_lo\`/\`_hi\` for the ends of the 95 % interval of its two headline statistics.
+
+${Object.entries(x.parts).map(([p, m]) => `- \`${p}\`: ${m.en}`).join('\n')}`;
+}
+
 function simplePages(): Record<string, Simple> {
   const t = titles();
   const apiLine = (p: string) => `Get the same data as JSON: ${url(`api/v2/${p}`)}.`;
@@ -397,6 +417,7 @@ ${RULES.map((r) => `- ${r}`).join('\n')}` },
     'data/shared/': { title: 'Shared files', body: `Units and fifths, the variable dictionary, census and atlas benchmarks, departmental GDP, boundaries, masks and weights: ${url('docs/shared/readme/index.md')}. Files: ${catalog().files.filter((f) => f.ds === 'shared').slice(0, 12).map((f) => url(`data/${f.path}`)).join(', ')}, and more in ${url('data/catalog.json')}.` },
     'data/replication/': { title: 'Replication', body: `How to rebuild the four datasets from the repository: ${REPO} (\`pipelines/run_all.sh --downstream\`), and each dataset's REPLICATION document, e.g. ${url('docs/viirs-like-original/replication/index.md')}.` },
     'cite/': { title: 'How to cite', body: `Name the dataset, the statistic and the version, cite the dataset you use and its source series. Licence CC BY 4.0.\n\n${DATASETS.map((d) => `- \`${d}\`: ${meta().datasets[d].cite}`).join('\n')}\n${MONTHLY.map((d) => `- \`${d}\`: ${monthlyMeta().datasets[d].cite}`).join('\n')}\n\nSource series: ${Object.values(meta().series).map((s: any) => `${s.label}: ${s.source}, doi:${s.doi}`).join('; ')}.` },
+    'dictionary/': { title: 'Data dictionary', body: dictionaryMd() },
     'gee-apps/': { title: 'GEE Apps', body: `Four Google Earth Engine apps, one per dataset. Each maps the dataset's light images over the 343 units (one year, 2024 when an app opens, or the maximum over 1992–2024); a click draws rings of 1, 5 and 10 km around the point, and Earth Engine computes, for every year 1992–2024, the dataset's plain mean (land pixels; water and salt flats left out) or PW mean (weighted by WorldPop 2024 people) in each ring, from the dataset's own images, masks, weights, grid and reducers. A reharmonized dataset has two images per year: the mean-link image (area statistics) and the PW-link image (people statistics). Run over a municipality instead of a ring, the apps give the panel's value (checked for eight units, every year, in all four datasets: gee-apps/check/). Only the part of a ring inside Bolivia counts. Read change within one era in an original dataset.\n\n${DATASETS.map((d) => `- \`${d}\`: app ${geeAppUrl(d)} · script ${geeScriptUrl(d)}`).join('\n')}\n\nThe two monthly apps (2.1) map any month and, on a click, give the 12 months of the chosen year in the same rings (checked against the panels for eight units and nine months):\n\n${MONTHLY.map((d) => `- \`${d}\`: app ${geeAppUrl(d)} · script ${geeScriptUrl(d)}`).join('\n')}\n\nThe scripts, the check and how to publish: ${GEE_FOLDER}` },
     'about/': { title: 'About', body: `NTL4Bolivia ${meta().version} is a research project by Carlos Mendez (Nagoya University), QuaRCS lab. Code and data: ${REPO}. The site is static; its data and documents are generated from the repository.` },
   };

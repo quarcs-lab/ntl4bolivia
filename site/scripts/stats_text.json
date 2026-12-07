@@ -527,13 +527,11 @@
    "limit": "inequality",
    "en": {
     "desc": "The Gini coefficient of light among people. 0 = equal; near 1 = all in one place.",
-    "caveat": "Where many people live in dark pixels it mostly measures electrification: read it with the share of people in lit pixels, or use the version among the lit.",
-    "note": "an inequality statistic: in the files, the API and the MCP server (INEQUALITY.md)"
+    "caveat": "Where many people live in dark pixels it mostly measures electrification: read it with the share of people in lit pixels, or use the version among the lit."
    },
    "es": {
     "desc": "El coeficiente de Gini de la luz entre la gente. 0 = igual; cerca de 1 = todo en un lugar.",
-    "caveat": "Donde mucha gente vive en píxeles oscuros mide sobre todo la electrificación: léalo junto con la proporción de personas en píxeles iluminados, o use la versión entre los iluminados.",
-    "note": "un indicador de desigualdad: en los archivos, la API y el servidor MCP (INEQUALITY.md)"
+    "caveat": "Donde mucha gente vive en píxeles oscuros mide sobre todo la electrificación: léalo junto con la proporción de personas en píxeles iluminados, o use la versión entre los iluminados."
    }
   },
   "ntl_pw_cv": {
@@ -618,13 +616,11 @@
    "limit": "inequality",
    "en": {
     "desc": "The Gini coefficient of light among people, lit observations only: inequality where there is light.",
-    "caveat": "Missing where the unit has nothing lit; the lit set changes when the sensor changes (compare within one era).",
-    "note": "an inequality statistic: in the files, the API and the MCP server (INEQUALITY.md)"
+    "caveat": "Missing where the unit has nothing lit; the lit set changes when the sensor changes (compare within one era)."
    },
    "es": {
     "desc": "El coeficiente de Gini de la luz entre la gente, solo los iluminados: la desigualdad donde hay luz.",
-    "caveat": "Falta donde la unidad no tiene nada iluminado; el conjunto iluminado cambia cuando cambia el sensor (compare dentro de una era).",
-    "note": "un indicador de desigualdad: en los archivos, la API y el servidor MCP (INEQUALITY.md)"
+    "caveat": "Falta donde la unidad no tiene nada iluminado; el conjunto iluminado cambia cuando cambia el sensor (compare dentro de una era)."
    }
   },
   "ntl_pw_theil_lit": {
@@ -657,13 +653,11 @@
    "limit": "inequality",
    "en": {
     "desc": "The Gini coefficient of light per person. 0 = equal; near 1 = all in one place.",
-    "caveat": "Pixels with a fraction of a person get a high light per person; it mostly measures electrification where many live in the dark.",
-    "note": "an inequality statistic: in the files, the API and the MCP server (INEQUALITY.md)"
+    "caveat": "Pixels with a fraction of a person get a high light per person; it mostly measures electrification where many live in the dark."
    },
    "es": {
     "desc": "El coeficiente de Gini de la luz por persona. 0 = igual; cerca de 1 = todo en un lugar.",
-    "caveat": "Los píxeles con una fracción de persona reciben mucha luz por persona; mide sobre todo la electrificación donde muchos viven a oscuras.",
-    "note": "un indicador de desigualdad: en los archivos, la API y el servidor MCP (INEQUALITY.md)"
+    "caveat": "Los píxeles con una fracción de persona reciben mucha luz por persona; mide sobre todo la electrificación donde muchos viven a oscuras."
    }
   },
   "ntl_lpp_theil": {
@@ -800,13 +794,11 @@
    "limit": "inequality",
    "en": {
     "desc": "The share of the unit's lit light in its brightest lit place: 1 = one centre.",
-    "caveat": "Missing where the unit has nothing lit; the lit set changes when the sensor changes (compare within one era).",
-    "note": "an inequality statistic: in the files, the API and the MCP server (INEQUALITY.md)"
+    "caveat": "Missing where the unit has nothing lit; the lit set changes when the sensor changes (compare within one era)."
    },
    "es": {
     "desc": "La parte de la luz iluminada de la unidad en su lugar más brillante: 1 = un solo centro.",
-    "caveat": "Falta donde la unidad no tiene nada iluminado; el conjunto iluminado cambia cuando cambia el sensor (compare dentro de una era).",
-    "note": "un indicador de desigualdad: en los archivos, la API y el servidor MCP (INEQUALITY.md)"
+    "caveat": "Falta donde la unidad no tiene nada iluminado; el conjunto iluminado cambia cuando cambia el sensor (compare dentro de una era)."
    }
   },
   "primacy_pop": {

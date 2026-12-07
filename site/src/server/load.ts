@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { bounds, normAgg, scaled, type Agg, type AggFile, type Core, type LinkFile, type Meta, type StatFile, type UnitFile } from '../lib/data';
 import { isRH, type DatasetId, type StatId } from '../lib/eras';
 import type { MonthlyMeta } from '../lib/periods';
+import type { DictFile, DictIndex } from '../lib/dictionary';
 
 const APP = resolve(process.cwd(), 'public/app-data/v3');
 const cache = new Map<string, any>();
@@ -38,6 +39,9 @@ export const evaluation = () => read<any>('evaluation.json');
 export const story = () => read<any>('story.json');
 export const topo = () => read<any>('geo.topojson');
 export const unitFile = (id: string) => read<UnitFile>(`unit/${id}.json`);
+/** The data dictionary (scripts/build_dictionary.py). */
+export const dictIndex = () => read<DictIndex>('dict/index.json');
+export const dictFile = (id: string) => read<DictFile>(`dict/${id}.json`);
 export type CatalogFile = { path: string; ds: string; group: string; format: string; bytes: number; sha256: string; rows: number | null; cols: number | null;
   title: { en: string; es: string } };
 export const catalog = () => {

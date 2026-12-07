@@ -6,14 +6,15 @@ import Search from './Search';
 
 type Props = { lang: Lang; active?: Route; langHref?: string };
 
-/** Explore · Analyze ▾ (Monthly, Rankings, Compare the two series, Validation, Anomalies) · Evaluation · Methods · Learn · Docs · Data · GEE Apps · AI & LLMs · search · ES */
+/** GEE Apps · Explore · Dictionary · Analyze ▾ (Monthly, Rankings, Compare the two series, Validation, Anomalies) · Evaluation · Methods · Learn · Docs · Data · AI & LLMs · search · ES
+ *  (at xl the tabs and the search box are narrower: the Spanish row must fit 1280 px; full size from 2xl) */
 export default function Header({ lang, active, langHref }: Props) {
   const s = t(lang);
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const item = (r: Route, label: string, extra = '') => (
     <a href={link(r, lang)} aria-current={active === r ? 'page' : undefined} hreflang={r === 'ai' && lang === 'es' ? 'en' : undefined}
-      class={`px-2.5 py-2 rounded-lg text-[14px] whitespace-nowrap ${active === r ? 'text-ink bg-surface-2' : 'text-ink-2 hover:text-ink hover:bg-surface-1'} ${extra}`}>{label}</a>
+      class={`px-2 2xl:px-2.5 py-2 rounded-lg text-[14px] whitespace-nowrap ${active === r ? 'text-ink bg-surface-2' : 'text-ink-2 hover:text-ink hover:bg-surface-1'} ${extra}`}>{label}</a>
   );
   const analyze: [Route, string][] = [['monthly', s.nav.monthly], ['rankings', s.nav.rankings], ['compare', s.nav.compare], ['validation', s.nav.validation], ['anomalies', s.nav.anomalies]];
   const after: [Route, string][] = [['evaluation', s.nav.evaluation], ['methods', s.nav.methods], ['learn', s.nav.learn], ['docs', s.nav.docs], ['data', s.nav.data]];
@@ -32,8 +33,9 @@ export default function Header({ lang, active, langHref }: Props) {
         <nav class="hidden xl:flex items-center gap-0.5 ml-3" aria-label="Main">
           {item('apps', s.nav.apps)}
           {item('explore', s.nav.explore)}
+          {item('dictionary', s.nav.dictionary)}
           <div class="relative" onMouseLeave={() => setMenu(false)}>
-            <button class={`px-2.5 py-2 rounded-lg text-[14px] ${inAnalyze ? 'text-ink bg-surface-2' : 'text-ink-2 hover:text-ink hover:bg-surface-1'}`}
+            <button class={`px-2 2xl:px-2.5 py-2 rounded-lg text-[14px] whitespace-nowrap ${inAnalyze ? 'text-ink bg-surface-2' : 'text-ink-2 hover:text-ink hover:bg-surface-1'}`}
               aria-expanded={menu} aria-haspopup="true" onClick={() => setMenu(!menu)} onMouseEnter={() => setMenu(true)}>{s.nav.analyze} ▾</button>
             {menu && (
               <div class="absolute left-0 top-full pt-1">
@@ -48,7 +50,7 @@ export default function Header({ lang, active, langHref }: Props) {
           {item('ai', s.nav.ai, 'text-sand')}
         </nav>
         <div class="ml-auto flex items-center gap-2">
-          <div class="hidden md:block w-[240px]"><Search lang={lang} compact /></div>
+          <div class="hidden md:block w-[240px] xl:w-[190px] 2xl:w-[240px]"><Search lang={lang} compact /></div>
           <a class="btn !px-2.5 !py-1.5 text-[13px]" href={langHref} hreflang={lang === 'en' ? 'es' : 'en'} title={s.langLabel}>{s.lang}</a>
           <button class="xl:hidden btn !px-2.5 !py-1.5" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>☰</button>
         </div>
@@ -58,6 +60,7 @@ export default function Header({ lang, active, langHref }: Props) {
           <div class="mb-2 md:hidden"><Search lang={lang} /></div>
           {item('apps', s.nav.apps)}
           {item('explore', s.nav.explore)}
+          {item('dictionary', s.nav.dictionary)}
           <p class="px-3 pt-1 text-[11.5px] uppercase tracking-wide text-ink-3">{s.nav.analyze}</p>
           {analyze.map(([r, l]) => item(r, l, 'pl-6'))}
           {after.map(([r, l]) => item(r, l))}

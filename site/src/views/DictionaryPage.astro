@@ -1,0 +1,25 @@
+---
+// /dictionary/: the data dictionary, every column of the six datasets (components/DictionaryView.tsx, lib/dictionary.ts,
+// scripts/build_dictionary.py). The server renders the default dataset's panel in the page's language, so it reads without
+// JavaScript; the browser then loads the full files.
+import Base from '../layouts/Base.astro';
+import DictionaryView from '../components/DictionaryView';
+import { dictFile, dictIndex } from '../server/load';
+import { slim } from '../lib/dictionary';
+import type { Lang } from '../lib/format';
+const { lang } = Astro.props as { lang: Lang };
+const es = lang === 'es';
+// the index without the matrix (loaded on demand) and with the page's language only; the first dataset's panel, slim
+const { matrix, ...whole } = dictIndex();
+const only = <T extends Record<string, any>>(o: T) => ({ ...o, en: es ? '' : o.en, es: es ? o.es : '', about_en: es ? '' : o.about_en, about_es: es ? o.about_es : '' });
+const index = { ...whole, groups: whole.groups.map(only), parts: Object.fromEntries(Object.entries(whole.parts).map(([k, v]) => [k, { en: es ? '' : v.en, es: es ? v.es : '' }])) };
+const first = dictFile(index.default_ds);
+const initial = { id: first.id, freq: first.freq, panel: first.panel.map((e) => slim(e, lang)), aggregates: [] };
+const n = whole.datasets.reduce((a, d) => a + d.n.panel + d.n.aggregates, 0);
+const description = es
+  ? `El diccionario de datos de NTL4Bolivia: las ${n.toLocaleString('es-BO')} columnas de los seis conjuntos de datos (panel y agregados), con su significado en palabras simples, cómo se construyeron, sus unidades y códigos, un ejemplo y sus valores típicos.`
+  : `The NTL4Bolivia data dictionary: the ${n.toLocaleString('en-US')} columns of the six datasets (panel and aggregates), with their meaning in plain words, how they were built, their units and codes, an example and their typical values.`;
+---
+<Base lang={lang} title={es ? 'Diccionario de datos' : 'Data dictionary'} description={description} active="dictionary" wide>
+  <DictionaryView client:idle lang={lang} index={index} initial={initial} />
+</Base>

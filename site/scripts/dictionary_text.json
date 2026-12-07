@@ -1,0 +1,1020 @@
+{
+ "_about": "The data dictionary page (/dictionary/): plain texts (EN/ES) for the columns that are not statistics, the groups, the parts of a column name and the roles of derived columns (_lo, _hi, _rs, _ds, _within, _between). The statistics take their names from pipelines/registry.py and their descriptions from stats_text.json; every column's full construction note comes from the dataset's data/variables.csv. build_dictionary.py checks that every column of every panel.csv and aggregates.csv is covered and every part of its name is known.",
+ "groups": {
+  "id": {
+   "en": "Identifiers and time",
+   "es": "Identificadores y tiempo",
+   "about_en": "Which unit, which period, and which era or phase of the satellite series the row belongs to.",
+   "about_es": "Qué unidad, qué período y qué era o fase de la serie satelital corresponde a la fila."
+  },
+  "level": {
+   "en": "Level of light (land pixels)",
+   "es": "Nivel de luz (píxeles de tierra)",
+   "about_en": "How bright the unit is, over its land pixels: means, totals, percentiles and the brightest pixel.",
+   "about_es": "Cuán brillante es la unidad sobre sus píxeles de tierra: medias, totales, percentiles y el píxel más brillante."
+  },
+  "spread": {
+   "en": "Spread (land pixels)",
+   "es": "Dispersión (píxeles de tierra)",
+   "about_en": "How much the light varies across the unit’s land pixels.",
+   "about_es": "Cuánto varía la luz entre los píxeles de tierra de la unidad."
+  },
+  "extent": {
+   "en": "Extent of light (land pixels)",
+   "es": "Extensión de la luz (píxeles de tierra)",
+   "about_en": "How much of the unit is lit, and how bright the lit part is.",
+   "about_es": "Qué parte de la unidad tiene luz y cuán brillante es esa parte."
+  },
+  "people": {
+   "en": "Where people live (WorldPop 2024)",
+   "es": "Donde vive la gente (WorldPop 2024)",
+   "about_en": "Light where people live: every pixel weighted by its residents, so empty land does not count.",
+   "about_es": "La luz donde vive la gente: cada píxel ponderado por sus residentes, así que la tierra vacía no cuenta."
+  },
+  "inequality": {
+   "en": "Inequality inside the unit",
+   "es": "Desigualdad dentro de la unidad",
+   "about_en": "How unequally the light is spread inside the unit (version 2.2): see INEQUALITY.md.",
+   "about_es": "Cuán desigual se reparte la luz dentro de la unidad (versión 2.2): vea INEQUALITY.md."
+  },
+  "ineq_land": {
+   "en": "Over the land",
+   "es": "Sobre la tierra",
+   "about_en": "Each land pixel counts once: inequality of the territory, which mostly says how much of it is dark.",
+   "about_es": "Cada píxel de tierra cuenta una vez: desigualdad del territorio, que sobre todo dice cuánto de él está oscuro.",
+   "parent": "inequality"
+  },
+  "ineq_people": {
+   "en": "Among people",
+   "es": "Entre las personas",
+   "about_en": "Each person counts once, with the light of the pixel they live in.",
+   "about_es": "Cada persona cuenta una vez, con la luz del píxel en que vive.",
+   "parent": "inequality"
+  },
+  "ineq_lpp": {
+   "en": "Light per person",
+   "es": "Luz por persona",
+   "about_en": "Each populated pixel’s light shared among its residents, then compared across people.",
+   "about_es": "La luz de cada píxel poblado repartida entre sus residentes y luego comparada entre personas.",
+   "parent": "inequality"
+  },
+  "ineq_nldi": {
+   "en": "Night Light Development Index",
+   "es": "Índice de Desarrollo de Luces Nocturnas",
+   "about_en": "How unequally light and people are spread together (Elvidge et al. 2012).",
+   "about_es": "Cuán desigualmente se reparten juntas la luz y la gente (Elvidge et al. 2012).",
+   "parent": "inequality"
+  },
+  "ineq_spatial": {
+   "en": "Spatial structure",
+   "es": "Estructura espacial",
+   "about_en": "How the lit land is arranged: how many clusters, how dominant the brightest, how clumped.",
+   "about_es": "Cómo se dispone la tierra iluminada: cuántos núcleos, cuánto domina el más brillante, cuán agrupada.",
+   "parent": "inequality"
+  },
+  "ineq_settle": {
+   "en": "Between settlements",
+   "es": "Entre asentamientos",
+   "about_en": "Inequality between the unit’s settlements (its clusters of lit land), each taken as a whole.",
+   "about_es": "Desigualdad entre los asentamientos de la unidad (sus núcleos de tierra iluminada), cada uno como un todo.",
+   "parent": "inequality"
+  },
+  "ineq_tv": {
+   "en": "With each year’s people (2015–2024)",
+   "es": "Con la población de cada año (2015–2024)",
+   "about_en": "The people-weighted statistics again, weighted by the WorldPop of the same year instead of 2024’s.",
+   "about_es": "Los estadísticos ponderados por población otra vez, con el WorldPop del mismo año en lugar del de 2024.",
+   "parent": "inequality"
+  },
+  "ineq_decomp": {
+   "en": "Within and between units",
+   "es": "Dentro y entre unidades",
+   "about_en": "For a department or Bolivia: the Theil T and the MLD split into a part inside its units and a part between them.",
+   "about_es": "Para un departamento o Bolivia: el Theil T y la MLD divididos en una parte dentro de sus unidades y otra entre ellas.",
+   "parent": "inequality"
+  },
+  "rh": {
+   "en": "Reharmonization: links and intervals",
+   "es": "Rearmonización: enlaces e intervalos",
+   "about_en": "How era 1 was linked to era 2 for each unit, with the link’s uncertainty and the 95 % interval of the headlines.",
+   "about_es": "Cómo se enlazó la era 1 con la era 2 en cada unidad, con la incertidumbre del enlace y el intervalo del 95 % de los principales."
+  },
+  "flags": {
+   "en": "Quality flags",
+   "es": "Banderas de calidad",
+   "about_en": "Rows to read with care: a changing water mask, light without residents, clouds, fires, repeated months.",
+   "about_es": "Filas que hay que leer con cuidado: máscara de agua que cambia, luz sin residentes, nubes, incendios, meses repetidos."
+  },
+  "transform": {
+   "en": "Logs, ready for regressions",
+   "es": "Logaritmos, listos para regresiones",
+   "about_en": "The natural log of the two headline statistics, missing where the value is 0.",
+   "about_es": "El logaritmo natural de los dos estadísticos principales, faltante donde el valor es 0."
+  },
+  "size": {
+   "en": "Size and weights",
+   "es": "Tamaño y ponderaciones",
+   "about_en": "How many pixels and people the unit has: the denominators of the other statistics.",
+   "about_es": "Cuántos píxeles y personas tiene la unidad: los denominadores de los demás estadísticos."
+  }
+ },
+ "parts": {
+  "ntl": {
+   "en": "night-time light",
+   "es": "luz nocturna"
+  },
+  "mean": {
+   "en": "mean",
+   "es": "media"
+  },
+  "sum": {
+   "en": "total (sum)",
+   "es": "total (suma)"
+  },
+  "min": {
+   "en": "minimum",
+   "es": "mínimo"
+  },
+  "max": {
+   "en": "maximum",
+   "es": "máximo"
+  },
+  "p10": {
+   "en": "10th percentile",
+   "es": "percentil 10"
+  },
+  "p25": {
+   "en": "25th percentile",
+   "es": "percentil 25"
+  },
+  "p50": {
+   "en": "median (50th percentile)",
+   "es": "mediana (percentil 50)"
+  },
+  "p75": {
+   "en": "75th percentile",
+   "es": "percentil 75"
+  },
+  "p90": {
+   "en": "90th percentile",
+   "es": "percentil 90"
+  },
+  "p99": {
+   "en": "99th percentile",
+   "es": "percentil 99"
+  },
+  "sd": {
+   "en": "standard deviation",
+   "es": "desviación estándar"
+  },
+  "cv": {
+   "en": "coefficient of variation (sd / mean)",
+   "es": "coeficiente de variación (de / media)"
+  },
+  "gini": {
+   "en": "Gini coefficient",
+   "es": "coeficiente de Gini"
+  },
+  "theil": {
+   "en": "Theil T index",
+   "es": "índice de Theil T"
+  },
+  "mld": {
+   "en": "mean log deviation (Theil L)",
+   "es": "desviación logarítmica media (Theil L)"
+  },
+  "atk05": {
+   "en": "Atkinson index, ε = 0.5",
+   "es": "índice de Atkinson, ε = 0,5"
+  },
+  "hoover": {
+   "en": "Hoover index (share to move for equality)",
+   "es": "índice de Hoover (proporción a mover para igualar)"
+  },
+  "top1": {
+   "en": "share of the top 1 %",
+   "es": "proporción del 1 % superior"
+  },
+  "top10": {
+   "en": "share of the top 10 %",
+   "es": "proporción del 10 % superior"
+  },
+  "pw": {
+   "en": "population-weighted (WorldPop 2024)",
+   "es": "ponderado por población (WorldPop 2024)"
+  },
+  "lpp": {
+   "en": "light per person",
+   "es": "luz por persona"
+  },
+  "pc": {
+   "en": "per capita",
+   "es": "per cápita"
+  },
+  "census": {
+   "en": "census population",
+   "es": "población censal"
+  },
+  "lit": {
+   "en": "lit pixels only (above the series’ threshold)",
+   "es": "solo píxeles iluminados (sobre el umbral de la serie)"
+  },
+  "litt": {
+   "en": "above DN 9 (DMSP-like)",
+   "es": "sobre DN 9 (DMSP-like)"
+  },
+  "gt63": {
+   "en": "above DN 63 (DMSP-like)",
+   "es": "sobre DN 63 (DMSP-like)"
+  },
+  "n": {
+   "en": "number of",
+   "es": "número de"
+  },
+  "px": {
+   "en": "pixels",
+   "es": "píxeles"
+  },
+  "all": {
+   "en": "all pixels, before any mask (water and salt flats included)",
+   "es": "todos los píxeles, antes de toda máscara (con agua y salares)"
+  },
+  "share": {
+   "en": "share (0–1)",
+   "es": "proporción (0–1)"
+  },
+  "pop": {
+   "en": "people",
+   "es": "personas"
+  },
+  "wp": {
+   "en": "WorldPop",
+   "es": "WorldPop"
+  },
+  "2024": {
+   "en": "of 2024",
+   "es": "de 2024"
+  },
+  "tv": {
+   "en": "with each year’s people (2015–2024)",
+   "es": "con la población de cada año (2015–2024)"
+  },
+  "nldi": {
+   "en": "Night Light Development Index",
+   "es": "Índice de Desarrollo de Luces Nocturnas"
+  },
+  "sett": {
+   "en": "between settlements",
+   "es": "entre asentamientos"
+  },
+  "zipf": {
+   "en": "Zipf exponent of settlement sizes",
+   "es": "exponente de Zipf de los tamaños de asentamientos"
+  },
+  "clusters": {
+   "en": "clusters of lit land",
+   "es": "núcleos de tierra iluminada"
+  },
+  "primacy": {
+   "en": "share of the largest",
+   "es": "proporción del mayor"
+  },
+  "light": {
+   "en": "light",
+   "es": "luz"
+  },
+  "nopop": {
+   "en": "where nobody lives",
+   "es": "donde no vive nadie"
+  },
+  "moran": {
+   "en": "Moran’s",
+   "es": "de Moran"
+  },
+  "i": {
+   "en": "I (spatial autocorrelation)",
+   "es": "I (autocorrelación espacial)"
+  },
+  "rh": {
+   "en": "reharmonized (era 1 linked to era 2)",
+   "es": "rearmonizado (era 1 enlazada a la era 2)"
+  },
+  "lo": {
+   "en": "lower end of the 95 % interval",
+   "es": "extremo inferior del intervalo del 95 %"
+  },
+  "hi": {
+   "en": "upper end of the 95 % interval",
+   "es": "extremo superior del intervalo del 95 %"
+  },
+  "rs": {
+   "en": "on the reconstruction’s (era-1) scale",
+   "es": "en la escala de la reconstrucción (era 1)"
+  },
+  "ds": {
+   "en": "on the DMSP (era-1) scale",
+   "es": "en la escala DMSP (era 1)"
+  },
+  "within": {
+   "en": "part within units",
+   "es": "parte dentro de las unidades"
+  },
+  "between": {
+   "en": "part between units",
+   "es": "parte entre unidades"
+  },
+  "link": {
+   "en": "link across the seam",
+   "es": "enlace a través de la costura"
+  },
+  "ln": {
+   "en": "natural logarithm",
+   "es": "logaritmo natural"
+  },
+  "common": {
+   "en": "common (shared by a fifth)",
+   "es": "común (compartido por un quinto)"
+  },
+  "weight": {
+   "en": "shrinkage weight",
+   "es": "peso de contracción"
+  },
+  "identified": {
+   "en": "measured from the unit’s own data",
+   "es": "medido con los datos propios de la unidad"
+  },
+  "adj": {
+   "en": "adjustment",
+   "es": "ajuste"
+  },
+  "2017": {
+   "en": "for the January 2017 step",
+   "es": "por el salto de enero de 2017"
+  },
+  "dark": {
+   "en": "dark in the source",
+   "es": "oscuro en la fuente"
+  },
+  "flag": {
+   "en": "flag (1 = yes)",
+   "es": "bandera (1 = sí)"
+  },
+  "mask": {
+   "en": "water mask",
+   "es": "máscara de agua"
+  },
+  "change": {
+   "en": "change",
+   "es": "cambio"
+  },
+  "pc10": {
+   "en": "above 10 × the national ratio",
+   "es": "sobre 10 × la razón nacional"
+  },
+  "obs": {
+   "en": "clear-sky observations",
+   "es": "observaciones sin nubes"
+  },
+  "none": {
+   "en": "none",
+   "es": "ninguna"
+  },
+  "gap": {
+   "en": "gap",
+   "es": "vacío"
+  },
+  "fire": {
+   "en": "active fire (NASA FIRMS)",
+   "es": "incendio activo (NASA FIRMS)"
+  },
+  "repeat": {
+   "en": "repeated",
+   "es": "repetidos"
+  },
+  "months": {
+   "en": "months",
+   "es": "meses"
+  },
+  "viirs": {
+   "en": "VIIRS",
+   "es": "VIIRS"
+  },
+  "2012": {
+   "en": "of 2012",
+   "es": "de 2012"
+  },
+  "vnl": {
+   "en": "VIIRS input (DMSP-like)",
+   "es": "insumo VIIRS (DMSP-like)"
+  },
+  "phase": {
+   "en": "input phase",
+   "es": "fase del insumo"
+  },
+  "geo": {
+   "en": "geographic",
+   "es": "geográfico"
+  },
+  "id": {
+   "en": "identifier",
+   "es": "identificador"
+  },
+  "ine": {
+   "en": "INE (National Institute of Statistics)",
+   "es": "INE (Instituto Nacional de Estadística)"
+  },
+  "mun": {
+   "en": "municipality",
+   "es": "municipio"
+  },
+  "name": {
+   "en": "name",
+   "es": "nombre"
+  },
+  "dept": {
+   "en": "department",
+   "es": "departamento"
+  },
+  "era": {
+   "en": "satellite era",
+   "es": "era satelital"
+  },
+  "partial": {
+   "en": "partial",
+   "es": "parcial"
+  },
+  "year": {
+   "en": "year",
+   "es": "año"
+  },
+  "month": {
+   "en": "month",
+   "es": "mes"
+  },
+  "period": {
+   "en": "period (YYYY-MM)",
+   "es": "período (AAAA-MM)"
+  },
+  "level": {
+   "en": "aggregate level",
+   "es": "nivel de agregación"
+  },
+  "zone": {
+   "en": "zone",
+   "es": "zona"
+  },
+  "fifth": {
+   "en": "fifth of brightness",
+   "es": "quinto de brillo"
+  }
+ },
+ "columns": {
+  "geo_id": {
+   "group": "id",
+   "en": {
+    "name": "Unit key",
+    "plain": "The key of the municipality or indigenous territory (TIOC), BO-dd-pp-mm. Merge maps and other data on it."
+   },
+   "es": {
+    "name": "Clave de la unidad",
+    "plain": "La clave del municipio o territorio indígena (TIOC), BO-dd-pp-mm. Una mapas y otros datos con ella."
+   }
+  },
+  "ine_mun_id": {
+   "group": "id",
+   "en": {
+    "name": "INE municipal code",
+    "plain": "The six-digit 2024 code of the National Institute of Statistics, kept as text so its leading zero survives."
+   },
+   "es": {
+    "name": "Código municipal del INE",
+    "plain": "El código de seis dígitos de 2024 del Instituto Nacional de Estadística, guardado como texto para conservar el cero inicial."
+   }
+  },
+  "mun_name": {
+   "group": "id",
+   "en": {
+    "name": "Name",
+    "plain": "The municipality’s or TIOC’s name, in Spanish with accents."
+   },
+   "es": {
+    "name": "Nombre",
+    "plain": "El nombre del municipio o TIOC, en castellano con tildes."
+   }
+  },
+  "dept": {
+   "group": "id",
+   "en": {
+    "name": "Department",
+    "plain": "The department (one of nine) the unit belongs to."
+   },
+   "es": {
+    "name": "Departamento",
+    "plain": "El departamento (uno de nueve) al que pertenece la unidad."
+   }
+  },
+  "year": {
+   "group": "id",
+   "en": {
+    "name": "Year",
+    "plain": "The calendar year of the light image."
+   },
+   "es": {
+    "name": "Año",
+    "plain": "El año calendario de la imagen de luz."
+   }
+  },
+  "month": {
+   "group": "id",
+   "en": {
+    "name": "Month",
+    "plain": "The calendar month of the image, 1 = January to 12 = December."
+   },
+   "es": {
+    "name": "Mes",
+    "plain": "El mes calendario de la imagen, 1 = enero a 12 = diciembre."
+   }
+  },
+  "period": {
+   "group": "id",
+   "en": {
+    "name": "Period (YYYY-MM)",
+    "plain": "The month as text, from 1992-04 to 2024-12: with the unit key, it identifies a row, and it sorts in time order."
+   },
+   "es": {
+    "name": "Período (AAAA-MM)",
+    "plain": "El mes como texto, de 1992-04 a 2024-12: con la clave de la unidad identifica una fila, y se ordena en el tiempo."
+   }
+  },
+  "era": {
+   "group": "id",
+   "en": {
+    "name": "Satellite era",
+    "plain": "Which of the two satellite eras the value comes from. The eras come from different satellites: a change across the seam mixes growth with the change of source."
+   },
+   "es": {
+    "name": "Era satelital",
+    "plain": "De cuál de las dos eras satelitales viene el valor. Las eras vienen de satélites distintos: un cambio a través de la costura mezcla crecimiento con el cambio de fuente."
+   }
+  },
+  "viirs_phase": {
+   "group": "id",
+   "en": {
+    "name": "Input phase",
+    "plain": "Which input the VIIRS-like series used: 0 the reconstruction, 1 VIIRS 2012–2016, 2 VIIRS from 2017, when the source changed its input (a step in January 2017)."
+   },
+   "es": {
+    "name": "Fase del insumo",
+    "plain": "Qué insumo usó la serie VIIRS-like: 0 la reconstrucción, 1 VIIRS 2012–2016, 2 VIIRS desde 2017, cuando la fuente cambió su insumo (un salto en enero de 2017)."
+   }
+  },
+  "vnl_phase": {
+   "group": "id",
+   "en": {
+    "name": "Input phase",
+    "plain": "Which input the DMSP-like series used: 0 DMSP-OLS to 2013, 1 derived from VIIRS 2014–2016, 2 derived from VIIRS from 2017 (a step in January 2017)."
+   },
+   "es": {
+    "name": "Fase del insumo",
+    "plain": "Qué insumo usó la serie DMSP-like: 0 DMSP-OLS hasta 2013, 1 derivado de VIIRS 2014–2016, 2 derivado de VIIRS desde 2017 (un salto en enero de 2017)."
+   }
+  },
+  "partial_year": {
+   "group": "id",
+   "en": {
+    "name": "Partial year",
+    "plain": "1 in 1992 and 2012, whose images cover April to December only. Do not start or end a growth rate there."
+   },
+   "es": {
+    "name": "Año parcial",
+    "plain": "1 en 1992 y 2012, cuyas imágenes cubren solo de abril a diciembre. No empiece ni termine una tasa de crecimiento ahí."
+   }
+  },
+  "fifth": {
+   "group": "id",
+   "en": {
+    "name": "Fifth of brightness",
+    "plain": "The unit’s fifth of brightness, 1 = darkest to 5 = brightest, the same in every dataset (PW mean of VIIRS-like, 2009–2011)."
+   },
+   "es": {
+    "name": "Quinto de brillo",
+    "plain": "El quinto de brillo de la unidad, 1 = más oscuro a 5 = más brillante, el mismo en todos los conjuntos (media PW de VIIRS-like, 2009–2011)."
+   }
+  },
+  "level": {
+   "group": "id",
+   "en": {
+    "name": "Aggregate level",
+    "plain": "dept for a department, nation for Bolivia. Each row is computed over the zone’s own pixels, like a unit’s."
+   },
+   "es": {
+    "name": "Nivel de agregación",
+    "plain": "dept para un departamento, nation para Bolivia. Cada fila se calcula sobre los píxeles de la zona, como los de una unidad."
+   }
+  },
+  "zone": {
+   "group": "id",
+   "en": {
+    "name": "Zone code",
+    "plain": "The department’s INE code (1–9), or BO for Bolivia."
+   },
+   "es": {
+    "name": "Código de zona",
+    "plain": "El código INE del departamento (1–9), o BO para Bolivia."
+   }
+  },
+  "name": {
+   "group": "id",
+   "en": {
+    "name": "Zone name",
+    "plain": "The department’s name, or Bolivia."
+   },
+   "es": {
+    "name": "Nombre de la zona",
+    "plain": "El nombre del departamento, o Bolivia."
+   }
+  },
+  "flag_mask_change": {
+   "group": "flags",
+   "en": {
+    "name": "Water mask changed",
+    "plain": "1 if the unit’s land area moved by more than 1 % since the year before (water appearing or receding): a change in an area statistic may partly be a change of the area."
+   },
+   "es": {
+    "name": "Cambió la máscara de agua",
+    "plain": "1 si el área de tierra de la unidad cambió más de 1 % desde el año anterior (agua que aparece o retrocede): un cambio en un estadístico de área puede ser en parte un cambio del área."
+   }
+  },
+  "flag_light_pc10": {
+   "group": "flags",
+   "en": {
+    "name": "Light without residents",
+    "plain": "1 if light per person (census) exceeds ten times the national ratio that year: light without matching residents, such as mines or industry."
+   },
+   "es": {
+    "name": "Luz sin residentes",
+    "plain": "1 si la luz por persona (censo) supera diez veces la razón nacional ese año: luz sin residentes que la expliquen, como minas o industria."
+   }
+  },
+  "flag_obs_gap": {
+   "group": "flags",
+   "en": {
+    "name": "Clouds hid the light",
+    "plain": "1 if more than a tenth of the unit’s usual light fell on pixels that VIIRS did not see under clear sky that month: the month reads darker than it was."
+   },
+   "es": {
+    "name": "Las nubes ocultaron la luz",
+    "plain": "1 si más de un décimo de la luz habitual de la unidad cayó en píxeles que VIIRS no vio con cielo despejado ese mes: el mes parece más oscuro de lo que fue."
+   }
+  },
+  "flag_fire": {
+   "group": "flags",
+   "en": {
+    "name": "Fire light",
+    "plain": "1 if more than a tenth of the month’s light fell on pixels with an active fire (NASA FIRMS): that light may be burning, not settlement."
+   },
+   "es": {
+    "name": "Luz de incendios",
+    "plain": "1 si más de un décimo de la luz del mes cayó en píxeles con un incendio activo (NASA FIRMS): esa luz puede ser quema, no asentamiento."
+   }
+  },
+  "flag_repeat_months": {
+   "group": "flags",
+   "en": {
+    "name": "Repeated month",
+    "plain": "1 for a reconstructed month whose image of the unit repeats another month of the same year: its month-to-month change is not observed."
+   },
+   "es": {
+    "name": "Mes repetido",
+    "plain": "1 para un mes reconstruido cuya imagen de la unidad repite otro mes del mismo año: su cambio mes a mes no se observa."
+   }
+  },
+  "flag_viirs_2012": {
+   "group": "flags",
+   "en": {
+    "name": "First VIIRS months",
+    "plain": "1 in April–December 2012, the first VIIRS months, which sit low: a change that starts or ends there is biased."
+   },
+   "es": {
+    "name": "Primeros meses VIIRS",
+    "plain": "1 en abril–diciembre de 2012, los primeros meses VIIRS, que quedan bajos: un cambio que empieza o termina ahí está sesgado."
+   }
+  },
+  "obs_none_share": {
+   "group": "flags",
+   "en": {
+    "name": "Land not observed",
+    "plain": "The share of the unit’s land pixels with no cloud-free VIIRS observation that month (from 2012-04)."
+   },
+   "es": {
+    "name": "Tierra no observada",
+    "plain": "La proporción de píxeles de tierra de la unidad sin ninguna observación VIIRS sin nubes ese mes (desde 2012-04)."
+   }
+  },
+  "obs_none_light_share": {
+   "group": "flags",
+   "en": {
+    "name": "Light not observed",
+    "plain": "The share of the unit’s usual light on pixels not observed that month (from 2012-04)."
+   },
+   "es": {
+    "name": "Luz no observada",
+    "plain": "La proporción de la luz habitual de la unidad en píxeles no observados ese mes (desde 2012-04)."
+   }
+  },
+  "fire_share": {
+   "group": "flags",
+   "en": {
+    "name": "Land on fire",
+    "plain": "The share of the unit’s land pixels with an active fire that month (NASA FIRMS, from 2000-11)."
+   },
+   "es": {
+    "name": "Tierra en llamas",
+    "plain": "La proporción de píxeles de tierra de la unidad con un incendio activo ese mes (NASA FIRMS, desde 2000-11)."
+   }
+  },
+  "fire_light_share": {
+   "group": "flags",
+   "en": {
+    "name": "Light on fire pixels",
+    "plain": "The share of the month’s light on pixels with an active fire (from 2000-11)."
+   },
+   "es": {
+    "name": "Luz en píxeles con incendio",
+    "plain": "La proporción de la luz del mes en píxeles con un incendio activo (desde 2000-11)."
+   }
+  },
+  "ln_ntl_mean": {
+   "group": "transform",
+   "en": {
+    "name": "Log of the plain mean",
+    "plain": "ln(ntl_mean), missing where it is 0: no constant is added."
+   },
+   "es": {
+    "name": "Log de la media simple",
+    "plain": "ln(ntl_mean), faltante donde es 0: no se suma ninguna constante."
+   }
+  },
+  "ln_ntl_pw": {
+   "group": "transform",
+   "en": {
+    "name": "Log of the PW mean",
+    "plain": "ln(ntl_pw), missing where it is 0: no constant is added."
+   },
+   "es": {
+    "name": "Log de la media PW",
+    "plain": "ln(ntl_pw), faltante donde es 0: no se suma ninguna constante."
+   }
+  },
+  "ln_ntl_mean_rh": {
+   "group": "transform",
+   "en": {
+    "name": "Log of the reharmonized plain mean",
+    "plain": "ln(ntl_mean_rh), missing where it is 0."
+   },
+   "es": {
+    "name": "Log de la media simple rearmonizada",
+    "plain": "ln(ntl_mean_rh), faltante donde es 0."
+   }
+  },
+  "ln_ntl_pw_rh": {
+   "group": "transform",
+   "en": {
+    "name": "Log of the reharmonized PW mean",
+    "plain": "ln(ntl_pw_rh), missing where it is 0."
+   },
+   "es": {
+    "name": "Log de la media PW rearmonizada",
+    "plain": "ln(ntl_pw_rh), faltante donde es 0."
+   }
+  },
+  "link_ln_mean": {
+   "group": "rh",
+   "en": {
+    "name": "Link of the plain mean (log)",
+    "plain": "How much brighter era 2 reads than era 1 for this unit, on the log scale: era 1 of every area statistic is multiplied by exp(link). One number per unit, the same every year."
+   },
+   "es": {
+    "name": "Enlace de la media simple (log)",
+    "plain": "Cuánto más brillante se ve la era 2 que la era 1 en esta unidad, en escala logarítmica: la era 1 de cada estadístico de área se multiplica por exp(enlace). Un número por unidad, el mismo cada año."
+   }
+  },
+  "link_sd_mean": {
+   "group": "rh",
+   "en": {
+    "name": "Uncertainty of the plain mean link",
+    "plain": "The standard deviation of the link: the 95 % interval of an era-1 value is the value × exp(±1.96 sd)."
+   },
+   "es": {
+    "name": "Incertidumbre del enlace de la media simple",
+    "plain": "La desviación estándar del enlace: el intervalo del 95 % de un valor de la era 1 es el valor × exp(±1,96 de)."
+   }
+  },
+  "link_common_sd_mean": {
+   "group": "rh",
+   "en": {
+    "name": "Shared error of the plain mean link",
+    "plain": "The part of the link’s error shared by all units of the unit’s fifth: it does not average out when units are added up."
+   },
+   "es": {
+    "name": "Error común del enlace de la media simple",
+    "plain": "La parte del error del enlace compartida por todas las unidades de su quinto: no se promedia al sumar unidades."
+   }
+  },
+  "link_weight_mean": {
+   "group": "rh",
+   "en": {
+    "name": "Own-data weight of the plain mean link",
+    "plain": "How much the link rests on the unit’s own data (1) rather than on similar units (0)."
+   },
+   "es": {
+    "name": "Peso de los datos propios del enlace de la media simple",
+    "plain": "Cuánto descansa el enlace en los datos propios de la unidad (1) en lugar de unidades similares (0)."
+   }
+  },
+  "link_identified_mean": {
+   "group": "rh",
+   "en": {
+    "name": "Plain mean link measured",
+    "plain": "1 if the unit’s own link could be measured; 0 if it is borrowed from similar units, with a wider interval."
+   },
+   "es": {
+    "name": "Enlace de la media simple medido",
+    "plain": "1 si el enlace propio de la unidad pudo medirse; 0 si se toma de unidades similares, con un intervalo más ancho."
+   }
+  },
+  "flag_rh_dark_mean": {
+   "group": "flags",
+   "en": {
+    "name": "Dark in era 1 (plain mean)",
+    "plain": "1 in era-1 years where the source’s plain mean is 0: the reharmonized value is then 0 too, a lower bound rather than a measurement."
+   },
+   "es": {
+    "name": "Oscuro en la era 1 (media simple)",
+    "plain": "1 en años de la era 1 en que la media simple de la fuente es 0: el valor rearmonizado también es 0, una cota inferior y no una medición."
+   }
+  },
+  "adj_2017_mean": {
+   "group": "rh",
+   "en": {
+    "name": "2017 step factor (plain mean)",
+    "plain": "From 2017, the unit’s factor that removes the January 2017 step of the derived series; 1 before 2017."
+   },
+   "es": {
+    "name": "Factor del salto de 2017 (media simple)",
+    "plain": "Desde 2017, el factor de la unidad que quita el salto de enero de 2017 de la serie derivada; 1 antes de 2017."
+   }
+  },
+  "link_ln_pw": {
+   "group": "rh",
+   "en": {
+    "name": "Link of the PW mean (log)",
+    "plain": "How much brighter era 2 reads than era 1 for this unit, on the log scale: era 1 of every people statistic is multiplied by exp(link). One number per unit, the same every year."
+   },
+   "es": {
+    "name": "Enlace de la media PW (log)",
+    "plain": "Cuánto más brillante se ve la era 2 que la era 1 en esta unidad, en escala logarítmica: la era 1 de cada estadístico de personas se multiplica por exp(enlace). Un número por unidad, el mismo cada año."
+   }
+  },
+  "link_sd_pw": {
+   "group": "rh",
+   "en": {
+    "name": "Uncertainty of the PW mean link",
+    "plain": "The standard deviation of the link: the 95 % interval of an era-1 value is the value × exp(±1.96 sd)."
+   },
+   "es": {
+    "name": "Incertidumbre del enlace de la media PW",
+    "plain": "La desviación estándar del enlace: el intervalo del 95 % de un valor de la era 1 es el valor × exp(±1,96 de)."
+   }
+  },
+  "link_common_sd_pw": {
+   "group": "rh",
+   "en": {
+    "name": "Shared error of the PW mean link",
+    "plain": "The part of the link’s error shared by all units of the unit’s fifth: it does not average out when units are added up."
+   },
+   "es": {
+    "name": "Error común del enlace de la media PW",
+    "plain": "La parte del error del enlace compartida por todas las unidades de su quinto: no se promedia al sumar unidades."
+   }
+  },
+  "link_weight_pw": {
+   "group": "rh",
+   "en": {
+    "name": "Own-data weight of the PW mean link",
+    "plain": "How much the link rests on the unit’s own data (1) rather than on similar units (0)."
+   },
+   "es": {
+    "name": "Peso de los datos propios del enlace de la media PW",
+    "plain": "Cuánto descansa el enlace en los datos propios de la unidad (1) en lugar de unidades similares (0)."
+   }
+  },
+  "link_identified_pw": {
+   "group": "rh",
+   "en": {
+    "name": "Pw mean link measured",
+    "plain": "1 if the unit’s own link could be measured; 0 if it is borrowed from similar units, with a wider interval."
+   },
+   "es": {
+    "name": "Enlace de la media PW medido",
+    "plain": "1 si el enlace propio de la unidad pudo medirse; 0 si se toma de unidades similares, con un intervalo más ancho."
+   }
+  },
+  "flag_rh_dark_pw": {
+   "group": "flags",
+   "en": {
+    "name": "Dark in era 1 (PW mean)",
+    "plain": "1 in era-1 years where the source’s PW mean is 0: the reharmonized value is then 0 too, a lower bound rather than a measurement."
+   },
+   "es": {
+    "name": "Oscuro en la era 1 (media PW)",
+    "plain": "1 en años de la era 1 en que la media PW de la fuente es 0: el valor rearmonizado también es 0, una cota inferior y no una medición."
+   }
+  },
+  "adj_2017_pw": {
+   "group": "rh",
+   "en": {
+    "name": "2017 step factor (PW mean)",
+    "plain": "From 2017, the unit’s factor that removes the January 2017 step of the derived series; 1 before 2017."
+   },
+   "es": {
+    "name": "Factor del salto de 2017 (media PW)",
+    "plain": "Desde 2017, el factor de la unidad que quita el salto de enero de 2017 de la serie derivada; 1 antes de 2017."
+   }
+  }
+ },
+ "roles": {
+  "lo": {
+   "en": {
+    "name": "Lower end of the 95 % interval: {name}",
+    "plain": "Era 1: the value with the link at the lower end of its 95 % interval, so it carries the link’s uncertainty. Era 2: equal to the value."
+   },
+   "es": {
+    "name": "Extremo inferior del intervalo del 95 %: {name}",
+    "plain": "Era 1: el valor con el enlace en el extremo inferior de su intervalo del 95 %, así que lleva la incertidumbre del enlace. Era 2: igual al valor."
+   }
+  },
+  "hi": {
+   "en": {
+    "name": "Upper end of the 95 % interval: {name}",
+    "plain": "Era 1: the value with the link at the upper end of its 95 % interval. Era 2: equal to the value."
+   },
+   "es": {
+    "name": "Extremo superior del intervalo del 95 %: {name}",
+    "plain": "Era 1: el valor con el enlace en el extremo superior de su intervalo del 95 %. Era 2: igual al valor."
+   }
+  },
+  "rs": {
+   "en": {
+    "name": "{name}, on the reconstruction’s scale",
+    "plain": "The same series expressed on the era-1 scale instead: era 1 as in the original, era 2 divided by the link. Growth within each era is unchanged."
+   },
+   "es": {
+    "name": "{name}, en la escala de la reconstrucción",
+    "plain": "La misma serie expresada en la escala de la era 1: la era 1 como en el original, la era 2 dividida por el enlace. El crecimiento dentro de cada era no cambia."
+   }
+  },
+  "ds": {
+   "en": {
+    "name": "{name}, on the DMSP scale",
+    "plain": "The same series expressed on the era-1 (DMSP-OLS) scale instead: era 1 as in the original (2009 repaired), era 2 divided by the link."
+   },
+   "es": {
+    "name": "{name}, en la escala DMSP",
+    "plain": "La misma serie expresada en la escala de la era 1 (DMSP-OLS): la era 1 como en el original (2009 reparado), la era 2 dividida por el enlace."
+   }
+  },
+  "within": {
+   "en": {
+    "name": "{name}: part within units",
+    "plain": "For a department or Bolivia: the part of the index due to inequality inside its units. Within + between = the zone’s index."
+   },
+   "es": {
+    "name": "{name}: parte dentro de las unidades",
+    "plain": "Para un departamento o Bolivia: la parte del índice que se debe a la desigualdad dentro de sus unidades. Dentro + entre = el índice de la zona."
+   }
+  },
+  "between": {
+   "en": {
+    "name": "{name}: part between units",
+    "plain": "For a department or Bolivia: the part of the index due to differences between its units. Within + between = the zone’s index."
+   },
+   "es": {
+    "name": "{name}: parte entre unidades",
+    "plain": "Para un departamento o Bolivia: la parte del índice que se debe a las diferencias entre sus unidades. Dentro + entre = el índice de la zona."
+   }
+  }
+ },
+ "start_here": [
+  "ntl_mean",
+  "ntl_pw"
+ ],
+ "featured_monthly": [
+  "020105",
+  "020101",
+  "070101",
+  "090101",
+  "051001",
+  "031304"
+ ]
+}

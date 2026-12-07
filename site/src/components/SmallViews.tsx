@@ -194,6 +194,7 @@ export function Hub({ lang, kind, titles, mtitles }: { lang: Lang; kind: 'learn'
         <Card h={link('which', lang)} title={s.which} p={L('Pick by your question: levels, change within an era, change across the seam.', 'Elija por su pregunta: niveles, cambio dentro de una era, cambio a través de la costura.')} />
         <Card h={link('findings', lang)} title={L('Main findings', 'Hallazgos principales')} p={L('What the evaluation found, what the light shows, and the data problems.', 'Lo que encontró la evaluación, lo que muestra la luz y los problemas de los datos.')} en />
         <Card h={link('glossary', lang)} title={L('Glossary', 'Glosario')} p={L('The words of remote sensing and of this site, on one page.', 'Las palabras de la teledetección y de este sitio, en una página.')} />
+        <Card h={link('dictionary', lang)} title={L('Data dictionary', 'Diccionario de datos')} p={L('What each column of the data means, how to read its name, and the values it takes.', 'Qué significa cada columna de los datos, cómo leer su nombre y qué valores toma.')} />
         <Card h={link('docs', lang, `${DEFAULT_DS}/primer`)} title={L('Remote-sensing primer', 'Introducción a la teledetección')} p={L('From zero: pixels, radiance, saturation, the seam.', 'Desde cero: píxeles, radiancia, saturación, la costura.')} en />
         <Card h={link('docs', lang, `${DEFAULT_DS}/exercises`)} title={L('Exercises', 'Ejercicios')} p={L('A lab sheet with questions and checkable answers.', 'Una guía de laboratorio con preguntas y respuestas verificables.')} en />
         <Card h={link('ai', lang)} title={s.nav.ai} p={L('Ask questions of the data with an AI assistant: prompts for students and teachers.', 'Haga preguntas a los datos con un asistente de IA: indicaciones para estudiantes y docentes.')} en />
@@ -213,6 +214,7 @@ export function Hub({ lang, kind, titles, mtitles }: { lang: Lang; kind: 'learn'
         <Card h={link('docs', lang, 'evaluation/monthly')} title={L('The monthly seam check', 'La prueba de la costura mensual')} p={L('Amendment 2: the monthly datasets’ seam, by fifth, and its verdict.', 'Enmienda 2: la costura de los conjuntos mensuales, por quinto, y su veredicto.')} en />
         <Card h={link('docs', lang, 'shared/readme')} title={L('Shared files', 'Archivos compartidos')} p={L('Units, fifths, benchmarks, rasters and the Earth Engine cache.', 'Unidades, quintos, referencias, ráster y la caché de Earth Engine.')} en />
         <Card h={link('methods', lang)} title={s.nav.methods} p={L('The method in plain words, in English and Spanish.', 'El método en palabras sencillas, en inglés y español.')} />
+        <Card h={link('dictionary', lang)} title={L('Data dictionary', 'Diccionario de datos')} p={L('Every column of the six datasets, in plain words, with examples and typical values.', 'Cada columna de los seis conjuntos, en palabras sencillas, con ejemplos y valores típicos.')} />
       </div>
       <h2 class="mt-12 text-[20px] font-semibold">{L('The four annual datasets', 'Los cuatro conjuntos anuales')}</h2>
       <div class="mt-4 grid gap-4 md:grid-cols-2">

@@ -7,7 +7,7 @@ import type { SeriesMeta, Stat } from '../lib/data';
 import { evalId, type Evaluation } from '../lib/evaluation';
 import { SERIES } from '../lib/palette';
 import { bytes, fmt, int, type Lang } from '../lib/format';
-import { asset, link } from '../lib/links';
+import { asset, link, linkQ } from '../lib/links';
 import { t as ui } from '../i18n/ui';
 import { GROUP_LABEL, groupOf } from '../lib/statistics';
 import { REPO } from './Footer';
@@ -155,7 +155,8 @@ export default function MethodsView({ lang, ev, series, titles, counts, catalogu
           </table>
         </div>
         <p class="mt-2 text-[12.5px] text-ink-3 max-w-[860px]">{L('★ evaluated. “—”: not in the reharmonized datasets (a link rescales light; it cannot fix counts or shares). “recomputed”: an inequality statistic, computed again on the reharmonized images, with no interval (section 8). Each statistic’s exact definition is in the dataset’s data/variables.csv and DATA_GUIDE.',
-          '★ evaluado. “—”: no está en los conjuntos rearmonizados (un enlace reescala la luz; no puede corregir conteos ni proporciones). “recalculado”: un estadístico de desigualdad, calculado otra vez sobre las imágenes rearmonizadas, sin intervalo (sección 8). La definición exacta de cada estadístico está en data/variables.csv y en la DATA_GUIDE del conjunto.')}</p>
+          '★ evaluado. “—”: no está en los conjuntos rearmonizados (un enlace reescala la luz; no puede corregir conteos ni proporciones). “recalculado”: un estadístico de desigualdad, calculado otra vez sobre las imágenes rearmonizadas, sin intervalo (sección 8). La definición exacta de cada estadístico está en data/variables.csv y en la DATA_GUIDE del conjunto.')}{' '}
+          <a class="text-sand underline decoration-sand/30 hover:decoration-sand" href={link('dictionary', lang)}>{L('Every column, in plain words: the Data dictionary', 'Cada columna, en palabras sencillas: el Diccionario de datos')} →</a></p>
 
         <H2 id="seam" n={5}>{L('The seam: two eras that do not match in Bolivia', 'La costura: dos eras que no coinciden en Bolivia')}</H2>
         <P>{L('Each source checks the join of its two eras at a global scale: per pixel, for cities and in large-area totals. Summed over Bolivia’s municipalities, the eras disagree in a way that depends on brightness. The median change of each brightness fifth across the seam, in the plain mean of the original datasets (log points; evaluation C1):',
@@ -274,7 +275,8 @@ export default function MethodsView({ lang, ev, series, titles, counts, catalogu
           ))}
         </div>
         <p class="mt-2 text-[12.5px] text-ink-3 max-w-[860px]">{L('Each column’s name, definition and formula are in the dataset’s data/variables.csv and its INEQUALITY document; the Explorer’s list of all statistics includes them.',
-          'El nombre, la definición y la fórmula de cada columna están en data/variables.csv y en el documento INEQUALITY del conjunto; la lista de todos los estadísticos del Explorador los incluye.')}</p>
+          'El nombre, la definición y la fórmula de cada columna están en data/variables.csv y en el documento INEQUALITY del conjunto; la lista de todos los estadísticos del Explorador los incluye.')}{' '}
+          <a class="text-sand underline decoration-sand/30 hover:decoration-sand" href={linkQ('dictionary', lang, 'v=ntl_pw_gini')}>{L('In the Data dictionary', 'En el Diccionario de datos')} →</a></p>
         <div class="mt-4 flex flex-wrap gap-2">
           <a class="btn" href={link('docs', lang, 'viirs-like-original/inequality')}>{L('INEQUALITY of the VIIRS-like original', 'INEQUALITY del VIIRS-like original')} →</a>
           <a class="btn" href={link('docs', lang, 'dmsp-like-original/inequality')}>{L('INEQUALITY of the DMSP-like original', 'INEQUALITY del DMSP-like original')}</a>

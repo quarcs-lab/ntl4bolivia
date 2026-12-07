@@ -33,6 +33,7 @@ The web data, one file per dataset and statistic (a statistic is loaded when the
   ds/<id>/anomalies/<stat>.json, ds/<id>/summary.json   the two evaluated statistics' anomaly flags; the notebooks'
   unit/<ine>.json             one unit: every statistic in the four datasets, census, assets, atlas, anomalies
   bench.json, evaluation.json, story.json, geo.topojson (scripts/geo.mjs)
+  dict/...                    the data dictionary of the six datasets (build_dictionary.py, called from here)
 
 Run after scripts/geo.mjs (it needs .cache/geo/mun_medium.geojson):
     uv run --project scripts scripts/build_data.py [--web-only] [--skip-api] [--api-only]
@@ -461,6 +462,9 @@ def main() -> None:
         }
     if set(TEXT) != set(STATS):
         fail(f"stats_text.json and registry.STATS differ: {sorted(set(TEXT) ^ set(STATS))}")
+    noted = [k for k, st in STATS.items() if st.menu and (TEXT[k]["en"].get("note") or TEXT[k]["es"].get("note"))]
+    if noted:
+        fail(f"stats_text.json: {noted} are in the menu but carry a note on why they are left out of it")
     for k, st in STATS.items():
         tx = TEXT[k]
         meta["stats"][k] = {
@@ -575,6 +579,7 @@ def main() -> None:
     sizes["evaluation.json"] = jdump(evaluation_data(relabel), APP / "evaluation.json")
     sizes["story.json"] = jdump(story_numbers(units, panels), APP / "story.json")
     mmeta = MB.web(B, units, mpanels, maggs, MW, sizes)
+    DICT.web(B, units, panels, aggs, mpanels, maggs, sizes)
     meta["monthly"] = {"version": REG.RELEASE, "order": list(MDS),
                        "titles": {i: {"en": d.title, "es": MB.title_es(d)} for i, d in MDS.items()}}
     sizes["meta.json"] = jdump(meta, APP / "meta.json")
@@ -1042,6 +1047,7 @@ def finish_catalog(catalog: list[dict]) -> None:
 B = sys.modules[__name__]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_monthly_data as MB  # noqa: E402
+import build_dictionary as DICT  # noqa: E402
 
 if __name__ == "__main__":
     main()

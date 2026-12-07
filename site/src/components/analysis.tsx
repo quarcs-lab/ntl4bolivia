@@ -7,7 +7,7 @@ import { GROUP_LABEL, NOT_SCALED, hasStat, isEvaluated, keepStat, menuOf, nearCo
 import { logChange } from '../lib/scales';
 import { SERIES } from '../lib/palette';
 import { DEFAULT_DS, DEFAULT_STAT, KINDS, SERIES_KEYS, dsOf, isDataset, isRH, kindOf, originalOf, seriesOf, type DatasetId, type SeriesKey, type StatId } from '../lib/eras';
-import { link } from '../lib/links';
+import { link, linkQ } from '../lib/links';
 import { t as ui } from '../i18n/ui';
 import type { Lang } from '../lib/format';
 
@@ -183,6 +183,7 @@ export function StatNote({ meta, ds, stat, lang, caveat = true }: { meta: Meta; 
   return (
     <p class="text-[12.5px] text-ink-3 max-w-[110ch]">
       <span class="text-ink-2">{st[lang].desc}</span>{caveat ? ` ${st[lang].caveat}` : ''}{caveat && nearConstant(meta, ds, stat) ? ` ${ui(lang).nearConstant}` : ''}
+      {' '}<a class="text-sand/90 hover:text-sand underline decoration-sand/30 whitespace-nowrap" href={linkQ('dictionary', lang, `ds=${ds}&v=${meta.datasets[ds]?.vars?.[stat]?.col ?? stat}`)}>{lang === 'es' ? 'En el diccionario' : 'In the dictionary'} →</a>
     </p>
   );
 }

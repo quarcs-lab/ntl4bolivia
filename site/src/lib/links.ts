@@ -1,14 +1,14 @@
 // One place that turns a route into a link (paths under the site's base, /es/ for Spanish).
 import type { Lang } from './format';
 export type Route = 'home' | 'explore' | 'municipality' | 'learn' | 'story' | 'docs' | 'data' | 'cite' | 'about' | 'rankings' | 'compare'
-  | 'validation' | 'anomalies' | 'which' | 'glossary' | 'methods' | 'evaluation' | 'findings' | 'ai' | 'apps' | 'monthly';
+  | 'validation' | 'anomalies' | 'which' | 'glossary' | 'methods' | 'evaluation' | 'findings' | 'ai' | 'apps' | 'monthly' | 'dictionary';
 const base = () => (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
 const PATHS: Record<Route, (a?: string) => string> = {
   home: () => '', explore: () => 'explore/', municipality: (id) => `municipality/${id}/`, learn: () => 'learn/',
   story: () => 'learn/pixel-to-panel/', which: () => 'learn/which-dataset/', glossary: () => 'learn/glossary/', docs: (a) => (a ? `docs/${a}/` : 'docs/'),
   data: (ds) => (ds && ds !== 'index' ? `data/${ds}/` : 'data/'), cite: () => 'cite/', about: () => 'about/', rankings: () => 'rankings/',
   compare: () => 'compare-series/', validation: () => 'validation/', anomalies: () => 'anomalies/',
-  methods: () => 'methods/', evaluation: () => 'evaluation/', findings: () => 'findings/', ai: () => 'ai/', apps: () => 'gee-apps/', monthly: () => 'monthly/',
+  methods: () => 'methods/', evaluation: () => 'evaluation/', findings: () => 'findings/', ai: () => 'ai/', apps: () => 'gee-apps/', monthly: () => 'monthly/', dictionary: () => 'dictionary/',
 };
 /** English-only pages: the Spanish menu links to the English page. */
 const EN_ONLY: Route[] = ['ai'];

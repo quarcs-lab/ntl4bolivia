@@ -76,11 +76,12 @@ fifths and the census and atlas benchmarks (`datasets/_shared/`).
 
 ## 3. Information architecture
 
-Top nav (the full menu from `xl`, so EN and ES fit; a disclosure menu below):
+Top nav (the full menu from `xl`, so EN and ES fit; a disclosure menu below; at `xl` the tabs and the search box are
+narrower, so the Spanish row fits 1280 px, and full size from `2xl`):
 
-- **Explore**;
+- **GEE Apps · Explore · Dictionary**;
 - **Analyze ▾**: Monthly series (2.1), Rankings, Compare the two series, Validation, Anomalies;
-- **Evaluation · Methods · Learn · Docs · Data · GEE Apps · AI & LLMs** (AI & LLMs in the accent colour; the Spanish menu's
+- **Evaluation · Methods · Learn · Docs · Data · AI & LLMs** (AI & LLMs in the accent colour; the Spanish menu's
   "IA y LLM" opens the English page);
 - search (⌘K: municipalities first, then pages through Pagefind) and EN|ES.
 
@@ -113,6 +114,7 @@ page are English only and show a "solo en inglés" banner in Spanish.
 | Data | `/data/` (catalogue), `/data/{dataset}/` ×4 annual and ×2 monthly, `/data/shared/`, `/data/replication/` | **built**: catalogue-driven; code tabs, Colab and GeoLibre links (one per evaluated statistic), cite; JSON-LD `Dataset` on each dataset page. A monthly dataset's page (`MonthlyDatasetView`) offers the compressed panel (`panel.csv.gz`, `panel.dta.zip`: each decompresses to the file its SHA256SUMS lists), the aggregates and dictionary, code tabs (Stata: `xtset mun_id ym`), notebook 06 on Colab, the flags, limitations and cite |
 | Analysis | `/rankings/`, `/compare-series/`, `/validation/`, `/anomalies/` | **built**, for the four datasets (§4) |
 | GEE Apps | `/gee-apps/` | **built**: the four annual Earth Engine apps of `gee-apps/` (one per dataset; map the dataset's light images, click for the plain or PW mean in rings of 1, 5 and 10 km, every year), embedded one at a time under the dataset switch (`?ds=`, read after hydration: the page is server-rendered), how they work, each app and script (`src/lib/geeApps.ts`); the two monthly apps (any month mapped; a click gives the 12 months of the chosen year), listed with their app and script links |
+| Dictionary | `/dictionary/` | **built** (2026-12-07, after 2.2): every column of the six datasets' `panel.csv` and `aggregates.csv` (`scripts/build_dictionary.py` → `app-data/v3/dict/`; `src/lib/dictionary.ts`, `components/DictionaryView.tsx`). Dataset pills, Panel / Aggregates / Across datasets, a Beginner / Expert switch; grouped rows with search (accents ignored) and filters (start here, dashboard, evaluated, inequality, new); a card per column: the plain meaning (EN/ES), its name decoded part by part, codes, caveat, related columns, an example (a unit or zone and a period, with its series) and its typical values that year (a histogram, log bins for log-scale statistics); the expert adds the construction note (English), the facts and the column's name in the six datasets. `?ds=&file=&v=` deep links; the first dataset's panel is server-rendered; "How to read a column name" with the legend of every part; `variables.csv` and the view as CSV |
 | Monthly series | `/monthly/` | **built** (2.1), client-only (§4 "Monthly series"): the two monthly datasets, any month on the map, the selection's monthly series with the annual values, its flags, its typical month by era and the year × month grid; `?ds&stat&p&u&z` |
 | AI & LLMs | `/ai/` (English) | **built** (§10) |
 | Cite, About | `/cite/`, `/about/` | **built** |
