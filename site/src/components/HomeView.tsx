@@ -540,10 +540,12 @@ export default function HomeView({ lang, cite }: { lang: Lang; cite: ProjectCite
       <section class="pt-10 lg:pt-14">
         <div class="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
           <div>
-            <div class="eyebrow">{es ? 'Bolivia de noche · 1992–2024' : 'Bolivia at night · 1992–2024'}</div>
+            <div class="eyebrow">{es ? 'Datos abiertos · 1992–2024' : 'Open data · 1992–2024'}</div>
+            {/* the project's name, as its citation gives it (src/lib/cite.ts, PROJECT_TITLE); the Spanish one translated */}
             <h1 class="mt-3 text-[38px] sm:text-[50px] font-semibold tracking-tight leading-[1.05]">
-              {es ? <>Dónde se enciende Bolivia, <span class="text-sand">municipio por municipio</span></> : <>Where Bolivia lights up, <span class="text-sand">municipality by municipality</span></>}
+              <span class="text-sand">NTL4Bolivia</span>: {es ? 'Atlas Subnacional de Luces Nocturnas de Bolivia' : 'The Subnational Nighttime Lights Atlas of Bolivia'}
             </h1>
+            <p class="mt-3 text-[19px] sm:text-[22px] text-ink-2 leading-snug">{es ? 'Dónde se enciende Bolivia, municipio por municipio.' : 'Where Bolivia lights up, municipality by municipality.'}</p>
             <dl class="mt-7 grid grid-cols-4 gap-4 max-w-[560px]">
               {[[343, es ? 'municipios y TIOC' : 'municipalities & TIOCs'], [33, es ? 'años, en dos eras' : 'years, in two eras'], [4, es ? 'conjuntos de datos' : 'datasets'],
                 [meta?.stat_order.length ?? 99, es ? 'estadísticos zonales' : 'zonal statistics']].map(([n, l]) => (

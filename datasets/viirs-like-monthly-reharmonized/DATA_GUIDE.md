@@ -30,7 +30,7 @@ guide says what changes when they are taken month by month.
 
 **Cite the dataset as:**
 
-> Mendez, C. (2026). *NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992–2024* [data set
+> Mendez, C. (2026). *NTL4Bolivia: The Subnational Nighttime Lights Atlas of Bolivia* [data set
 > `viirs-like-monthly-reharmonized`, version 2.2]. Nagoya University. https://doi.org/10.5281/zenodo.24919719
 
 and name the statistic (the column) you use. **Cite the sources it is built from** (full entries in

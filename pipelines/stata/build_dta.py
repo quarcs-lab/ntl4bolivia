@@ -58,7 +58,7 @@ def meta(d):
         f'limits), {when}.',
         f'notes _dta: Area statistics (ntl_mean ... ntl_sd) are taken over the unit\'s land pixels; population statistics '
         f'(ntl_pw ...) over all its pixels, weighted by WorldPop 2024. {judged}',
-        'notes _dta: Cite: Mendez, C. (2026). NTL4Bolivia: night lights for Bolivia\'s 343 municipalities, 1992-2024 '
+        'notes _dta: Cite: Mendez, C. (2026). NTL4Bolivia: The Subnational Nighttime Lights Atlas of Bolivia '
         f'[data set {d.id}, version {VERSION}]. Nagoya University. License CC BY 4.0. Sources and their terms: README.md of the dataset.',
         ('notes _dta: Read DATA_GUIDE.md and QUALITY.md (the seam, cloudy months, fires, the low months of 2012) before '
          'comparing months.' if d.monthly else

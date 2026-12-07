@@ -27,7 +27,7 @@ const enPath = lang === 'en' ? path : swapLang(path, 'en'), esPath = lang === 'e
 const desc = description ?? (lang === 'es'
   ? 'Luces nocturnas de los 343 municipios de Bolivia, 1992–2024, en cuatro conjuntos de datos con muchos estadísticos zonales, evaluados con criterios comunes: mapas, fichas, documentación, descargas y una capa para herramientas de IA.'
   : 'Night lights for Bolivia’s 343 municipalities, 1992–2024, in four datasets with many zonal statistics, evaluated on common criteria: maps, profiles, documentation, downloads and a layer for AI tools.');
-const fullTitle = title === 'NTL4Bolivia' ? title : `${title} · NTL4Bolivia`;
+const fullTitle = title.startsWith('NTL4Bolivia') ? title : `${title} · NTL4Bolivia`;
 // The link-preview card, one per language (scripts/og_image.py); absolute, as Open Graph requires.
 const ogImage = `${site}${base}og/ntl4bolivia-${lang}.png`;
 const ogAlt = lang === 'es'

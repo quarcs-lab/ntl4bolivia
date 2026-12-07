@@ -8,7 +8,7 @@ repository: <https://github.com/quarcs-lab/ntl4bolivia/blob/main/LICENSE>.
 You may share and adapt all of it for any purpose, provided you give appropriate credit, link to the license, and indicate
 whether changes were made. Credit:
 
-> Mendez, C. (2026). *NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992–2024* [data set
+> Mendez, C. (2026). *NTL4Bolivia: The Subnational Nighttime Lights Atlas of Bolivia* [data set
 > `viirs-like-original`, version 2.2]. Nagoya University. https://doi.org/10.5281/zenodo.24919719
 
 The dataset is derived from third-party sources, whose own terms also apply: Cheng et al. (2026) (light), WorldPop

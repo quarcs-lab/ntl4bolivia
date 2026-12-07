@@ -129,7 +129,7 @@ Map it with the boundaries: `datasets/_shared/boundaries/bolivia343.geojson`, me
 
 ## Cite
 
-> Mendez, C. (2026). *NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992–2024* [data set
+> Mendez, C. (2026). *NTL4Bolivia: The Subnational Nighttime Lights Atlas of Bolivia* [data set
 > `dmsp-like-reharmonized`, version 2.2]. Nagoya University. https://doi.org/10.5281/zenodo.24919719
 
 and name the statistic you use. Cite also the sources (Chiovelli et al. (2026) for the light, WorldPop for the people

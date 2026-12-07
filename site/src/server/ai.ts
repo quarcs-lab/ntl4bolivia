@@ -372,7 +372,7 @@ function simplePages(): Record<string, Simple> {
   const t = titles();
   const apiLine = (p: string) => `Get the same data as JSON: ${url(`api/v2/${p}`)}.`;
   return {
-    '': { title: 'NTL4Bolivia: night lights for Bolivia’s 343 municipalities, 1992–2024', body: `Four annual municipal night-light datasets for Bolivia, every year 1992–2024: two satellite series, each original or reharmonized, each with many zonal statistics per unit and year; and two monthly datasets, every month from April 1992 to December 2024. One common evaluation judged the plain mean and the PW mean of each annual dataset and says which to use for what. Version ${meta().version}, CC BY 4.0.
+    '': { title: 'NTL4Bolivia: The Subnational Nighttime Lights Atlas of Bolivia', body: `Four annual municipal night-light datasets for Bolivia, every year 1992–2024: two satellite series, each original or reharmonized, each with many zonal statistics per unit and year; and two monthly datasets, every month from April 1992 to December 2024. One common evaluation judged the plain mean and the PW mean of each annual dataset and says which to use for what. Version ${meta().version}, CC BY 4.0.
 
 ${datasetsTable()}
 

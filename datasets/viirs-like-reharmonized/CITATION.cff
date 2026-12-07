@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this dataset, please cite it as below, and cite its sources (references.bib)."
 type: dataset
-title: "NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992-2024 (viirs-like-reharmonized)"
+title: "NTL4Bolivia: The Subnational Nighttime Lights Atlas of Bolivia (viirs-like-reharmonized)"
 version: "2.2"
 date-released: "2026-12-07"
 doi: "10.5281/zenodo.24919719"

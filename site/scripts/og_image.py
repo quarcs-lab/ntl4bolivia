@@ -36,12 +36,12 @@ SS = 3                                      # supersampling of the boundary line
 
 TEXT = {
     "en": {"eyebrow": "OPEN DATA · CC BY 4.0",
-           "sub": "Night lights for Bolivia’s 343 municipalities, every year from 1992 to 2024",
-           "facts": "Four datasets, many zonal statistics, one common evaluation",
+           "sub": "The Subnational Nighttime Lights Atlas of Bolivia",
+           "facts": "343 municipalities, every year from 1992 to 2024: many zonal statistics, one common evaluation",
            "caption": "VIIRS-like light, 2024"},
     "es": {"eyebrow": "DATOS ABIERTOS · CC BY 4.0",
-           "sub": "Luces nocturnas de los 343 municipios de Bolivia, cada año de 1992 a 2024",
-           "facts": "Cuatro conjuntos de datos, muchos estadísticos zonales, una evaluación común",
+           "sub": "Atlas Subnacional de Luces Nocturnas de Bolivia",
+           "facts": "343 municipios, cada año de 1992 a 2024: muchos estadísticos zonales, una evaluación común",
            "caption": "Luz VIIRS-like, 2024"},
 }
 URL = "quarcs-lab.github.io/ntl4bolivia"
