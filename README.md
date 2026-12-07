@@ -1,5 +1,7 @@
 # NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992–2024
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24919719.svg)](https://doi.org/10.5281/zenodo.24919719)
+
 NTL4Bolivia 2.2 is a set of **six municipal night-light datasets** for Bolivia's 343 municipalities and indigenous
 territories (SDSN Bolivia 2025 limits; 335 municipalities, 5 indigenous autonomies and 3 TIOC): four **annual**
 datasets, every year 1992–2024, and two **monthly** ones, every month from April 1992 to December 2024 (new in 2.1).
@@ -136,8 +138,11 @@ archive). The legal code is in [LICENSE](LICENSE). Cite the dataset you use (its
 the sources keep their own terms (each dataset's DATA_GUIDE §2).
 
 > Mendez, C. (2026). *NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992–2024* [data set, version 2.2].
-> Nagoya University.
+> Nagoya University. https://doi.org/10.5281/zenodo.24919719
 
-and name the dataset and the statistic you use.
+and name the dataset and the statistic you use. Zenodo archives every release of this repository: the DOI above
+(all versions) always resolves to the latest, and each version has its own DOI (2.2:
+[10.5281/zenodo.24919720](https://doi.org/10.5281/zenodo.24919720)), listed on the
+[Zenodo record](https://doi.org/10.5281/zenodo.24919719).
 
 Carlos Mendez, Nagoya University.

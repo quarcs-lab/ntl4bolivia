@@ -726,6 +726,7 @@ class V2:
                            "and the population-weighted mean (ntl_pw), were evaluated on common, pre-registered criteria; the "
                            "monthly datasets were judged at the seam only (amendment 2). Static JSON; no key.",
             "license": "CC BY 4.0 (data, documents and code).",
+            "doi": f"https://doi.org/{self.REG.DOI}",
             "how_to_cite": CITE_RULE,
             "datasets": list(DS), "monthly_datasets": self.monthly["ids"],
             "default": {"dataset": "viirs-like-original", "statistic": self.REG.DEFAULT_STAT},

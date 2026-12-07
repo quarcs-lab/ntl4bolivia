@@ -9,7 +9,7 @@ You may share and adapt all of it for any purpose, provided you give appropriate
 whether changes were made. Credit:
 
 > Mendez, C. (2026). *NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992–2024* [data set
-> `dmsp-like-original`, version 2.2]. Nagoya University.
+> `dmsp-like-original`, version 2.2]. Nagoya University. https://doi.org/10.5281/zenodo.24919719
 
 The dataset is derived from third-party sources, whose own terms also apply: Chiovelli et al. (2026) (light), WorldPop
 (population), the JRC Global Surface Water and NASA MODIS and SRTM products (the land mask), SDSN Bolivia (boundaries

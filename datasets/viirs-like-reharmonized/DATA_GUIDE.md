@@ -28,7 +28,7 @@ before running a regression. How the numbers were computed is in [METHODS.md](ME
 **Cite the dataset as:**
 
 > Mendez, C. (2026). *NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992–2024* [data set
-> `viirs-like-reharmonized`, version 2.2]. Nagoya University.
+> `viirs-like-reharmonized`, version 2.2]. Nagoya University. https://doi.org/10.5281/zenodo.24919719
 
 and name the statistic (the column) you use. **Cite the sources it is built from** (full entries in
 [`references.bib`](references.bib)):

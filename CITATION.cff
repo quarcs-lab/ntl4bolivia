@@ -4,6 +4,14 @@ type: dataset
 title: "NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992-2024"
 version: "2.2"
 date-released: "2026-12-07"
+doi: "10.5281/zenodo.24919719"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24919719"
+    description: "All versions (Zenodo concept DOI; resolves to the latest version)"
+  - type: doi
+    value: "10.5281/zenodo.24919720"
+    description: "Version 2.2"
 license: CC-BY-4.0
 url: "https://quarcs-lab.github.io/ntl4bolivia/"
 repository-code: "https://github.com/quarcs-lab/ntl4bolivia"

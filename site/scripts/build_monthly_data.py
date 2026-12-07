@@ -148,8 +148,8 @@ def cite(B, d):
     block = text.split("## Cite", 1)[1].strip().split("\n\n", 1)[0]
     s = " ".join(l.lstrip("> ").strip() for l in block.splitlines())
     s = B.re.sub(r"[*`]", "", s)
-    if d.id not in s or d.version not in s:
-        B.fail(f"{d.id} README: the citation does not name the dataset and version")
+    if d.id not in s or d.version not in s or not s.endswith(f"https://doi.org/{B.REG.DOI}"):
+        B.fail(f"{d.id} README: the citation does not name the dataset and version, or does not end with the DOI")
     return s
 
 

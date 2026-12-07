@@ -4,6 +4,7 @@ type: dataset
 title: "NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992-2024 (viirs-like-monthly-original)"
 version: "2.2"
 date-released: "2026-12-07"
+doi: "10.5281/zenodo.24919719"
 license: CC-BY-4.0
 authors:
   - family-names: Mendez

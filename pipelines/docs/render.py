@@ -22,7 +22,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 from facts import NO_COLUMN, REPO, Facts  # noqa: E402
 from registry import (ALL_DS, DS, EVALUATED, MDS, MENU_DESIGN, MENU_RULE, RELEASE, RELEASED, SERIES,  # noqa: E402
-                      STATS, V1, V20, V20_DATE, V21, V21_DATE, VERSION, NEW22)
+                      STATS, V1, V20, V20_DATE, V21, V21_DATE, VERSION, NEW22, DOI)
 from variables import entries, rows, value_label  # noqa: E402
 
 DOCS = ['README', 'DATA_GUIDE', 'METHODS', 'INEQUALITY', 'QUALITY', 'DECISIONS', 'CHANGELOG', 'REPLICATION', 'PRIMER',
@@ -128,7 +128,7 @@ def context(d, F):
     cat = catalogue(d)
     mine = {st.id for st in d.stats()}
     return dict(d=d, s=s, rh=d.rh, viirs=s.key == 'viirs-like', dmsp=s.key == 'dmsp-like',
-                f=F.f, q=F.q, qmax=F.qmax, ev=F.ev, raw=F.raw, rawq=F.rawq, VERSION=VERSION, V20=V20, V21=V21,
+                f=F.f, q=F.q, qmax=F.qmax, ev=F.ev, raw=F.raw, rawq=F.rawq, VERSION=VERSION, V20=V20, V21=V21, DOI=DOI,
                 RELEASE=RELEASE, DATE20=V20_DATE, DATE21=V21_DATE, MDS=MDS, ALL_DS=ALL_DS,
                 DATE=RELEASE_DATE, DS=DS, SERIES=SERIES, STATS=STATS, other=other, rec=rec, twin=d.twin,
                 counterpart=DS[f"{'dmsp-like' if s.key == 'viirs-like' else 'viirs-like'}-{d.kind}"],
@@ -164,7 +164,7 @@ def context_monthly(d, F):
     cat = catalogue(d)
     mine = {st.id for st in d.stats()}
     orig, rhd = MDS['viirs-like-monthly-original'], MDS['viirs-like-monthly-reharmonized']
-    return dict(d=d, s=s, rh=d.rh, f=F.f, q=F.q, qmax=F.qmax, raw=F.raw, rawq=F.rawq, VERSION=d.version, V20=V20,
+    return dict(d=d, s=s, rh=d.rh, f=F.f, q=F.q, qmax=F.qmax, raw=F.raw, rawq=F.rawq, VERSION=d.version, V20=V20, DOI=DOI,
                 V21=V21, RELEASE=RELEASE, DATE=RELEASE_DATE, DATE21=V21_DATE, DS=DS, ALL_DS=ALL_DS, MDS=MDS, STATS=STATS, twin=d.twin,
                 orig=orig, rhd=rhd, annual=DS[f'{s.stats_key}-{d.kind}'], A_ORIG=DS[f'{s.stats_key}-original'],
                 A_RH=DS[f'{s.stats_key}-reharmonized'], heads=heads(d), cat=cat, **counts(d, cat),

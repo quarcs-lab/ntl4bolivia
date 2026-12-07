@@ -134,7 +134,7 @@ Map it with the boundaries: `datasets/_shared/boundaries/bolivia343.geojson`, me
 ## Cite
 
 > Mendez, C. (2026). *NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992–2024* [data set
-> `viirs-like-reharmonized`, version 2.2]. Nagoya University.
+> `viirs-like-reharmonized`, version 2.2]. Nagoya University. https://doi.org/10.5281/zenodo.24919719
 
 and name the statistic you use. Cite also the sources (Cheng et al. (2026) for the light, WorldPop for the people
 weight): [DATA_GUIDE.md §2](DATA_GUIDE.md#2-how-to-cite-and-the-license), [`references.bib`](references.bib), [`CITATION.cff`](CITATION.cff).

@@ -2,7 +2,7 @@
 import { useState } from 'preact/hooks';
 import type { DatasetMeta, Meta, SeriesMeta } from '../lib/data';
 import { link, linkQ } from '../lib/links';
-import { apa, bibtex, sourceOf } from '../lib/cite';
+import { apa, bibtex, doiOf, sourceOf } from '../lib/cite';
 import { SERIES } from '../lib/palette';
 import { DATASETS, DEFAULT_DS, DEFAULT_STAT, isRH, seriesOf, SERIES_KEYS, type DatasetId, type SeriesKey, type StatId } from '../lib/eras';
 import { GROUP_LABEL, GROUPS, groupOf, hasStat } from '../lib/statistics';
@@ -125,10 +125,18 @@ function Copy({ text, label }: { text: string; label: string }) {
 export function CiteView({ lang, datasets, series, monthly }: { lang: Lang; datasets: Record<DatasetId, DatasetMeta>; series: Record<SeriesKey, SeriesMeta>;
   monthly: Record<MonthlyId, MonthlyDatasetMeta> }) {
   const es = lang === 'es', L = (en: string, sp: string) => (es ? sp : en);
+  const doi = doiOf(datasets[DATASETS[0]]);
   return (
     <div class="pt-10 max-w-[900px]">
       <h1 class="text-[36px] font-semibold tracking-tight">{L('How to cite', 'Cómo citar')}</h1>
       <p class="mt-3 text-ink-2">{L('Cite the dataset you used, with its id and version, name the statistic (for example ntl_mean), and cite the light source it is built from. All six datasets are licensed CC BY 4.0.', 'Cite el conjunto de datos que usó, con su identificador y versión, nombre el estadístico (por ejemplo ntl_mean) y cite la fuente de luz de la que parte. Los seis conjuntos tienen licencia CC BY 4.0.')}</p>
+      {doi && (
+        <p class="mt-4 card px-4 py-3 text-[14px] text-ink-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span class="chip !py-0.5">DOI</span>
+          <a class="font-mono text-sand underline decoration-sand/40 hover:decoration-sand" href={`https://doi.org/${doi}`}>{doi}</a>
+          <span>{L('All versions, archived on Zenodo; it always resolves to the latest. Each version also has a DOI of its own, listed on the Zenodo record.', 'Todas las versiones, archivadas en Zenodo; siempre lleva a la última. Cada versión tiene además su propio DOI, que figura en el registro de Zenodo.')}</span>
+        </p>
+      )}
       {SERIES_KEYS.map((sk) => {
         const src = sourceOf(series[sk]);
         return (

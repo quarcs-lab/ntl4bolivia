@@ -43,6 +43,9 @@ VERSION = '2.2'
 RELEASED = '2026-12-07'
 RELEASE = VERSION
 RELEASE_DATE = RELEASED
+# The Zenodo concept DOI: every GitHub Release is archived under it with a version DOI of its own (2.2: 10.5281/zenodo.24919720);
+# the concept DOI always resolves to the latest version, so the documents of any version can carry it.
+DOI = '10.5281/zenodo.24919719'
 # The earlier versions the documents speak of: 2.0, the four annual datasets (D18-D27); 2.1, the two monthly
 # datasets (D28-D38), whose annual data files were 2.0's, byte for byte.
 V20, V20_DATE = '2.0', '2026-12-05'
