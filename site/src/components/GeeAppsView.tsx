@@ -1,11 +1,12 @@
 // GEE Apps: the Google Earth Engine apps, one per dataset: the four annual ones embedded one at a time (a dataset
-// switch picks the app; ?ds= keeps the choice in the URL), and the two monthly ones (2.1) listed. The apps live in
-// gee-apps/ (lib/geeApps.ts).
+// switch picks the app; ?ds= keeps the choice in the URL), and the two monthly ones (2.1) listed; then the daily app,
+// a viewer of NASA's Black Marble nights, embedded (loaded when scrolled near). The apps live in gee-apps/
+// (lib/geeApps.ts).
 import { useEffect, useState } from 'preact/hooks';
 import type { Lang } from '../lib/format';
 import { DATASETS, DEFAULT_DS, isRH, type DatasetId } from '../lib/eras';
 import { link } from '../lib/links';
-import { geeAppUrl, geeScriptUrl, GEE_FOLDER } from '../lib/geeApps';
+import { geeAppUrl, geeScriptUrl, GEE_FOLDER, DAILY_APP, DAILY_CATALOG } from '../lib/geeApps';
 import { DatasetSwitch, DatasetChip, PageHead, syncSel, tr, urlDS } from './analysis';
 import { MONTHLY, type MonthlyId } from '../lib/periods';
 
@@ -77,7 +78,7 @@ export default function GeeAppsView({ lang, titles, mtitles }: { lang: Lang; tit
         </div>
       </section>
 
-      <section class="mt-10 mb-12">
+      <section class="mt-10">
         <h2 class="text-[22px] font-semibold tracking-tight">{t('The four annual apps', 'Las cuatro apps anuales')}</h2>
         <ul class="mt-4 grid grid-cols-1 gap-2 md:grid-cols-2">
           {DATASETS.map((d) => (
@@ -114,6 +115,27 @@ export default function GeeAppsView({ lang, titles, mtitles }: { lang: Lang; tit
             </li>
           ))}
         </ul>
+      </section>
+
+      <section class="mt-10 mb-12" id="daily">
+        <h2 class="text-[22px] font-semibold tracking-tight">{t('The daily app: Black Marble, night by night', 'La app diaria: Black Marble, noche a noche')}</h2>
+        <p class="mt-2 text-[13.5px] text-ink-2 max-w-[110ch]">
+          {t('NASA’s Black Marble daily night lights (VNP46A2, Collection 2, in the Earth Engine catalog): one image per night since 19 January 2012, 15″ pixels (about 464 m), corrected for moonlight. Pick a window of dates, 1 to 24 months, and click a place: the chart gives, night by night, the mean light in the same three rings (six months compute in a few seconds, 24 months in about ten). The map shows the median of one month of the window, or one night: click a night on the chart, or step from night to night.',
+            'Las luces nocturnas diarias Black Marble de la NASA (VNP46A2, Colección 2, en el catálogo de Earth Engine): una imagen por noche desde el 19 de enero de 2012, píxeles de 15″ (unos 464 m), corregida por la luz de la luna. Elija un periodo de fechas, de 1 a 24 meses, y haga clic en un lugar: el gráfico da, noche a noche, la luz media en los mismos tres anillos (seis meses se calculan en unos segundos, 24 meses en unos diez). El mapa muestra la mediana de un mes del periodo, o una noche: haga clic en una noche del gráfico o avance de noche en noche.')}
+        </p>
+        <div class="mt-4 card overflow-hidden">
+          <iframe src={geeAppUrl(DAILY_APP, lang)} loading="lazy" title={`${t('Earth Engine app', 'App de Earth Engine')}: Black Marble`}
+            class="block w-full border-0 h-[78vh] min-h-[560px] max-h-[900px] bg-[#0b1e22]" allow="fullscreen" />
+        </div>
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          <a class={btn} href={geeAppUrl(DAILY_APP, lang)} target="_blank" rel="noopener">{t('Open the app in its own tab', 'Abrir la app en su propia pestaña')} ↗</a>
+          <a class={btn} href={geeScriptUrl(DAILY_APP)}>{t('The app’s script', 'El script de la app')}</a>
+          <a class={btn} href={DAILY_CATALOG} target="_blank" rel="noopener">{t('The source in the Earth Engine catalog', 'La fuente en el catálogo de Earth Engine')} ↗</a>
+        </div>
+        <p class="mt-2 text-[12.5px] text-ink-3 max-w-[110ch]">
+          {t('A viewer, not a dataset: Black Marble is NASA’s own processing of VIIRS, and its values do not match the VIIRS-like datasets. A single night is noisy. Clouds leave gaps, most in December–March: a ring’s night is shown only when at least half of its pixels have a good-quality retrieval, and the gap-filled option repeats each pixel’s latest good night instead. Fires add light in August–October.',
+            'Un visor, no un conjunto de datos: Black Marble es el procesamiento propio de VIIRS de la NASA, y sus valores no coinciden con los conjuntos VIIRS-like. Una sola noche es ruidosa. Las nubes dejan huecos, sobre todo de diciembre a marzo: la noche de un anillo se muestra solo si al menos la mitad de sus píxeles tienen una medición de buena calidad, y la opción con huecos rellenados repite en su lugar la última noche buena de cada píxel. Los incendios añaden luz de agosto a octubre.')}
+        </p>
       </section>
     </>
   );

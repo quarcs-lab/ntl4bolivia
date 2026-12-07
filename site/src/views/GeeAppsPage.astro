@@ -1,5 +1,6 @@
 ---
-// /gee-apps/: the Google Earth Engine apps, one per dataset (components/GeeAppsView.tsx, lib/geeApps.ts).
+// /gee-apps/: the Google Earth Engine apps, one per dataset, and the daily Black Marble app (components/GeeAppsView.tsx,
+// lib/geeApps.ts).
 import Base from '../layouts/Base.astro';
 import GeeAppsView from '../components/GeeAppsView';
 import { meta, monthlyMeta } from '../server/load';
@@ -13,8 +14,8 @@ const titles = Object.fromEntries(DATASETS.map((d) => [d, M.datasets[d].title[la
 const MM = monthlyMeta();
 const mtitles = Object.fromEntries(MONTHLY.map((d) => [d, MM.datasets[d].title[lang]])) as Record<MonthlyId, string>;
 const description = es
-  ? 'Apps de Google Earth Engine, una por conjunto de datos (cuatro anuales, dos mensuales): el mapa de las imágenes de luz de cada conjunto sobre Bolivia y, al hacer clic, su media simple o media ponderada en anillos de 1, 5 y 10 km, calculada al instante.'
-  : 'Google Earth Engine apps, one per dataset (four annual, two monthly): each dataset’s light images mapped over Bolivia and, on a click, its plain mean or PW mean in rings of 1, 5 and 10 km, computed on the fly.';
+  ? 'Apps de Google Earth Engine, una por conjunto de datos (cuatro anuales, dos mensuales): el mapa de las imágenes de luz de cada conjunto sobre Bolivia y, al hacer clic, su media simple o media ponderada en anillos de 1, 5 y 10 km, calculada al instante. Y una app diaria: las noches de Black Marble de la NASA en un periodo que usted elige.'
+  : 'Google Earth Engine apps, one per dataset (four annual, two monthly): each dataset’s light images mapped over Bolivia and, on a click, its plain mean or PW mean in rings of 1, 5 and 10 km, computed on the fly. And a daily app: NASA’s Black Marble nights over a window you pick.';
 ---
 <Base lang={lang} title={es ? 'Apps GEE' : 'GEE Apps'} description={description} active="apps" wide>
   <GeeAppsView client:load lang={lang} titles={titles} mtitles={mtitles} />

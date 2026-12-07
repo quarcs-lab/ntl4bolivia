@@ -1,10 +1,11 @@
-# `gee-apps/`: six Google Earth Engine apps, one per dataset
+# `gee-apps/`: Google Earth Engine apps, one per dataset, and a daily Black Marble app
 
-Each app maps the light images of one NTL4Bolivia dataset over Bolivia's 343 units. Click a place: the app draws
-three rings around it (1, 5 and 10 km) and Earth Engine computes, on the fly, the dataset's plain mean or PW mean
-of the pixels in each ring. The four annual apps (NTL4Bolivia 2.0) chart every year 1992–2024; the two monthly
-apps (2.1) chart the 12 months of a chosen year. The website embeds the annual apps on its
-[GEE Apps](https://quarcs-lab.github.io/ntl4bolivia/gee-apps/) page.
+Each dataset app maps the light images of one NTL4Bolivia dataset over Bolivia's 343 units. Click a place: the app
+draws three rings around it (1, 5 and 10 km) and Earth Engine computes, on the fly, the dataset's plain mean or PW
+mean of the pixels in each ring. The four annual apps (NTL4Bolivia 2.0) chart every year 1992–2024; the two monthly
+apps (2.1) chart the 12 months of a chosen year. The daily app is a viewer of NASA's Black Marble nights, not of a
+dataset: it charts the same rings night by night over a window of dates you pick. The website embeds the annual apps
+and the daily app on its [GEE Apps](https://quarcs-lab.github.io/ntl4bolivia/gee-apps/) page.
 
 | dataset | script | app |
 |---|---|---|
@@ -14,6 +15,7 @@ apps (2.1) chart the 12 months of a chosen year. The website embeds the annual a
 | `dmsp-like-reharmonized` | [`dmsp-like-reharmonized.js`](dmsp-like-reharmonized.js) | `https://carlos-mendez.projects.earthengine.app/view/ntl4bolivia-dmsp-like-reharmonized` |
 | `viirs-like-monthly-original` | [`viirs-like-monthly-original.js`](viirs-like-monthly-original.js) | `https://carlos-mendez.projects.earthengine.app/view/ntl4bolivia-viirs-like-monthly-original` |
 | `viirs-like-monthly-reharmonized` | [`viirs-like-monthly-reharmonized.js`](viirs-like-monthly-reharmonized.js) | `https://carlos-mendez.projects.earthengine.app/view/ntl4bolivia-viirs-like-monthly-reharmonized` |
+| Black Marble, daily (not a dataset) | [`black-marble-daily.js`](black-marble-daily.js) | `https://carlos-mendez.projects.earthengine.app/view/ntl4bolivia-black-marble-daily` |
 
 Add `#lang=es` to an app's URL for Spanish (the site's Spanish page does).
 
@@ -62,6 +64,39 @@ Add `#lang=es` to an app's URL for Spanish (the site's Spanish page does).
   brightness, the offset that reduces but does not remove the 2017 step in dim units, and the links' uncertainty.
   It links the dataset's page, the site's monthly page (`monthly/`, `es/monthly/`) and the clicked unit's profile.
 
+## What the daily app shows
+
+- **The source.** NASA's Black Marble daily night lights, VNP46A2 Collection 2 (`NASA/VIIRS/002/VNP46A2` in the
+  Earth Engine catalog; Román et al. 2018, doi:10.5067/VIIRS/VNP46A2.002): one image per night from 19 January
+  2012 (the app reads the latest night from the catalog), 15″ pixels, radiance in nW/cm²/sr, corrected for moonlight
+  (BRDF) and other effects. The satellite passes over Bolivia around 05:00–06:00 UTC, 1–2 a.m. local time, so the
+  image of 14 August is the night of 13 to 14 August.
+- **The window.** A start month and a length of 1, 3, 6, 12 or 24 months (six months when the app opens: those
+  that end with the latest night). A window keeps its length: one that would run past the latest night starts earlier.
+- **The chart.** For the clicked point, night by night, the mean light of the pixels in each ring inside the 343
+  units, on the source's own grid (a pixel counts if its centre is in the ring). Two kinds of pixels:
+  - *good-quality nights only* (the default): `DNB_BRDF_Corrected_NTL` where `Mandatory_Quality_Flag` is 0
+    (persistent lights) or 1 (ephemeral lights, such as fires); 2 (poor quality: clouds, outliers) is left out. A
+    ring's night is shown only when at least half of its pixels have such a value, so cloudy nights leave gaps;
+  - *gap-filled*: `Gap_Filled_DNB_BRDF_Corrected_NTL`, where a night without a good retrieval repeats the pixel's
+    latest good one.
+
+  A click takes about 2 s for six months, 3–5 s for 12 and 7 s for 24 (timed at La Paz and Santa Cruz,
+  2026-12-07). The CSV has `date`, `ring_1km`, `ring_5km`, `ring_10km` and, per ring, `cover_<km>km`: the share of
+  its pixels with a value that night.
+- **The map.** The median of one month of the window (the window's last full month when it opens), or one night:
+  click a night on the chart, or step from night to night. One month draws in a few seconds; the median of six
+  months takes about 30 s and of 24 months fails, so the map shows one month at a time. The colour stretch
+  (square root, up to 60 nW/cm²/sr as in the other apps) starts at 0.5 nW/cm²/sr, about the noise of a night's
+  pixel; a pixel with no value that night is transparent.
+- **The text** (English and Spanish) says that a night is noisy (clouds, most in December–March; fires, August–
+  October; snow, haze, the angle of view), and that Black Marble is not one of the datasets: its values do not
+  match the VIIRS-like ones.
+
+`build()` in [`black-marble-daily.js`](black-marble-daily.js) holds the Earth Engine work and no `ui`, as in the
+other apps; `site/scripts/tests/gee_apps.test.mjs` checks that it opens the Black Marble collection and that its
+windows stay inside the catalog.
+
 ## The apps compute the datasets' statistics
 
 `build()` in [`ntl4bolivia_app.js`](ntl4bolivia_app.js) holds all the Earth Engine work and no `ui`, so it
@@ -99,7 +134,8 @@ files, then:
 node gee-apps/build.mjs
 ```
 
-and republish each app whose script changed (below). A new `links.csv` or `viirs_like_monthly.json` changes the
+and republish each app whose script changed (below). The daily app has no build step: edit
+[`black-marble-daily.js`](black-marble-daily.js) itself and republish it. A new `links.csv` or `viirs_like_monthly.json` changes the
 reharmonized monthly script too: rebuild and republish it. Every asset an app reads is public ("anyone can read"):
 the source collections (`viirs_like_annual`, `dmsp_like_econ`, `viirs_like_monthly`), the four reharmonized
 annual collections, `ntl4bolivia/aux/{pop2024,water,saltB}_{15s,30s}`, `ntl4bolivia/units/units_15s` and
@@ -111,7 +147,8 @@ annual collections, `ntl4bolivia/aux/{pop2024,water,saltB}_{15s,30s}`, `ntl4boli
    into a new script and press **Run**: the app fills the output pane.
 2. **Apps → New app**: Cloud project `carlos-mendez` (the owner's apps project; the assets the apps read live
    in `ee-carlosmendez777` and are public), name `ntl4bolivia-<dataset>` (for the monthly apps
-   `ntl4bolivia-viirs-like-monthly-original` and `ntl4bolivia-viirs-like-monthly-reharmonized`), source code
+   `ntl4bolivia-viirs-like-monthly-original` and `ntl4bolivia-viirs-like-monthly-reharmonized`; for the daily app
+   `ntl4bolivia-black-marble-daily`, from `black-marble-daily.js`, which needs no build), source code
    "current contents of editor", access unrestricted. Publish. The app's URL is
    `https://carlos-mendez.projects.earthengine.app/view/ntl4bolivia-<dataset>`; the site embeds the annual ones
    (`site/src/lib/geeApps.ts`).

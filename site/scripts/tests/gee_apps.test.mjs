@@ -1,5 +1,6 @@
 // The Earth Engine apps (gee-apps/), four annual and two monthly: each published script is the source with its dataset set, is valid
-// JavaScript, and builds the right dataset's images (build() run with a stub of the Earth Engine client).
+// JavaScript, and builds the right dataset's images (build() run with a stub of the Earth Engine client). The daily app
+// (black-marble-daily.js) opens NASA's Black Marble collection, and its windows stay inside the catalog.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -45,6 +46,7 @@ function stubEE() {
     Filter: chain(), Reducer: chain(), String: chain(), Number: chain(), Feature: chain(),
   };
   ee.Image.cat = chain();
+  ee.Image.constant = chain();
   return { ee, opened };
 }
 
@@ -117,4 +119,23 @@ test('the site links the two monthly apps by dataset id', () => {
   assert.match(ts, /import type \{ MonthlyId \} from '\.\/periods'/);
   const view = readFileSync(join(ROOT, 'site', 'src', 'components', 'GeeAppsView.tsx'), 'utf8');
   assert.match(view, /MONTHLY\.map\(\(d\) =>/);
+});
+
+test('the daily app opens Black Marble, and its windows stay inside the catalog', () => {
+  const f = join(APPS, 'black-marble-daily.js');
+  execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' });
+  const { ee, opened } = stubEE();
+  const api = require(f)(ee);
+  assert.ok(opened.includes('NASA/VIIRS/002/VNP46A2'));
+  assert.ok(opened.includes('projects/ee-carlosmendez777/assets/bolivia/bolivia343'));
+  assert.deepEqual(api.radii, [1000, 5000, 10000]);
+  assert.deepEqual(api.lengths, [1, 3, 6, 12, 24]);
+  // the six months that end with the latest night (the app's opening window), cut the day after it
+  assert.deepEqual(api.window(2026, 6, 6, '2026-11-02'), { start: '2026-06-01', end: '2026-11-03', t0: Date.UTC(2026, 5, 1), days: 155 });
+  // the catalog starts on 19 January 2012; a leap February has 29 nights
+  assert.deepEqual(api.window(2012, 1, 1, '2026-11-02'), { start: '2012-01-19', end: '2012-02-01', t0: Date.UTC(2012, 0, 19), days: 13 });
+  assert.equal(api.window(2024, 2, 1, '2026-11-02').days, 29);
+  assert.equal(api.window(2024, 12, 24, '2026-11-02').days, 702);
+  const ts = readFileSync(join(ROOT, 'site', 'src', 'lib', 'geeApps.ts'), 'utf8');
+  assert.match(ts, /DAILY_APP = 'black-marble-daily'/);
 });
