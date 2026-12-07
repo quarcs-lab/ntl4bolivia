@@ -372,7 +372,7 @@ function simplePages(): Record<string, Simple> {
   const t = titles();
   const apiLine = (p: string) => `Get the same data as JSON: ${url(`api/v2/${p}`)}.`;
   return {
-    '': { title: 'NTL4Bolivia: The Subnational Nighttime Lights Atlas of Bolivia', body: `Four annual municipal night-light datasets for Bolivia, every year 1992–2024: two satellite series, each original or reharmonized, each with many zonal statistics per unit and year; and two monthly datasets, every month from April 1992 to December 2024. One common evaluation judged the plain mean and the PW mean of each annual dataset and says which to use for what. Version ${meta().version}, CC BY 4.0.
+    '': { title: 'NTL4Bolivia: The Subnational Nighttime Lights Atlas of Bolivia', body: `Night lights for Bolivia's 343 municipalities and indigenous territories at three time scales. Yearly: four annual municipal night-light datasets, every year 1992–2024: two satellite series, each original or reharmonized, each with many zonal statistics per unit and year. Monthly: two monthly datasets, every month from April 1992 to December 2024. Daily: every night since 19 January 2012 in a Google Earth Engine app of NASA's Black Marble (${geeAppUrl(DAILY_APP)}): click a place to chart its light night by night in rings of 1, 5 and 10 km and download the series; a viewer, not one of the datasets. One common evaluation judged the plain mean and the PW mean of each annual dataset and says which to use for what. Version ${meta().version}, CC BY 4.0.
 
 ${datasetsTable()}
 

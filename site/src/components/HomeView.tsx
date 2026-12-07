@@ -26,6 +26,7 @@ import { recommendedFor, recLabel, type Evaluation } from '../lib/evaluation';
 import { stretchAt, stretchPos, type Stretch } from '../lib/imagery';
 import { asset, link, linkQ } from '../lib/links';
 import { PROJECT_TITLE, projectApa, projectBibtex, type ProjectCite } from '../lib/cite';
+import { DAILY_APP, geeAppUrl } from '../lib/geeApps';
 import { fmt, int, type Lang } from '../lib/format';
 import { t } from '../i18n/ui';
 
@@ -535,10 +536,19 @@ export default function HomeView({ lang, cite }: { lang: Lang; cite: ProjectCite
       p: es ? 'llms.txt, una API JSON estática y un servidor MCP local que consulta los datos y los hallazgos con sus advertencias (en inglés).' : 'llms.txt, a static JSON API and a local MCP server that queries the data and the findings with their caveats.',
       href: link('ai', lang), cta: es ? 'IA y LLM' : 'AI & LLMs' },
   ];
+  // the atlas's three time scales: the yearly and monthly datasets, and the daily nights of the Earth Engine app (a viewer)
+  const scales = [
+    { k: es ? 'Anual' : 'Yearly', href: link('explore', lang), ext: false,
+      p: es ? 'Cuatro conjuntos de datos, cada año de 1992 a 2024: dos series satelitales, cada una original o rearmonizada.' : 'Four datasets, every year from 1992 to 2024: two satellite series, each original or reharmonized.' },
+    { k: es ? 'Mensual' : 'Monthly', href: link('monthly', lang), ext: false,
+      p: es ? 'Dos conjuntos de datos, cada mes de abril de 1992 a diciembre de 2024, con banderas de nubes, incendios y meses repetidos.' : 'Two datasets, every month from April 1992 to December 2024, with flags for clouds, fires and repeated months.' },
+    { k: es ? 'Diaria' : 'Daily', href: geeAppUrl(DAILY_APP, lang), ext: true,
+      p: es ? 'Cada noche desde enero de 2012, en una app de Google Earth Engine (Black Marble de la NASA): haga clic en un lugar, vea su luz noche a noche y descargue la serie.' : 'Every night since January 2012, in a Google Earth Engine app (NASA’s Black Marble): click a place, see its light night by night and download the series.' },
+  ];
   return (
     <div>
       <section class="pt-10 lg:pt-14">
-        <div class="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
+        <div class="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center">
           <div>
             <div class="eyebrow">{es ? 'Datos abiertos · 1992–2024' : 'Open data · 1992–2024'}</div>
             {/* the project's name, as its citation gives it (src/lib/cite.ts, PROJECT_TITLE); the Spanish one translated */}
@@ -547,7 +557,7 @@ export default function HomeView({ lang, cite }: { lang: Lang; cite: ProjectCite
             </h1>
             <p class="mt-3 text-[19px] sm:text-[22px] text-ink-2 leading-snug">{es ? 'Dónde se enciende Bolivia, municipio por municipio.' : 'Where Bolivia lights up, municipality by municipality.'}</p>
             <dl class="mt-7 grid grid-cols-4 gap-4 max-w-[560px]">
-              {[[343, es ? 'municipios y TIOC' : 'municipalities & TIOCs'], [33, es ? 'años, en dos eras' : 'years, in two eras'], [4, es ? 'conjuntos de datos' : 'datasets'],
+              {[[343, es ? 'municipios y TIOC' : 'municipalities & TIOCs'], [33, es ? 'años, en dos eras' : 'years, in two eras'], [6, es ? 'conjuntos, anuales y mensuales' : 'datasets, yearly and monthly'],
                 [meta?.stat_order.length ?? 99, es ? 'estadísticos zonales' : 'zonal statistics']].map(([n, l]) => (
                 <div><dt class="text-[30px] font-semibold num leading-none">{n}</dt><dd class="text-[12.5px] text-ink-3 mt-1.5">{l}</dd></div>
               ))}
@@ -555,8 +565,19 @@ export default function HomeView({ lang, cite }: { lang: Lang; cite: ProjectCite
           </div>
           <div>
             <p class="text-[17px] text-ink-2 max-w-[56ch] leading-relaxed">{es
-              ? 'Cuatro conjuntos de luces nocturnas satelitales para 343 municipios y territorios indígenas: dos series de luz, cada una original o rearmonizada, con muchos estadísticos zonales (la media simple, la media ponderada por población, el total, los percentiles, el píxel más brillante, la dispersión, la proporción de tierra y de gente con luz). Una evaluación común, fijada antes de ejecutarla, dice cuál de los dos estadísticos principales usar para qué.'
-              : 'Four datasets of satellite night lights for 343 municipalities and indigenous territories: two light series, each original or reharmonized, each with many zonal statistics (the plain mean, the population-weighted mean, the total, percentiles, the brightest pixel, the spread, the share of land and of people lit). One common evaluation, fixed before it was run, says which of the two headline statistics to use for what.'}</p>
+              ? 'Luces nocturnas satelitales para los 343 municipios y territorios indígenas de Bolivia, al alcance de investigadores y analistas en tres escalas de tiempo:'
+              : 'Satellite night lights for Bolivia’s 343 municipalities and indigenous territories, within easy reach of researchers and analysts at three time scales:'}</p>
+            <ul class="mt-3 grid gap-2 max-w-[56ch]">
+              {scales.map((s) => (
+                <li class="flex gap-3 items-baseline text-[15px] leading-snug">
+                  <a class="shrink-0 w-[78px] font-semibold text-sand hover:underline" href={s.href} {...(s.ext ? { target: '_blank', rel: 'noopener' } : {})}>{s.k}{s.ext ? ' ↗' : ''}</a>
+                  <span class="text-ink-2">{s.p}</span>
+                </li>
+              ))}
+            </ul>
+            <p class="mt-3 text-[14px] text-ink-3 max-w-[56ch] leading-relaxed">{es
+              ? 'Cada conjunto trae muchos estadísticos zonales (la media simple, la media ponderada por población, el total, los percentiles, el píxel más brillante, la desigualdad dentro de cada municipio…). Una evaluación común, fijada antes de ejecutarla, dice cuál de los dos estadísticos principales usar para qué.'
+              : 'Each dataset carries many zonal statistics (the plain mean, the population-weighted mean, the total, percentiles, the brightest pixel, the inequality inside each municipality…). One common evaluation, fixed before it was run, says which of the two headline statistics to use for what.'}</p>
             <div class="mt-5 max-w-[440px]"><Search lang={lang} placeholder={es ? 'Busque su municipio: “Sucre”, “Riberalta”, “020101”…' : 'Find your municipality: “Sucre”, “Riberalta”, “020101”…'} /></div>
             <div class="mt-5 flex flex-wrap gap-3">
               <a class="btn btn-primary" href={link('explore', lang)}>{es ? 'Explorar el mapa' : 'Explore the map'} →</a>
@@ -569,12 +590,20 @@ export default function HomeView({ lang, cite }: { lang: Lang; cite: ProjectCite
         <HeroStage lang={lang} />
       </section>
 
-      <a href={link('monthly', lang)} class="mt-8 card px-5 py-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 hover:border-white/25 group">
-        <span class="chip !text-sand !border-sand/40">{es ? 'Nuevo en 2.1' : 'New in 2.1'}</span>
-        <span class="text-[15px] font-semibold">{es ? 'Series mensuales: cada mes de abril de 1992 a diciembre de 2024' : 'Monthly series: every month from April 1992 to December 2024'}</span>
-        <span class="text-[13.5px] text-ink-2">{es ? 'Estaciones y choques breves para cada municipio, con banderas de nubes, incendios y meses repetidos.' : 'Seasons and short shocks for every municipality, with flags for clouds, fires and repeated months.'}</span>
-        <span class="ml-auto text-sand text-[14px] group-hover:underline">→</span>
-      </a>
+      <div class="mt-8 grid gap-4 md:grid-cols-2">
+        <a href={link('monthly', lang)} class="card px-5 py-4 flex flex-col gap-1.5 hover:border-white/25 group">
+          <span class="flex items-center gap-3"><span class="chip !text-sand !border-sand/40">{es ? 'Mensual' : 'Monthly'}</span>
+            <span class="text-[15px] font-semibold">{es ? 'Cada mes, de abril de 1992 a diciembre de 2024' : 'Every month, April 1992 to December 2024'}</span></span>
+          <span class="text-[13.5px] text-ink-2">{es ? 'Estaciones y choques breves para cada municipio, con banderas de nubes, incendios y meses repetidos.' : 'Seasons and short shocks for every municipality, with flags for clouds, fires and repeated months.'}
+            <span class="text-sand group-hover:underline"> {es ? 'Series mensuales' : 'Monthly series'} →</span></span>
+        </a>
+        <a href={geeAppUrl(DAILY_APP, lang)} target="_blank" rel="noopener" class="card px-5 py-4 flex flex-col gap-1.5 hover:border-white/25 group">
+          <span class="flex items-center gap-3"><span class="chip !text-sand !border-sand/40">{es ? 'Diaria' : 'Daily'}</span>
+            <span class="text-[15px] font-semibold">{es ? 'Cada noche, desde enero de 2012' : 'Every night, since January 2012'}</span></span>
+          <span class="text-[13.5px] text-ink-2">{es ? 'Las noches de Black Marble de la NASA en una app de Google Earth Engine: haga clic en cualquier lugar de Bolivia para ver su luz noche a noche, en anillos de 1, 5 y 10 km, y descargue la serie en CSV. Un visor, no uno de los conjuntos de datos.' : 'NASA’s Black Marble nights in a Google Earth Engine app: click any place in Bolivia to see its light night by night, in rings of 1, 5 and 10 km, and download the series as CSV. A viewer, not one of the datasets.'}
+            <span class="text-sand group-hover:underline"> {es ? 'Abrir la app diaria' : 'Open the daily app'} ↗</span></span>
+        </a>
+      </div>
 
       <section class="mt-20">
         <div class="eyebrow">{es ? 'Cuatro conjuntos, una evaluación' : 'Four datasets, one evaluation'}</div>

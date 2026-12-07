@@ -8,7 +8,11 @@ datasets, every year 1992–2024, and two **monthly** ones, every month from Apr
 Each carries **many zonal statistics** of the light (the plain mean, the population-weighted mean, the total, the
 percentiles, the brightest pixel, the spread, the share of people in lit pixels, ...) for every municipality, every
 department and the country, and (new in 2.2) **many indicators of how unequal the light is inside each
-municipality**. One **common evaluation** says which of the two headline statistics to use for what.
+municipality**. One **common evaluation** says which of the two headline statistics to use for what. With the
+**daily** nights of NASA's Black Marble, every night since January 2012 in a
+[Google Earth Engine app](https://carlos-mendez.projects.earthengine.app/view/ntl4bolivia-black-marble-daily) (a viewer,
+not one of the datasets; [`gee-apps/`](gee-apps/README.md)), the atlas covers three time scales: yearly, monthly and
+daily.
 
 The project takes the two global night-light series available for this period, as their authors built them, and
 reharmonizes each for Bolivia's municipalities:
