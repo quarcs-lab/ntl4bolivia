@@ -113,12 +113,15 @@ def compare(a, b, scale=None, exact=False):
     return {'max_rel': float(d.max()) if len(d) else 0.0, 'missing_differs': miss}
 
 
+from inequality import decomp_cols  # noqa: E402
+
+
 def zonal_all(series):
     from zonal import Zonal
     Z = Zonal(series)
     out = {lev: [] for lev in ('unit', 'dept', 'nation')}
     for y in YEARS:
-        for lev, df in Z.year(y).items():
+        for lev, df in Z.year(y, tv=True).items():
             out[lev].append(df)
     return {lev: pd.concat(v, ignore_index=True) for lev, v in out.items()}
 
@@ -242,7 +245,7 @@ def main():
         if S.partial_years:
             A['partial_year'] = A.year.isin(S.partial_years).astype(int)
         A['ntl_pw_tv'] = np.nan          # Earth Engine reduced the units only
-        A = A[['level', 'zone', 'name'] + key[1:] + cols]
+        A = A[['level', 'zone', 'name'] + key[1:] + cols + decomp_cols(cols)]
         assert not np.isinf(A.select_dtypes('number').to_numpy(float)).any()
         A.to_csv(d.folder / 'data' / 'aggregates.csv', index=False, float_format='%.10g')
         print(s, 'panel', out.shape, 'aggregates', A.shape)

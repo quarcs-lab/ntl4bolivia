@@ -99,3 +99,12 @@ Which unit has the largest `STAT` in August 2024, and what is the median over al
 
 Average each unit's twelve months of 2024 and compare with the annual dataset's 2024 value
 (`../{{ annual.id }}/data/panel.csv`). Are they equal? (DATA_GUIDE §8.10.)
+
+## E9. Inequality in a month
+
+{% set sfx = '_rh' if rh else '' %}{% set G = d.col('ntl_pw_gini') %}
+In December 2024, what is the median of `{{ G }}` across units, and what is Bolivia's Theil T among people, inside the
+units and between them (`A`, `level == 'nation'`)?
+
+*Answer:* median {{ f('median:2024-12', '.3f', G) }}; Theil T among people {{ f('agg:BO:2024-12', '.3f', d.col('ntl_pw_theil')) }}, of which {{ f('agg:BO:2024-12', '.3f', 'ntl_pw_theil_within' ~ sfx) }} within and
+{{ f('agg:BO:2024-12', '.3f', 'ntl_pw_theil_between' ~ sfx) }} between. Compare December with August of the same year: do the months agree?

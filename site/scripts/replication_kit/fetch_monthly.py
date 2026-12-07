@@ -1,4 +1,5 @@
-"""Fetch the monthly datasets' large files into the replication kit (run by replicate.sh before anything else).
+"""Fetch the large files into the replication kit (run by replicate.sh before anything else): the monthly datasets'
+and, since 2.2, the yearly WorldPop rasters.
 
 The kit carries the checksums of every file but not these files, which would not fit its zips:
 
@@ -8,6 +9,9 @@ The kit carries the checksums of every file but not these files, which would not
                                                    and flags (1,179 files), from the website's ee_exports_monthly.zip
   datasets/viirs-like-monthly-*/data/panel.csv     the published monthly panels (CSV and Stata), from the website's
   datasets/viirs-like-monthly-*/data/panel.dta     compressed downloads (panel.csv.gz, panel.dta.zip)
+  datasets/_shared/rasters/pop{2015..2023}_*.tif   WorldPop of each year on the light grids (18 files, about 120 MB),
+                                                   read by the yearly-people statistics (_tv), from the repository at
+                                                   the release tag (they are not on the website)
 
 Every file is checked against the SHA256SUMS the kit carries (rasters/viirs-like-monthly/SHA256SUMS,
 datasets/_shared/SHA256SUMS, datasets/<id>/SHA256SUMS) before it is kept; a file already present and matching is not
@@ -21,6 +25,7 @@ import gzip
 import hashlib
 import io
 import os
+import re
 import sys
 import time
 import urllib.request
@@ -29,11 +34,12 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-TAG = "v2.1"
+TAG = "v2.2"
 SITE = os.environ.get("NTL4B_SITE", "https://quarcs-lab.github.io/ntl4bolivia/").rstrip("/") + "/"
 RAW = os.environ.get("NTL4B_REPO_RAW", f"https://raw.githubusercontent.com/quarcs-lab/ntl4bolivia/{TAG}/").rstrip("/") + "/"
 MONTHLY = ["viirs-like-monthly-original", "viirs-like-monthly-reharmonized"]
 EE = "ee_exports/viirs-like-monthly/"
+POP = re.compile(r"rasters/pop20(1[5-9]|2[0-3])_(15|30)s\.tif")
 
 
 def sums(path: Path) -> dict[str, str]:
@@ -99,6 +105,21 @@ def ee_exports() -> int:
     return len(todo)
 
 
+def yearly_pop() -> int:
+    shared = HERE / "datasets" / "_shared"
+    S = {k: v for k, v in sums(shared / "SHA256SUMS").items() if POP.fullmatch(k)}
+    if len(S) != 18:
+        sys.exit(f"fetch_monthly: the kit's datasets/_shared/SHA256SUMS lists {len(S)} yearly WorldPop rasters, not 18")
+    todo = [k for k, d in S.items() if not ok(shared / k, d)]
+
+    def one(k):
+        keep(shared / k, get(f"{RAW}datasets/_shared/{k}"), S[k], f"datasets/_shared/{k}")
+
+    with ThreadPoolExecutor(6) as ex:
+        list(ex.map(one, todo))
+    return len(todo)
+
+
 def panels() -> int:
     n = 0
     for i in MONTHLY:
@@ -116,6 +137,6 @@ def panels() -> int:
 
 if __name__ == "__main__":
     t0 = time.time()
-    a, b, c = rasters(), ee_exports(), panels()
-    print(f"== the monthly inputs: {a} rasters, {b} Earth Engine files and {c} panels fetched and checked "
-          f"({time.time() - t0:.0f} s); the rest were already here")
+    a, b, c, e = rasters(), ee_exports(), panels(), yearly_pop()
+    print(f"== the large inputs: {a} monthly rasters, {b} Earth Engine files, {c} monthly panels and {e} yearly WorldPop "
+          f"rasters fetched and checked ({time.time() - t0:.0f} s); the rest were already here")

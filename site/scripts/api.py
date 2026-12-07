@@ -3,19 +3,21 @@ the site uses. English only. Every endpoint is a plain GET of a static file; Git
 Access-Control-Allow-Origin: *.
 
 public/api/v2/ (NTL4Bolivia 2.0: four datasets, each with many zonal statistics; 2.1 adds the two monthly datasets,
-api_monthly.py: datasets/<monthly id>.json, datasets/<monthly id>/aggregates.json, datasets/<monthly id>/units/<geo_id>.json)
+api_monthly.py: datasets/<monthly id>.json, datasets/<monthly id>/aggregates.json, datasets/<monthly id>/units/<geo_id>.json;
+2.2 adds the inequality statistics inside each unit, with their view, and the within/between parts of the zones)
 
     index.json                              what is here, licence, how to cite, endpoints
     openapi.json                            OpenAPI 3.1 description of the paths below
     datasets.json                           the four datasets, one line each
-    statistics.json                         the 37 statistics: family, kind, unit, which datasets carry them, how the
-                                            reharmonized datasets treat them, definition, evaluated or not
+    statistics.json                         every statistic: family, kind (and view), unit, which datasets carry them, how
+                                            the reharmonized datasets treat them, definition, evaluated or not
     datasets/<id>.json                      one dataset: series, eras, its statistics and their columns, recommended
                                             uses, limitations, caveats, evaluation results, files, documents, citation
     datasets/<id>/years/<year>.json         one cross-section: the 343 units x every statistic of the dataset in one
                                             year, the rank of the two evaluated statistics, and (reharmonized) what the
                                             era-1 interval of any scaled statistic needs
-    datasets/<id>/aggregates.json           the 9 departments and Bolivia x 33 years x every statistic
+    datasets/<id>/aggregates.json           the 9 departments and Bolivia x 33 years x every statistic, and the parts
+                                            within and between units of the inequality decompositions
     units.json                              the 343 units
     units/<geo_id>.json                     one unit: every statistic in the four datasets, the links, census and
                                             atlas benchmarks, anomaly flags of the evaluated statistics, caveats
@@ -50,24 +52,47 @@ RELEASE_V1 = f"{REPO_URL}/releases/tag/v1.0"
 API = "api/v2/"
 DOC_SLUG = {"README.md": "readme", "DATA_GUIDE.md": "data-guide", "METHODS.md": "methods", "QUALITY.md": "quality",
             "REPLICATION.md": "replication", "LICENSE.md": "license", "PRIMER.md": "primer", "EXERCISES.md": "exercises",
-            "AUDIT.md": "audit", "CLAIMS.md": "claims", "DECISIONS.md": "decisions", "CHANGELOG.md": "changelog"}
+            "AUDIT.md": "audit", "CLAIMS.md": "claims", "DECISIONS.md": "decisions", "CHANGELOG.md": "changelog",
+            "INEQUALITY.md": "inequality"}
 PROJECT_DOC = {"datasets/_shared/README.md": "docs/shared/readme/", "evaluation/CRITERIA.md": "docs/evaluation/criteria/",
                "evaluation/RECOMMENDATION.md": "docs/evaluation/recommendation/",
                "evaluation/scorecard.md": "docs/evaluation/scorecard/", "FINDINGS.md": "findings/"}
 PURPOSE = {"L": "levels (a cross-section in one year)", "W": "growth within an era", "S": "growth across the seam"}
 Z = 1.96   # the panels' 95 % factor: lo, hi = value x exp(-/+ 1.96 link_sd)
 NOT_SCALED = "a link rescales light; it cannot fix counts or shares"
-UNIT_WORDS = {"count": "pixels", "persons": "persons", "share": "share (0 to 1)", "ratio": "ratio (unitless)"}
+UNIT_WORDS = {"count": "pixels", "clusters": "clusters (of lit land)", "persons": "persons", "share": "share (0 to 1)", "ratio": "ratio (unitless)"}
 FAMILY = {"mean": "area: the unit's land pixels of the year (permanent water and salt flats left out), each pixel once, "
                   "a dark pixel as 0",
           "pw": "people: all the unit's member pixels, each weighted by its WorldPop 2024 population"}
 KIND = {"level": "how bright", "spread": "how unequal the light is across pixels or people",
-        "extent": "how much is lit (above a threshold)", "size": "how large (pixels, people): the weights of every aggregate"}
+        "extent": "how much is lit (above a threshold)", "size": "how large (pixels, people): the weights of every aggregate",
+        "inequality": "how unequal the light is inside the unit, in three views (area, people, light per person), with the NLDI, "
+                      "the spatial structure of the lit land and its settlements (INEQUALITY.md); not evaluated"}
+# the views of the inequality statistics (registry Stat.view; INEQUALITY.md §2), and of ntl_cv/ntl_gini ('ntl')
+VIEW = {"ntl": "area: the unit's land pixels, each once; a dark pixel counts as 0",
+        "ntl_pw": "people: the pixels with people, each weighted by its people (the light people live under)",
+        "ntl_lpp": "light per person: the pixels with people, each weighted by its people; the value is the pixel's light "
+                   "divided among its residents",
+        "nldi": "people against light: the Night Light Development Index (Elvidge et al. 2012) over the pixels with people or light",
+        "spatial": "spatial structure: the connected clusters of lit land, the brightest one's share of light and people, and "
+                   "Moran's I of light over the land",
+        "lpp": "light per person: the share of the light the view leaves out (in pixels with no people)",
+        "settle": "between settlements: the unit's clusters of lit land, each with its light and its people"}
+SHAPE = ("Recomputed: the reharmonized datasets carry it as {col}, the same statistic computed on the image made with the "
+         "{link} link, with the lit pixels read from the source image; no interval. It ignores scale, so it equals the "
+         "original dataset's value wherever the image is the source times one factor per unit; no link fixes it across the "
+         "seam, so compare it within one era (INEQUALITY.md).")
+PARTS_RULE = ("parts: for each zone, the Theil T and the mean log deviation of the lit (MLD) of each view, split into the part "
+              "within the units and the part between them; within + between = the zone's own value (in 'values'), up to "
+              "rounding. Theil T: within = the sum over the zone's units of each unit's share of the light (area) or of the "
+              "people-weighted light times its own Theil T; MLD of the lit: the same with each unit's share of the lit weight "
+              "(Shorrocks 1980; INEQUALITY.md).")
 CAVEATS = {
     "seam": "Do not compute change across the seam ({a} to {b}) with an original dataset: it mixes growth with a change of "
             "satellite. For a statistic that scales with light, use {rh} and report its 95 % interval (the common evaluation "
-            "recommends no series for change across the seam); counts, lit shares, the CV and the Gini have no reharmonized "
-            "counterpart (" + NOT_SCALED + "): compare them within one era.",
+            "recommends no series for change across the seam); counts and lit shares have no reharmonized counterpart ("
+            + NOT_SCALED + "), and no link fixes the inequality statistics (the CV, the Gini and the others): compare them "
+            "within one era.",
     "seam_rh": "Era 1 ({e1}) is linked to era 2 unit by unit. A change across the seam ({a} to {b}) carries the link's "
                "uncertainty: report the 95 % interval. The common evaluation recommends no series for change across the seam.",
     "partial": "1992 and 2012 cover April-December only (partial_year = 1): use 1993 and 2013 as endpoints.",
@@ -79,16 +104,22 @@ CAVEATS = {
                 "link_sd_<family>) (link_sd_mean for the area statistics, link_sd_pw for the people statistics); the panel "
                 "gives it for the two headlines (<column>_lo, <column>_hi). In era 2, lo = hi = value. For a sum or mean over "
                 "many units, add link_common_sd_<family> of each fifth in full.",
-    "only_scaled": "Only the statistics that scale with light are here (and the sizes, unchanged): " + NOT_SCALED + ", so the "
-                   "counts, lit shares, CV and Gini are only in the original dataset.",
+    "only_scaled": "Here are the statistics that scale with light (linked), the sizes (unchanged) and the inequality statistics "
+                   "(recomputed on this dataset's images, no interval): " + NOT_SCALED + ", so the counts and lit shares are "
+                   "only in the original dataset.",
+    "inequality": "The inequality statistics (kind 'inequality', and the CV and the Gini) describe how light is spread over the "
+                  "pixels and people inside a unit, not income; where many people live in dark pixels the full people and "
+                  "light-per-person indices mostly measure who has light (read them with pop_share_lit, or use the _lit ones); "
+                  "a change of satellite changes them, so compare them within one era (INEQUALITY.md).",
     "untested": "Only ntl_mean and ntl_pw were evaluated by the common, pre-registered evaluation; every other statistic is "
                 "descriptive (not evaluated).",
     "untested_rh": "The other scaled statistics are multiplied by their family's link, fitted on the headline; their continuity "
                    "across the seam was not tested, and ntl_max and ntl_sd change across the seam more than in any ordinary window.",
-    "pw": "The people statistics weight by WorldPop 2024 in every year: they move with light only, never with migration.",
+    "pw": "The people statistics weight by WorldPop 2024 in every year: they move with light only, never with migration "
+          "(the _tv statistics, 2015-2024, weight by each year's WorldPop instead).",
 }
 CITE_RULE = ("Name the dataset, the statistic and the version with every number (for example: viirs-like-original, ntl_mean, "
-             "NTL4Bolivia 2.0), and cite the dataset (its 'cite') and its source series. Only ntl_mean and ntl_pw were "
+             "NTL4Bolivia 2.2), and cite the dataset (its 'cite') and its source series. Only ntl_mean and ntl_pw were "
              "evaluated; say 'not evaluated' for any other statistic.")
 # the additive statistics, whose departments' and Bolivia's values follow from the units' (build_data.py ADDITIVE): the
 # reharmonized envelope puts every unit at the end of its era-1 interval and combines them by the same rule
@@ -189,6 +220,17 @@ def combine(rule: str, v: np.ndarray, w: np.ndarray | None, rows: np.ndarray) ->
     return np.where(b > 0, a / np.where(b > 0, b, 1), np.nan)
 
 
+def zone_parts(zr: pd.DataFrame) -> dict:
+    """The within/between parts of a zone's rows (sorted by period) of aggregates.csv: {decomposition: {within, between}},
+    the decomposition named as its total's statistic (ntl_pw_theil, ...; no _rh)."""
+    out: dict[str, dict] = {}
+    for c in zr.columns:
+        m = re.fullmatch(r"(.+)_(within|between)(_rh)?", c)
+        if m:
+            out.setdefault(m.group(1), {})[m.group(2)] = [num(x) for x in zr[c]]
+    return out
+
+
 # ================================================================================================ build
 def build_api(out: Path, ctx: dict) -> dict:
     """ctx: DS, STATS, SERIES, YEARS, VERSION, EVALUATED, HEADLINE, V1, REG, units, panels, aggs, W, meta, census, assets,
@@ -244,19 +286,19 @@ class V2:
         return t.get(st.unit, UNIT_WORDS.get(st.unit, st.unit))
 
     def digits(self, st) -> int:
-        return 7 if st.unit in ("count", "persons", "sum") else 6
+        return 7 if st.unit in ("count", "clusters", "persons", "sum") else 6
 
     def rh_behaviour(self, st) -> tuple[str, str]:
         if st.kind == "size":
             return "unchanged", "A size, not light: the reharmonized datasets carry it unchanged, under the same column name."
+        if st.shape:
+            link = "PW" if st.family == "pw" else "mean"
+            return "recomputed", SHAPE.format(col=st.id + "_rh", link=link)
         if st.rh:
             return "scaled", (f"Scaled: the reharmonized datasets carry it as {st.id}_rh, the same statistic of the image made "
                               f"with the {st.family} link (fitted on {self.HEADLINE[st.family]}); in era 1 its 95 % interval is "
                               f"value x exp(-/+1.96 link_sd_{st.family}), in era 2 lo = hi = value.")
-        if st.id in ("ntl_cv", "ntl_gini"):
-            why = ("a link multiplies every pixel of the unit by one factor, which leaves the CV and the Gini unchanged, so it "
-                   "cannot remove the seam's effect on them")
-        elif st.source == "ee":
+        if st.source == "ee":
             why = "it exists for 2015-2024 only, all within era 2, and serves as a check of the fixed 2024 weights"
         else:
             why = "which pixels or people pass a threshold changes with the satellite, and rescaling light does not undo that"
@@ -282,7 +324,8 @@ class V2:
             c.append(CAVEATS["seam"].format(a=s.seam[0], b=s.seam[1], rh=d.twin.id))
         if s.partial_years:
             c.append(CAVEATS["partial"])
-        c += [CAVEATS["step_rh"] if d.rh else CAVEATS["step"], CAVEATS["zeros"], CAVEATS["untested"], CAVEATS["pw"]]
+        c += [CAVEATS["step_rh"] if d.rh else CAVEATS["step"], CAVEATS["zeros"], CAVEATS["untested"], CAVEATS["pw"],
+              CAVEATS["inequality"]]
         return c
 
     def files(self, i: str, d) -> dict:
@@ -328,6 +371,8 @@ class V2:
                  "reharmonized": beh, "reharmonized_note": note,
                  "datasets": {i: d.col(st) for i, d in DS.items() if st in d.stats()},
                  "monthly_datasets": self.monthly["columns"].get(k, {})}
+            if st.view:
+                e["view"], e["view_note"] = st.view, VIEW[st.view]
             if st.threshold:
                 e["threshold"] = {s: {"key": st.threshold, "value": self.SERIES[s].lit[st.threshold],
                                       "unit": self.SERIES[s].unit_short} for s in st.series}
@@ -348,9 +393,11 @@ class V2:
             self.stat_entries[k] = e
         self.w("statistics.json", {
             "version": self.VERSION, "n": len(out), "evaluated": self.EVALUATED, "default": self.REG.DEFAULT_STAT,
-            "families": FAMILY, "kinds": KIND,
+            "families": FAMILY, "kinds": KIND, "views": VIEW,
             "reharmonized": {"scaled": "in the reharmonized datasets as <id>_rh, with an era-1 interval",
                              "unchanged": "a size: in the reharmonized datasets unchanged",
+                             "recomputed": "an inequality statistic: in the reharmonized datasets as <id>_rh, computed on their "
+                                           "own images, no interval; it ignores scale",
                              "original only": "only in the original datasets: " + NOT_SCALED},
             "menu_rule": self.REG.MENU_RULE,
             "note": CAVEATS["untested"] + " Units: 'bright' is the series' light unit, 'sum' light x pixels, 'pc' light x "
@@ -378,7 +425,11 @@ class V2:
                 r = pdct.loc[col]
                 e = {"id": st.id, "column": col, "label": r.label, "units": r.units or None, "family": st.family, "kind": st.kind,
                      "scale": st.scale, "evaluated": st.evaluated, "menu": st.menu, "definition": r.definition}
-                if d.rh and st.kind != "size":
+                if st.view:
+                    e["view"] = st.view
+                if st.years != tuple(self.YEARS[::len(self.YEARS) - 1]):
+                    e["years"] = list(st.years)
+                if d.rh and st.rh and st.kind != "size":
                     e["interval"] = (f"{col}_lo, {col}_hi" if st.id in self.EVALUATED
                                      else f"value x exp(-/+1.96 link_sd_{st.family}) in era 1; lo = hi = value in era 2")
                 statlist.append(e)
@@ -416,6 +467,11 @@ class V2:
                 "notebooks": {n.removeprefix("notebooks/").rsplit(".", 1)[0]: url(f"data/{i}/{n}") for n in sorted(self.published[i])
                               if n.startswith("notebooks/") and n.endswith(".html")},
                 "endpoints": {"year": url(f"{API}datasets/{i}/years/{{year}}.json"), "aggregates": url(f"{API}datasets/{i}/aggregates.json")},
+                "inequality": {"statistics": sum(st.kind == "inequality" or bool(st.shape) for st in stats),
+                               "views": sorted({st.view for st in stats if st.view}),
+                               "document": url(f"docs/{i}/inequality/"),
+                               "parts": url(f"{API}datasets/{i}/aggregates.json") + " (parts)",
+                               "notebook": url(f"data/{i}/notebooks/inequality.html")},
                 "cite": md["cite"], "how_to_cite": CITE_RULE, "license": "CC BY 4.0",
             }
             self.w(f"datasets/{i}.json", doc)
@@ -486,7 +542,8 @@ class V2:
             for z, zr in a.groupby("zone", sort=False):
                 zr = zr.sort_values("year")
                 zones.append({"zone": z, "level": zr.level.iloc[0], "name": zr.name.iloc[0], "units": int(G[z].sum()),
-                              "values": {st.id: [num(x, self.digits(st)) for x in zr[d.col(st)]] for st in stats}})
+                              "values": {st.id: [num(x, self.digits(st)) for x in zr[d.col(st)]] for st in stats},
+                              "parts": zone_parts(zr)})
             doc = {"dataset": i, "version": d.version, "years": self.YEARS, "statistics": [st.id for st in stats],
                    "columns": {st.id: d.col(st) for st in stats},
                    "units_of_measure": {st.id: self.unit_of(st, s.key) for st in stats},
@@ -494,6 +551,7 @@ class V2:
                            "land pixel is the median of all of Bolivia's land pixels, not the median of the units' medians. For the "
                            "plain and PW means this equals the average of the units weighted by n_px and by pop_wp_2024 (DATA_GUIDE §7.5).",
                    "zones": zones, "source": url(f"data/{i}/data/aggregates.csv"), "cite": self.meta["datasets"][i]["cite"]}
+            doc["parts_rule"] = PARTS_RULE
             if d.rh:
                 era1 = np.array([y <= s.era1[1] for y in self.YEARS])
                 env = {}
@@ -638,14 +696,16 @@ class V2:
         return [
             ("index.json", "This index."), ("openapi.json", "OpenAPI 3.1 description of this API."),
             ("datasets.json", "The four datasets, one line each, with what each is recommended for."),
-            ("statistics.json", "The 37 statistics: family, kind, unit, which datasets carry them (and under which column), how "
-                                "the reharmonized datasets treat them, definition, evaluated or not."),
+            ("statistics.json", f"The {len(self.STATS)} statistics: family, kind (and, for the inequality statistics, view), unit, "
+                                "which datasets carry them (and under which column), how the reharmonized datasets treat them, "
+                                "definition, evaluated or not."),
             ("datasets/{id}.json", "One dataset: series, eras and seam, its statistics with their columns and units, recommended "
                                    "uses, evaluation results, limitations, caveats, files, documents, citation."),
             ("datasets/{id}/years/{year}.json", "One cross-section: the 343 units x every statistic of the dataset in one year, the "
                                                 "rank of the two evaluated statistics, and (reharmonized, era 1) what the 95 % "
                                                 "interval of any scaled statistic needs."),
-            ("datasets/{id}/aggregates.json", "The 9 departments and Bolivia x 33 years x every statistic of the dataset."),
+            ("datasets/{id}/aggregates.json", "The 9 departments and Bolivia x 33 years x every statistic of the dataset, and the "
+                                              "parts within and between units of each view's Theil T and MLD of the lit."),
             ("units.json", "The 343 units: geo_id, INE code, name, department, type, area, fifth."),
             ("units/{geo_id}.json", "One unit: every statistic in the four datasets, the links, anomaly flags of the evaluated "
                                     "statistics, census and atlas benchmarks, caveats."),
@@ -661,7 +721,8 @@ class V2:
             "description": "Night lights for Bolivia's 343 municipalities and indigenous territories, 1992-2024, in four annual "
                            "datasets (VIIRS-like and DMSP-like, each original and reharmonized) and, since 2.1, two monthly datasets "
                            "(VIIRS-like monthly, original and reharmonized, April 1992 to December 2024), each with many zonal "
-                           "statistics per unit and year or month. Two statistics of each annual dataset, the plain mean (ntl_mean) "
+                           "statistics per unit and year or month; since 2.2 they include inequality statistics inside each "
+                           "unit (INEQUALITY.md). Two statistics of each annual dataset, the plain mean (ntl_mean) "
                            "and the population-weighted mean (ntl_pw), were evaluated on common, pre-registered criteria; the "
                            "monthly datasets were judged at the seam only (amendment 2). Static JSON; no key.",
             "license": "CC BY 4.0 (data, documents and code).",
@@ -670,12 +731,13 @@ class V2:
             "default": {"dataset": "viirs-like-original", "statistic": self.REG.DEFAULT_STAT},
             "statistics": len(self.STATS), "evaluated": self.EVALUATED,
             "endpoints": [{"path": p, "url": url(API + p), "description": t} for p, t in ep],
-            "rules": ["Name the dataset, the statistic and its version with every number (the annual datasets are version 2.0, "
-                      "the monthly ones 2.1).",
+            "rules": [f"Name the dataset, the statistic and its version with every number (every dataset is version {self.VERSION}).",
                       "Only ntl_mean and ntl_pw were evaluated; every other statistic is descriptive: say 'not evaluated'.",
                       "Compute change within an era only. Across the seam, use a reharmonized dataset (statistics that scale with "
-                      "light) and report its 95 % interval; counts, lit shares, the CV and the Gini cannot be reharmonized "
-                      f"({NOT_SCALED}).",
+                      "light) and report its 95 % interval; counts and lit shares cannot be reharmonized "
+                      f"({NOT_SCALED}), and no link fixes the inequality statistics.",
+                      "The inequality statistics describe light, not income; read the people and light-per-person indices with "
+                      "pop_share_lit (where many people live in dark pixels they mostly measure who has light).",
                       "VIIRS-like 1992 and 2012 are partial years (April-December).",
                       "Zeros are real darkness, common in DMSP-like; say how many units a log growth rate uses.",
                       "Monthly datasets: compare a month with the same calendar month (seasons); the seam is 2012-03 | 2012-04; "
@@ -732,10 +794,12 @@ def openapi(endpoints, ids, stats, years, version, mids=(), periods=()) -> dict:
         "GeoId": {"type": "string", "pattern": "^BO-\\d{2}-\\d{2}-\\d{2}$"},
         "Statistic": {"type": "object", "properties": {
             "id": {"$ref": "#/components/schemas/StatisticId"}, "label": {"type": "string"}, "definition": {"type": "string"},
-            "family": {"type": "string", "enum": ["mean", "pw"]}, "kind": {"type": "string", "enum": ["level", "spread", "extent", "size"]},
+            "family": {"type": "string", "enum": ["mean", "pw"]}, "kind": {"type": "string", "enum": ["level", "spread", "extent", "size", "inequality"]},
+            "view": {"type": "string", "enum": ["ntl", "ntl_pw", "ntl_lpp", "nldi", "spatial", "lpp", "settle"],
+                     "description": "Inequality statistics and the CV and Gini: the view (statistics.json 'views')"},
             "unit": {"type": "string"}, "units": {"type": "object", "additionalProperties": {"type": "string"}},
             "scale": {"type": "string", "enum": ["log", "linear"]}, "evaluated": {"type": "boolean"}, "menu": {"type": "boolean"},
-            "reharmonized": {"type": "string", "enum": ["scaled", "unchanged", "original only"]},
+            "reharmonized": {"type": "string", "enum": ["scaled", "unchanged", "recomputed", "original only"]},
             "datasets": {"type": "object", "description": "dataset id -> column in its data/panel.csv",
                          "additionalProperties": {"type": "string"}}}},
         "YearFile": {"type": "object", "properties": {
@@ -748,7 +812,11 @@ def openapi(endpoints, ids, stats, years, version, mids=(), periods=()) -> dict:
             "dataset": {"$ref": "#/components/schemas/DatasetId"}, "years": {"type": "array", "items": {"type": "integer"}},
             "zones": {"type": "array", "items": {"type": "object", "properties": {
                 "zone": {"type": "string", "description": "department INE code 1-9, or BO"}, "level": {"type": "string"},
-                "name": {"type": "string"}, "values": {"type": "object", "additionalProperties": {"type": "array", "items": num_or_null}}}}}}},
+                "name": {"type": "string"}, "values": {"type": "object", "additionalProperties": {"type": "array", "items": num_or_null}},
+                "parts": {"type": "object", "description": "decomposition -> {within, between}: one value per year",
+                          "additionalProperties": {"type": "object", "properties": {
+                              "within": {"type": "array", "items": num_or_null}, "between": {"type": "array", "items": num_or_null}}}}}}},
+            "parts_rule": {"type": "string"}}},
         "Unit": {"type": "object", "properties": {
             "unit": {"type": "object"}, "years": {"type": "array", "items": {"type": "integer"}},
             "datasets": {"type": "object", "additionalProperties": {"type": "object", "properties": {
@@ -776,18 +844,18 @@ def openapi(endpoints, ids, stats, years, version, mids=(), periods=()) -> dict:
 
 
 # ================================================================================================ v1: notices
-def notice_texts(V1: dict, wheel: str) -> dict:
+def notice_texts(V1: dict, wheel: str, V: str) -> dict:
     """The notice in its forms. `id` is read by a 1.0 server as the only dataset id, so it appears in every error about a
     dataset ('unknown dataset X; one of: <id>'); it must hold no '#', '?' or '%' (it can end up in a URL path) and no
     path segment over 200 bytes (it can end up in a cache path)."""
     pairs = "; ".join(f"{k} is {v['dataset']}/{v['stat']}" for k, v in V1.items())
-    id_ = (f"none - NTL4Bolivia 1.0 is retired. This website now serves NTL4Bolivia 2.1, which this 1.0 MCP server cannot read. "
+    id_ = (f"none - NTL4Bolivia 1.0 is retired. This website now serves NTL4Bolivia {V}, which this 1.0 MCP server cannot read. "
            f"To upgrade, change the server's command to: uvx --from {wheel} ntl4bolivia-mcp "
            f"(setup: {url('ai/')}); or use the JSON API at {url('api/v2/index.json')}. In 2.0 each 1.0 dataset is one "
            f"statistic of one of four datasets, written dataset/statistic: {pairs}. The 1.0 data stay in the GitHub "
            f"release v1.0: {RELEASE_V1}")
-    short = ("NTL4Bolivia 1.0 is retired: this website now serves NTL4Bolivia 2.1 (four annual and two monthly datasets, each with many statistics). "
-             f"A 1.0 client cannot read it. MCP server: install 2.1 (uvx --from {wheel} ntl4bolivia-mcp; setup: {url('ai/')}). "
+    short = (f"NTL4Bolivia 1.0 is retired: this website now serves NTL4Bolivia {V} (four annual and two monthly datasets, each with many statistics). "
+             f"A 1.0 client cannot read it. MCP server: install {V} (uvx --from {wheel} ntl4bolivia-mcp; setup: {url('ai/')}). "
              f"JSON API: {url('api/v2/index.json')}. The 1.0 data: the GitHub release v1.0, {RELEASE_V1}.")
     bad = [s for s in id_.split("/") if len(s.encode()) > 200] + [c for c in "#?%" if c in id_]
     if bad:
@@ -798,7 +866,8 @@ def notice_texts(V1: dict, wheel: str) -> dict:
 def build_v1(out: Path, ctx: dict, sizes: dict, v2: V2) -> None:
     V1, DS, YEARS, units = ctx["V1"], ctx["DS"], ctx["YEARS"], ctx["units"]
     wheel = url(f"mcp/ntl4bolivia_mcp-{v2.mcp}-py3-none-any.whl")
-    nt = notice_texts(V1, wheel)
+    nt = notice_texts(V1, wheel, ctx["VERSION"])
+    V = ctx["VERSION"]
     NOTICE = nt["short"]
 
     def w(rel: str, obj) -> None:
@@ -814,7 +883,7 @@ def build_v1(out: Path, ctx: dict, sizes: dict, v2: V2) -> None:
 
     upgrade = {"mcp_server": {"command": f"uvx --from {wheel} ntl4bolivia-mcp", "setup": url("ai/"), "tools": url("mcp/tools.json")},
                "api_v2": url("api/v2/index.json"), "release_v1": RELEASE_V1}
-    entry = {"id": nt["id"], "title": "NTL4Bolivia 1.0 is retired; this website serves NTL4Bolivia 2.1", "notice": NOTICE,
+    entry = {"id": nt["id"], "title": f"NTL4Bolivia 1.0 is retired; this website serves NTL4Bolivia {V}", "notice": NOTICE,
              "version": ctx["VERSION"], "moved": {k: moved(k) for k in V1}, "upgrade": upgrade}
     w("datasets.json", {"version": "1.0 (retired)", "notice": NOTICE, "datasets": [entry], "moved": entry["moved"], "upgrade": upgrade})
     for k in V1:
@@ -826,7 +895,7 @@ def build_v1(out: Path, ctx: dict, sizes: dict, v2: V2) -> None:
         for y in YEARS:
             w(f"datasets/{k}/years/{y}.json", {"id": k, "year": y, "notice": spec + NOTICE, "statistic": m["statistic"],
                                                "moved_to": url(f"{API}datasets/{m['dataset']}/years/{y}.json"), "upgrade": upgrade})
-    short_unit = "NOTICE: this website now serves NTL4Bolivia 2.1, which this 1.0 server cannot read; call list_datasets to see how to upgrade"
+    short_unit = f"NOTICE: this website now serves NTL4Bolivia {V}, which this 1.0 server cannot read; call list_datasets to see how to upgrade"
     ul = [{"geo_id": u.geo_id, "ine_mun_id": u.ine_mun_id, "name": u.mun_name, "name_ascii": u.mun_name_ascii, "dept": u.dept,
            "dept_code": int(u.dept_code), "unit_type": f"{u.unit_type} ({short_unit})", "area_km2": num(u.area_geod_km2, 5),
            "province": u.prov_id, "fifth": int(u.fifth), "api": url(f"{API}units/{u.geo_id}.json"), "page": url(f"municipality/{u.ine_mun_id}/")}
@@ -842,7 +911,7 @@ def build_v1(out: Path, ctx: dict, sizes: dict, v2: V2) -> None:
     w("findings.json", {
         "version": "1.0 (retired)", "notice": NOTICE, "moved_to": url(f"{API}findings.json"),
         "topics": [{"id": t, "title": title, "lead": NOTICE} for t, title in topics],
-        "findings": [{"id": f"NOTICE-{t}", "topic": t, "title": "NTL4Bolivia 1.0 is retired; this website serves NTL4Bolivia 2.1",
+        "findings": [{"id": f"NOTICE-{t}", "topic": t, "title": f"NTL4Bolivia 1.0 is retired; this website serves NTL4Bolivia {V}",
                       "statement": NOTICE + f" The 2.0 findings: {url('findings/')}; the 1.0 findings: {findings_v1}.",
                       "caveats": [f"In 2.0 each 1.0 dataset is one statistic of one of four datasets: {nt['pairs']}."],
                       "datasets": [], "source_urls": [url(f"{API}findings.json"), findings_v1]} for t, _ in topics],
@@ -876,8 +945,8 @@ def build_v1(out: Path, ctx: dict, sizes: dict, v2: V2) -> None:
     (out / "index.html").write_text(f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>NTL4Bolivia API 1.0 (retired)</title>
 <meta name="viewport" content="width=device-width, initial-scale=1"><link rel="alternate" type="application/json" href="index.json"></head>
 <body style="font:16px/1.5 system-ui,sans-serif;max-width:820px;margin:2rem auto;padding:0 1rem">
-<h1>NTL4Bolivia API 1.0 is retired</h1><p>This website now serves NTL4Bolivia 2.1: four annual and two monthly datasets, each with many statistics.
-Use the <a href="{url('api/v2/')}">v2 API</a>; for an AI assistant, install the 2.1 MCP server
+<h1>NTL4Bolivia API 1.0 is retired</h1><p>This website now serves NTL4Bolivia {V}: four annual and two monthly datasets, each with many statistics.
+Use the <a href="{url('api/v2/')}">v2 API</a>; for an AI assistant, install the {V} MCP server
 (<code>uvx --from {wheel} ntl4bolivia-mcp</code>; <a href="{url('ai/')}">setup</a>). The 1.0 data are in the
 <a href="{RELEASE_V1}">GitHub release v1.0</a>.</p><p>In 2.0 each 1.0 dataset is one statistic of one of four datasets:</p><ul>{rows}</ul></body></html>
 """, encoding="utf-8")

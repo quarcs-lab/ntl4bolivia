@@ -29,7 +29,7 @@ SHARED_FILES = {'units': 'units.csv'}
 STAT_FILES = ('panel', 'aggregates')
 COLUMNS = ['file', 'position', 'variable', 'type', 'format', 'label', 'value_label', 'units', 'definition']
 UNITS = {'bright': '{U}', 'sum': '{U} x pixel', 'pc': '{U} x pixel per person', 'count': 'pixels',
-         'persons': 'persons', 'share': 'share (0-1)', 'ratio': ''}
+         'clusters': 'clusters', 'persons': 'persons', 'share': 'share (0-1)', 'ratio': ''}
 FAMILY = {'mean': dict(fam='mean link', head='ntl_mean_rh', headdesc='plain mean over land', orig='ntl_mean'),
           'pw': dict(fam='PW link', head='ntl_pw_rh', headdesc='population-weighted mean', orig='ntl_pw')}
 
@@ -85,15 +85,19 @@ def stat_entry(st, series, kind):
     ctx = context(series, st.family if rh else None)
     ctx.update(q=st.q, thr=threshold(series, st.threshold) if st.threshold else '')
     definition = y['definition']
-    if not rh and st.kind != 'size':
+    if st.kind == 'inequality' and not rh:
+        definition += ' ' + Y['ineq_note_monthly' if monthly else 'ineq_note']
+    elif not rh and st.kind != 'size':
         if monthly:                     # the local engine, every month (ntl_pw_tv: Earth Engine's only, as annual)
             definition += ' ' + (y['note_original'] if st.id == 'ntl_pw_tv' else Y['engine_note_monthly'])
         else:
             definition += ' ' + y.get('note_original', Y['ee_note'] if st.id in FROM_EE else Y['engine_note'])
-    if rh:
+    if rh and st.shape:
+        definition += ' ' + Y['rh_note_shape_monthly' if monthly else 'rh_note_shape']
+    elif rh:
         definition += ' ' + Y['rh_note_monthly' if monthly else 'rh_note'] + ' ' + \
             (Y['rh_headline_monthly' if monthly else 'rh_headline'] if st.id == HEADLINE[st.family] else Y['rh_other'])
-    v = dict(name=st.id + ('_rh' if rh else ''), type='integer' if st.unit == 'count' else 'float',
+    v = dict(name=st.id + ('_rh' if rh else ''), type='integer' if st.unit in ('count', 'clusters') else 'float',
              format=y.get('format', st.stata_format), units=UNITS[st.unit], definition=definition,
              label=y['label_rh'] if rh else y['label'])
     return fill(v, ctx)
@@ -113,9 +117,19 @@ def catalogue(file, series, kind):
             e = fill(v, context(series))
             by[e['name']] = e
     if file in STAT_FILES and kind:
-        for st in STATS.values():
-            if ALL_SERIES[series].stats_key in st.series and (kind == 'original' or st.rh):
-                e = stat_entry(st, series, kind)
+        S = ALL_SERIES[series]
+        mine = [st for st in STATS.values() if S.stats_key in st.series and (kind == 'original' or st.rh or st.shape)
+                and S.freq_key in st.freqs]
+        for st in mine:
+            e = stat_entry(st, series, kind)
+            by[e['name']] = e
+        if file == 'aggregates':
+            rh = '_rh' if kind == 'reharmonized' else ''
+            ids = {st.id for st in mine}
+            for c in [c for c in Y['decompositions'] if c.rsplit('_', 1)[0] in ids]:     # lib/inequality.decomp_cols
+                y = Y['decompositions'][c]
+                e = fill(dict(name=c + rh, type='float', format=y['format'], units='', label=y['label'],
+                              definition=y['definition']), {**context(series), 'rh': rh})
                 by[e['name']] = e
     return by
 
@@ -221,8 +235,24 @@ def check_catalogue():
                     raise SystemExit(f'{d.id}: {name} is longer than 32 characters (Stata)')
 
 
+def check_complete():
+    """Every statistic of a dataset is a column of its panel and its aggregates, and every within/between part of its
+    statistics a column of its aggregates (the other direction of entries(): a writer once kept only the first part)."""
+    for d in ALL_DS.values():
+        rh = '_rh' if d.kind == 'reharmonized' else ''
+        ids = {st.id for st in d.stats()}
+        stats = [d.col(st) for st in d.stats()]
+        parts = [c + rh for c in Y['decompositions'] if c.rsplit('_', 1)[0] in ids]
+        for file, cols in (('panel', stats), ('aggregates', stats + parts)):
+            have = set(header(d.folder / FILES[file]))
+            missing = [c for c in cols if c not in have]
+            if missing:
+                raise SystemExit(f'{d.id}/{FILES[file]}: no column {missing}')
+
+
 def main(check=False):
     check_catalogue()
+    check_complete()
     targets = {d.folder / 'data' / 'variables.csv': rows(d) for d in ALL_DS.values()}
     targets[SHARED / 'variables.csv'] = rows()
     changed = []

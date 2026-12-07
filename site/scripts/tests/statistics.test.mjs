@@ -22,17 +22,21 @@ const STATS = [
   stat('ntl_sum', { unit: 'sum' }),
   stat('ntl_min', { menu: false }),
   stat('ntl_sd', { kind: 'spread' }),
-  stat('ntl_gini', { kind: 'spread', unit: 'ratio', scale: 'linear', rh: false }),
+  stat('ntl_gini', { kind: 'spread', unit: 'ratio', scale: 'linear', rh: false, shape: true, view: 'ntl' }),
   stat('share_lit', { kind: 'extent', unit: 'share', scale: 'linear', rh: false }),
   stat('share_gt63', { kind: 'extent', unit: 'share', scale: 'linear', rh: false, series: ['dmsp-like'] }),
   stat('ntl_pw', { family: 'pw', evaluated: true }),
   stat('pop_share_lit', { family: 'pw', kind: 'extent', unit: 'share', scale: 'linear', rh: false }),
+  stat('ntl_pw_gini', { family: 'pw', kind: 'inequality', unit: 'ratio', scale: 'linear', rh: false, menu: false, shape: true, view: 'ntl_pw' }),
+  stat('n_clusters_lit', { kind: 'inequality', unit: 'clusters', scale: 'linear', rh: false, menu: false, shape: true, view: 'spatial' }),
 ];
 const vm = (col, o = {}) => ({ col, label: col, units: '', definition: '', eps: null, eps_auto: 0.01, min: 0, max: 10, p005: 0, p995: 9, one2024: 0.1, zero2024: 0, missing: 0, ...o });
 const ds = (id, series, kind, ids) => ({ id, series, kind, order: 0, version: '2.0', stem: id, title: { en: id, es: id }, stats: ids,
-  vars: Object.fromEntries(ids.map((s) => [s, vm(kind === 'reharmonized' && STATS.find((x) => x.id === s).rh && s !== 'n_px' ? `${s}_rh` : s, s === 'ntl_min' ? { one2024: 0.98 } : {})])),
+  vars: Object.fromEntries(ids.map((s) => { const st = STATS.find((x) => x.id === s);
+    return [s, vm(kind === 'reharmonized' && (st.rh || st.shape) && s !== 'n_px' ? `${s}_rh` : s, s === 'ntl_min' ? { one2024: 0.98 } : {})]; })),
   limits: [], fitness: { bullets: [], rows: [] }, cite: '', anomalies: {} });
-const ALL = STATS.map((s) => s.id), SCALED = STATS.filter((s) => s.rh).map((s) => s.id);
+// a reharmonized dataset: the statistics a link rescales, and the inequality statistics recomputed on its images (2.2)
+const ALL = STATS.map((s) => s.id), SCALED = STATS.filter((s) => s.rh || s.shape).map((s) => s.id);
 const meta = {
   stat_order: ALL, stats: Object.fromEntries(STATS.map((s) => [s.id, s])), menu_rule: { year: 2024, max_share_one_value: 0.5 },
   units_text: { 'viirs-like': { bright: 'nW/cm²/sr', bright_short: 'nW', sum: 'nW/cm²/sr × px', sum_short: 'nW·px', pc: 'per person', pc_short: '/p' },
@@ -46,7 +50,8 @@ const meta = {
 };
 
 test('a dataset has only its own statistics, in the registry order, under its own column', () => {
-  assert.deepEqual(S.statsOf(meta, 'viirs-like-reharmonized'), ['n_px', 'ntl_mean', 'ntl_sum', 'ntl_min', 'ntl_sd', 'ntl_pw']);
+  assert.deepEqual(S.statsOf(meta, 'viirs-like-reharmonized'), ['n_px', 'ntl_mean', 'ntl_sum', 'ntl_min', 'ntl_sd', 'ntl_gini', 'ntl_pw', 'ntl_pw_gini', 'n_clusters_lit']);
+  assert.equal(S.colOf(meta, 'viirs-like-reharmonized', 'ntl_gini'), 'ntl_gini_rh');
   assert.equal(S.hasStat(meta, 'viirs-like-original', 'share_gt63'), false);
   assert.equal(S.colOf(meta, 'viirs-like-reharmonized', 'ntl_mean'), 'ntl_mean_rh');
   assert.equal(S.colOf(meta, 'viirs-like-original', 'ntl_mean'), 'ntl_mean');
@@ -62,12 +67,16 @@ test('the menu: grouped, menu statistics only unless all; a reharmonized dataset
   const all = S.menuOf(meta, 'viirs-like-original', 'en', true);
   assert.ok(ids(all).includes('ntl_min') && ids(all).includes('n_px'));
   assert.equal(all.at(-1).group, 'size');
+  assert.deepEqual(all.find((g) => g.group === 'inequality').items.map((x) => x.stat.id), ['ntl_pw_gini', 'n_clusters_lit'],
+    'the inequality statistics: their own group (a people one too), in the full list only');
+  assert.ok(!m.some((g) => g.group === 'inequality'));
   assert.ok(!ids(all).includes('share_gt63'), 'a statistic of the other series only is not offered');
   assert.ok(ids(S.menuOf(meta, 'dmsp-like-original', 'en')).includes('share_gt63'));
   const rh = S.menuOf(meta, 'viirs-like-reharmonized', 'es').flatMap((g) => g.items);
-  const gini = rh.find((x) => x.stat.id === 'ntl_gini');
-  assert.equal(gini.enabled, false);
-  assert.equal(gini.reason, S.NOT_SCALED.es);
+  const share = rh.find((x) => x.stat.id === 'share_lit');
+  assert.equal(share.enabled, false);
+  assert.equal(share.reason, S.NOT_SCALED.es);
+  assert.equal(rh.find((x) => x.stat.id === 'ntl_gini').enabled, true, 'the Gini: recomputed in a reharmonized dataset (2.2)');
   assert.equal(rh.find((x) => x.stat.id === 'ntl_mean').enabled, true);
 });
 
@@ -104,6 +113,7 @@ test('units and formats follow the statistic and the series', () => {
   assert.equal(S.unitOf(meta, 'dmsp-like-original', 'ntl_mean', 'en', true), 'DN');
   assert.equal(S.unitOf(meta, 'dmsp-like-original', 'n_px', 'es', true), 'píxeles');
   assert.equal(S.unitOf(meta, 'viirs-like-original', 'ntl_gini', 'en'), '');
+  assert.equal(S.unitOf(meta, 'viirs-like-original', 'n_clusters_lit', 'es'), 'grupos');
   assert.match(S.fmtStat(meta, 'viirs-like-original', 'share_lit', 0.25, 'en'), /^25(\.0)?\s?%$/);
   assert.match(S.fmtStat(meta, 'viirs-like-original', 'ntl_mean', 1.5, 'en'), / nW$/);
   assert.doesNotMatch(S.fmtStat(meta, 'viirs-like-original', 'ntl_mean', 1.5, 'en', false), /nW/);
@@ -115,6 +125,7 @@ test('a 95 % interval only for a scaled, non-size statistic of a reharmonized da
   assert.equal(S.hasInterval(meta, 'viirs-like-reharmonized', 'ntl_sd'), true);
   assert.equal(S.hasInterval(meta, 'viirs-like-reharmonized', 'n_px'), false);
   assert.equal(S.hasInterval(meta, 'viirs-like-original', 'ntl_mean'), false);
+  assert.equal(S.hasInterval(meta, 'viirs-like-reharmonized', 'ntl_gini'), false, 'recomputed, not linked: no interval');
   assert.equal(S.epsOf({ eps: 0.5, eps_auto: 0.1 }), 0.5);
   assert.equal(S.epsOf({ eps: null, eps_auto: 0.1 }), 0.1);
   assert.equal(S.epsOf(undefined), 1e-3);

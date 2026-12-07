@@ -10,8 +10,13 @@ pytestmark = pytest.mark.anyio
 
 EL_ALTO = "BO-04-17-02"
 LA_PAZ = "BO-04-17-04"       # Nuestra Señora de La Paz
-N_STATS = {"viirs-like-original": 29, "viirs-like-reharmonized": 20, "dmsp-like-original": 37, "dmsp-like-reharmonized": 20}
+# each dataset's statistics (pipelines/registry.py, release 2.2: the 2.1 ones and the inequality statistics; the CV and the
+# Gini now in the reharmonized datasets too)
+N_STATS = {"viirs-like-original": 91, "viirs-like-reharmonized": 83, "dmsp-like-original": 99, "dmsp-like-reharmonized": 83}
+N_ALL = 99
+VERSION = "2.2"
 NOT_SCALED = "a link rescales light; it cannot fix counts or shares"
+NOT_SHAPE = "an inequality statistic"
 
 
 def panel(site, ds):
@@ -24,10 +29,16 @@ def aggregates(site, ds):
         return {(r["zone"], int(r["year"])): r for r in csv.DictReader(f)}
 
 
+def close(a, b):
+    """a (the server's number, or None) equals b (a CSV cell, '' when missing)."""
+    b = None if b in ("", None) else float(b)
+    return a is None and b is None or (a is not None and b is not None and math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-15))
+
+
 def names_the_answer(r, dataset, statistic):
     """Every answer names the dataset, the statistic and the version, and says 'not evaluated' where it applies."""
-    assert r["dataset"] == dataset and r["statistic"] == statistic and r["version"] == "2.0", r.get("error")
-    assert dataset in r["report_as"] and statistic in r["report_as"] and "2.0" in r["report_as"]
+    assert r["dataset"] == dataset and r["statistic"] == statistic and r["version"] == VERSION, r.get("error")
+    assert dataset in r["report_as"] and statistic in r["report_as"] and VERSION in r["report_as"]
     if statistic in ("ntl_mean", "ntl_pw"):
         assert r["evaluated"] is True and "not evaluated" not in r["report_as"]
     else:
@@ -39,8 +50,8 @@ async def test_tools_listed(mcp_call):
     async with mcp_call.session() as s:
         tools = {t.name: t for t in (await s.list_tools()).tools}
     assert {"list_datasets", "list_statistics", "find_unit", "growth", "run_sql", "get_findings", "read_document",
-            "get_monthly_series", "seasonality"} <= set(tools)
-    assert len(tools) == 22
+            "get_monthly_series", "seasonality", "get_inequality"} <= set(tools)
+    assert len(tools) == 23
     for name in ("get_unit", "get_series", "get_cross_section", "compare_units", "growth", "rank", "department_summary",
                  "correlate_with_benchmark", "get_monthly_series", "seasonality"):
         prop = tools[name].input_schema["properties"]["statistic"]
@@ -51,24 +62,29 @@ async def test_list_datasets(mcp_call):
     r = await mcp_call("list_datasets")
     assert [d["id"] for d in r["datasets"]] == list(N_STATS) or sorted(d["id"] for d in r["datasets"]) == sorted(N_STATS)
     assert {d["id"]: d["statistics"] for d in r["datasets"]} == N_STATS
-    assert r["default"] == {"dataset": "viirs-like-original", "statistic": "ntl_mean"} and r["version"] == "2.1"
+    assert r["default"] == {"dataset": "viirs-like-original", "statistic": "ntl_mean"} and r["version"] == VERSION
     assert r["v1_ids"]["viirs-like-reharmonized-pw"] == "viirs-like-reharmonized/ntl_pw"
 
 
 async def test_list_statistics(mcp_call):
     r = await mcp_call("list_statistics")
-    assert r["n"] == 37 and {s["id"] for s in r["statistics"] if s["evaluated"]} == {"ntl_mean", "ntl_pw"}
+    assert r["n"] == N_ALL and {s["id"] for s in r["statistics"] if s["evaluated"]} == {"ntl_mean", "ntl_pw"}
     beh = {s["id"]: s["reharmonized"] for s in r["statistics"]}
-    assert beh["ntl_p90"] == "scaled" and beh["share_lit"] == beh["ntl_gini"] == beh["pop_share_lit"] == "original only"
+    assert beh["ntl_p90"] == "scaled" and beh["share_lit"] == beh["pop_share_lit"] == "original only"
+    assert beh["ntl_gini"] == beh["ntl_cv"] == beh["ntl_pw_gini"] == beh["sett_zipf"] == "recomputed"
     assert beh["n_px"] == "unchanged"
+    view = {s["id"]: s.get("view") for s in r["statistics"]}
+    assert view["ntl_gini"] == "ntl" and view["ntl_lpp_theil"] == "ntl_lpp" and view["ntl_mean"] is None
+    assert {s["id"]: s.get("years") for s in r["statistics"]}["ntl_pw_gini_tv"] == [2015, 2024]
     r = await mcp_call("list_statistics", dataset="viirs-like-reharmonized")
-    assert r["n"] == 20 and {s["id"]: s["column"] for s in r["statistics"]}["ntl_p90"] == "ntl_p90_rh"
-    assert "share_lit" not in {s["id"] for s in r["statistics"]}
+    cols = {s["id"]: s["column"] for s in r["statistics"]}
+    assert r["n"] == 83 and cols["ntl_p90"] == "ntl_p90_rh" and cols["ntl_gini"] == "ntl_gini_rh"
+    assert "share_lit" not in cols and "pop_share_lit" not in cols
 
 
 async def test_describe_dataset_and_v1_ids(mcp_call):
     r = await mcp_call("describe_dataset", dataset="dmsp-like-reharmonized")
-    assert len(r["statistics"]) == 20 and r["seam"] == [2013, 2014] and "link_sd" in r["interval"]["rule"]
+    assert len(r["statistics"]) == 83 and r["seam"] == [2013, 2014] and "link_sd" in r["interval"]["rule"]
     assert any(x["id"] == "share_litt" for x in r["statistics_elsewhere"])
     r = await mcp_call("describe_dataset", dataset="viirs-like-original-pw")       # a 1.0 id
     assert "error" in r and "viirs-like-original" in r["error"] and "ntl_pw" in r["error"]
@@ -153,10 +169,11 @@ async def test_a_scaled_statistic_switches_too_and_is_not_evaluated(mcp_call, si
     names_the_answer(r, "viirs-like-reharmonized", "ntl_max")
 
 
-@pytest.mark.parametrize("stat", ["share_lit", "n_px_lit", "ntl_gini", "pop_share_lit"])
+@pytest.mark.parametrize("stat", ["share_lit", "n_px_lit", "ntl_gini", "pop_share_lit", "ntl_lpp_theil"])
 async def test_growth_across_the_seam_is_refused_for_counts_shares_and_shapes(mcp_call, site, stat):
     r = await mcp_call("growth", dataset="viirs-like-original", start=2000, end=2020, statistic=stat, unit=EL_ALTO)
-    assert r["error"].startswith("Refused") and NOT_SCALED in r["error"]
+    shape = stat in ("ntl_gini", "ntl_lpp_theil")
+    assert r["error"].startswith("Refused") and (NOT_SHAPE if shape else NOT_SCALED) in r["error"]
     P = panel(site, "viirs-like-original")
     w = r["within_each_era"]
     assert [(x["start"], x["end"]) for x in w] == [(2000, 2011), (2013, 2020)]
@@ -166,6 +183,57 @@ async def test_growth_across_the_seam_is_refused_for_counts_shares_and_shapes(mc
         if a > 0 and b > 0:
             assert math.isclose(x["log_change"], math.log(b / a), rel_tol=1e-9)
     names_the_answer(r, "viirs-like-original", stat)
+
+
+async def test_inequality_across_the_seam_is_refused_in_a_reharmonized_dataset_too(mcp_call, site):
+    """A link does not fix an inequality statistic: across the seam it is refused in every dataset (2.2)."""
+    r = await mcp_call("growth", dataset="dmsp-like-reharmonized", start=2005, end=2020, statistic="ntl_pw_gini", unit=EL_ALTO)
+    assert r["error"].startswith("Refused") and NOT_SHAPE in r["error"]
+    P = panel(site, "dmsp-like-reharmonized")
+    w = r["within_each_era"]
+    assert [(x["start"], x["end"]) for x in w] == [(2005, 2013), (2014, 2020)]
+    for x in w:
+        a, b = float(P[(EL_ALTO, x["start"])]["ntl_pw_gini_rh"]), float(P[(EL_ALTO, x["end"])]["ntl_pw_gini_rh"])
+        assert x["dataset_used"] == "dmsp-like-reharmonized" and "interval_95" not in x
+        assert math.isclose(x["log_change"], math.log(b / a), rel_tol=1e-9)
+    names_the_answer(r, "dmsp-like-reharmonized", "ntl_pw_gini")
+    r = await mcp_call("rank", dataset="viirs-like-reharmonized", year=2024, statistic="ntl_gini", start=2005)
+    assert NOT_SHAPE in r["error"]
+
+
+async def test_get_inequality(mcp_call, site):
+    """A unit's, a department's and Bolivia's inequality statistics by view, against the published CSV files; the parts
+    of a zone add up to its value; a reharmonized dataset reads pop_share_lit from the original."""
+    u, d, b, rh, bad = [await mcp_call("get_inequality", **a) for a in (
+        {"place": EL_ALTO, "dataset": "viirs-like-original", "period": "2024"},
+        {"place": "department:La Paz", "dataset": "dmsp-like-original", "period": "2010"},
+        {"place": "Bolivia"},
+        {"place": LA_PAZ, "dataset": "viirs-like-reharmonized", "period": "2005"},
+        {"place": EL_ALTO, "period": "1991"})]
+    P = panel(site, "viirs-like-original")[(EL_ALTO, 2024)]
+    vals = {s["id"]: s["value"] for v in u["views"] for s in v["statistics"]}
+    S = json.loads((site["dist"] / "api" / "v2" / "statistics.json").read_text())["statistics"]
+    assert set(vals) == {s["id"] for s in S if s.get("view") and "viirs-like-original" in s["datasets"]}
+    assert {"ntl_cv", "ntl_gini", "ntl_pw_gini", "ntl_lpp_top10", "ntl_nldi", "moran_i", "sett_zipf", "ntl_pw_gini_tv"} <= set(vals)
+    assert all(close(vals[k], P[k]) for k in vals)
+    assert [v["view"] for v in u["views"]] == ["area", "people", "light per person", "people against light", "spatial structure",
+                                               "left out", "between settlements", "yearly people"]
+    assert u["year"] == 2024 and u["era"] == 2 and u["unit"]["geo_id"] == EL_ALTO and "decomposition" not in u
+    assert close(u["context"]["pop_share_lit"], P["pop_share_lit"])
+    assert u["evaluated"] is False and u["version"] == VERSION and "not evaluated" in u["report_as"] and u["cite"]
+    assert d["zone"]["name"] == "La Paz" and d["zone"]["zone"] == "2" and d["era"] == 1
+    A = aggregates(site, "dmsp-like-original")[("2", 2010)]
+    for k, x in d["decomposition"].items():
+        assert close(x["total"], A[k]) and close(x["within"], A[f"{k}_within"]) and close(x["between"], A[f"{k}_between"])
+        assert math.isclose(x["within"] + x["between"], x["total"], rel_tol=1e-6)
+    assert set(d["decomposition"]) == {"ntl_theil", "ntl_pw_theil", "ntl_lpp_theil", "ntl_mld_lit", "ntl_pw_mld_lit", "ntl_lpp_mld_lit"}
+    assert b["zone"]["zone"] == "BO" and b["year"] == 2024 and b["dataset"] == "viirs-like-original"
+    R = panel(site, "viirs-like-reharmonized")[(LA_PAZ, 2005)]
+    rv = {s["id"]: (s["column"], s["value"]) for v in rh["views"] for s in v["statistics"]}
+    assert rv["ntl_gini"][0] == "ntl_gini_rh" and all(close(v, R[c]) for c, v in rv.values())
+    assert close(rh["context"]["pop_share_lit"], panel(site, "viirs-like-original")[(LA_PAZ, 2005)]["pop_share_lit"])
+    assert any(c.startswith("Reharmonized") for c in rh["caveats"])
+    assert "error" in bad and "1992-2024" in bad["error"]
 
 
 async def test_aggregate_across_the_seam_has_an_interval(mcp_call, site):
@@ -209,7 +277,15 @@ async def test_sql_reads(mcp_call):
     r = await mcp_call("run_sql", query="SELECT count(*) AS n FROM panels")
     assert r["rows"] == [[sum(N_STATS.values()) * 343 * 33]]
     r = await mcp_call("run_sql", query="SELECT count(*) FROM statistics")
-    assert r["rows"] == [[37]]
+    assert r["rows"] == [[N_ALL]]
+    r = await mcp_call("run_sql", query="SELECT count(*) FROM decompositions WHERE dataset = 'viirs-like-reharmonized' "
+                                        "AND statistic = 'ntl_pw_theil' AND part = 'within'")
+    assert r["rows"] == [[10 * 33]]
+    r = await mcp_call("run_sql", query="SELECT max(abs(a.value - w.value - b.value) / a.value) FROM aggregates a "
+                                        "JOIN decompositions w USING (dataset, zone, year, statistic) JOIN decompositions b "
+                                        "USING (dataset, zone, year, statistic) WHERE w.part = 'within' AND b.part = 'between' "
+                                        "AND a.value > 0")
+    assert r["rows"][0][0] < 1e-5
     r = await mcp_call("run_sql", query="SELECT count(*) FROM aggregates WHERE dataset = 'dmsp-like-original' AND statistic = 'ntl_mean'")
     assert r["rows"] == [[10 * 33]]
     r = await mcp_call("run_sql", query="SELECT * FROM panels", max_rows=5)
@@ -283,7 +359,7 @@ async def test_compare_units_refuses_and_offers_within_eras(mcp_call):
 async def test_tools_json_describes_every_tool():
     from ntl4bolivia_mcp.describe import describe
     d = await describe()
-    assert d["version"] == "2.1.0" and d["data_version"] == "2.1"
-    assert sum(len(g["tools"]) for g in d["groups"]) == 22
+    assert d["version"] == "2.2.0" and d["data_version"] == VERSION
+    assert sum(len(g["tools"]) for g in d["groups"]) == 23
     assert [t["name"] for g in d["groups"] if g["group"] == "monthly datasets" for t in g["tools"]] == ["get_monthly_series", "seasonality"]
     json.dumps(d)

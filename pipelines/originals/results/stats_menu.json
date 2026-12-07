@@ -301,6 +301,564 @@
    "passes": true,
    "menu": true,
    "left_out_by_design": null
+  },
+  "ntl_theil": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.16909620991253643
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_atk05": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.16909620991253643
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_hoover": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.16909620991253643
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_top1": {
+   "max_share_one_value": {
+    "viirs-like": 0.15743440233236153,
+    "dmsp-like": 0.20699708454810495
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_gini_lit": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.16909620991253643
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_theil_lit": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.16909620991253643
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_mld_lit": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.16909620991253643
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_pw_gini": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_pw_cv": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_pw_theil": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_pw_atk05": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_pw_hoover": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_pw_top10": {
+   "max_share_one_value": {
+    "viirs-like": 0.014577259475218658,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_pw_top1": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_pw_gini_lit": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_pw_theil_lit": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_pw_mld_lit": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_lpp_gini": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_lpp_theil": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_lpp_atk05": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_lpp_hoover": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_lpp_top10": {
+   "max_share_one_value": {
+    "viirs-like": 0.014577259475218658,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_lpp_top1": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_lpp_gini_lit": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_lpp_theil_lit": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_lpp_mld_lit": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_nldi": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.16909620991253643
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "n_clusters_lit": {
+   "max_share_one_value": {
+    "viirs-like": 0.09037900874635568,
+    "dmsp-like": 0.41690962099125367
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "primacy_light": {
+   "max_share_one_value": {
+    "viirs-like": 0.04664723032069971,
+    "dmsp-like": 0.41690962099125367
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "primacy_pop": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "moran_i": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.16909620991253643
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "share_light_nopop": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.16909620991253643
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "sett_gini": {
+   "max_share_one_value": {
+    "viirs-like": 0.05830903790087463,
+    "dmsp-like": 0.5860058309037901
+   },
+   "passes": false,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "sett_theil": {
+   "max_share_one_value": {
+    "viirs-like": 0.05830903790087463,
+    "dmsp-like": 0.5860058309037901
+   },
+   "passes": false,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "sett_pw_gini": {
+   "max_share_one_value": {
+    "viirs-like": 0.06705539358600583,
+    "dmsp-like": 0.6005830903790087
+   },
+   "passes": false,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "sett_pw_theil": {
+   "max_share_one_value": {
+    "viirs-like": 0.06705539358600583,
+    "dmsp-like": 0.6005830903790087
+   },
+   "passes": false,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "sett_zipf": {
+   "max_share_one_value": {
+    "viirs-like": 0.30029154518950435,
+    "dmsp-like": 0.9358600583090378
+   },
+   "passes": false,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_pw_gini_tv": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_pw_cv_tv": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_pw_theil_tv": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_pw_atk05_tv": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_pw_hoover_tv": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_pw_top10_tv": {
+   "max_share_one_value": {
+    "viirs-like": 0.014577259475218658,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_pw_top1_tv": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_pw_gini_lit_tv": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_pw_theil_lit_tv": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_pw_mld_lit_tv": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_lpp_gini_tv": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_lpp_theil_tv": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_lpp_atk05_tv": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_lpp_hoover_tv": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_lpp_top10_tv": {
+   "max_share_one_value": {
+    "viirs-like": 0.014577259475218658,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_lpp_top1_tv": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_lpp_gini_lit_tv": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_lpp_theil_lit_tv": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_lpp_mld_lit_tv": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_nldi_tv": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.16909620991253643
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "share_light_nopop_tv": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.16909620991253643
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "primacy_pop_tv": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "sett_pw_gini_tv": {
+   "max_share_one_value": {
+    "viirs-like": 0.06705539358600583,
+    "dmsp-like": 0.6005830903790087
+   },
+   "passes": false,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "sett_pw_theil_tv": {
+   "max_share_one_value": {
+    "viirs-like": 0.06705539358600583,
+    "dmsp-like": 0.6005830903790087
+   },
+   "passes": false,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "pop_share_lit_tv": {
+   "max_share_one_value": {
+    "viirs-like": 0.011661807580174927,
+    "dmsp-like": 0.1749271137026239
+   },
+   "passes": true,
+   "menu": false,
+   "left_out_by_design": "ten years only (2015-2024): the margin to read the yearly-people inequality statistics with"
   }
  },
  "disagreements": []

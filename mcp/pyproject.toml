@@ -1,7 +1,7 @@
 [project]
 name = "ntl4bolivia-mcp"
-version = "2.1.0"
-description = "A local MCP server for NTL4Bolivia 2.1: night lights for Bolivia's 343 municipalities, 1992-2024, in four annual and two monthly datasets with many zonal statistics each"
+version = "2.2.0"
+description = "A local MCP server for NTL4Bolivia 2.2: night lights for Bolivia's 343 municipalities, 1992-2024, in four annual and two monthly datasets with many zonal statistics each, inequality inside each unit included"
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "Carlos Mendez" }]

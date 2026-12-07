@@ -1,6 +1,28 @@
 # Changelog: DMSP-like, original (NTL4Bolivia)
 
-`dmsp-like-original` · NTL4Bolivia 2.0 · [README](README.md) · [DATA_GUIDE](DATA_GUIDE.md) · [METHODS](METHODS.md) · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · **CHANGELOG** · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
+`dmsp-like-original` · NTL4Bolivia 2.2 · [README](README.md) · [DATA_GUIDE](DATA_GUIDE.md) · [METHODS](METHODS.md) · [INEQUALITY](INEQUALITY.md) · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · **CHANGELOG** · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
+
+## 2.2 (2026-12-07): inequality within the units
+
+NTL4Bolivia 2.2 adds statistics of how unequal the light is **inside** each unit to all six datasets
+([INEQUALITY.md](INEQUALITY.md); DECISIONS.md D39–D46). Every column of version 2.1 is kept, with the same text,
+cell by cell (`pipelines/regression/v21_columns.py` checks it against a hash of each 2.1 column); the new
+statistics are new columns.
+
+- **39 inequality statistics per unit and year** (37 new, with `ntl_gini` and `ntl_cv` of 2.0): the Gini, CV,
+  Theil T, Atkinson, Hoover and top shares of light in three views (the land; the people, each with the light of
+  the pixel they live in; light per person), the same among the lit only, the Night Light Development Index, the
+  clusters of lit land, the share of the light and of the people in the brightest, Moran's I, and inequality between
+  the unit's settlements.
+- **24 more in 2015–2024**: the statistics weighted by people, again with each year's WorldPop (columns
+  ending in `_tv`, with `pop_share_lit_tv`); WorldPop 2024 stays the weight of the other columns. The
+  yearly WorldPop rasters (2015–2023) are now in `datasets/_shared/rasters/` (D25, amended; D46).
+- **Departments and Bolivia** (`data/aggregates.csv`): every inequality statistic over the zone's own pixels and, for
+  each view, the Theil T and the MLD of the lit split into a part within units and a part between them.
+- **Documents**: INEQUALITY.md, new; the statistics in [DATA_GUIDE.md §7](DATA_GUIDE.md#7-the-statistics), the
+  checks in METHODS.md and AUDIT.md, a limitation in QUALITY.md, an exercise in EXERCISES.md, and
+  `notebooks/inequality.ipynb`.
+- The common evaluation and its results are unchanged: the inequality statistics were not evaluated.
 
 ## 2.1 (2026-12-06): the monthly datasets
 

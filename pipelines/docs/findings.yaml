@@ -35,6 +35,11 @@ topics:
       Two datasets added in version 2.1 give the same statistics of the VIIRS-like series month by month, April
       1992 – December 2024. Their seam was judged by a check frozen before it ran; their census and atlas fit was
       not judged, because those criteria are annual.
+  - id: inequality
+    title: Inequality inside the units
+    lead: >-
+      Version 2.2 adds statistics of how unequal the light is inside each unit, in three views: the land, the people,
+      and the light per person (INEQUALITY.md). They describe light, not income, and were not evaluated.
   - id: methods
     title: Methods in brief
     lead: >-
@@ -457,6 +462,57 @@ findings:
       - >-
         A national mean is dominated by street and building lights that a lockdown need not switch off; the series
         of single municipalities, and of other shocks, are in the monthly datasets and the website's Monthly view.
+
+  # ------------------------------------------------------------------------------------------------ inequality
+  - id: I1
+    topic: inequality
+    title: "Bolivia's light among people is unequal mostly between municipalities; its light per person mostly within them"
+    statement: >-
+      The Theil T index splits a country's inequality exactly into a part within its units and a part between them. In
+      2024, of Bolivia's Theil T of the light people live under ({{ f(VP, 'agg:BO:2024', '.2f', 'ntl_pw_theil') }} in
+      `viirs-like-original`), {{ f(VP, 'agg:BO:2024', '.2f', 'ntl_pw_theil_between') }} is between municipalities and
+      {{ f(VP, 'agg:BO:2024', '.2f', 'ntl_pw_theil_within') }} within them: where people live, it is mostly which
+      municipality they live in. Of the light per person ({{ f(VP, 'agg:BO:2024', '.2f', 'ntl_lpp_theil') }}),
+      {{ f(VP, 'agg:BO:2024', '.2f', 'ntl_lpp_theil_within') }} is within municipalities: inside each one, a few
+      bright, sparsely populated pixels hold much of the light.
+    datasets: [viirs-like-original/ntl_pw]
+    sources: [datasets/viirs-like-original/INEQUALITY.md, datasets/viirs-like-original/data/aggregates.csv]
+    caveats:
+      - >-
+        Inequality inside a pixel is invisible (15″, about 460 m), so the part within units is a lower bound; the people
+        are WorldPop's 2024 estimate in every year.
+
+  - id: I2
+    topic: inequality
+    title: Where many people live in the dark, inequality of light among people mostly measures who has light
+    statement: >-
+      Across the 343 units in 2024, the Gini of the light people live under (`ntl_pw_gini`) has a rank correlation of
+      {{ f(VP, 'rho:2024:pop_share_lit', 'signed2', 'ntl_pw_gini') }} with the share of people in lit pixels
+      (`pop_share_lit`, `viirs-like-original`): a unit is unequal mainly because part of its people live in dark
+      pixels. Among the people in lit pixels only (`ntl_pw_gini_lit`) the correlation is
+      {{ f(VP, 'rho:2024:pop_share_lit', 'signed2', 'ntl_pw_gini_lit') }}. Read the full indices with `pop_share_lit`, or use the
+      `_lit` ones for inequality where there is light.
+    datasets: [viirs-like-original/ntl_pw]
+    sources: [datasets/viirs-like-original/INEQUALITY.md, datasets/viirs-like-original/QUALITY.md]
+    caveats:
+      - >-
+        A pixel is lit when its light exceeds the series' threshold; a dimly lit home can fall below it.
+
+  - id: I3
+    topic: inequality
+    title: Within each era, light among people became more equal inside the median municipality
+    statement: >-
+      The median unit's `ntl_pw_gini` in `viirs-like-original` fell from {{ f(VP, 'median:1993', '.2f', 'ntl_pw_gini') }}
+      in 1993 to {{ f(VP, 'median:2011', '.2f', 'ntl_pw_gini') }} in 2011, and from
+      {{ f(VP, 'median:2013', '.2f', 'ntl_pw_gini') }} in 2013 to {{ f(VP, 'median:2024', '.2f', 'ntl_pw_gini') }} in 2024, as
+      light reached more of each unit's people. The two eras are not compared: a change of sensor changes how light is
+      spread among pixels, which no link undoes.
+    datasets: [viirs-like-original/ntl_pw]
+    sources: [datasets/viirs-like-original/INEQUALITY.md, datasets/viirs-like-original/notebooks/inequality.ipynb]
+    caveats:
+      - >-
+        Mostly the electrification margin of I2: among the lit only (`ntl_pw_gini_lit`) the median went the other way in
+        era 2, from {{ f(VP, 'median:2013', '.2f', 'ntl_pw_gini_lit') }} to {{ f(VP, 'median:2024', '.2f', 'ntl_pw_gini_lit') }}.
 
   # ------------------------------------------------------------------------------------------------ methods
   - id: M1

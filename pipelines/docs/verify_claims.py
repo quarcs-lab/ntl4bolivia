@@ -64,9 +64,10 @@ def spearman(pairs):
 
 
 def family_of(col):
-    """'mean' for an area statistic (over land pixels), 'pw' for a people statistic (named ntl_pw..., pop_...)."""
+    """'mean' for an area statistic (over land pixels), 'pw' for a people statistic (named ntl_pw..., pop_...,
+    and, 2.2, ntl_lpp..., ntl_nldi, share_light_nopop)."""
     base = col[:-3] if col.endswith('_rh') else col
-    return 'pw' if base.startswith(('ntl_pw', 'pop_')) else 'mean'
+    return 'pw' if base.startswith(('ntl_pw', 'pop_', 'ntl_lpp', 'ntl_nldi', 'share_light_nopop')) else 'mean'
 
 
 class Data:
@@ -92,6 +93,13 @@ class Data:
         for r in self.rows:
             first.setdefault(r['geo_id'], r)
         self.unit_row = first                                  # unit-level columns (constant over years)
+
+    def aggregate_value(self, zone, t, col):
+        """The value of a column in aggregates.csv for a zone (BO or a department code) and a year or month."""
+        if not hasattr(self, '_A'):
+            with open(self.d.folder / 'data' / 'aggregates.csv', newline='', encoding='utf-8') as f:
+                self._A = {(r['zone'], self.t(r)): r for r in csv.DictReader(f)}
+        return num(self._A[(str(zone), t)][col])
 
     def t(self, r):
         """A row's time: its year, or (monthly) its month YYYY-MM."""
@@ -134,6 +142,8 @@ class Data:
         R, m = self.rows, col
         if (name in DATASET_KEYS) == bool(col):
             raise KeyError(f'{key}: ' + ('takes no column' if col else 'needs a column'))
+        if name == 'agg':                  # a column of aggregates.csv (the decompositions are only there)
+            return self.aggregate_value(a[0], a[1], m)
         V = self.val(col) if col else {}
         if name == 'rows':
             return len(R)
@@ -212,6 +222,12 @@ class Data:
             g, v = self.kth(sub, a[1])
             u = next(r for r in R if r['geo_id'] == g)
             return f"{u['mun_name']} ({u['dept']})" if name == 'rank_unit' else v
+        if name == 'rho':
+            o = self if a[1] in self.rows[0] else Data(DS[self.d.twin.id])
+            x, y = self.val(m), o.val(a[1])
+            pairs = [(x[(g, a[0])], y[(g, a[0])]) for g in self.units
+                     if not math.isnan(x[(g, a[0])]) and not math.isnan(y[(g, a[0])])]
+            return spearman(pairs)
         if name == 'national':
             return self.agg(a[0], m)
         if name == 'national_dlog':
@@ -269,10 +285,11 @@ def quoted(c):
     v = json.loads((REPO / c['source']).read_text())
     key = c['key']
     if key.startswith('max of '):
-        path, field = key[len('max of '):].rsplit('/*/', 1)
+        rest = key[len('max of '):]
+        path, field = (rest[:-2], '') if rest.endswith('/*') else rest.rsplit('/*/', 1)
         for p in path.split('/'):
             v = v[p]
-        return max(x[field] for x in v.values())
+        return max(x[field] if field else x for x in v.values())
     for p in key.split('/'):
         v = v[int(p)] if isinstance(v, list) else v[p]
     return v

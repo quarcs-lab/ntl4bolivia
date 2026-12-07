@@ -1,6 +1,6 @@
 # `datasets/_shared/`: what the six NTL4Bolivia datasets share
 
-The files here are common to the six datasets of NTL4Bolivia 2.1 ([`../../README.md`](../../README.md)), the four
+The files here are common to the six datasets of NTL4Bolivia 2.2 ([`../../README.md`](../../README.md)), the four
 annual ones and the two monthly ones (`viirs-like-monthly-original`, `viirs-like-monthly-reharmonized`): the
 units and their common fifths, the census population, the benchmarks, the boundaries, the rasters the pipeline uses
 on each light grid, and the cached Earth Engine results from which everything downstream rebuilds. (The series-wide
@@ -23,6 +23,7 @@ the CSV files below is [`variables.csv`](variables.csv) (generated from `pipelin
 | `rasters/water_{15s,30s}.tif` | permanent-water mask, one band per year 1992–2024 (`w1992` … `w2024`; 2022–2024 repeat 2021) |
 | `rasters/salt_{15s,30s}.tif` | salt-flat share of each light pixel (the physical rule) |
 | `rasters/pop2024_{15s,30s}.tif` | WorldPop 2024 people per light pixel (the weight of every people statistic) |
+| `rasters/pop{2015..2023}_{15s,30s}.tif` | WorldPop of each year 2015–2023 on the light grid, the same way (2.2): the weight of the yearly-people inequality statistics (`_tv`); 2024's is `pop2024`. In the repository; not mirrored on the website (about 120 MB); the replication kit fetches them |
 | `membership/` | Earth Engine's exceptions to the exact rule, and their summary |
 | `ee_exports/<series>/<year>.json`, `ee_exports/<series>/stats/<year>.json` | the Earth Engine reductions of the light series, cached: the 1.0 statistics, and the minimum, maximum, SDs and people on lit pixels that check the local engine |
 | `ee_exports/viirs-like-monthly/<YYYY-MM>.json`, `ee_exports/viirs-like-monthly/stats/<YYYY-MM>.json` | the same for each month of the monthly VIIRS-like series (2.1) |

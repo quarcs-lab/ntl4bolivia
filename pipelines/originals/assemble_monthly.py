@@ -52,6 +52,8 @@ FLAG_AT = 0.10                           # flag_obs_gap / flag_fire: more than 1
 KEY = ['geo_id', 'year', 'month', 'period', 'era', S.phase_name]
 TOL, TOL_STATS = 1e-12, 1e-9
 _Z = None
+from inequality import decomp_cols, six_digits  # noqa: E402
+NEW22 = [st.id for st in D.stats() if st.kind == 'inequality']      # written to 6 significant digits (D39)
 
 
 def _zonal(period):
@@ -261,7 +263,7 @@ def main():
     assert len(out) == 343 * len(MONTHS) and not out.duplicated(['geo_id', 'period']).any()
     assert not np.isinf(out.select_dtypes('number').to_numpy(float)).any(), 'an infinite value in the panel'
     (D.folder / 'data').mkdir(parents=True, exist_ok=True)
-    out.to_csv(D.folder / 'data' / 'panel.csv', index=False, float_format='%.10g')
+    six_digits(out, NEW22).to_csv(D.folder / 'data' / 'panel.csv', index=False, float_format='%.10g')
 
     # the departments and Bolivia: zonal statistics of their own pixels; flags from the units' sums
     aggs = []
@@ -291,10 +293,10 @@ def main():
     A['era'] = [era_of(S, t) for t in A.period]
     A[S.phase_name] = [phase_of(S, t) for t in A.period]
     A['ntl_pw_tv'] = np.nan          # Earth Engine reduced the units only
-    A = A[['level', 'zone', 'name'] + KEY[1:] + cols + FLAGS]
+    A = A[['level', 'zone', 'name'] + KEY[1:] + cols + FLAGS + decomp_cols(cols)]
     assert len(A) == 10 * len(MONTHS)
     assert not np.isinf(A.select_dtypes('number').to_numpy(float)).any()
-    A.to_csv(D.folder / 'data' / 'aggregates.csv', index=False, float_format='%.10g')
+    six_digits(A, NEW22 + decomp_cols(cols)).to_csv(D.folder / 'data' / 'aggregates.csv', index=False, float_format='%.10g')
     print('panel', out.shape, 'aggregates', A.shape)
 
     menu = menu_evidence(out)

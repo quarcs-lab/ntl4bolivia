@@ -1,7 +1,7 @@
 {
  "project": "NTL4Bolivia",
- "version": "2.1",
- "date": "2026-12-06",
+ "version": "2.2",
+ "date": "2026-12-07",
  "license": "CC BY 4.0",
  "note": "statement and caveats are Markdown; every number is re-derived by pipelines/docs/verify_claims.py",
  "topics": [
@@ -24,6 +24,11 @@
    "id": "monthly",
    "title": "The monthly datasets",
    "lead": "Two datasets added in version 2.1 give the same statistics of the VIIRS-like series month by month, April 1992 – December 2024. Their seam was judged by a check frozen before it ran; their census and atlas fit was not judged, because those criteria are annual."
+  },
+  {
+   "id": "inequality",
+   "title": "Inequality inside the units",
+   "lead": "Version 2.2 adds statistics of how unequal the light is inside each unit, in three views: the land, the people, and the light per person (INEQUALITY.md). They describe light, not income, and were not evaluated."
   },
   {
    "id": "methods",
@@ -1411,6 +1416,151 @@
    ],
    "caveats": [
     "A national mean is dominated by street and building lights that a lockdown need not switch off; the series of single municipalities, and of other shocks, are in the monthly datasets and the website's Monthly view."
+   ]
+  },
+  {
+   "id": "I1",
+   "topic": "inequality",
+   "title": "Bolivia's light among people is unequal mostly between municipalities; its light per person mostly within them",
+   "statement": "The Theil T index splits a country's inequality exactly into a part within its units and a part between them. In 2024, of Bolivia's Theil T of the light people live under (0.61 in `viirs-like-original`), 0.45 is between municipalities and 0.17 within them: where people live, it is mostly which municipality they live in. Of the light per person (0.67), 0.48 is within municipalities: inside each one, a few bright, sparsely populated pixels hold much of the light.",
+   "numbers": [
+    {
+     "key": "agg:BO:2024",
+     "dataset": "viirs-like-original",
+     "column": "ntl_pw_theil",
+     "source": null,
+     "text": "0.61"
+    },
+    {
+     "key": "agg:BO:2024",
+     "dataset": "viirs-like-original",
+     "column": "ntl_pw_theil_between",
+     "source": null,
+     "text": "0.45"
+    },
+    {
+     "key": "agg:BO:2024",
+     "dataset": "viirs-like-original",
+     "column": "ntl_pw_theil_within",
+     "source": null,
+     "text": "0.17"
+    },
+    {
+     "key": "agg:BO:2024",
+     "dataset": "viirs-like-original",
+     "column": "ntl_lpp_theil",
+     "source": null,
+     "text": "0.67"
+    },
+    {
+     "key": "agg:BO:2024",
+     "dataset": "viirs-like-original",
+     "column": "ntl_lpp_theil_within",
+     "source": null,
+     "text": "0.48"
+    }
+   ],
+   "datasets": [
+    "viirs-like-original/ntl_pw"
+   ],
+   "sources": [
+    "datasets/viirs-like-original/INEQUALITY.md",
+    "datasets/viirs-like-original/data/aggregates.csv"
+   ],
+   "caveats": [
+    "Inequality inside a pixel is invisible (15″, about 460 m), so the part within units is a lower bound; the people are WorldPop's 2024 estimate in every year."
+   ]
+  },
+  {
+   "id": "I2",
+   "topic": "inequality",
+   "title": "Where many people live in the dark, inequality of light among people mostly measures who has light",
+   "statement": "Across the 343 units in 2024, the Gini of the light people live under (`ntl_pw_gini`) has a rank correlation of −0.92 with the share of people in lit pixels (`pop_share_lit`, `viirs-like-original`): a unit is unequal mainly because part of its people live in dark pixels. Among the people in lit pixels only (`ntl_pw_gini_lit`) the correlation is +0.20. Read the full indices with `pop_share_lit`, or use the `_lit` ones for inequality where there is light.",
+   "numbers": [
+    {
+     "key": "rho:2024:pop_share_lit",
+     "dataset": "viirs-like-original",
+     "column": "ntl_pw_gini",
+     "source": null,
+     "text": "−0.92"
+    },
+    {
+     "key": "rho:2024:pop_share_lit",
+     "dataset": "viirs-like-original",
+     "column": "ntl_pw_gini_lit",
+     "source": null,
+     "text": "+0.20"
+    }
+   ],
+   "datasets": [
+    "viirs-like-original/ntl_pw"
+   ],
+   "sources": [
+    "datasets/viirs-like-original/INEQUALITY.md",
+    "datasets/viirs-like-original/QUALITY.md"
+   ],
+   "caveats": [
+    "A pixel is lit when its light exceeds the series' threshold; a dimly lit home can fall below it."
+   ]
+  },
+  {
+   "id": "I3",
+   "topic": "inequality",
+   "title": "Within each era, light among people became more equal inside the median municipality",
+   "statement": "The median unit's `ntl_pw_gini` in `viirs-like-original` fell from 0.83 in 1993 to 0.79 in 2011, and from 0.76 in 2013 to 0.69 in 2024, as light reached more of each unit's people. The two eras are not compared: a change of sensor changes how light is spread among pixels, which no link undoes.",
+   "numbers": [
+    {
+     "key": "median:1993",
+     "dataset": "viirs-like-original",
+     "column": "ntl_pw_gini",
+     "source": null,
+     "text": "0.83"
+    },
+    {
+     "key": "median:2011",
+     "dataset": "viirs-like-original",
+     "column": "ntl_pw_gini",
+     "source": null,
+     "text": "0.79"
+    },
+    {
+     "key": "median:2013",
+     "dataset": "viirs-like-original",
+     "column": "ntl_pw_gini",
+     "source": null,
+     "text": "0.76"
+    },
+    {
+     "key": "median:2024",
+     "dataset": "viirs-like-original",
+     "column": "ntl_pw_gini",
+     "source": null,
+     "text": "0.69"
+    },
+    {
+     "key": "median:2013",
+     "dataset": "viirs-like-original",
+     "column": "ntl_pw_gini_lit",
+     "source": null,
+     "text": "0.32"
+    },
+    {
+     "key": "median:2024",
+     "dataset": "viirs-like-original",
+     "column": "ntl_pw_gini_lit",
+     "source": null,
+     "text": "0.36"
+    }
+   ],
+   "datasets": [
+    "viirs-like-original/ntl_pw"
+   ],
+   "sources": [
+    "datasets/viirs-like-original/INEQUALITY.md",
+    "datasets/viirs-like-original/notebooks/inequality.ipynb"
+   ],
+   "caveats": [
+    "Mostly the electrification margin of I2: among the lit only (`ntl_pw_gini_lit`) the median went the other way in era 2, from 0.32 to 0.36."
    ]
   },
   {
@@ -2851,6 +3001,136 @@
    "kind": "computed",
    "spec": "signed2",
    "text": "+0.19",
+   "source": ""
+  },
+  {
+   "finding": "I1",
+   "dataset": "viirs-like-original",
+   "key": "agg:BO:2024",
+   "column": "ntl_pw_theil",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.61",
+   "source": ""
+  },
+  {
+   "finding": "I1",
+   "dataset": "viirs-like-original",
+   "key": "agg:BO:2024",
+   "column": "ntl_pw_theil_between",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.45",
+   "source": ""
+  },
+  {
+   "finding": "I1",
+   "dataset": "viirs-like-original",
+   "key": "agg:BO:2024",
+   "column": "ntl_pw_theil_within",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.17",
+   "source": ""
+  },
+  {
+   "finding": "I1",
+   "dataset": "viirs-like-original",
+   "key": "agg:BO:2024",
+   "column": "ntl_lpp_theil",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.67",
+   "source": ""
+  },
+  {
+   "finding": "I1",
+   "dataset": "viirs-like-original",
+   "key": "agg:BO:2024",
+   "column": "ntl_lpp_theil_within",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.48",
+   "source": ""
+  },
+  {
+   "finding": "I2",
+   "dataset": "viirs-like-original",
+   "key": "rho:2024:pop_share_lit",
+   "column": "ntl_pw_gini",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "−0.92",
+   "source": ""
+  },
+  {
+   "finding": "I2",
+   "dataset": "viirs-like-original",
+   "key": "rho:2024:pop_share_lit",
+   "column": "ntl_pw_gini_lit",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "+0.20",
+   "source": ""
+  },
+  {
+   "finding": "I3",
+   "dataset": "viirs-like-original",
+   "key": "median:1993",
+   "column": "ntl_pw_gini",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.83",
+   "source": ""
+  },
+  {
+   "finding": "I3",
+   "dataset": "viirs-like-original",
+   "key": "median:2011",
+   "column": "ntl_pw_gini",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.79",
+   "source": ""
+  },
+  {
+   "finding": "I3",
+   "dataset": "viirs-like-original",
+   "key": "median:2013",
+   "column": "ntl_pw_gini",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.76",
+   "source": ""
+  },
+  {
+   "finding": "I3",
+   "dataset": "viirs-like-original",
+   "key": "median:2024",
+   "column": "ntl_pw_gini",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.69",
+   "source": ""
+  },
+  {
+   "finding": "I3",
+   "dataset": "viirs-like-original",
+   "key": "median:2013",
+   "column": "ntl_pw_gini_lit",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.32",
+   "source": ""
+  },
+  {
+   "finding": "I3",
+   "dataset": "viirs-like-original",
+   "key": "median:2024",
+   "column": "ntl_pw_gini_lit",
+   "kind": "computed",
+   "spec": ".2f",
+   "text": "0.36",
    "source": ""
   },
   {

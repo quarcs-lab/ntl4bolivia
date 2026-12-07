@@ -81,11 +81,21 @@ class Facts:
         U = pd.read_csv(REPO / 'datasets' / '_shared' / 'units.csv', dtype={'geo_id': str})
         if 'fifth' not in P:
             P = P.merge(U[['geo_id', 'fifth']], on='geo_id')
-        return P
+        return P.copy()                        # one block per dtype: the 2.2 panels have ~200 columns
 
     @cached_property
     def K(self):
         return pd.read_csv(self.d.folder / 'data' / 'links.csv', dtype={'geo_id': str})
+
+    @cached_property
+    def A(self):
+        return pd.read_csv(self.d.folder / 'data' / 'aggregates.csv', dtype={'zone': str})
+
+    @cached_property
+    def twinP(self):
+        """The original dataset's panel (a reharmonized panel lacks the statistics a link cannot rescale)."""
+        o = self.d.twin if self.d.rh else self.d
+        return pd.read_csv(o.folder / 'data' / 'panel.csv', dtype={'geo_id': str, 'ine_mun_id': str})
 
     def wide(self, col):
         return self.P.pivot(index='geo_id', columns=self.T, values=col)
@@ -124,6 +134,21 @@ class Facts:
             raise KeyError(f'{key}: ' + ('takes no column' if col else 'needs a column'))
         if name in NO_COLUMN:
             return self._dataset_fact(name, args)
+        if name == 'agg':                      # agg:<zone>:<period>: the zone's own value (aggregates.csv)
+            x = self.A[(self.A.zone == str(args[0])) & (self.A[self.T] == args[1])]
+            if len(x) != 1:
+                raise KeyError(f'{key}: {len(x)} rows')
+            return float(x[col].iloc[0])
+        if name == 'rho':                      # rho:<period>:<other>: Spearman across units with another column
+            t, other = args
+            O = P if other in P else self.twinP
+            x = P[P[self.T] == t].set_index('geo_id')[col]
+            y = O[O[self.T] == t].set_index('geo_id')[other].reindex(x.index)
+            ok = x.notna() & y.notna()
+            return float(x[ok].rank().corr(y[ok].rank()))
+        if name in ('national', 'national_dlog', 'dept_rank', 'dept_value', 'dept_dlog_rank', 'dept_dlog_value',
+                    'top_share') and STATS[col[:-3] if col.endswith('_rh') else col].shape:
+            raise KeyError(f'{key}: an inequality statistic of a zone is not the average of its units (use agg:)')
         w = family(col)
         W = self.wide(col)
         if name == 'always_lit':
@@ -264,11 +289,12 @@ class Facts:
         return text
 
     def qmax(self, file, path, field, spec=''):
-        """A quoted fact: the largest `field` over the entries of the JSON object at `path`."""
+        """A quoted fact: the largest `field` over the entries of the JSON object at `path` (field '': the largest
+        entry, for an object of numbers)."""
         v = self.rawq(file, path)
-        text = fmtv(max(x[field] for x in v.values()), spec)
-        self.log.append(dict(document=self.doc, key=f'max of {path}/*/{field}', column='', kind='quoted', spec=spec,
-                             text=text, source=file))
+        text = fmtv(max(x[field] if field else x for x in v.values()), spec)
+        self.log.append(dict(document=self.doc, key=f'max of {path}/*' + (f'/{field}' if field else ''), column='',
+                             kind='quoted', spec=spec, text=text, source=file))
         return text
 
     def ev(self, stat, path, spec='', dataset=None):

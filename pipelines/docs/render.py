@@ -22,11 +22,10 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 from facts import NO_COLUMN, REPO, Facts  # noqa: E402
 from registry import (ALL_DS, DS, EVALUATED, MDS, MENU_DESIGN, MENU_RULE, RELEASE, RELEASED, SERIES,  # noqa: E402
-                      STATS, V1, VERSION)
-from registry import RELEASE_DATE as RELEASE_21_DATE  # noqa: E402  (the 2.1 release: the monthly datasets, FINDINGS.md)
+                      STATS, V1, V20, V20_DATE, V21, V21_DATE, VERSION, NEW22)
 from variables import entries, rows, value_label  # noqa: E402
 
-DOCS = ['README', 'DATA_GUIDE', 'METHODS', 'QUALITY', 'DECISIONS', 'CHANGELOG', 'REPLICATION', 'PRIMER',
+DOCS = ['README', 'DATA_GUIDE', 'METHODS', 'INEQUALITY', 'QUALITY', 'DECISIONS', 'CHANGELOG', 'REPLICATION', 'PRIMER',
         'EXERCISES', 'AUDIT']
 EXTRA = {'CITATION.cff': 'CITATION.cff.j2', 'LICENSE.md': 'LICENSE.md.j2'}
 BIB = HERE / 'references.bib'           # shipped verbatim in every dataset
@@ -61,6 +60,20 @@ def catalogue(d):
                  unit=st.unit, menu=st.menu, evaluated=st.evaluated, source=st.source, rh=st.rh,
                  label=lab[d.col(st)]['label'], units=lab[d.col(st)].get('units', ''),
                  definition=lab[d.col(st)]['definition']) for st in d.stats()]
+
+
+def counts(d, cat):
+    """How the documents count a dataset's statistics: area and people (the statistics of 2.0 and 2.1, with
+    `ntl_cv`/`ntl_gini`, which are area statistics) and inequality (kind 'inequality', 2.2; `ineq_tv` of them in
+    2015-2024 only); and, for the history of 2.0 and 2.1 (CHANGELOG), the statistics the dataset carried then: none
+    of NEW22, nor `ntl_cv`/`ntl_gini` in a reharmonized dataset."""
+    old = [c for c in cat if c['id'] not in NEW22 and not (d.rh and c['id'] in ('ntl_cv', 'ntl_gini'))]
+    return dict(n_area=sum(c['family'] == 'area' and c['kind'] != 'inequality' for c in cat),
+                n_people=sum(c['family'] == 'people' and c['kind'] != 'inequality' for c in cat),
+                n_ineq=sum(c['kind'] == 'inequality' for c in cat),
+                ineq_tv=sum(c['kind'] == 'inequality' and STATS[c['id']].years == (2015, 2024) for c in cat),
+                cat_old=old, n_area_old=sum(c['family'] == 'area' for c in old),
+                n_people_old=sum(c['family'] == 'people' for c in old))
 
 
 def seam_info(d):
@@ -115,16 +128,17 @@ def context(d, F):
     cat = catalogue(d)
     mine = {st.id for st in d.stats()}
     return dict(d=d, s=s, rh=d.rh, viirs=s.key == 'viirs-like', dmsp=s.key == 'dmsp-like',
-                f=F.f, q=F.q, qmax=F.qmax, ev=F.ev, raw=F.raw, rawq=F.rawq, VERSION=VERSION, V20=VERSION,
-                RELEASE=RELEASE, DATE21=RELEASE_21_DATE, MDS=MDS,
+                f=F.f, q=F.q, qmax=F.qmax, ev=F.ev, raw=F.raw, rawq=F.rawq, VERSION=VERSION, V20=V20, V21=V21,
+                RELEASE=RELEASE, DATE20=V20_DATE, DATE21=V21_DATE, MDS=MDS, ALL_DS=ALL_DS,
                 DATE=RELEASE_DATE, DS=DS, SERIES=SERIES, STATS=STATS, other=other, rec=rec, twin=d.twin,
                 counterpart=DS[f"{'dmsp-like' if s.key == 'viirs-like' else 'viirs-like'}-{d.kind}"],
-                heads=heads(d), cat=cat, n_area=sum(c['family'] == 'area' for c in cat),
-                n_people=sum(c['family'] == 'people' for c in cat),
+                heads=heads(d), cat=cat, **counts(d, cat),
                 nonscaling=[st.id for st in d.twin.stats() if st.id not in mine and st.source != 'ee'] if d.rh else [],
+                nonscaling_old=[st.id for st in d.twin.stats() if (st.id not in mine or st.id in ('ntl_cv', 'ntl_gini'))
+                                and st.id not in NEW22 and st.source != 'ee'] if d.rh else [],
                 evfile=lambda h: f"evaluation/results/{d.id}/{h['stat']}.json", seam=seam_info(d),
                 MENU_RULE=MENU_RULE, MENU_DESIGN=MENU_DESIGN, V1=V1, v1map=v1_map(d), v1ids=[k for k, m in V1.items() if m['dataset'] == d.id],
-                v1new=[c['id'] for c in cat if c['col'] not in {x for g in v1_map(d) for x in g['same'] + [o for o, _ in g['renamed']]}],
+                v1new=[c['id'] for c in counts(d, cat)['cat_old'] if c['col'] not in {x for g in v1_map(d) for x in g['same'] + [o for o, _ in g['renamed']]}],
                 panel_vars=entries(d, 'panel'), agg_vars=entries(d, 'aggregates'), dict_rows=rows(d),
                 value_label=value_label,
                 a1=s.era1[0] + (1 if 1992 in s.partial_years else 0),
@@ -150,11 +164,10 @@ def context_monthly(d, F):
     cat = catalogue(d)
     mine = {st.id for st in d.stats()}
     orig, rhd = MDS['viirs-like-monthly-original'], MDS['viirs-like-monthly-reharmonized']
-    return dict(d=d, s=s, rh=d.rh, f=F.f, q=F.q, qmax=F.qmax, raw=F.raw, rawq=F.rawq, VERSION=d.version, V20=VERSION,
-                RELEASE=RELEASE, DATE=RELEASE_21_DATE, DS=DS, ALL_DS=ALL_DS, MDS=MDS, STATS=STATS, twin=d.twin,
+    return dict(d=d, s=s, rh=d.rh, f=F.f, q=F.q, qmax=F.qmax, raw=F.raw, rawq=F.rawq, VERSION=d.version, V20=V20,
+                V21=V21, RELEASE=RELEASE, DATE=RELEASE_DATE, DATE21=V21_DATE, DS=DS, ALL_DS=ALL_DS, MDS=MDS, STATS=STATS, twin=d.twin,
                 orig=orig, rhd=rhd, annual=DS[f'{s.stats_key}-{d.kind}'], A_ORIG=DS[f'{s.stats_key}-original'],
-                A_RH=DS[f'{s.stats_key}-reharmonized'], heads=heads(d), cat=cat,
-                n_area=sum(c['family'] == 'area' for c in cat), n_people=sum(c['family'] == 'people' for c in cat),
+                A_RH=DS[f'{s.stats_key}-reharmonized'], heads=heads(d), cat=cat, **counts(d, cat),
                 nonscaling=[st.id for st in orig.stats() if st.id not in mine and st.source != 'ee'] if d.rh else [],
                 MF=MFILES, evm=lambda st, path, spec='': F.q(MFILES['EV'].format(st), path, spec),
                 sm=lambda run, path, spec='': F.q(MFILES['SEAM'], f'results/runs/{run}/{path}', spec),
@@ -254,9 +267,9 @@ def render_findings(planned=()):
             seen.add(k)
             claims.append(c)
     topics = [dict(id=t['id'], title=t['title'], lead=' '.join(t['lead'].split())) for t in spec['topics']]
-    md = ENV.get_template('FINDINGS.md.j2').render(VERSION=RELEASE, DATE=RELEASE_21_DATE, topics=topics, findings=out,
+    md = ENV.get_template('FINDINGS.md.j2').render(VERSION=RELEASE, DATE=RELEASE_DATE, topics=topics, findings=out,
                                                     claims=claims)
-    js = dict(project='NTL4Bolivia', version=RELEASE, date=RELEASE_21_DATE, license='CC BY 4.0',
+    js = dict(project='NTL4Bolivia', version=RELEASE, date=RELEASE_DATE, license='CC BY 4.0',
               note='statement and caveats are Markdown; every number is re-derived by pipelines/docs/verify_claims.py',
               topics=topics, findings=out, claims=claims)
     return {REPO / 'FINDINGS.md': md, FINDINGS_JSON: json.dumps(js, indent=1, ensure_ascii=False) + '\n'}

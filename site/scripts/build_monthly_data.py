@@ -7,7 +7,8 @@ Reads datasets/viirs-like-monthly-{original,reharmonized}/ (pipelines/registry.p
            aggregates file 10 zones x 393 months; the dictionaries list the columns in order; the identities that
            tie the files together (total = mean x pixels; the pixels and the people weight equal the annual
            dataset's of the same year; the reharmonized era 1 = original x exp(link of the family) for every
-           scaled statistic, January-March 2012 included; the headline intervals; the departments' and Bolivia's
+           scaled statistic, January-March 2012 included, and = the original's for every inequality statistic (2.2);
+           the headline intervals; the departments' and Bolivia's
            values of the additive statistics against their units)
   writes   app-data/v3/monthly.json                 periods, eras, seam and step, the flags, the two datasets
            app-data/v3/ds/<id>/stat/<stat>.json     the menu statistics: 343 x 393 values (4 significant digits)
@@ -103,9 +104,19 @@ def identities(B, units, panels, aggs, annual_panels, popc):
         check(f"{o.id} {c} = {o.annual.id}'s of the same year", bool((mcube(B, po, c) == B.cube(ann, c)[:, yidx]).all()))
         check(f"{c} identical in both monthly datasets", bool((po[c].to_numpy() == pr[c].to_numpy()).all()))
     e1 = (po.period <= o.series.era1[1]).to_numpy()
-    scaled = [st for st in r.stats() if st.kind != "size"]
+    scaled = [st for st in r.stats() if st.kind != "size" and not st.shape]
     bad = [st.id for st in scaled if not B.close(pr[r.col(st)][e1], po[st.id][e1] * np.exp(pr[f"link_ln_{st.family}"][e1])).all()]
     check(f"{r.id} era 1 (to 2012-03) = original x exp(link of the family), {len(scaled)} statistics", not bad, str(bad) if bad else "")
+    # 2.2: an inequality statistic ignores scale, so in era 1 it equals the original's; both files write the new ones to
+    # 6 significant digits, so they may differ by one unit in the 6th digit (relative 1e-5)
+    shape = [st for st in r.stats() if st.shape]
+
+    def same6(a, b) -> bool:
+        a, b = np.asarray(a, float), np.asarray(b, float)
+        return bool(((np.isnan(a) & np.isnan(b)) | (np.abs(a - b) <= 1e-5 * np.maximum(np.abs(a), np.abs(b)))).all())
+    bad = [st.id for st in shape if not same6(pr[r.col(st)][e1], po[st.id][e1])]
+    check(f"{r.id} era 1 (to 2012-03): each inequality statistic = the original's (to 6 digits), {len(shape)} statistics",
+          not bad, str(bad) if bad else "")
     for w, h in B.HEADLINE.items():
         v, lo, hi, sd = pr[r.col(h)], pr[f"{r.col(h)}_lo"], pr[f"{r.col(h)}_hi"], pr[f"link_sd_{w}"]
         check(f"{r.id} {h}: lo <= value <= hi", bool(((lo <= v + 1e-12) & (v <= hi + 1e-12)).all()))

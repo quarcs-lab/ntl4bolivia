@@ -14,6 +14,7 @@ GROUPS = {
     "read-only SQL": ["list_tables", "run_sql"],
     "analyses": ["growth", "rank", "department_summary", "correlate_with_benchmark"],
     "monthly datasets": ["get_monthly_series", "seasonality"],
+    "inequality inside the units": ["get_inequality"],
 }
 
 

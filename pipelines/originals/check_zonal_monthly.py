@@ -10,7 +10,9 @@ originals/check_zonal.py on the monthly images.
      2e-10 of it;
   3. each department's and Bolivia's plain mean and PW mean equal the n_px- and pop-weighted averages of the units'
      values within 1e-12;
-  4. aggregates.csv and panel.csv hold the engine's values (as printed, 10 digits; within 1e-9) in every month.
+  4. aggregates.csv and panel.csv hold the engine's values (as printed, 10 digits; within 1e-9) in every month;
+  5. (2.2) the inequality statistics, every month, as check 4 of originals/check_zonal.py (lib/inequality_ref.py);
+     the files hold the engine's values of the monthly core set as printed (6 digits; within 6e-6).
 The engine's results are the ones assemble_monthly.py published (its cache, pipelines/work/monthly/zonal/). Each
 month's result is kept in pipelines/work/monthly/check/ so a rerun resumes (--force starts again).
 Output: pipelines/originals/results/check_zonal_monthly.json
@@ -59,6 +61,7 @@ def check_month(period):
     import rasterio
 
     import aggregate
+    import inequality_ref
     import zonal
     import zonal_ref
     from grid import monthly_cog
@@ -66,7 +69,7 @@ def check_month(period):
     with rasterio.open(monthly_cog(period)) as r:
         x = r.read(1).astype(np.float64)
     res = pd.read_pickle(ZWORK / f'{period}.pkl')
-    out = {'period': period, 'bit_exact_vs_aggregate': True, 'vs_ref': {}, 'failures': []}
+    out = {'period': period, 'bit_exact_vs_aggregate': True, 'vs_ref': {}, 'inequality_vs_ref': {}, 'failures': []}
     U = res['unit']
     m, su, n = aggregate.Mean(BASE, y).of(x)
     pw = aggregate.PW(BASE).of(x)
@@ -102,6 +105,9 @@ def check_month(period):
             out['vs_ref'][f'aggregate {lev}:{c} vs weighted unit values'] = w
             if w > TOL:
                 out['failures'].append(f'{period} aggregate {lev} {c}: {w}')
+    lw, lb = inequality_ref.check(zonal.Zonal(BASE).inequality(), res, x, x, x, zonal.land(BASE, y))
+    out['inequality_vs_ref'] = lw
+    out['failures'] += [f'{period} {b}' for b in lb]
     path.write_text(json.dumps(out))
     return out
 
@@ -119,12 +125,17 @@ def check_files():
     u = pd.concat(eng['unit']).sort_values(['zone', 'period']).reset_index(drop=True)
     P = P.sort_values(['geo_id', 'period']).reset_index(drop=True)
     assert (u.zone.to_numpy() == P.geo_id.to_numpy()).all() and (u.period.to_numpy() == P.period.to_numpy()).all()
+    from inequality import decomp_cols
+    new = [st.id for st in D.stats() if st.kind == 'inequality'] + ['ntl_cv']
+    DECOMP_M = decomp_cols(st.id for st in D.stats())
     res['panel'] = max(worst(P[c], u[c])[0] for c in cols)
+    res['panel_inequality_6_digits'] = max(worst(P[c], u[c])[0] for c in new)
     for lev in ('dept', 'nation'):
         e = pd.concat(eng[lev]).sort_values(['zone', 'period']).reset_index(drop=True)
         a = A[A.level == lev].sort_values(['zone', 'period']).reset_index(drop=True)
         assert (a.zone.to_numpy() == e.zone.to_numpy()).all() and (a.period.to_numpy() == e.period.to_numpy()).all()
         res[lev] = max(worst(a[c], e[c])[0] for c in cols)
+        res[f'{lev}_inequality_6_digits'] = max(worst(a[c], e[c])[0] for c in new + DECOMP_M)
     return res
 
 
@@ -150,14 +161,17 @@ def main():
                 print(f'  checked {i}/{len(months)} months, {len(out["failures"])} failures', flush=True)
     out['failures'].sort()
     out['nation_sd_exact'] = {}
+    out['inequality_vs_ref'] = {}
     for p in months:
         r = json.loads((CWORK / f'{p}.json').read_text())
+        for k, w in r['inequality_vs_ref'].items():
+            out['inequality_vs_ref'][k] = max(out['inequality_vs_ref'].get(k, 0.0), w)
         if 'nation_sd_exact' in r:
             out['nation_sd_exact'][p] = r['nation_sd_exact']
     if not a.months:
         out['files_vs_engine'] = f = check_files()
         for k, w in f.items():
-            if w > 1e-9:
+            if w > (6e-6 if k.endswith('6_digits') else 1e-9):
                 out['failures'].append(f'{k} file differs from the engine: {w}')
     out['all_pass'] = not out['failures']
     (HERE / 'results').mkdir(exist_ok=True)

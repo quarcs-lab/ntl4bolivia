@@ -1,31 +1,33 @@
 {% import '_macros.j2' as m %}
 {% from '_decisions.j2' import rows_ with context %}
+{% from '_decisions22.j2' import rows22 with context %}
 # Design decisions: {{ d.title }} (NTL4Bolivia {{ VERSION }})
 
 {{ m.nav(d, 'DECISIONS') }}
 
-The decisions behind this dataset. D28–D38 were taken for NTL4Bolivia {{ RELEASE }}, which adds the two monthly datasets;
+The decisions behind this dataset. D28–D38 were taken for NTL4Bolivia {{ V21 }}, which added the two monthly datasets;
+D39–D46, for version {{ RELEASE }}, concern the inequality statistics of all six datasets ([INEQUALITY.md](INEQUALITY.md)).
 D01–D27, taken for versions 1.0 and {{ V20 }}, belong to the annual datasets, and those marked "all" (and, for a
 reharmonized dataset, "reharmonized") hold for the monthly datasets too: read "year" as "month" where a statistic is
 concerned. Decisions marked **owner** were taken by the project's owner, at a checkpoint or in the plan, with the
 evidence listed; the others are design choices of the pipeline.
 
 {% set new = [
-  ('D28', 'monthly', 'owner, plan (' ~ RELEASE ~ ')', 'Cheng et al.\'s monthly VIIRS-like images become datasets 5 (`' ~ orig.id ~ '`) and, under D31, 6 (`' ~ rhd.id ~ '`), version ' ~ RELEASE ~ ': the 343 units, the grid, the masks (water of the month\'s year), the WorldPop 2024 weights, the fifths and the statistics of `viirs-like-original`, month by month. The four annual datasets keep every data file byte for byte.', 'Months show what a year averages away (the seasons, short shocks); one pipeline keeps them comparable with the annual datasets.'),
-  ('D29', 'monthly', 'owner, plan (' ~ RELEASE ~ ')', 'Three flags from outside sources and the panel: the share of land pixels (and of usual light) without a cloud-free VIIRS observation (EOG VCMCFG `cf_cvg`, from 2012-04), the share of land pixels (and of light) in MODIS active fires (FIRMS, confidence ≥ 30, from 2000-11), and repeated reconstructed months; 0/1 flags above 10 % of the light.', 'Where VIIRS saw nothing the source is 0 (probe P7), and it screens no fires; users need to see both month by month.'),
-  ('D30', 'monthly', 'owner, checkpoint 1 (' ~ RELEASE ~ ')', 'Amendment 2 of the evaluation criteria (M1 the seam block of 12-month changes, M2 its power, M3 the seasonally adjusted month of the seam, M4 the 2017 step and M5 annual consistency, both descriptive) frozen as drafted, before it ran; each comparison at 5 % as criterion C1, the false-alarm rates of a seamless series reported.', 'A test fixed after seeing the monthly data would not be a test.'),
-  ('D31', 'monthly', 'owner, plan (' ~ RELEASE ~ ')', 'Reharmonize unless both the plain mean and the PW mean pass M1 and M3, with M2 power ≥ 0.8 at δ = 0.5. Both failed M1 and M3: `' ~ rhd.id ~ '` was built.', 'Only a check that can see a seam, and does not, shows that none is there.'),
-  ('D32', 'monthly-reharmonized', 'owner, checkpoint 2 (' ~ RELEASE ~ ')', 'The reharmonization re-fits the annual VIIRS-like machinery on the yearly means of the monthly images (2012: its nine VIIRS months), with c0 estimated on those means and F on the monthly images; the links apply to every era-1 month, January–March 2012 included. Not chosen: the 2.0 links as they are; a link per month.', 'The months do not average to the annual composites, so the 2.0 links do not fit them; one 2013 month is a noisier anchor than a year.'),
-  ('D33', 'monthly-reharmonized', 'owner, checkpoint 3 (' ~ RELEASE ~ ')', 'The reharmonized monthly dataset is published although the frozen tests, run on it, still fail (a seam of the other sign in the second to fourth fifths); the residual is documented, and `flag_viirs_2012` marks the low first VIIRS months in both monthly datasets. The link is not tuned to pass the test.', 'Tuning the method to the test would void the test; the dataset still removes most of the darkest units\' seam.'),
-  ('D34', 'monthly', 'owner, plan (' ~ RELEASE ~ ')', 'Everything in git, as for the annual datasets: plain panel CSV and Stata files and the 393 monthly rasters of Bolivia; the website serves the monthly downloads compressed. No reharmonized monthly pixel rasters: `pipelines/reharmonize/monthly_rh.py` and Earth Engine rebuild any month.', 'One repository is the archive; two float64 images per month would add more than a gigabyte.'),
+  ('D28', 'monthly', 'owner, plan (' ~ V21 ~ ')', 'Cheng et al.\'s monthly VIIRS-like images become datasets 5 (`' ~ orig.id ~ '`) and, under D31, 6 (`' ~ rhd.id ~ '`), version ' ~ V21 ~ ': the 343 units, the grid, the masks (water of the month\'s year), the WorldPop 2024 weights, the fifths and the statistics of `viirs-like-original`, month by month. The four annual datasets keep every data file byte for byte.', 'Months show what a year averages away (the seasons, short shocks); one pipeline keeps them comparable with the annual datasets.'),
+  ('D29', 'monthly', 'owner, plan (' ~ V21 ~ ')', 'Three flags from outside sources and the panel: the share of land pixels (and of usual light) without a cloud-free VIIRS observation (EOG VCMCFG `cf_cvg`, from 2012-04), the share of land pixels (and of light) in MODIS active fires (FIRMS, confidence ≥ 30, from 2000-11), and repeated reconstructed months; 0/1 flags above 10 % of the light.', 'Where VIIRS saw nothing the source is 0 (probe P7), and it screens no fires; users need to see both month by month.'),
+  ('D30', 'monthly', 'owner, checkpoint 1 (' ~ V21 ~ ')', 'Amendment 2 of the evaluation criteria (M1 the seam block of 12-month changes, M2 its power, M3 the seasonally adjusted month of the seam, M4 the 2017 step and M5 annual consistency, both descriptive) frozen as drafted, before it ran; each comparison at 5 % as criterion C1, the false-alarm rates of a seamless series reported.', 'A test fixed after seeing the monthly data would not be a test.'),
+  ('D31', 'monthly', 'owner, plan (' ~ V21 ~ ')', 'Reharmonize unless both the plain mean and the PW mean pass M1 and M3, with M2 power ≥ 0.8 at δ = 0.5. Both failed M1 and M3: `' ~ rhd.id ~ '` was built.', 'Only a check that can see a seam, and does not, shows that none is there.'),
+  ('D32', 'monthly-reharmonized', 'owner, checkpoint 2 (' ~ V21 ~ ')', 'The reharmonization re-fits the annual VIIRS-like machinery on the yearly means of the monthly images (2012: its nine VIIRS months), with c0 estimated on those means and F on the monthly images; the links apply to every era-1 month, January–March 2012 included. Not chosen: the 2.0 links as they are; a link per month.', 'The months do not average to the annual composites, so the 2.0 links do not fit them; one 2013 month is a noisier anchor than a year.'),
+  ('D33', 'monthly-reharmonized', 'owner, checkpoint 3 (' ~ V21 ~ ')', 'The reharmonized monthly dataset is published although the frozen tests, run on it, still fail (a seam of the other sign in the second to fourth fifths); the residual is documented, and `flag_viirs_2012` marks the low first VIIRS months in both monthly datasets. The link is not tuned to pass the test.', 'Tuning the method to the test would void the test; the dataset still removes most of the darkest units\' seam.'),
+  ('D34', 'monthly', 'owner, plan (' ~ V21 ~ ')', 'Everything in git, as for the annual datasets: plain panel CSV and Stata files and the 393 monthly rasters of Bolivia; the website serves the monthly downloads compressed. No reharmonized monthly pixel rasters: `pipelines/reharmonize/monthly_rh.py` and Earth Engine rebuild any month.', 'One repository is the archive; two float64 images per month would add more than a gigabyte.'),
   ('D35', 'monthly', 'pipeline', 'The menu rule (D22) is applied to the 343 units × 12 months of ' ~ MENU_RULE.year ~ ' pooled; the monthly menu is the annual menu (the light of the median resident, which the pooled rule would admit, stays in the Explorer\'s list).', 'The same statistic in the same place in every view.'),
   ('D36', 'monthly', 'pipeline', 'Key `geo_id` × `period` (YYYY-MM), with `year` and `month`; in Stata, `ym` = ym(year, month), `%tm`, and `xtset mun_id ym`.', 'Text keys sort and join everywhere; a Stata monthly date gives lags and seasonal differences (`S12.`).'),
-  ('D37', 'monthly', 'owner, plan (' ~ RELEASE ~ ')', 'The monthly datasets are not judged against the census and atlas benchmarks: those criteria are annual. Amendment 2 judges the seam only, and the annual evaluation\'s results are unchanged.', 'Benchmarks observed every few years cannot judge a month.'),
+  ('D37', 'monthly', 'owner, plan (' ~ V21 ~ ')', 'The monthly datasets are not judged against the census and atlas benchmarks: those criteria are annual. Amendment 2 judges the seam only, and the annual evaluation\'s results are unchanged.', 'Benchmarks observed every few years cannot judge a month.'),
   ('D38', 'monthly', 'pipeline', 'Provenance: a sample of months read from the HKU Data Hub zip files must equal the Earth Engine asset pixel for pixel; the asset is the source of the pipeline.', 'The asset was loaded by the owner; the check ties it to the published files.'),
 ] %}
 {% macro concerns(a) -%}{{ a == 'all' or a == 'monthly' or a == d.id or (a in ('reharmonized', 'monthly-reharmonized') and rh) }}{%- endmacro %}
 
-## 1. Decisions of NTL4Bolivia {{ RELEASE }} (the monthly datasets)
+## 1. Decisions of NTL4Bolivia {{ V21 }} (the monthly datasets)
 
 | id | concerns | decision | by | why |
 |---|---|---|---|---|
@@ -33,7 +35,15 @@ evidence listed; the others are design choices of the pipeline.
 | {{ id_ }} | {{ a }} | {{ what }} | {{ who }} | {{ why }} |
 {% endfor %}
 
-## 2. Decisions of versions 1.0 and {{ V20 }} that hold for this dataset
+## 2. Decisions of NTL4Bolivia {{ RELEASE }} (the inequality statistics)
+
+| id | concerns | decision | by | why |
+|---|---|---|---|---|
+{% for id_, a, who, what, why in rows22 %}
+| {{ id_ }} | {{ a }}{{ ' (not this dataset)' if concerns(a) != 'True' }} | {{ what }} | {{ who }} | {{ why }} |
+{% endfor %}
+
+## 3. Decisions of versions 1.0 and {{ V20 }} that hold for this dataset
 
 | id | decision | by | why |
 |---|---|---|---|
@@ -41,7 +51,7 @@ evidence listed; the others are design choices of the pipeline.
 | {{ id_ }} | {{ what }} | {{ who }} | {{ why }} |
 {% endfor %}
 
-## 3. The other decisions of versions 1.0 and {{ V20 }}
+## 4. The other decisions of versions 1.0 and {{ V20 }}
 
 | id | concerns | decision | by | why |
 |---|---|---|---|---|

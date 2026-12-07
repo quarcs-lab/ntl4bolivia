@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# NTL4Bolivia 2.1: rebuild the six datasets: the four annual ones (two series, original and reharmonized; 2.0) and
-# the two monthly VIIRS-like ones (original and reharmonized; 2.1), each with every zonal statistic of
-# pipelines/registry.py.
+# NTL4Bolivia 2.2: rebuild the six datasets: the four annual ones (two series, original and reharmonized) and the
+# two monthly VIIRS-like ones (original and reharmonized), each with every zonal statistic of pipelines/registry.py,
+# the inequality statistics of 2.2 included.
 #
 #   ./run_all.sh --ee           everything, from Earth Engine (needs `earthengine authenticate` and access
 #                               to the project's assets); refreshes datasets/_shared/ee_exports
@@ -16,13 +16,16 @@
 # evaluation (frozen criteria and amendment 1; = 1.0 with the frozen labels put back); the monthly datasets
 # (the original panel, its checks, the frozen seam check of amendment 2, the reharmonized panel and its seam); the
 # dictionaries; the Stata files (if Stata is found); the notebooks; the documents and their claims; the
-# release scan and SHA256SUMS. Earth Engine checks of the reharmonized images (ee/reharmonized_ee.py
+# release scan and SHA256SUMS. NTL4B_WORKERS=<n> sets the processes of the four steps that take --workers (the
+# independent checks and the monthly panels; default 4; the monthly check with the inequality reference takes about
+# ten hours at 12). Earth Engine checks of the reharmonized images (ee/reharmonized_ee.py
 # check, check-assets, compare-cogs, check-monthly) need credentials and are part of --ee.
 set -euo pipefail
 cd "$(dirname "$0")"
 unset VIRTUAL_ENV
 uv sync --frozen
 MODE="${1:---downstream}"
+W="${NTL4B_WORKERS:-4}"
 py() { echo "== $*"; uv run python "$@"; }
 
 if [ "$MODE" = "--ee" ]; then
@@ -59,8 +62,9 @@ fi
 
 py benchmarks/build_bolivia343_benchmarks.py      # census, GDP, assets, SDSN atlas -> datasets/_shared
 py originals/assemble.py                          # the two original datasets; engine = Earth Engine
-py originals/check_zonal.py                       # the engine = an independent implementation (every year)
+py originals/check_zonal.py --workers "$W"       # the engine = an independent implementation (every year)
 py originals/summarize_stats.py                   # what the statistics look like (the documents quote it)
+py originals/inequality_candidates.py             # the inequality candidates left out, and why (2.2; D41)
 py regression/v1_columns.py check --only original # the 1.0 columns, unchanged
 py originals/regression_vs_legacy.py              # what changed from the legacy panels, and why
 py ee/probes/p4_salt.py                           # salt-flat evidence (from the downloaded candidates)
@@ -83,19 +87,21 @@ py regression/v1_columns.py check                 # every 1.0 column, unchanged 
 py ../evaluation/run.py                           # the common evaluation (frozen criteria, amendment 1; = 1.0)
 
 # the monthly datasets (2.1): the four annual datasets above are not read or written again
-py originals/assemble_monthly.py                  # the original monthly panel; engine = Earth Engine, every month
-py originals/check_zonal_monthly.py               # the engine = an independent implementation (every month; hours)
+py originals/assemble_monthly.py --workers "$W"  # the original monthly panel; engine = Earth Engine, every month
+py originals/check_zonal_monthly.py --workers "$W" # the engine = an independent implementation (every month; hours)
 py originals/monthly_vs_annual.py                 # the months against the annual dataset (descriptive)
 py ../evaluation/monthly.py                       # the frozen seam check (amendment 2) and its verdict
 rh run_viirs.py --monthly                         # the links of both families, re-fit on the yearly means of the months
-rh assemble_rh_monthly.py                         # the reharmonized monthly panel, with its gates
+rh assemble_rh_monthly.py --workers "$W"         # the reharmonized monthly panel, with its gates
 rh seam_stats_monthly.py                          # the seam of every monthly run, by fifth (descriptive)
+py regression/v21_columns.py check                # every 2.1 column of the six datasets, unchanged (2.2)
 py stata/build_dta.py --if-available             # panel.dta + codebook.pdf, then their check (needs Stata)
 py notebooks/build_validation.py --all            # validation notebooks, one per evaluated statistic (executed)
 py notebooks/build_anomaly.py --all               # anomaly notebooks and validation/anomalies.csv (after validation)
 py notebooks/build_overview.py --all              # the statistics notebook of each dataset
 py notebooks/check_v1.py                          # the evaluated statistics' notebook numbers = 1.0's
 py notebooks/build_monthly.py --all               # the months notebook of each monthly dataset
+py notebooks/build_inequality.py --all            # the inequality notebook of each dataset (2.2)
 py docs/variables.py                              # variables.csv of the six datasets and _shared
 py docs/check_v1_claims.py                        # every number of 1.0's documents, reproduced (AUDIT quotes it)
 py docs/render.py                                 # the documents of the six datasets, _shared/README.md, FINDINGS.md

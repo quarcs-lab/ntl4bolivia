@@ -186,6 +186,76 @@
    "menu_annual": true,
    "menu": true,
    "left_out_by_design": null
+  },
+  "ntl_theil": {
+   "max_share_one_value": 0.014577259475218658,
+   "passes": true,
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_top1": {
+   "max_share_one_value": 0.16763848396501457,
+   "passes": true,
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_pw_gini": {
+   "max_share_one_value": 0.014577259475218658,
+   "passes": true,
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_pw_theil": {
+   "max_share_one_value": 0.014577259475218658,
+   "passes": true,
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_pw_top10": {
+   "max_share_one_value": 0.028668610301263362,
+   "passes": true,
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_pw_gini_lit": {
+   "max_share_one_value": 0.015063168124392614,
+   "passes": true,
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_lpp_gini": {
+   "max_share_one_value": 0.014577259475218658,
+   "passes": true,
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_lpp_theil": {
+   "max_share_one_value": 0.014577259475218658,
+   "passes": true,
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_lpp_top10": {
+   "max_share_one_value": 0.028668610301263362,
+   "passes": true,
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
+  },
+  "ntl_nldi": {
+   "max_share_one_value": 0.014577259475218658,
+   "passes": true,
+   "menu_annual": false,
+   "menu": false,
+   "left_out_by_design": "an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 (owner, 2026-12-06)"
   }
  },
  "menu": [

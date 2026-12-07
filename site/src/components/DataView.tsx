@@ -295,7 +295,7 @@ function KitView({ lang, files }: Props) {
   const zips = kit.filter((f) => f.format === 'zip');
   const readme = kit.find((f) => f.format === 'md');
   const repo = `git clone ${REPO}.git\ncd ntl4bolivia/pipelines\n./run_all.sh --downstream`;
-  const zipName = zips[0]?.path.split('/').pop() ?? 'ntl4bolivia-2.1-replication-kit.zip';
+  const zipName = zips[0]?.path.split('/').pop() ?? 'ntl4bolivia-2.2-replication-kit.zip';
   const run = `unzip ${zipName}\ncd ${zipName.replace(/(-part\d+)?\.zip$/, '')}\nbash replicate.sh`;
   return (
     <>

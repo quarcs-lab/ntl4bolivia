@@ -17,9 +17,21 @@ export type Kit = { path: string; bytes: number; sha256: string } | null;
 type Props = { lang: Lang; ev: Evaluation; series: Record<SeriesKey, SeriesMeta>; titles: Record<DatasetId, string>; counts: Record<DatasetId, number>;
   catalogue: Stat[]; links: Partial<Record<DatasetId, Record<Family, LinkStats>>>; kit: Kit };
 const UNIT_TEXT: Record<Lang, Record<string, string>> = {
-  en: { bright: 'light (nW/cm²/sr or DN)', sum: 'light × pixels', pc: 'light per person', count: 'pixels', persons: 'people', share: 'share', ratio: 'unitless' },
-  es: { bright: 'luz (nW/cm²/sr o DN)', sum: 'luz × píxeles', pc: 'luz por persona', count: 'píxeles', persons: 'personas', share: 'proporción', ratio: 'sin unidades' },
+  en: { bright: 'light (nW/cm²/sr or DN)', sum: 'light × pixels', pc: 'light per person', count: 'pixels', clusters: 'clusters', persons: 'people', share: 'share', ratio: 'unitless' },
+  es: { bright: 'luz (nW/cm²/sr o DN)', sum: 'luz × píxeles', pc: 'luz por persona', count: 'píxeles', clusters: 'grupos', persons: 'personas', share: 'proporción', ratio: 'sin unidades' },
 };
+
+/** The three views of the inequality statistics (2.2): column prefix, name, pixels, weight, value. */
+type T2 = [string, string];
+const VIEWS: [string, string, string, T2, T2, T2][] = [
+  ['ntl', 'Area', 'Área', ['land pixels (no water, no salt flats), dark ones as 0', 'píxeles de tierra (sin agua ni salares), los oscuros como 0'], ['1', '1'], ['light x', 'luz x']],
+  ['ntl_pw', 'People', 'Población', ['pixels with people', 'píxeles con gente'], ['people p (WorldPop 2024)', 'personas p (WorldPop 2024)'], ['light x: the light people live under', 'luz x: la luz bajo la que vive la gente']],
+  ['ntl_lpp', 'Light per person', 'Luz por persona', ['pixels with people', 'píxeles con gente'], ['people p', 'personas p'], ['x / p: the pixel’s light shared among its residents', 'x / p: la luz del píxel repartida entre sus residentes']],
+];
+/** The groups of the inequality statistics by their view (statistics.json), and the yearly-people ones. */
+const VIEW_GROUP: [string, string, string][] = [['ntl', 'Area', 'Área'], ['ntl_pw', 'People', 'Población'], ['ntl_lpp', 'Light per person', 'Luz por persona'],
+  ['nldi', 'People against light', 'Gente frente a luz'], ['spatial', 'Spatial structure', 'Estructura espacial'], ['lpp', 'Left out of light per person', 'Fuera de la luz por persona'],
+  ['settle', 'Between settlements', 'Entre asentamientos'], ['tv', 'Yearly people (2015–2024)', 'Población de cada año (2015–2024)']];
 
 export default function MethodsView({ lang, ev, series, titles, counts, catalogue, links, kit }: Props) {
   const es = lang === 'es', L = (en: string, sp: string) => (es ? sp : en);
@@ -30,9 +42,11 @@ export default function MethodsView({ lang, ev, series, titles, counts, catalogu
   const Code = ({ children }: { children: any }) => <code class="text-[13px] text-ink font-mono">{children}</code>;
   const toc: [string, string][] = [['datasets', L('The four datasets', 'Los cuatro conjuntos')], ['series', L('The two light series', 'Las dos series de luz')],
     ['aggregation', L('From pixels to a municipal value', 'Del píxel al valor municipal')], ['statistics', L('The statistics', 'Los estadísticos')], ['seam', L('The seam', 'La costura')],
-    ['reharmonization', L('Reharmonization', 'Rearmonización')], ['monthly', L('The monthly datasets', 'Los conjuntos mensuales')], ['evaluation', L('The evaluation', 'La evaluación')], ['replicate', L('Replication', 'Replicación')],
+    ['reharmonization', L('Reharmonization', 'Rearmonización')], ['monthly', L('The monthly datasets', 'Los conjuntos mensuales')], ['inequality', L('Inequality inside the units', 'Desigualdad dentro de las unidades')], ['evaluation', L('The evaluation', 'La evaluación')], ['replicate', L('Replication', 'Replicación')],
     ['documents', L('The full documents', 'Los documentos completos')]];
   const orig = (sk: SeriesKey) => dsOf(sk, 'original');
+  const viewOf = (st: Stat) => (st.view ? (st.id.endsWith('_tv') ? 'tv' : st.view) : null);
+  const byView = VIEW_GROUP.map(([v, en, sp]) => [en, sp, catalogue.filter((st) => viewOf(st) === v)] as [string, string, Stat[]]).filter((g) => g[2].length > 0);
 
   return (
     <div class="pb-10 grid lg:grid-cols-[200px_minmax(0,1fr)] gap-8">
@@ -44,8 +58,8 @@ export default function MethodsView({ lang, ev, series, titles, counts, catalogu
         <header class="pt-10 max-w-[860px]">
           <div class="eyebrow">{s.nav.methods}</div>
           <h1 class="mt-2 text-[34px] sm:text-[42px] font-semibold tracking-tight leading-[1.1]">{L('From satellite pixels to four datasets and many statistics', 'De los píxeles satelitales a cuatro conjuntos y muchos estadísticos')}</h1>
-          <P>{L('All four datasets come from one pipeline. They share the units, the land and population layers, the brightness fifths and the benchmarks. Each carries many zonal statistics per municipality and year, computed over the same pixels: the plain and population-weighted means, totals, extremes, percentiles, spread and the extent of light. This page explains the method in plain words; each dataset’s METHODS document gives every step, formula and number.',
-            'Los cuatro conjuntos salen de un mismo proceso. Comparten las unidades, las capas de tierra y de población, los quintos de brillo y los indicadores de referencia. Cada uno lleva muchos estadísticos zonales por municipio y año, calculados sobre los mismos píxeles: las medias simple y ponderada por población, totales, extremos, percentiles, dispersión y la extensión de la luz. Esta página explica el método en palabras sencillas; el documento METHODS de cada conjunto da cada paso, fórmula y cifra.')}</P>
+          <P>{L('All four datasets come from one pipeline. They share the units, the land and population layers, the brightness fifths and the benchmarks. Each carries many zonal statistics per municipality and year, computed over the same pixels: the plain and population-weighted means, totals, extremes, percentiles, spread and the extent of light, and, since 2.2, the inequality of light inside each unit. This page explains the method in plain words; each dataset’s METHODS document gives every step, formula and number.',
+            'Los cuatro conjuntos salen de un mismo proceso. Comparten las unidades, las capas de tierra y de población, los quintos de brillo y los indicadores de referencia. Cada uno lleva muchos estadísticos zonales por municipio y año, calculados sobre los mismos píxeles: las medias simple y ponderada por población, totales, extremos, percentiles, dispersión y la extensión de la luz, y, desde 2.2, la desigualdad de la luz dentro de cada unidad. Esta página explica el método en palabras sencillas; el documento METHODS de cada conjunto da cada paso, fórmula y cifra.')}</P>
         </header>
 
         <H2 id="datasets" n={1}>{L('The four datasets', 'Los cuatro conjuntos de datos')}</H2>
@@ -67,7 +81,7 @@ export default function MethodsView({ lang, ev, series, titles, counts, catalogu
         </div>
         <ul class="mt-4 grid gap-1.5 text-[14px] text-ink-2 list-disc pl-5 max-w-[860px]">
           <li><strong class="text-ink">{s.kind.original}</strong>: {L('the source’s values, as published. Its two eras come from different instruments, so change is read within one era.', 'los valores de la fuente, tal como se publicaron. Sus dos eras vienen de instrumentos distintos, así que el cambio se lee dentro de una era.')}</li>
-          <li><strong class="text-ink">{s.kind.reharmonized}</strong>: {L('era 1 is put on era 2’s scale, unit by unit, with a 95 % interval, and the January 2017 step is removed. It carries the statistics a link can rescale.', 'la era 1 pasa a la escala de la era 2, unidad por unidad, con un intervalo del 95 %, y se quita el salto de enero de 2017. Lleva los estadísticos que un enlace puede reescalar.')}</li>
+          <li><strong class="text-ink">{s.kind.reharmonized}</strong>: {L('era 1 is put on era 2’s scale, unit by unit, with a 95 % interval, and the January 2017 step is removed. It carries the statistics a link can rescale, and the inequality statistics computed again on its own images (section 8).', 'la era 1 pasa a la escala de la era 2, unidad por unidad, con un intervalo del 95 %, y se quita el salto de enero de 2017. Lleva los estadísticos que un enlace puede reescalar, y los estadísticos de desigualdad calculados otra vez sobre sus propias imágenes (sección 8).')}</li>
           <li><strong class="text-ink">{s.familyLong.mean}</strong>: {L('computed over the unit’s land pixels, each counting once and a dark pixel as 0. They describe the territory; the plain mean is their headline.', 'calculados sobre los píxeles de tierra de la unidad, cada uno una vez y un píxel oscuro como 0. Describen el territorio; la media simple es su titular.')}</li>
           <li><strong class="text-ink">{s.familyLong.pw}</strong>: {L('each pixel weighted by the people who live in it (WorldPop 2024). They describe the light where people live; the PW mean is their headline.', 'cada píxel ponderado por las personas que viven en él (WorldPop 2024). Describen la luz donde vive la gente; la media ponderada es su titular.')}</li>
         </ul>
@@ -122,26 +136,26 @@ export default function MethodsView({ lang, ev, series, titles, counts, catalogu
             'Un píxel está iluminado sobre 0,4 nW/cm²/sr (VIIRS-like) o sobre 0 DN (DMSP-like, que también cuenta los píxeles sobre 9 y sobre 63 DN).')}</li>
           <li>{L('The dashboards list the informative statistics: by a rule frozen before any chart was drawn, a statistic is in the menu when fewer than half of the 343 units share one value in 2024. Most units are mostly dark, so the minimum and the low percentiles are nearly constant; they are in “all statistics” in the Explorer, with a note.',
             'Los tableros listan los estadísticos informativos: según una regla fijada antes de dibujar cualquier gráfico, un estadístico entra al menú cuando menos de la mitad de las 343 unidades comparten un valor en 2024. La mayoría de las unidades son casi todo oscuridad, así que el mínimo y los percentiles bajos son casi constantes; están en “todos los estadísticos” del Explorador, con una nota.')}</li>
-          <li>{L('Only the plain mean and the PW mean were evaluated (section 7). Every other statistic is offered as computed, “not evaluated”.', 'Solo la media simple y la media ponderada fueron evaluadas (sección 7). Todos los demás estadísticos se ofrecen tal como se calcularon, “no evaluados”.')}</li>
+          <li>{L('Only the plain mean and the PW mean were evaluated (section 9). Every other statistic is offered as computed, “not evaluated”. The inequality statistics of 2.2 are listed in section 8.', 'Solo la media simple y la media ponderada fueron evaluadas (sección 9). Todos los demás estadísticos se ofrecen tal como se calcularon, “no evaluados”. Los estadísticos de desigualdad de 2.2 se listan en la sección 8.')}</li>
         </ul>
         <div class="mt-4 card overflow-x-auto max-w-[960px]">
           <table class="w-full text-[13px] min-w-[720px]">
             <thead class="text-ink-3 text-left"><tr><th class="font-normal p-2.5">{L('Statistic', 'Estadístico')}</th><th class="font-normal p-2.5">{L('Group', 'Grupo')}</th><th class="font-normal p-2.5">{L('Unit', 'Unidad')}</th>
               <th class="font-normal p-2.5">{L('Series', 'Series')}</th><th class="font-normal p-2.5">{L('Reharmonized', 'Rearmonizado')}</th><th class="font-normal p-2.5">{L('Menu', 'Menú')}</th></tr></thead>
-            <tbody>{catalogue.map((st) => (
+            <tbody>{catalogue.filter((st) => st.kind !== 'inequality').map((st) => (
               <tr class="border-t border-white/[.06] align-top">
                 <td class="p-2.5"><span class="text-ink">{st[lang].name}</span>{st.evaluated && <span class="ml-1.5 text-turq" title={s.evaluatedTip}>★</span>}<div class="font-mono text-[11.5px] text-ink-3">{st.id}</div></td>
                 <td class="p-2.5 text-ink-2">{GROUP_LABEL[lang][groupOf(st)]}</td>
                 <td class="p-2.5 text-ink-2">{UNIT_TEXT[lang][st.unit] ?? st.unit}</td>
                 <td class="p-2.5 text-ink-2">{st.series.length === 2 ? L('both', 'ambas') : st.series.map((k) => s.ds[k]).join(', ')}</td>
-                <td class="p-2.5 text-ink-2">{st.kind === 'size' ? L('identical', 'idéntico') : st.rh ? (st.family === 'pw' ? L('people link', 'enlace de población') : L('area link', 'enlace de área')) : '—'}</td>
+                <td class="p-2.5 text-ink-2">{st.kind === 'size' ? L('identical', 'idéntico') : st.shape ? L('recomputed', 'recalculado') : st.rh ? (st.family === 'pw' ? L('people link', 'enlace de población') : L('area link', 'enlace de área')) : '—'}</td>
                 <td class="p-2.5 text-ink-2">{st.menu ? '✓' : ''}</td>
               </tr>
             ))}</tbody>
           </table>
         </div>
-        <p class="mt-2 text-[12.5px] text-ink-3 max-w-[860px]">{L('★ evaluated. “—”: not in the reharmonized datasets (a link rescales light; it cannot fix counts, shares, the CV or the Gini). Each statistic’s exact definition is in the dataset’s data/variables.csv and DATA_GUIDE.',
-          '★ evaluado. “—”: no está en los conjuntos rearmonizados (un enlace reescala la luz; no puede corregir conteos, proporciones, el CV ni el Gini). La definición exacta de cada estadístico está en data/variables.csv y en la DATA_GUIDE del conjunto.')}</p>
+        <p class="mt-2 text-[12.5px] text-ink-3 max-w-[860px]">{L('★ evaluated. “—”: not in the reharmonized datasets (a link rescales light; it cannot fix counts or shares). “recomputed”: an inequality statistic, computed again on the reharmonized images, with no interval (section 8). Each statistic’s exact definition is in the dataset’s data/variables.csv and DATA_GUIDE.',
+          '★ evaluado. “—”: no está en los conjuntos rearmonizados (un enlace reescala la luz; no puede corregir conteos ni proporciones). “recalculado”: un estadístico de desigualdad, calculado otra vez sobre las imágenes rearmonizadas, sin intervalo (sección 8). La definición exacta de cada estadístico está en data/variables.csv y en la DATA_GUIDE del conjunto.')}</p>
 
         <H2 id="seam" n={5}>{L('The seam: two eras that do not match in Bolivia', 'La costura: dos eras que no coinciden en Bolivia')}</H2>
         <P>{L('Each source checks the join of its two eras at a global scale: per pixel, for cities and in large-area totals. Summed over Bolivia’s municipalities, the eras disagree in a way that depends on brightness. The median change of each brightness fifth across the seam, in the plain mean of the original datasets (log points; evaluation C1):',
@@ -218,12 +232,61 @@ export default function MethodsView({ lang, ev, series, titles, counts, catalogu
           <a class="btn" href={link('docs', lang, 'viirs-like-monthly-reharmonized/methods')}>{L('METHODS of the monthly reharmonized', 'METHODS del mensual rearmonizado')}</a>
         </div>
 
-        <H2 id="evaluation" n={8}>{L('The common evaluation', 'La evaluación común')}</H2>
+        <H2 id="inequality" n={8}>{L('Inequality inside the units (2.2)', 'Desigualdad dentro de las unidades (2.2)')}</H2>
+        <P>{L('NTL4Bolivia 2.2 adds statistics of how light is spread inside each municipality and territory, for studies of regional inequality within units. They are columns of the same panels, in all six datasets, computed over the same pixels as every other statistic. Each view is one distribution: a value k over pixels with weights w.',
+          'NTL4Bolivia 2.2 añade estadísticos de cómo se reparte la luz dentro de cada municipio y territorio, para estudios de desigualdad regional dentro de las unidades. Son columnas de los mismos paneles, en los seis conjuntos, calculadas sobre los mismos píxeles que todos los demás estadísticos. Cada vista es una distribución: un valor k sobre píxeles con pesos w.')}</P>
+        <div class="mt-4 card overflow-x-auto max-w-[860px]">
+          <table class="w-full text-[13px] min-w-[620px]">
+            <thead class="text-ink-3 text-left"><tr><th class="font-normal p-2.5">{L('View', 'Vista')}</th><th class="font-normal p-2.5">{L('Pixels', 'Píxeles')}</th>
+              <th class="font-normal p-2.5">{L('Weight w', 'Peso w')}</th><th class="font-normal p-2.5">{L('Value k', 'Valor k')}</th><th class="font-normal p-2.5">{L('Columns', 'Columnas')}</th></tr></thead>
+            <tbody>{VIEWS.map(([key, en, sp, px, w, k]) => (
+              <tr class="border-t border-white/[.06] align-top">
+                <td class="p-2.5 text-ink">{L(en, sp)}</td><td class="p-2.5 text-ink-2">{L(...px)}</td><td class="p-2.5 text-ink-2">{L(...w)}</td><td class="p-2.5 text-ink-2">{L(...k)}</td>
+                <td class="p-2.5 whitespace-nowrap"><Code>{key}_</Code></td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+        <ul class="mt-4 grid gap-1.5 text-[14px] text-ink-2 list-disc pl-5 max-w-[860px]">
+          <li><strong class="text-ink">{L('The indices of each view.', 'Los índices de cada vista.')}</strong> {L('The Gini (tied values merged into one step of the Lorenz curve, so nothing depends on how ties are ordered), the CV, the Theil T, the Atkinson index (ε = 0.5), the Hoover index, the shares of the top 10 % and 1 % of the weight (the Lorenz curve linear inside a step) and, among the lit pixels only, the Gini, the Theil T and the mean log deviation (MLD), the _lit columns. An index that is the same in almost every unit was left out, with the evidence (DECISIONS).',
+            'El Gini (los valores empatados se funden en un escalón de la curva de Lorenz, así que nada depende del orden de los empates), el CV, el Theil T, el índice de Atkinson (ε = 0,5), el índice de Hoover, las proporciones del 10 % y del 1 % superiores del peso (la curva de Lorenz lineal dentro de un escalón) y, solo entre los píxeles iluminados, el Gini, el Theil T y la desviación logarítmica media (MLD), las columnas _lit. Un índice que es igual en casi todas las unidades quedó fuera, con la evidencia (DECISIONS).')}</li>
+          <li><strong class="text-ink">NLDI.</strong> {L('The Night Light Development Index (Elvidge et al. 2012): over the pixels with people or light, from dimmest to brightest, the Lorenz curve of the people against the light; 0 when the light is where the people are.',
+            'El índice de desarrollo de luces nocturnas (Elvidge et al. 2012): sobre los píxeles con gente o con luz, del más tenue al más brillante, la curva de Lorenz de la gente frente a la luz; 0 cuando la luz está donde está la gente.')}</li>
+          <li><strong class="text-ink">{L('Spatial structure.', 'Estructura espacial.')}</strong> {L('The clusters of lit land (8-connected), the brightest cluster’s share of the light and of the people (primacy), Moran’s I of light over the land (queen contiguity), and the share of the light in pixels with no people, which the light-per-person view leaves out.',
+            'Los grupos de tierra iluminada (conexión de 8), la proporción de la luz y de la gente del grupo más brillante (primacía), la I de Moran de la luz sobre la tierra (contigüidad de reina) y la proporción de la luz en píxeles sin gente, que la vista de luz por persona deja fuera.')}</li>
+          <li><strong class="text-ink">{L('Between settlements.', 'Entre asentamientos.')}</strong> {L('The unit’s clusters of lit land taken as its settlements: their Gini and Theil T (each settlement once, by its light, or by its light per person weighted by its people) and the Zipf exponent of their light (5 settlements or more).',
+            'Los grupos de tierra iluminada de la unidad tomados como sus asentamientos: su Gini y su Theil T (cada asentamiento una vez, por su luz, o por su luz por persona ponderada por su gente) y el exponente de Zipf de su luz (5 asentamientos o más).')}</li>
+          <li><strong class="text-ink">{L('Yearly people.', 'Población de cada año.')}</strong> {L('For 2015–2024, every people statistic again with WorldPop of the same year instead of 2024’s (the _tv columns; equal to the fixed-weight ones in 2024).',
+            'Para 2015–2024, cada estadístico de población otra vez con WorldPop del mismo año en lugar del de 2024 (las columnas _tv; iguales a las de peso fijo en 2024).')}</li>
+          <li><strong class="text-ink">{L('Departments and Bolivia.', 'Departamentos y Bolivia.')}</strong> {L('Each index is computed over all the zone’s pixels, never averaged over its units. The Theil T and the MLD of the lit of each view are also split into the part within the units and the part between them (aggregates.csv, the _within and _between columns): within + between = the zone’s value.',
+            'Cada índice se calcula sobre todos los píxeles de la zona, nunca como promedio de sus unidades. El Theil T y la MLD de los iluminados de cada vista también se dividen en la parte dentro de las unidades y la parte entre ellas (aggregates.csv, las columnas _within y _between): dentro + entre = el valor de la zona.')}</li>
+        </ul>
+        <P>{L('How to read them. Light is not income, and none of these statistics was evaluated. Where many people live in dark pixels, the full people and light-per-person indices mostly measure who has light at all: read them with the share of people in lit pixels (pop_share_lit), or use the _lit ones. Inequality inside a pixel is invisible, so every index depends on the pixel size, which differs between the two series.',
+          'Cómo leerlos. La luz no es ingreso, y ninguno de estos estadísticos fue evaluado. Donde mucha gente vive en píxeles oscuros, los índices completos de población y de luz por persona miden sobre todo quién tiene luz: léalos junto con la proporción de gente en píxeles iluminados (pop_share_lit), o use los _lit. La desigualdad dentro de un píxel es invisible, así que cada índice depende del tamaño del píxel, que difiere entre las dos series.')}</P>
+        <P>{L('Across the seam. An inequality statistic ignores the scale of light, so a link does not change it, but a change of satellite changes how light is spread among the pixels, which no link undoes: compare them within one era, in every dataset. The reharmonized datasets compute them again on their own images (area and spatial structure: the area-link image; people, light per person and the NLDI: the people-link image), with the lit pixels read from the source image. In era 1 they equal the original’s, and they carry no interval. The monthly datasets carry a core set, written to six significant digits.',
+          'A través de la costura. Un estadístico de desigualdad no depende de la escala de la luz, así que un enlace no lo cambia, pero un cambio de satélite cambia cómo se reparte la luz entre los píxeles, y ningún enlace lo deshace: compárelos dentro de una era, en todos los conjuntos. Los conjuntos rearmonizados los calculan otra vez sobre sus propias imágenes (área y estructura espacial: la imagen del enlace de área; población, luz por persona y el NLDI: la imagen del enlace de población), con los píxeles iluminados leídos de la imagen fuente. En la era 1 son iguales a los del original, y no llevan intervalo. Los conjuntos mensuales llevan un conjunto básico, escrito con seis cifras significativas.')}</P>
+        <div class="mt-4 card p-4 max-w-[960px] grid gap-3">
+          {byView.map(([en, sp, ids]) => (
+            <div class="grid sm:grid-cols-[180px_minmax(0,1fr)] gap-1.5 sm:gap-3">
+              <div class="text-[13px] text-ink">{L(en, sp)} <span class="text-ink-3 num">{ids.length}</span></div>
+              <div class="flex flex-wrap gap-1.5">{ids.map((st) => <span class="font-mono text-[11.5px] text-ink-2 px-1.5 py-0.5 rounded bg-white/[.04]" title={st[lang].name}>{st.id}</span>)}</div>
+            </div>
+          ))}
+        </div>
+        <p class="mt-2 text-[12.5px] text-ink-3 max-w-[860px]">{L('Each column’s name, definition and formula are in the dataset’s data/variables.csv and its INEQUALITY document; the Explorer’s list of all statistics includes them.',
+          'El nombre, la definición y la fórmula de cada columna están en data/variables.csv y en el documento INEQUALITY del conjunto; la lista de todos los estadísticos del Explorador los incluye.')}</p>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <a class="btn" href={link('docs', lang, 'viirs-like-original/inequality')}>{L('INEQUALITY of the VIIRS-like original', 'INEQUALITY del VIIRS-like original')} →</a>
+          <a class="btn" href={link('docs', lang, 'dmsp-like-original/inequality')}>{L('INEQUALITY of the DMSP-like original', 'INEQUALITY del DMSP-like original')}</a>
+          <a class="btn" href={link('docs', lang, 'viirs-like-monthly-original/inequality')}>{L('INEQUALITY of the monthly original', 'INEQUALITY del mensual original')}</a>
+        </div>
+
+        <H2 id="evaluation" n={9}>{L('The common evaluation', 'La evaluación común')}</H2>
         <P>{L('The plain mean and the PW mean of the four datasets, eight series in all, are compared on ten criteria frozen before the run: continuity at the seam by fifth and the power of that test; rank correlations with census changes across the seam and within an era and with levels; agreement between the series; zeros; and, for the reharmonized series, placebo-seam accuracy, interval coverage and anchor noise. A dated amendment relabelled the series as dataset/statistic pairs for 2.0; no number changed. The other statistics are not evaluated.',
           'La media simple y la media ponderada de los cuatro conjuntos, ocho series en total, se comparan con diez criterios congelados antes de ejecutar: continuidad en la costura por quinto y la potencia de esa prueba; correlaciones de rangos con cambios censales a través de la costura y dentro de una era, y con niveles; acuerdo entre las series; ceros; y, para las series rearmonizadas, precisión en costuras placebo, cobertura de los intervalos y ruido del ancla. Una enmienda fechada reetiquetó las series como pares conjunto/estadístico para 2.0; ninguna cifra cambió. Los demás estadísticos no se evalúan.')}{' '}
           <a class="text-sand hover:underline" href={link('evaluation', lang)}>{L('The evaluation and its recommendation', 'La evaluación y su recomendación')} →</a></P>
 
-        <H2 id="replicate" n={9}>{L('Replicate it', 'Replicarlo')}</H2>
+        <H2 id="replicate" n={10}>{L('Replicate it', 'Replicarlo')}</H2>
         <P>{L('The Earth Engine results are cached in the repository, so the whole chain after Earth Engine (assembly, reharmonization, evaluation, documents) rebuilds from the public data without credentials:',
           'Los resultados de Earth Engine están en caché en el repositorio, así que toda la cadena posterior (ensamblaje, rearmonización, evaluación, documentos) se reconstruye desde los datos públicos sin credenciales:')}</P>
         <pre class="mt-3 card p-4 text-[13px] overflow-x-auto max-w-[860px]"><code>git clone {REPO}.git{'\n'}cd ntl4bolivia/pipelines && ./run_all.sh --downstream</code></pre>
@@ -233,14 +296,14 @@ export default function MethodsView({ lang, ev, series, titles, counts, catalogu
           : L('The replication guide of each dataset lists the steps and what each one checks.', 'La guía de replicación de cada conjunto enumera los pasos y lo que verifica cada uno.')}
           {' '}<a class="text-sand hover:underline" href={link('docs', lang, `${orig('viirs-like')}/replication`)}>{L('Replication guide', 'Guía de replicación (en inglés)')}</a></P>
 
-        <H2 id="documents" n={10}>{L('The full documents', 'Los documentos completos')}</H2>
-        <P>{L('Each dataset has its own METHODS, QUALITY (fitness for use and every limitation), DECISIONS and AUDIT documents, in English.', 'Cada conjunto tiene sus propios documentos METHODS, QUALITY (aptitud de uso y cada limitación), DECISIONS y AUDIT, en inglés.')}</P>
+        <H2 id="documents" n={11}>{L('The full documents', 'Los documentos completos')}</H2>
+        <P>{L('Each dataset has its own METHODS, INEQUALITY, QUALITY (fitness for use and every limitation), DECISIONS and AUDIT documents, in English.', 'Cada conjunto tiene sus propios documentos METHODS, INEQUALITY, QUALITY (aptitud de uso y cada limitación), DECISIONS y AUDIT, en inglés.')}</P>
         <div class="mt-4 grid gap-2 sm:grid-cols-2 max-w-[860px]">
           {DATASETS.map((d) => (
             <div class="card p-3 flex items-center gap-3">
               <span class="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: SERIES[seriesOf(d)], opacity: isRH(d) ? 1 : 0.55 }} />
               <div class="min-w-0"><div class="text-[13.5px] truncate">{titles[d]}</div>
-                <div class="text-[12.5px] flex gap-3"><a class="text-sand hover:underline" href={link('docs', lang, `${d}/methods`)}>METHODS</a><a class="text-sand hover:underline" href={link('docs', lang, `${d}/quality`)}>QUALITY</a>
+                <div class="text-[12.5px] flex flex-wrap gap-x-3 gap-y-0.5"><a class="text-sand hover:underline" href={link('docs', lang, `${d}/methods`)}>METHODS</a><a class="text-sand hover:underline" href={link('docs', lang, `${d}/inequality`)}>INEQUALITY</a><a class="text-sand hover:underline" href={link('docs', lang, `${d}/quality`)}>QUALITY</a>
                   <a class="text-sand hover:underline" href={link('docs', lang, `${d}/decisions`)}>DECISIONS</a></div></div>
               <span class="ml-auto text-[11.5px] text-ink-3 num">{counts[d]}</span>
             </div>

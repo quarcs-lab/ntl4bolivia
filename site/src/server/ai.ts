@@ -31,14 +31,15 @@ export const api = <T = any>(p: string): T => {
 export const absolute = (md: string) => md.replace(/\]\(\/(?!\/)/g, `](${SITE}`).replace(/href="\/(?!\/)/g, `href="${SITE}`);
 
 export const RULES = [
-  'Name the dataset (its id, e.g. `viirs-like-original`), the statistic (its id, e.g. `ntl_mean`) and the version (the annual datasets are NTL4Bolivia 2.0, the monthly ones 2.1) with every number you report.',
-  'Only two statistics were judged by the common evaluation: the plain mean (`ntl_mean`) and the population-weighted mean (`ntl_pw`). Say "not evaluated" for any other statistic (the minimum, maximum, percentiles, SD, lit shares, Gini, …).',
+  'Name the dataset (its id, e.g. `viirs-like-original`), the statistic (its id, e.g. `ntl_mean`) and the version (every dataset is NTL4Bolivia 2.2) with every number you report.',
+  'Only two statistics were judged by the common evaluation: the plain mean (`ntl_mean`) and the population-weighted mean (`ntl_pw`). Say "not evaluated" for any other statistic (the minimum, maximum, percentiles, SD, lit shares, Gini, the inequality statistics, …).',
   'Compute change within one satellite era only: VIIRS-like 1992–2011 and 2012–2024; DMSP-like 1992–2013 and 2014–2024. Never compare levels across the seam (VIIRS-like 2011→2013, DMSP-like 2013→2014) with an original dataset.',
-  'If a change across the seam is needed, use the reharmonized dataset of the series (it carries only the statistics that scale with light), report the 95 % interval, and say that the common evaluation recommends no series for that use. Counts, lit shares, the CV and the Gini have no reharmonized version: compare them within one era.',
+  'If a change across the seam is needed, use the reharmonized dataset of the series (it carries the statistics that scale with light, linked, and the inequality statistics, recomputed on its own images), report the 95 % interval, and say that the common evaluation recommends no series for that use. Counts and lit shares have no reharmonized version, and no link fixes the inequality statistics (the CV, the Gini and the others): compare them within one era.',
   'VIIRS-like 1992 and 2012 cover April–December only: use 1993 and 2013 as endpoints.',
   'Zeros are real darkness (no detected light), not missing values; they are common in DMSP-like and in most percentiles. A log drops them, so say how many units a growth rate uses.',
   'The January 2017 change of the VIIRS input lifts dim units; the original datasets do not correct it.',
   'Light is not income: the mean and the PW mean track census electrification and assets across units within departments (rank correlation about 0.6), much less well over time.',
+  'The inequality statistics inside each unit (2.2; each dataset\'s INEQUALITY.md: the Gini, Theil, Atkinson, Hoover and top shares of three views, area, people and light per person, with the NLDI, the clusters of lit land and its settlements) describe how light is spread over the pixels and people, not income. Where many people live in dark pixels, the full people and light-per-person indices mostly measure who has light at all: read them with `pop_share_lit`, or use the `_lit` versions (inequality among the lit). A department\'s or Bolivia\'s value is computed over all its pixels, not averaged over its units; `aggregates.csv` splits each view\'s Theil index and MLD of the lit into the parts within and between units.',
   'Cite the dataset you use and its source series (Cheng et al. 2026 for VIIRS-like, Chiovelli et al. 2026 for DMSP-like); licence CC BY 4.0.',
   'Monthly datasets (2.1: `viirs-like-monthly-original`, `viirs-like-monthly-reharmonized`, 1992-04 to 2024-12): the seam is between 2012-03 and 2012-04; read change within one era, preferably the same month of another year. They are not evaluated against benchmarks (only amendment 2\'s seam check ran on them, and it fails); the reharmonized one reduces the January 2017 step but does not remove it. Drop or report the flagged months (`flag_obs_gap` clouds, `flag_fire` fires, `flag_repeat_months` repeated reconstructed months, `flag_viirs_2012` the low first VIIRS months). The months do not average to the annual datasets: use the annual datasets for yearly levels and growth.',
 ];
@@ -64,14 +65,14 @@ const monthlyTable = () => ['| dataset | what it is | statistics on the menu | p
   ...MONTHLY.map((d) => `| \`${d}\` | ${monthlyMeta().datasets[d].title.en} | ${monthlyMeta().datasets[d].stats.length} | ${url(`data/${d}/`)} | ${url(`data/${d}/data/panel.csv.gz`)} | ${url(`api/v2/datasets/${d}.json`)} |`)].join('\n');
 /** The statistics of the dashboard menu, one line each. */
 const statsList = () => meta().stat_order.filter((s) => meta().stats[s].menu)
-  .map((s) => { const st = meta().stats[s]; return `- \`${s}\` (${st.family === 'pw' ? 'people' : 'area'}${st.evaluated ? ', evaluated' : ''}${st.rh ? '' : ', originals only'}): ${st.en.name}`; }).join('\n');
+  .map((s) => { const st = meta().stats[s]; return `- \`${s}\` (${st.family === 'pw' ? 'people' : 'area'}${st.evaluated ? ', evaluated' : ''}${st.rh || st.shape ? '' : ', originals only'}): ${st.en.name}`; }).join('\n');
 
 // ------------------------------------------------------------------------------------------------ llms.txt
 export function llmsTxt(): string {
-  const docs = ['readme', 'data-guide', 'methods', 'quality'];
+  const docs = ['readme', 'data-guide', 'methods', 'inequality', 'quality'];
   return `# NTL4Bolivia
 
-> Night lights for Bolivia's 343 municipalities and indigenous territories, every year 1992–2024, in four annual datasets: two satellite series (VIIRS-like, Cheng et al. 2026; DMSP-like, Chiovelli et al. 2026), each original or reharmonized; and, since 2.1, every month from April 1992 to December 2024 in two monthly VIIRS-like datasets (original and reharmonized). Each dataset carries many zonal statistics per unit and period (the plain mean, the population-weighted mean, the total, minimum, maximum, percentiles, SD, lit shares, Gini, …), and the same statistics for the departments and Bolivia. One common evaluation, on criteria frozen before it ran, judged the plain mean and the PW mean of each annual dataset and says which to use for what. Version ${meta().version}, CC BY 4.0, by Carlos Mendez (Nagoya University).
+> Night lights for Bolivia's 343 municipalities and indigenous territories, every year 1992–2024, in four annual datasets: two satellite series (VIIRS-like, Cheng et al. 2026; DMSP-like, Chiovelli et al. 2026), each original or reharmonized; and, since 2.1, every month from April 1992 to December 2024 in two monthly VIIRS-like datasets (original and reharmonized). Each dataset carries many zonal statistics per unit and period (the plain mean, the population-weighted mean, the total, minimum, maximum, percentiles, SD, lit shares, Gini, …; since 2.2 also the inequality of light inside each unit, in three views), and the same statistics for the departments and Bolivia. One common evaluation, on criteria frozen before it ran, judged the plain mean and the PW mean of each annual dataset and says which to use for what. Version ${meta().version}, CC BY 4.0, by Carlos Mendez (Nagoya University).
 
 Rules for AI assistants using this data:
 
@@ -113,7 +114,7 @@ ${MONTHLY.map((d) => `- [${d}](${url(`docs/${d}/readme/index.md`)}): ${monthlyMe
 ## Documentation
 
 ${DATASETS.slice(0, 2).flatMap((d) => docs.map((doc) => `- [${d} · ${doc}](${url(`docs/${d}/${doc}/index.md`)})`)).join('\n')}
-- [All documents](${url('docs/index.md')}): 12 documents for each of the six datasets
+- [All documents](${url('docs/index.md')}): 13 documents for each of the six datasets
 
 ## Optional
 
@@ -377,7 +378,7 @@ ${RULES.map((r) => `- ${r}`).join('\n')}` },
     'compare-series/': { title: 'Compare the two series', body: 'Puts VIIRS-like and DMSP-like side by side for the same units, years and statistic (one both series carry), as levels and as change within the eras the two series share. Units dark at one end are excluded from a growth rate and counted.\n\n' + apiLine('units/{geo_id}.json') + ' Each unit file holds every statistic of the four datasets.' },
     'validation/': { title: 'Validation', body: `The two evaluated statistics (the plain mean and the PW mean) of each dataset against the census (electrification, population, assets), the SDSN atlas and departmental GDP, plus the seam by fifth of brightness. The executed notebooks: ${url('data/{id}/notebooks/validation_ntl_mean.html')} and ${url('data/{id}/notebooks/validation_ntl_pw.html')}; an overview of every statistic: ${url('data/{id}/notebooks/statistics.html')}.\n\nThe evaluation results: ${url('api/v2/evaluation.json')}.` },
     'anomalies/': { title: 'Anomalies', body: `Unit-years whose light departs from the unit's own path or from its neighbours, flagged by type and corroboration, for the two evaluated statistics of each dataset. The flags: ${url('data/{id}/validation/anomalies.csv')} (column \`statistic\`); the executed notebooks: ${url('data/{id}/notebooks/anomalies_ntl_mean.html')} and ${url('data/{id}/notebooks/anomalies_ntl_pw.html')}.` },
-    'methods/': { title: 'Methods', body: `How the four datasets are built: the two source series; aggregation to units (a pixel belongs to the unit containing its centre); the zonal statistics (area statistics over the year's land pixels, dark pixels as 0; people statistics over all pixels weighted by WorldPop 2024; percentiles are observed pixel values); the seam; the reharmonization (two unit-level links with a 95 % interval, one per family; counts, lit shares, the CV and the Gini are not rescaled); and the common evaluation of the plain mean and the PW mean.\n\nFull methods of each dataset: ${DATASETS.map((d) => url(`docs/${d}/methods/index.md`)).join(', ')}.` },
+    'methods/': { title: 'Methods', body: `How the four datasets are built: the two source series; aggregation to units (a pixel belongs to the unit containing its centre); the zonal statistics (area statistics over the year's land pixels, dark pixels as 0; people statistics over all pixels weighted by WorldPop 2024; percentiles are observed pixel values); the seam; the reharmonization (two unit-level links with a 95 % interval, one per family; counts and lit shares are not rescaled, and the inequality statistics are recomputed on the reharmonized images); the inequality of light inside each unit (2.2: three views, the NLDI, clusters and settlements, and the within/between parts of the departments and Bolivia); and the common evaluation of the plain mean and the PW mean.\n\nFull methods of each dataset: ${DATASETS.map((d) => url(`docs/${d}/methods/index.md`)).join(', ')}.` },
     'learn/': { title: 'Learn', body: `Guides for students and teachers: from satellite pixel to municipal panel (${url('learn/pixel-to-panel/')}), which dataset and statistic to use (${url('learn/which-dataset/index.md')}), the glossary (${url('learn/glossary/')}), the primer and the exercises of each dataset (${url('docs/viirs-like-original/primer/index.md')}, ${url('docs/viirs-like-original/exercises/index.md')}), and the main findings (${url('findings/index.md')}).` },
     'learn/which-dataset/': { title: 'Which dataset and statistic should I use?', body: `The common evaluation scored eight series, the plain mean and the PW mean of each of the four datasets, on ten criteria frozen before it ran.\n\n${recTable()}\n\n- Levels: every evaluated series ranks units much like the census; \`viirs-like-original/ntl_mean\` has the fewest zeros.\n- Growth within an era: the original plain mean of the series.\n- Growth across the seam: no series is recommended; if needed, use a reharmonized dataset and report its 95 % interval.\n- Another statistic (maximum, percentiles, SD, lit shares, Gini, …): available in every original dataset, described in DATA_GUIDE §7, not evaluated.\n\nDetails: ${url('docs/evaluation/recommendation/index.md')}.` },
     'learn/pixel-to-panel/': { title: 'From satellite pixel to municipal panel', body: `A step-by-step story of how one municipality's value is made: the annual composite, the pixels whose centre falls in the unit, the water and salt-flat mask, the plain mean, the population weight, and the seam between satellite eras. The same steps in full: ${url('docs/viirs-like-original/primer/index.md')}.` },
@@ -422,7 +423,7 @@ ${RULES.map((r) => `- ${r}`).join('\n')}
 
 ## 3. The MCP server
 
-A local Model Context Protocol server (read-only tools over the four datasets and their statistics, the findings and the documents). It downloads about 30 MB from this site on first use, checks each file's SHA-256 and caches it in ~/.cache/ntl4bolivia/. Needs uv. A 1.0 server still installed reports that the site now serves 2.0 and how to upgrade.
+A local Model Context Protocol server (read-only tools over the four datasets and their statistics, the findings and the documents). It downloads about 55 MB from this site on first use, checks each file's SHA-256 and caches it in ~/.cache/ntl4bolivia/. Needs uv. A 1.0 server still installed reports that the site now serves 2.0 and how to upgrade.
 
 ${installs(SITE).map((x) => `### ${x.client}${x.where ? ` (${x.where})` : ''}\n\n\`\`\`${x.lang}\n${x.code}\n\`\`\``).join('\n\n')}
 
@@ -434,7 +435,7 @@ ${T.groups.map((g: any) => `**${g.group}**\n\n${g.tools.map((t: any) => `- \`${t
 
 Resources: ${T.resources.map((r: any) => r.uri).join(', ')}. Prompts: ${T.prompts.map((x: any) => x.name).join(', ')}.
 
-Seam policy: a span across a seam is never computed on an original dataset. For a statistic that scales with light the server switches to the reharmonized dataset of the same series and returns the change with its 95 % interval and the caveat that the evaluation recommends no series for that use; a count, lit share, CV or Gini is refused across the seam, with the change within each era offered instead.
+Seam policy: a span across a seam is never computed on an original dataset. For a statistic that scales with light the server switches to the reharmonized dataset of the same series and returns the change with its 95 % interval and the caveat that the evaluation recommends no series for that use; a count, a lit share or an inequality statistic (the CV, the Gini, …) is refused across the seam, with the change within each era offered instead.
 
 ## 4. The JSON API
 

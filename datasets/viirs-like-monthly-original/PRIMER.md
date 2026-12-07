@@ -1,6 +1,6 @@
-# Primer: monthly night lights, for VIIRS-like monthly, original (NTL4Bolivia 2.1)
+# Primer: monthly night lights, for VIIRS-like monthly, original (NTL4Bolivia 2.2)
 
-`viirs-like-monthly-original` · NTL4Bolivia 2.1 · [README](README.md) · [DATA_GUIDE](DATA_GUIDE.md) · [METHODS](METHODS.md) · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · **PRIMER** · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
+`viirs-like-monthly-original` · NTL4Bolivia 2.2 · [README](README.md) · [DATA_GUIDE](DATA_GUIDE.md) · [METHODS](METHODS.md) · [INEQUALITY](INEQUALITY.md) · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · **PRIMER** · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
 
 For a reader who knows the annual datasets, or has read their primer
 ([`viirs-like-original`, PRIMER.md](../viirs-like-original/PRIMER.md)), and meets monthly data for the first time. It explains
@@ -44,6 +44,10 @@ composites with their own calibration. Use the monthly datasets for what months 
 lasts weeks, the timing of a change) and the annual datasets, which were evaluated against census data, for levels
 and long-run growth.
 
+A month also has a few statistics of how unequal the light is inside each unit (the Gini and the Theil index of the
+light over the land, over the people and per person): a core set of the annual datasets', in
+[INEQUALITY.md](INEQUALITY.md). Like every month, they are noisier than a year.
+
 ## 6. The words, in one table
 
 | word | meaning here |
@@ -55,6 +59,7 @@ and long-run growth.
 | cloud-free observation | a night on which VIIRS saw the pixel; with none in a month, the pixel is 0 |
 | fire share | the share of a unit's land pixels with an active fire that month (FIRMS) |
 | repeated month | a reconstructed month whose image of the unit equals another month's |
+| Gini, Theil | indices of inequality inside a unit: 0 when all its pixels (or people) have the same light |
 
 ## 7. Where to go next
 

@@ -1,6 +1,6 @@
 // The content of the AI & LLMs page (/ai/, English only), shared by the page and its Markdown copy (/ai/index.md).
 
-export const WHEEL = 'ntl4bolivia_mcp-2.1.0-py3-none-any.whl';
+export const WHEEL = 'ntl4bolivia_mcp-2.2.0-py3-none-any.whl';
 
 export type Install = { client: string; where?: string; code: string; lang: 'sh' | 'json' };
 export const installs = (site: string): Install[] => {
@@ -54,7 +54,7 @@ export const SESSION = [
   ['You', 'Which dataset should I use for growth in El Alto since 2013, and how much did it grow?'],
   ['Assistant → get_recommendation(purpose="growth within an era")', '`viirs-like-original/ntl_mean` (VIIRS-like): the original dataset’s plain mean, decided by the frozen tie-breaker.'],
   ['Assistant → growth(dataset="viirs-like-original", statistic="ntl_mean", start=2013, end=2024, unit="El Alto")', 'log change and percent change, dataset_used, statistic, caveats (the January 2017 step), sources, cite'],
-  ['Assistant', 'El Alto’s light rose by about +0.55 log points (≈ +73 %) from 2013 to 2024 in viirs-like-original, ntl_mean, NTL4Bolivia 2.0. In January 2017 the VIIRS input changed; the brightest fifth, El Alto’s, stepped up by about +0.09 log points then. Cite: …'],
+  ['Assistant', 'El Alto’s light rose by about +0.55 log points (≈ +73 %) from 2013 to 2024 in viirs-like-original, ntl_mean, NTL4Bolivia 2.2. In January 2017 the VIIRS input changed; the brightest fifth, El Alto’s, stepped up by about +0.09 log points then. Cite: …'],
 ];
 
 export const apiExamples = (site: string) => ({

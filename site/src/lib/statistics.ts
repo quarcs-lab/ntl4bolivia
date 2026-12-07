@@ -4,14 +4,16 @@ import type { Meta, Stat, VarMeta } from './data';
 import { EVALUATED, HEADLINE, isRH, seriesOf, type DatasetId, type StatId } from './eras';
 import { fmt, pct, type Lang } from './format';
 
-/** The menu's groups: the area statistics by kind, the people statistics, and (all statistics only) size. */
-export type Group = 'level' | 'spread' | 'extent' | 'people' | 'size';
-export const GROUPS: Group[] = ['level', 'spread', 'extent', 'people', 'size'];
+/** The menu's groups: the area statistics by kind, the people statistics, and (all statistics only) the inequality
+ *  statistics of 2.2 (every view: area, people, light per person, NLDI, spatial, settlements) and size. */
+export type Group = 'level' | 'spread' | 'extent' | 'people' | 'inequality' | 'size';
+export const GROUPS: Group[] = ['level', 'spread', 'extent', 'people', 'inequality', 'size'];
 export const GROUP_LABEL: Record<Lang, Record<Group, string>> = {
-  en: { level: 'Level of light (land pixels)', spread: 'Spread (land pixels)', extent: 'Extent of light (land pixels)', people: 'Where people live (WorldPop 2024)', size: 'Size and weights' },
-  es: { level: 'Nivel de luz (píxeles de tierra)', spread: 'Dispersión (píxeles de tierra)', extent: 'Extensión de la luz (píxeles de tierra)', people: 'Donde vive la gente (WorldPop 2024)', size: 'Tamaño y ponderaciones' },
+  en: { level: 'Level of light (land pixels)', spread: 'Spread (land pixels)', extent: 'Extent of light (land pixels)', people: 'Where people live (WorldPop 2024)', inequality: 'Inequality inside the unit', size: 'Size and weights' },
+  es: { level: 'Nivel de luz (píxeles de tierra)', spread: 'Dispersión (píxeles de tierra)', extent: 'Extensión de la luz (píxeles de tierra)', people: 'Donde vive la gente (WorldPop 2024)', inequality: 'Desigualdad dentro de la unidad', size: 'Tamaño y ponderaciones' },
 };
-export const groupOf = (st: Stat): Group => (st.kind === 'size' ? 'size' : st.family === 'pw' ? 'people' : (st.kind as Group));
+export const groupOf = (st: Stat): Group =>
+  (st.kind === 'size' ? 'size' : st.kind === 'inequality' ? 'inequality' : st.family === 'pw' ? 'people' : (st.kind as Group));
 /** Why a statistic is missing from a reharmonized dataset. */
 export const NOT_SCALED: Record<Lang, string> = {
   en: 'A link rescales light; it cannot fix counts or shares. This statistic is only in the original datasets.',
@@ -43,7 +45,8 @@ export const keepStat = (meta: Meta, ds: DatasetId, id: StatId): StatId =>
   hasStat(meta, ds, id) ? id : HEADLINE[meta.stats[id]?.family ?? 'mean'];
 /** Whether most units share one value in the menu rule's year (the statistic says little across units). */
 export const nearConstant = (meta: Meta, ds: DatasetId, id: StatId) => (varOf(meta, ds, id)?.one2024 ?? 0) >= meta.menu_rule.max_share_one_value;
-/** Whether the statistic has a 95 % interval in this dataset (reharmonized, rescaled by a link). */
+/** Whether the statistic has a 95 % interval in this dataset (reharmonized, rescaled by a link; an inequality statistic is
+ *  recomputed on the reharmonized images, with no interval). */
 export const hasInterval = (meta: Meta, ds: DatasetId, id: StatId) => isRH(ds) && !!meta.stats[id]?.rh && meta.stats[id]?.kind !== 'size';
 
 /** The unit of a statistic, short (axis ticks, read-outs) or long (legends, tables). Shares are shown as %. */
@@ -55,6 +58,7 @@ export function unitOf(meta: Meta, ds: DatasetId, id: StatId, lang: Lang, long =
     case 'sum': return long ? u.sum : u.sum_short;
     case 'pc': return long ? u.pc : u.pc_short;
     case 'count': return long ? (es ? 'píxeles' : 'pixels') : 'px';
+    case 'clusters': return es ? 'grupos' : 'clusters';
     case 'persons': return es ? 'personas' : 'people';
     case 'share': return long ? (es ? 'proporción (%)' : 'share (%)') : '%';
     default: return long ? (es ? 'sin unidades' : 'unitless') : '';

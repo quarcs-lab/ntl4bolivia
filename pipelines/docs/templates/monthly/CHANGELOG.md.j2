@@ -3,9 +3,30 @@
 
 {{ m.nav(d, 'CHANGELOG') }}
 
-## {{ VERSION }} ({{ DATE }}): a new dataset
+## {{ RELEASE }} ({{ DATE }}): inequality within the units
 
-`{{ d.id }}` is new in NTL4Bolivia {{ RELEASE }}, one of two monthly datasets added next to the four annual ones
+NTL4Bolivia {{ RELEASE }} adds statistics of how unequal the light is **inside** each unit to all six datasets
+([INEQUALITY.md](INEQUALITY.md); DECISIONS.md D39–D46). Every column of version {{ V21 }} is kept, with the same text,
+cell by cell (`pipelines/regression/v21_columns.py` checks it against a hash of each {{ V21 }} column); the new
+statistics are new columns, written to 6 significant digits so that the panel stays under GitHub's 100 MB limit.
+
+- **{{ n_ineq }} inequality statistics per unit and month**{% if rh %}, with `ntl_gini_rh` and `ntl_cv_rh` ({{ n_ineq + 2 }}){% else %} (with `ntl_gini` and `ntl_cv`, {{ n_ineq + 2 }}){% endif %}: a core set of
+  the annual datasets' (D39): the Gini, Theil T and top shares of light in three views (the land; the people, each
+  with the light of the pixel they live in; light per person), the Gini of light among the lit people, and the Night
+  Light Development Index.
+{% if rh %}
+- **Computed on this dataset's images**, with the lit pixels of the source image (D42): wherever the image is the
+  source times one factor per unit they equal [`{{ twin.id }}`](../{{ twin.id }}/INEQUALITY.md)'s. `ntl_gini_rh`
+  and `ntl_cv_rh` are new here, and they now enter this dataset's menu on the website, as in the original's (D44).
+{% endif %}
+- **Departments and Bolivia** (`data/aggregates.csv`): every inequality statistic over the zone's own pixels and, for
+  each view, the Theil T split into a part within units and a part between them.
+- **Documents**: INEQUALITY.md, new; the statistics in DATA_GUIDE.md, the checks in METHODS.md and AUDIT.md, a
+  limitation in QUALITY.md; `notebooks/inequality.ipynb`.
+
+## {{ V21 }} ({{ DATE21 }}): a new dataset
+
+`{{ d.id }}` is new in NTL4Bolivia {{ V21 }}, one of two monthly datasets added next to the four annual ones
 (DECISIONS.md D28). {% if rh %}It exists because the frozen seam check of the original monthly dataset failed (D31); it was
 built by the annual reharmonization re-fitted on the yearly means of the months (D32) and published with its residual
 seam documented (D33).{% else %}Its seam was judged by amendment 2 of the evaluation criteria, frozen before it ran (D30); it
@@ -13,7 +34,7 @@ failed, so the reharmonized monthly dataset [`{{ twin.id }}`](../{{ twin.id }}/R
 
 ### What it holds
 
-- **{{ cat | length }} zonal statistics per unit and month**, {{ f('months') }} months from April 1992 to December 2024
+- **{{ cat_old | length }} zonal statistics per unit and month**, {{ f('months') }} months from April 1992 to December 2024
   ({{ f('rows', 'int') }} unit-months), with the 9 departments and Bolivia in `data/aggregates.csv`: the statistics of
   [`{{ annual.id }}`](../{{ annual.id }}/README.md), computed in the same way from the source's monthly images.
 - **Quality flags** for clouds (`obs_none_share`, `obs_none_light_share`, `flag_obs_gap`), fires (`fire_share`,
@@ -28,6 +49,6 @@ failed, so the reharmonized monthly dataset [`{{ twin.id }}`](../{{ twin.id }}/R
 
 ### What did not change elsewhere
 
-The four annual datasets keep every data file of version {{ V20 }}, byte for byte; their documents gain a note pointing
-to the monthly datasets. The common evaluation of the annual series and its results are unchanged; amendment 2 adds
+In {{ V21 }} the four annual datasets kept every data file of version {{ V20 }}, byte for byte; their documents gained a
+note pointing to the monthly datasets. The common evaluation of the annual series and its results are unchanged; amendment 2 adds
 the monthly seam check ([`evaluation/MONTHLY.md`](../../evaluation/MONTHLY.md)).

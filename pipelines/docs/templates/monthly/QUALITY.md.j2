@@ -27,8 +27,9 @@ are annual. For levels and long-run growth, its recommendation for the annual da
 
 ### 2.1 Completeness
 
-Every unit has a value of every statistic in every month ({{ f('rows', 'int') }} unit-months){% if not rh %}, except the ratios whose
-denominator is 0 and `ntl_pw_tv` before 2015{% endif %}; the log columns are missing where their statistic is 0. The cloud
+Every unit has a value of every statistic in every month ({{ f('rows', 'int') }} unit-months), except the ratios whose
+denominator is 0 (the inequality statistics of a view with no light{% if not rh %}, the means of lit pixels where none is
+lit{% endif %}){% if not rh %} and `ntl_pw_tv` before 2015{% endif %}; the log columns are missing where their statistic is 0. The cloud
 shares start in April 2012 and the fire shares in November 2000; before, they are missing. Zeros are more frequent
 than in the annual data:{% for h in heads %} `{{ h.col }}` is 0 in {{ f('zero_share:1', 'pct1', h.col) }} of era-1 and {{ f('zero_share:2', 'pct1', h.col) }} of era-2 unit-months{{ ';' if loop.first else '.' }}{% endfor %}
 
@@ -37,12 +38,14 @@ than in the annual data:{% for h in heads %} `{{ h.col }}` is 0 in {{ f('zero_sh
 {% if not rh %}
 Every count equals Earth Engine's, and every value agrees with it within 1e-12 (means and sums) or 1e-9 (the
 minimum, the maximum, the SDs); an independent implementation agrees with the engine in every month, order statistics
-exactly ([METHODS.md §5](METHODS.md#5-checks-of-the-computation)). The source images are the HKU files: a sample of
+exactly, and the inequality statistics agree with their own independent implementation within
+{{ qmax(MF.CZ, 'inequality_vs_ref', '', '.1e') }} ([METHODS.md §5](METHODS.md#5-checks-of-the-computation)); the inequality columns are written to 6 significant
+digits. The source images are the HKU files: a sample of
 {{ q(MF.PROV, 'n_months') }} months is identical pixel for pixel ({{ q(MF.PROV, 'all_identical', 'yn') }}).
 {% else %}
 The engine reproduces the reharmonization's headline values (largest relative difference {{ q(MF.ASM, 'results/run_vs_engine/ntl_mean', '.1e') }}); every
-era-1 statistic is the original's times the unit's link; the aggregates equal the weighted units; Earth Engine builds
-the same images ([METHODS.md §6](METHODS.md#6-checks-of-the-computation)).
+era-1 statistic is the original's times the unit's link, and every inequality statistic the original's; the aggregates
+equal the weighted units; Earth Engine builds the same images ([METHODS.md §6](METHODS.md#6-checks-of-the-computation)).
 {% endif %}
 
 ### 2.3 Temporal comparability: the seam
@@ -120,6 +123,11 @@ The source images are the HKU Data Hub files; every statistic is rebuilt from th
   ('The links are estimates', 'For ' ~ f('prior_only', '', heads[0].col) ~ ' units the mean link, and for ' ~ f('prior_only', '', heads[1].col) ~ ' the PW link, is a prior; carry the intervals and, for aggregates, the common error of each fifth.'),
   ('No stored pixel products', 'The reharmonized images of the months are not stored; `pipelines/reharmonize/monthly_rh.py` and Earth Engine rebuild them.'),
 ] %}{% endif %}
+{# the limitations of the inequality statistics (2.2), last: the earlier numbers stay #}
+{% set L = L + [
+  ('Inequality of light is not inequality of income', 'The inequality statistics ([INEQUALITY.md](INEQUALITY.md)) describe how light is spread over a unit\'s land and people. Where many people live in dark pixels, the people and light-per-person indices mostly measure who has light: in 2024-12 the rank correlation of `' ~ d.col('ntl_pw_gini') ~ '` with the share of people in lit pixels (`pop_share_lit`' ~ (' of the original dataset' if rh else '') ~ ') across units is ' ~ f('rho:2024-12:pop_share_lit', 'signed2', d.col('ntl_pw_gini')) ~ '; `' ~ d.col('ntl_pw_gini_lit') ~ '` measures inequality among the lit. Inequality inside a pixel is invisible, so every index is a lower bound that depends on the pixel size.'),
+  ('A change of satellite changes the spread of light', 'Between March and April 2012 the sensor changes how light is spread among pixels, not only its level; no link can undo it, since a factor per unit leaves every inequality index unchanged. Compare months within one era; a month is noisier than a year.'),
+] %}
 {% for title, text in L %}
 **L{{ '%02d' % loop.index }}. {{ title }}.** {{ text }}
 

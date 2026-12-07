@@ -153,3 +153,32 @@ Correlate ln `STAT` in 2012 with the census share of households with electricity
 
 Merge 2024 with the boundaries (`../_shared/boundaries/bolivia343.geojson`, key `geo_id`) and map ln `STAT`. Which
 units are dark, and where are they? Map `{{ d.col('ntl_max') }}` next to it: what changes?
+
+## E{{ '11' if rh else '12' }}. Inequality inside the units
+
+{% set sfx = '_rh' if rh else '' %}{% set G, GL = d.col('ntl_pw_gini'), d.col('ntl_pw_gini_lit') %}
+In 2024, what is the median of `{{ G }}` (the Gini of the light the unit's people live under) across units, and what is its
+rank correlation with the share of people in lit pixels (`pop_share_lit`{% if rh %}, in the original dataset{% endif %})? Do the same with `{{ GL }}`, the Gini
+among the people in lit pixels only.
+
+```python
+x = P[P.year == 2024].set_index('geo_id')
+{% if rh %}
+o = pd.read_csv('../{{ twin.id }}/data/panel.csv', dtype={'geo_id': str}).query('year == 2024').set_index('geo_id')
+{% else %}
+o = x
+{% endif %}
+for c in ['{{ G }}', '{{ GL }}']:
+    print(c, x[c].median(), x[c].corr(o['pop_share_lit'], method='spearman'))
+```
+
+*Answer:* `{{ G }}`: median {{ f('median:2024', '.3f', G) }}, rank correlation {{ f('rho:2024:pop_share_lit', 'signed2', G) }}; `{{ GL }}`: median {{ f('median:2024', '.3f', GL) }},
+rank correlation {{ f('rho:2024:pop_share_lit', 'signed2', GL) }}. The first mostly measures who has light at all; the second, how unequal the light is among
+those who have it ([INEQUALITY.md](INEQUALITY.md)).
+
+Then read Bolivia's row of `data/aggregates.csv` in 2024: how much of the Theil T among people is inequality inside
+the units, and how much between them? And of the Theil T of light per person?
+
+*Answer:* among people, {{ f('agg:BO:2024', '.3f', 'ntl_pw_theil_within' ~ sfx) }} within and {{ f('agg:BO:2024', '.3f', 'ntl_pw_theil_between' ~ sfx) }} between (of {{ f('agg:BO:2024', '.3f', d.col('ntl_pw_theil')) }}); light per
+person, {{ f('agg:BO:2024', '.3f', 'ntl_lpp_theil_within' ~ sfx) }} within and {{ f('agg:BO:2024', '.3f', 'ntl_lpp_theil_between' ~ sfx) }} between (of {{ f('agg:BO:2024', '.3f', d.col('ntl_lpp_theil')) }}). Why does the split turn
+around when the light is shared among a pixel's residents?

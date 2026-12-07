@@ -1,11 +1,12 @@
 # NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992–2024
 
-NTL4Bolivia 2.1 is a set of **six municipal night-light datasets** for Bolivia's 343 municipalities and indigenous
+NTL4Bolivia 2.2 is a set of **six municipal night-light datasets** for Bolivia's 343 municipalities and indigenous
 territories (SDSN Bolivia 2025 limits; 335 municipalities, 5 indigenous autonomies and 3 TIOC): four **annual**
 datasets, every year 1992–2024, and two **monthly** ones, every month from April 1992 to December 2024 (new in 2.1).
 Each carries **many zonal statistics** of the light (the plain mean, the population-weighted mean, the total, the
 percentiles, the brightest pixel, the spread, the share of people in lit pixels, ...) for every municipality, every
-department and the country. One **common evaluation** says which of the two headline statistics to use for what.
+department and the country, and (new in 2.2) **many indicators of how unequal the light is inside each
+municipality**. One **common evaluation** says which of the two headline statistics to use for what.
 
 The project takes the two global night-light series available for this period, as their authors built them, and
 reharmonizes each for Bolivia's municipalities:
@@ -28,6 +29,15 @@ reharmonizes each for Bolivia's municipalities:
   unit, the older era to the newer one where they meet, with a 95 % interval for the link, and correct the January
   2017 step of the VIIRS input. Each unit has two links, one for the area statistics and one for the people
   statistics; counts and shares, which a link cannot rescale, are only in the original datasets.
+- **Inequality inside each municipality (2.2).** In every dataset, every year (or month): the Gini, Theil, Atkinson,
+  Hoover and top-share indices of the light over the unit's land, over its people (each with the light of the pixel
+  they live in) and as light per person, each also among the lit only; the Night Light Development Index; the number
+  of separate lit places, the brightest one's share of the light and of the people, and Moran's I; and the inequality
+  between the unit's lit settlements. The annual datasets add the people-weighted ones with each year's WorldPop for
+  2015–2024, and the departments' and the country's Theil indices split into the part inside the units and the part
+  between them. The monthly datasets carry a core set. Each dataset's
+  [`INEQUALITY.md`](datasets/viirs-like-original/INEQUALITY.md) defines them and says what they can and cannot tell:
+  where many people live in the dark, the inequality among people mostly measures who has light; light is not income.
 - **The monthly datasets (2.1).** Cheng et al.'s monthly VIIRS-like images (April 1992 to December 2024; VIIRS from
   April 2012), on the same units, grid, masks, weights and statistics as `viirs-like-original`, month by month, with
   three flags: months without a cloud-free VIIRS observation, light in fire pixels (MODIS), and repeated
@@ -38,7 +48,8 @@ reharmonizes each for Bolivia's municipalities:
 - **Version 1.0** had eight datasets, one per series, kind and headline. They are the two headlines of the four 2.0
   datasets, with every value unchanged; each dataset's CHANGELOG maps every 1.0 column. The 1.0 packages are kept in
   the GitHub release `v1.0`. Version 2.1 adds the monthly datasets and leaves every data file of the four annual
-  ones unchanged.
+  ones unchanged. Version 2.2 adds the inequality statistics as new columns and leaves every column of 2.1 unchanged
+  (a check of the build compares each one's text).
 
 ## Which dataset and statistic for what
 
@@ -66,8 +77,9 @@ the criteria). The result is in [`evaluation/RECOMMENDATION.md`](evaluation/RECO
 
 Read a dataset's README, then its DATA_GUIDE (caveats) before using it, and name the statistic you use.
 
-**Main findings.** [`FINDINGS.md`](FINDINGS.md) states what the project found in 28 findings (the evaluation, what the
-light shows within each era, the problems found in the data, the monthly datasets, the methods in brief), every number re-derived by
+**Main findings.** [`FINDINGS.md`](FINDINGS.md) states what the project found in 31 findings (the evaluation, what the
+light shows within each era, the problems found in the data, the monthly datasets, inequality inside the units, the
+methods in brief), every number re-derived by
 independent code; the same findings, structured, are in
 [`pipelines/docs/results/findings.json`](pipelines/docs/results/findings.json).
 
@@ -78,13 +90,13 @@ independent code; the same findings, structured, are in
 ## What is where
 
 - **[`datasets/`](datasets/)**: the six datasets, each with its panel (CSV and Stata), the department and national
-  aggregates, dictionary, codebook, documents (README, DATA_GUIDE, METHODS, QUALITY, CLAIMS, DECISIONS, CHANGELOG,
-  REPLICATION, PRIMER, EXERCISES, AUDIT), executed notebooks and, for the reharmonized ones, the per-unit links and
+  aggregates, dictionary, codebook, documents (README, DATA_GUIDE, METHODS, INEQUALITY, QUALITY, CLAIMS, DECISIONS,
+  CHANGELOG, REPLICATION, PRIMER, EXERCISES, AUDIT), executed notebooks and, for the reharmonized ones, the per-unit links and
   the pixel rasters; and
   [`datasets/_shared/`](datasets/_shared/README.md): units and fifths, benchmarks, boundaries, the masks and weights, and
   the cached Earth Engine results.
 - **[`pipelines/`](pipelines/)**: the one pipeline that builds all six: Earth Engine (Python and a JavaScript twin),
-  the zonal engine and its independent check, the original datasets, the reharmonization, the checks against 1.0, the dictionary, the Stata files, the documents (every number generated
+  the zonal engine and the inequality engine with their independent checks, the original datasets, the reharmonization, the checks against 1.0, the dictionary, the Stata files, the documents (every number generated
   and re-derived), the notebooks. `pipelines/run_all.sh --downstream` rebuilds everything after Earth Engine without
   credentials.
 - **[`evaluation/`](evaluation/)**: the frozen criteria, the code that applies them, the scorecard and the
@@ -123,7 +135,7 @@ the documents and the code (the pipelines, the evaluation, the website, the MCP 
 archive). The legal code is in [LICENSE](LICENSE). Cite the dataset you use (its `CITATION.cff`) and its light source;
 the sources keep their own terms (each dataset's DATA_GUIDE §2).
 
-> Mendez, C. (2026). *NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992–2024* [data set, version 2.1].
+> Mendez, C. (2026). *NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992–2024* [data set, version 2.2].
 > Nagoya University.
 
 and name the dataset and the statistic you use.

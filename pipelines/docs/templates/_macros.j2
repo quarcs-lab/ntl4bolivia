@@ -1,7 +1,7 @@
 {# Shared snippets of the dataset documents. `h` is one of the two evaluated statistics (render.py `heads`):
    h.stat (ntl_mean | ntl_pw), h.col (its column here), h.w (its family: mean | pw), h.name, h.Name. #}
 {% macro nav(d, here) -%}
-`{{ d.id }}` · NTL4Bolivia {{ d.version }} · {% for n in ['README', 'DATA_GUIDE', 'METHODS', 'QUALITY', 'CLAIMS', 'DECISIONS', 'CHANGELOG', 'REPLICATION', 'PRIMER', 'EXERCISES', 'AUDIT'] %}{% if n == here %}**{{ n }}**{% else %}[{{ n }}]({{ n }}.md){% endif %}{{ ' · ' if not loop.last }}{% endfor +%}
+`{{ d.id }}` · NTL4Bolivia {{ d.version }} · {% for n in ['README', 'DATA_GUIDE', 'METHODS', 'INEQUALITY', 'QUALITY', 'CLAIMS', 'DECISIONS', 'CHANGELOG', 'REPLICATION', 'PRIMER', 'EXERCISES', 'AUDIT'] %}{% if n == here %}**{{ n }}**{% else %}[{{ n }}]({{ n }}.md){% endif %}{{ ' · ' if not loop.last }}{% endfor +%}
 {%- endmacro %}
 
 {% macro measure_sentence(h, s) -%}

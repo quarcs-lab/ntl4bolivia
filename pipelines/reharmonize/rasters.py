@@ -84,7 +84,7 @@ def image(series, year, link_ln, adj, lab, c0, F):
 
 def main():
     sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parents[1] / 'lib'))
-    from zonal import Zonal
+    from zonal import Zonal, source
     check_only = '--check-only' in sys.argv
     c0, F = load('viirs_like')['c0'], load('viirs_like')['floor']
     gids = pd.read_csv(SHARED / 'units.csv', dtype={'geo_id': str}).geo_id.tolist()
@@ -113,7 +113,9 @@ def main():
                 with rasterio.open(p) as r:
                     img[w] = r.read(1)
                 size[w] += p.stat().st_size
-            u = Z.year(y, x_mean=img['mean'], x_pw=img['pw'], levels=('unit',))['unit'].set_index('zone').reindex(gids)
+            # the inequality statistics read the lit pixels from the source image, and the yearly people (2.2)
+            u = Z.year(y, x_mean=img['mean'], x_pw=img['pw'], levels=('unit',), x_lit=source(s, y),
+                       tv=True)['unit'].set_index('zone').reindex(gids)
             py = P[P.year == y].set_index('geo_id').reindex(gids)
             for w, cols in fam.items():
                 for c in cols:
@@ -122,7 +124,8 @@ def main():
                         worst[w][c] = np.inf
                         continue
                     ok = np.isfinite(pv)
-                    worst[w][c] = max(worst[w][c], float(np.max(np.abs(v[ok] - pv[ok]) / np.maximum(np.abs(pv[ok]), 1.0))))
+                    if ok.any():             # a statistic can be missing in every unit of a year (the _tv before 2015)
+                        worst[w][c] = max(worst[w][c], float(np.max(np.abs(v[ok] - pv[ok]) / np.maximum(np.abs(pv[ok]), 1.0))))
         report[d.id] = {}
         for w in ('mean', 'pw'):
             m = max(worst[w].values())

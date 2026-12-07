@@ -55,8 +55,12 @@ with the annual definitions ([§3.4](../{{ annual.id }}/METHODS.md#34-the-zonal-
 (`pipelines/originals/assemble_monthly.py`). Earth Engine reduces the same {{ q(MF.CEE, 'months') }} months
 (`pipelines/ee/originals.py --monthly`, cached in `datasets/_shared/ee_exports/viirs-like-monthly/`), and `ntl_pw_tv`
 (the PW mean with the same year's WorldPop, 2015–2024) is Earth Engine's only, as in the annual dataset.{% else %}The statistics of a family are those of its
-reharmonized image (§5.4), month by month (`pipelines/reharmonize/assemble_rh_monthly.py`).{% endif %}
-Departments and Bolivia are zones of all their member pixels.
+reharmonized image (§5.4), month by month (`pipelines/reharmonize/assemble_rh_monthly.py`).{% endif +%}
+Departments and Bolivia are zones of all their member pixels. The inequality statistics, a core set of the annual
+datasets', are computed by the inequality engine (`pipelines/lib/inequality.py`) as in the annual datasets
+([annual METHODS §3.4](../{{ annual.id }}/METHODS.md#34-the-zonal-statistics); [INEQUALITY.md](INEQUALITY.md)){% if rh %}, on the
+images of their family with the lit pixels read from the source month (D42){% endif %}; their columns are written to 6
+significant digits (D39).
 
 ### 3.2 The flags
 
@@ -148,7 +152,8 @@ exp(±1.96 × `link_sd_<family>`), as in the annual dataset; the source-scale co
 
 ### 5.4 The images and the statistics of a family
 
-The mean-link image of a month gives every area statistic, the PW-link image every people statistic. The images are
+The mean-link image of a month gives every area statistic, the PW-link image every people statistic; the inequality
+statistics take the image of their view, with the lit pixels of the source month (D42). The images are
 not stored (two float64 images × {{ f('months') }} months); `pipelines/reharmonize/monthly_rh.py` (`image`) rebuilds any month, and
 Earth Engine builds the same from the public asset and the links (§6).
 
@@ -171,6 +176,10 @@ this residual documented and a flag for those months, and not to tune the links 
 - **Engine = an independent implementation** (`pipelines/lib/zonal_ref.py`), every month, units, departments and
   Bolivia (`pipelines/originals/check_zonal_monthly.py`): order statistics equal; the largest relative difference of the
   SD {{ q(MF.CZ, 'vs_ref/unit:ntl_sd', '.1e') }}; all pass ({{ q(MF.CZ, 'all_pass', 'yn') }}).
+- **The inequality engine = its independent implementation** (`pipelines/lib/inequality_ref.py`), every inequality
+  statistic of every unit, department and Bolivia in every month, within 1e-10 (the largest relative difference
+  {{ qmax(MF.CZ, 'inequality_vs_ref', '', '.1e') }}, the pairwise Gini of the small zones and the within + between identity included); the
+  published 6-digit columns equal the engine's within {{ q(MF.CZ, 'files_vs_engine/panel_inequality_6_digits', '.0e') }} (relative).
 - **The JavaScript twin** of the Earth Engine reductions (`pipelines/ee/ntl_bolivia343.js`) gives the same numbers on
   {{ q(MF.JSP, 'months_compared') }} months ({{ q(MF.JSP, 'all_equal', 'yn') }}; `pipelines/ee/probes/results/js_parity_monthly.json`).
 - **The flags:** the pixel counts behind the panel's flags equal the engine's land pixels ({{ q(MF.CEE, 'flags_pixels_vs_engine/differ') }} unit-months differ).
@@ -178,11 +187,17 @@ this residual documented and a flag for those months, and not to tune the links 
 - **Run = engine:** the engine's plain and PW means of the images equal the reharmonization's `ntl_mean_rh` and
   `ntl_pw_rh` (largest relative difference {{ q(MF.ASM, 'results/run_vs_engine/ntl_mean', '.1e') }} and {{ q(MF.ASM, 'results/run_vs_engine/ntl_pw', '.1e') }}).
 - **Era-1 statistic = original × factor:** in every reconstructed month every scaled statistic equals the original
-  monthly dataset's times exp(link): order statistics exactly, the SD within {{ q(MF.ASM, 'results/identity/ntl_sd', '.1e') }}.
+  monthly dataset's times exp(link): order statistics exactly, the SD within {{ q(MF.ASM, 'results/identity/ntl_sd', '.1e') }}; and
+  every inequality statistic equals the original monthly dataset's, since none changes when a unit's pixels are
+  multiplied by one factor (the largest difference of any statistic, {{ qmax(MF.ASM, 'results/identity', '', '.1e') }}).
+- **The inequality statistics** of the images are those of the engine and its independent implementation, checked
+  on the original months (`pipelines/originals/check_zonal_monthly.py`; [`{{ twin.id }}`](../{{ twin.id }}/METHODS.md)).
 - **Aggregates = weighted units:** each department's and Bolivia's plain and PW means equal the weighted unit values
   (largest {{ q(MF.ASM, 'results/aggregates_vs_weighted_units/nation:ntl_mean', '.1e') }}).
 - **Earth Engine:** the same images built in Earth Engine from the public asset and the links give the same unit
   values on a sample of months ({{ q(MF.EERH, 'monthly_images_all_equal', 'yn') }}; `pipelines/ee/probes/results/ee_rh_check.json`).
 {% endif %}
+- **Every column of version {{ V21 }}** is unchanged in {{ RELEASE }} (`pipelines/regression/v21_columns.py`; a difference stops
+  the build).
 - **The Stata file** equals the CSV, column by column (`pipelines/stata/check_panel_dta.py`: {{ q(MF.DTA, 'results/' ~ d.id ~ '/ok', 'yn') }}).
 - **Every number in these documents** is re-derived by `pipelines/docs/verify_claims.py` ([CLAIMS.md](CLAIMS.md)).

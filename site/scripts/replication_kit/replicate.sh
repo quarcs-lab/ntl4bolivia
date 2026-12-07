@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuild the six NTL4Bolivia 2.1 datasets (four annual, two monthly) and the evaluation from the cached Earth Engine
+# Rebuild the six NTL4Bolivia 2.2 datasets (four annual, two monthly) and the evaluation from the cached Earth Engine
 # results, then compare every output with the published one. Ends with REPRODUCED or NOT REPRODUCED. See README.md.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -7,7 +7,8 @@ unset VIRTUAL_ENV
 command -v uv >/dev/null || { echo "uv is needed: https://docs.astral.sh/uv/getting-started/installation/"; exit 1; }
 [ -d rasters ] && [ -d datasets/_shared/ee_exports ] || { echo "the inputs are missing: unzip the -inputs.zip file here too"; exit 1; }
 
-# 0. the monthly datasets' large files, which the kit lists but does not carry: fetched and checked (once)
+# 0. the large files the kit lists but does not carry (the monthly datasets', the yearly WorldPop rasters): fetched
+#    and checked (once)
 uv run --project pipelines --frozen python -I fetch_monthly.py
 
 # 1. keep the published outputs aside, once (a second run must not take rebuilt files for published ones)

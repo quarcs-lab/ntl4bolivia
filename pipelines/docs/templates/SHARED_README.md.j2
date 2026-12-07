@@ -23,6 +23,7 @@ the CSV files below is [`variables.csv`](variables.csv) (generated from `pipelin
 | `rasters/water_{15s,30s}.tif` | permanent-water mask, one band per year 1992–2024 (`w1992` … `w2024`; 2022–2024 repeat 2021) |
 | `rasters/salt_{15s,30s}.tif` | salt-flat share of each light pixel (the physical rule) |
 | `rasters/pop2024_{15s,30s}.tif` | WorldPop 2024 people per light pixel (the weight of every people statistic) |
+| `rasters/pop{2015..2023}_{15s,30s}.tif` | WorldPop of each year 2015–2023 on the light grid, the same way ({{ RELEASE }}): the weight of the yearly-people inequality statistics (`_tv`); 2024's is `pop2024`. In the repository; not mirrored on the website (about 120 MB); the replication kit fetches them |
 | `membership/` | Earth Engine's exceptions to the exact rule, and their summary |
 | `ee_exports/<series>/<year>.json`, `ee_exports/<series>/stats/<year>.json` | the Earth Engine reductions of the light series, cached: the 1.0 statistics, and the minimum, maximum, SDs and people on lit pixels that check the local engine |
 | `ee_exports/viirs-like-monthly/<YYYY-MM>.json`, `ee_exports/viirs-like-monthly/stats/<YYYY-MM>.json` | the same for each month of the monthly VIIRS-like series (2.1) |

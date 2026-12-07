@@ -1,6 +1,6 @@
-# Exercises: VIIRS-like monthly, original (NTL4Bolivia 2.1)
+# Exercises: VIIRS-like monthly, original (NTL4Bolivia 2.2)
 
-`viirs-like-monthly-original` · NTL4Bolivia 2.1 · [README](README.md) · [DATA_GUIDE](DATA_GUIDE.md) · [METHODS](METHODS.md) · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · **EXERCISES** · [AUDIT](AUDIT.md)
+`viirs-like-monthly-original` · NTL4Bolivia 2.2 · [README](README.md) · [DATA_GUIDE](DATA_GUIDE.md) · [METHODS](METHODS.md) · [INEQUALITY](INEQUALITY.md) · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · **EXERCISES** · [AUDIT](AUDIT.md)
 
 Short exercises on this dataset, in Python (pandas); each gives the answer the shipped files produce, so you can check
 your work. Set `STAT` to `ntl_mean` (the plain mean) or `ntl_pw` (the PW mean), the two the answers give, then try
@@ -92,3 +92,11 @@ Which unit has the largest `STAT` in August 2024, and what is the median over al
 
 Average each unit's twelve months of 2024 and compare with the annual dataset's 2024 value
 (`../viirs-like-original/data/panel.csv`). Are they equal? (DATA_GUIDE §8.10.)
+
+## E9. Inequality in a month
+
+In December 2024, what is the median of `ntl_pw_gini` across units, and what is Bolivia's Theil T among people, inside the
+units and between them (`A`, `level == 'nation'`)?
+
+*Answer:* median 0.711; Theil T among people 0.622, of which 0.186 within and
+0.436 between. Compare December with August of the same year: do the months agree?

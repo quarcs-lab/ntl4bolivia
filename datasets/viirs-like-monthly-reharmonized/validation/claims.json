@@ -1,6 +1,6 @@
 {
  "dataset": "viirs-like-monthly-reharmonized",
- "version": "2.1",
+ "version": "2.2",
  "claims": [
   {
    "document": "README.md",
@@ -3127,6 +3127,15 @@
   },
   {
    "document": "METHODS.md",
+   "key": "max of results/identity/*",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".1e",
+   "text": "1.1e-11",
+   "source": "pipelines/reharmonize/results/assemble_rh_monthly.json"
+  },
+  {
+   "document": "METHODS.md",
    "key": "results/aggregates_vs_weighted_units/nation:ntl_mean",
    "column": "",
    "kind": "quoted",
@@ -3151,6 +3160,249 @@
    "spec": "yn",
    "text": "yes",
    "source": "pipelines/stata/results/check_panel_dta.json"
+  },
+  {
+   "document": "INEQUALITY.md",
+   "key": "median:2024-12",
+   "column": "ntl_gini_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.984",
+   "source": ""
+  },
+  {
+   "document": "INEQUALITY.md",
+   "key": "agg:BO:2024-12",
+   "column": "ntl_pw_theil_within_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.187",
+   "source": ""
+  },
+  {
+   "document": "INEQUALITY.md",
+   "key": "agg:BO:2024-12",
+   "column": "ntl_pw_theil_between_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.439",
+   "source": ""
+  },
+  {
+   "document": "INEQUALITY.md",
+   "key": "agg:BO:2024-12",
+   "column": "ntl_pw_theil_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.625",
+   "source": ""
+  },
+  {
+   "document": "INEQUALITY.md",
+   "key": "agg:BO:2024-12",
+   "column": "ntl_lpp_theil_within_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.469",
+   "source": ""
+  },
+  {
+   "document": "INEQUALITY.md",
+   "key": "agg:BO:2024-12",
+   "column": "ntl_lpp_theil_between_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.211",
+   "source": ""
+  },
+  {
+   "document": "INEQUALITY.md",
+   "key": "agg:BO:2024-12",
+   "column": "ntl_lpp_theil_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.680",
+   "source": ""
+  },
+  {
+   "document": "INEQUALITY.md",
+   "key": "rho:2024-12:pop_share_lit",
+   "column": "ntl_pw_gini_rh",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "−0.92",
+   "source": ""
+  },
+  {
+   "document": "INEQUALITY.md",
+   "key": "rho:2024-12:pop_share_lit",
+   "column": "ntl_lpp_gini_rh",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "−0.95",
+   "source": ""
+  },
+  {
+   "document": "INEQUALITY.md",
+   "key": "rho:2024-12:pop_share_lit",
+   "column": "ntl_nldi_rh",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "−0.95",
+   "source": ""
+  },
+  {
+   "document": "INEQUALITY.md",
+   "key": "rho:2024-12:pop_share_lit",
+   "column": "ntl_pw_gini_lit_rh",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "+0.24",
+   "source": ""
+  },
+  {
+   "document": "INEQUALITY.md",
+   "key": "median:1992-12",
+   "column": "ntl_pw_gini_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.841",
+   "source": ""
+  },
+  {
+   "document": "INEQUALITY.md",
+   "key": "median:2011-12",
+   "column": "ntl_pw_gini_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.793",
+   "source": ""
+  },
+  {
+   "document": "INEQUALITY.md",
+   "key": "median:2013-12",
+   "column": "ntl_pw_gini_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.776",
+   "source": ""
+  },
+  {
+   "document": "INEQUALITY.md",
+   "key": "median:2024-12",
+   "column": "ntl_pw_gini_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.724",
+   "source": ""
+  },
+  {
+   "document": "INEQUALITY.md",
+   "key": "median:1992-12",
+   "column": "ntl_pw_gini_lit_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.216",
+   "source": ""
+  },
+  {
+   "document": "INEQUALITY.md",
+   "key": "median:2011-12",
+   "column": "ntl_pw_gini_lit_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.306",
+   "source": ""
+  },
+  {
+   "document": "INEQUALITY.md",
+   "key": "median:2013-12",
+   "column": "ntl_pw_gini_lit_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.337",
+   "source": ""
+  },
+  {
+   "document": "INEQUALITY.md",
+   "key": "median:2024-12",
+   "column": "ntl_pw_gini_lit_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.393",
+   "source": ""
+  },
+  {
+   "document": "INEQUALITY.md",
+   "key": "median:1992-12",
+   "column": "ntl_lpp_gini_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.932",
+   "source": ""
+  },
+  {
+   "document": "INEQUALITY.md",
+   "key": "median:2011-12",
+   "column": "ntl_lpp_gini_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.871",
+   "source": ""
+  },
+  {
+   "document": "INEQUALITY.md",
+   "key": "median:2013-12",
+   "column": "ntl_lpp_gini_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.812",
+   "source": ""
+  },
+  {
+   "document": "INEQUALITY.md",
+   "key": "median:2024-12",
+   "column": "ntl_lpp_gini_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.761",
+   "source": ""
+  },
+  {
+   "document": "INEQUALITY.md",
+   "key": "median:1992-12",
+   "column": "ntl_nldi_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.770",
+   "source": ""
+  },
+  {
+   "document": "INEQUALITY.md",
+   "key": "median:2011-12",
+   "column": "ntl_nldi_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.630",
+   "source": ""
+  },
+  {
+   "document": "INEQUALITY.md",
+   "key": "median:2013-12",
+   "column": "ntl_nldi_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.663",
+   "source": ""
+  },
+  {
+   "document": "INEQUALITY.md",
+   "key": "median:2024-12",
+   "column": "ntl_nldi_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.453",
+   "source": ""
   },
   {
    "document": "QUALITY.md",
@@ -4071,6 +4323,15 @@
    "source": ""
   },
   {
+   "document": "QUALITY.md",
+   "key": "rho:2024-12:pop_share_lit",
+   "column": "ntl_pw_gini_rh",
+   "kind": "computed",
+   "spec": "signed2",
+   "text": "−0.92",
+   "source": ""
+  },
+  {
    "document": "DECISIONS.md",
    "key": "viirs-like/all_units/A_lit_px_2013",
    "column": "",
@@ -4584,6 +4845,42 @@
    "source": ""
   },
   {
+   "document": "EXERCISES.md",
+   "key": "median:2024-12",
+   "column": "ntl_pw_gini_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.724",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "agg:BO:2024-12",
+   "column": "ntl_pw_theil_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.625",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "agg:BO:2024-12",
+   "column": "ntl_pw_theil_within_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.187",
+   "source": ""
+  },
+  {
+   "document": "EXERCISES.md",
+   "key": "agg:BO:2024-12",
+   "column": "ntl_pw_theil_between_rh",
+   "kind": "computed",
+   "spec": ".3f",
+   "text": "0.439",
+   "source": ""
+  },
+  {
    "document": "AUDIT.md",
    "key": "n_months",
    "column": "",
@@ -4631,6 +4928,15 @@
   {
    "document": "AUDIT.md",
    "key": "results/identity/ntl_sd",
+   "column": "",
+   "kind": "quoted",
+   "spec": ".1e",
+   "text": "1.1e-11",
+   "source": "pipelines/reharmonize/results/assemble_rh_monthly.json"
+  },
+  {
+   "document": "AUDIT.md",
+   "key": "max of results/identity/*",
    "column": "",
    "kind": "quoted",
    "spec": ".1e",

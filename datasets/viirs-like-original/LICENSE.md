@@ -1,4 +1,4 @@
-# License: viirs-like-original (NTL4Bolivia 2.0)
+# License: viirs-like-original (NTL4Bolivia 2.2)
 
 Everything in this dataset (data, documents and notebooks) is licensed under the **Creative Commons Attribution 4.0
 International License (CC BY 4.0)**: <https://creativecommons.org/licenses/by/4.0/>; legal code:
@@ -9,7 +9,7 @@ You may share and adapt all of it for any purpose, provided you give appropriate
 whether changes were made. Credit:
 
 > Mendez, C. (2026). *NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992–2024* [data set
-> `viirs-like-original`, version 2.0]. Nagoya University.
+> `viirs-like-original`, version 2.2]. Nagoya University.
 
 The dataset is derived from third-party sources, whose own terms also apply: Cheng et al. (2026) (light), WorldPop
 (population), the JRC Global Surface Water and NASA MODIS and SRTM products (the land mask), SDSN Bolivia (boundaries

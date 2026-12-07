@@ -14,6 +14,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import threading
 import unicodedata
 from pathlib import Path
@@ -243,10 +244,11 @@ class Store:
         q = lambda p: "'" + str(p).replace("'", "''") + "'"  # noqa: E731
 
         con.execute("CREATE TABLE statistics (statistic VARCHAR, family VARCHAR, kind VARCHAR, unit VARCHAR, scale VARCHAR, "
-                    "reharmonized VARCHAR, evaluated BOOLEAN, menu BOOLEAN, label VARCHAR, definition VARCHAR)")
-        con.executemany("INSERT INTO statistics VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    "reharmonized VARCHAR, evaluated BOOLEAN, menu BOOLEAN, label VARCHAR, definition VARCHAR, view VARCHAR, "
+                    "first_year INTEGER, last_year INTEGER)")
+        con.executemany("INSERT INTO statistics VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                         [(s["id"], s["family"], s["kind"], s["unit"], s["scale"], s["reharmonized"], s["evaluated"], s["menu"],
-                          s["label"], s["definition"]) for s in S.values()])
+                          s["label"], s["definition"], s.get("view"), s["years"][0], s["years"][1]) for s in S.values()])
         con.execute("CREATE TABLE datasets (dataset VARCHAR, series VARCHAR, kind VARCHAR, title VARCHAR, era1_start INTEGER, "
                     "era1_end INTEGER, era2_start INTEGER, era2_end INTEGER, seam_start INTEGER, seam_end INTEGER, light_unit VARCHAR)")
         con.executemany("INSERT INTO datasets VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -260,6 +262,8 @@ class Store:
                     "value DOUBLE, lo DOUBLE, hi DOUBLE)")
         con.execute("CREATE TABLE aggregates (dataset VARCHAR, level VARCHAR, zone VARCHAR, name VARCHAR, year INTEGER, "
                     "statistic VARCHAR, value DOUBLE)")
+        con.execute("CREATE TABLE decompositions (dataset VARCHAR, level VARCHAR, zone VARCHAR, name VARCHAR, year INTEGER, "
+                    "statistic VARCHAR, part VARCHAR, value DOUBLE)")
         con.execute("CREATE TABLE flags (dataset VARCHAR, geo_id VARCHAR, year INTEGER, flag VARCHAR, value INTEGER)")
         con.execute("CREATE TABLE links (dataset VARCHAR, geo_id VARCHAR, family VARCHAR, link_ln DOUBLE, link_sd DOUBLE, "
                     "link_common_sd DOUBLE, identified INTEGER, fifth INTEGER)")
@@ -300,6 +304,12 @@ class Store:
             con.execute("INSERT INTO aggregates " + " UNION ALL ".join(
                 f"SELECT '{i}', level, zone, name, year::INTEGER, '{s['id']}', {ident(s['column'])}::DOUBLE FROM raw"
                 for s in d["statistics"]))
+            parts = [(c, m.group(1), m.group(2)) for c in (r[0] for r in con.execute("DESCRIBE raw").fetchall())
+                     if (m := re.fullmatch(r"(.+)_(within|between)(?:_rh)?", c))]
+            if parts:      # release 2.2: the Theil T and MLD of the lit of each view, within and between units
+                con.execute("INSERT INTO decompositions " + " UNION ALL ".join(
+                    f"SELECT '{i}', level, zone, name, year::INTEGER, '{st}', '{part}', {ident(c)}::DOUBLE FROM raw"
+                    for c, st, part in parts))
             con.execute("DROP TABLE raw")
             an = self.data_file(f"{i}/validation/anomalies.csv")
             con.execute(f"INSERT INTO anomalies SELECT '{i}', statistic, geo_id, year::INTEGER, era, \"window\", anomaly_type, score, "
@@ -367,7 +377,8 @@ class Store:
             with (gzip.open(p, "rt", encoding="utf-8") if rel.endswith(".gz") else open(p, encoding="utf-8")) as f:
                 head = f.readline().strip().split(",")
             want = set(keys) | set(stats) | {f"{c}_{e}" for c in stats for e in ("lo", "hi")} | set(SHARES) \
-                | {"link_sd_mean", "link_sd_pw"} | {c for c in head if c.startswith("flag_")}
+                | {"link_sd_mean", "link_sd_pw"} | {c for c in head if c.startswith("flag_")} \
+                | {c for c in head if re.fullmatch(r".+_(within|between)(_rh)?", c)}     # 2.2: the Theil parts of the zones
             keep = [c for c in head if c in want]
             missing = [c for c in keys + stats if c not in head]
             if missing:
@@ -402,8 +413,14 @@ TABLES = {
     "aggregates": "Long: the 9 departments (level 'dept', zone = INE code '1'-'9') and Bolivia (level 'nation', zone 'BO') x 33 "
                   "years x each dataset's statistics: dataset, level, zone, name, year, statistic, value. Each value is the statistic "
                   "over all the zone's member pixels.",
-    "statistics": "The 37 statistics: statistic, family (mean = land pixels, pw = people), kind (level, spread, extent, size), unit, "
-                  "scale, reharmonized ('scaled', 'unchanged', 'original only'), evaluated, menu, label, definition.",
+    "decompositions": "Release 2.2: the Theil T and the MLD of the lit of each view (statistic ntl_theil, ntl_pw_theil, ntl_lpp_theil, "
+                      "ntl_mld_lit, ntl_pw_mld_lit, ntl_lpp_mld_lit) of the 9 departments and Bolivia, split into the part within "
+                      "the units and the part between them: dataset, level, zone, name, year, statistic, part ('within' or "
+                      "'between'), value. within + between = the zone's value in aggregates.",
+    "statistics": "Every statistic: statistic, family (mean = land pixels, pw = people), kind (level, spread, extent, size, "
+                  "inequality), unit, scale, reharmonized ('scaled', 'unchanged', 'recomputed', 'original only'), evaluated, menu, "
+                  "label, definition, view (the inequality statistics' view: ntl, ntl_pw, ntl_lpp, nldi, spatial, lpp, settle), "
+                  "first_year, last_year.",
     "dataset_statistics": "Which statistics each dataset carries: dataset, statistic, column (in its data/panel.csv), unit.",
     "datasets": "The four annual datasets: dataset, series, kind, title, era1_start, era1_end, era2_start, era2_end, seam_start, seam_end, light_unit.",
     "links": "Reharmonized datasets: each unit's two links (family mean, pw): link_ln, link_sd, link_common_sd, identified, fifth.",

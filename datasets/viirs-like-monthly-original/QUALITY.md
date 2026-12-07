@@ -1,6 +1,6 @@
-# Quality statement and limitations: VIIRS-like monthly, original (NTL4Bolivia 2.1)
+# Quality statement and limitations: VIIRS-like monthly, original (NTL4Bolivia 2.2)
 
-`viirs-like-monthly-original` · NTL4Bolivia 2.1 · [README](README.md) · [DATA_GUIDE](DATA_GUIDE.md) · [METHODS](METHODS.md) · **QUALITY** · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
+`viirs-like-monthly-original` · NTL4Bolivia 2.2 · [README](README.md) · [DATA_GUIDE](DATA_GUIDE.md) · [METHODS](METHODS.md) · [INEQUALITY](INEQUALITY.md) · **QUALITY** · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
 
 What this dataset is good for, how well its construction and its signal were checked, and what it cannot do. The
 evidence is the frozen seam check of the monthly data (amendment 2 of the evaluation criteria,
@@ -26,14 +26,17 @@ are annual. For levels and long-run growth, its recommendation for the annual da
 ### 2.1 Completeness
 
 Every unit has a value of every statistic in every month (134,799 unit-months), except the ratios whose
-denominator is 0 and `ntl_pw_tv` before 2015; the log columns are missing where their statistic is 0. The cloud
+denominator is 0 (the inequality statistics of a view with no light, the means of lit pixels where none is
+lit) and `ntl_pw_tv` before 2015; the log columns are missing where their statistic is 0. The cloud
 shares start in April 2012 and the fire shares in November 2000; before, they are missing. Zeros are more frequent
 than in the annual data: `ntl_mean` is 0 in 4.6 % of era-1 and 2.2 % of era-2 unit-months; `ntl_pw` is 0 in 8.5 % of era-1 and 2.2 % of era-2 unit-months.
 ### 2.2 Construction accuracy
 
 Every count equals Earth Engine's, and every value agrees with it within 1e-12 (means and sums) or 1e-9 (the
 minimum, the maximum, the SDs); an independent implementation agrees with the engine in every month, order statistics
-exactly ([METHODS.md §5](METHODS.md#5-checks-of-the-computation)). The source images are the HKU files: a sample of
+exactly, and the inequality statistics agree with their own independent implementation within
+1.8e-13 ([METHODS.md §5](METHODS.md#5-checks-of-the-computation)); the inequality columns are written to 6 significant
+digits. The source images are the HKU files: a sample of
 17 months is identical pixel for pixel (yes).
 
 ### 2.3 Temporal comparability: the seam
@@ -115,6 +118,10 @@ The source images are the HKU Data Hub files; every statistic is rebuilt from th
 **L09. The people weight is fixed at 2024.** A people statistic moves only with light, never with where people live.
 
 **L10. Small units and single pixels.** A month's maximum and upper percentiles of a small unit move with one pixel; months are noisier than years.
+
+**L11. Inequality of light is not inequality of income.** The inequality statistics ([INEQUALITY.md](INEQUALITY.md)) describe how light is spread over a unit's land and people. Where many people live in dark pixels, the people and light-per-person indices mostly measure who has light: in 2024-12 the rank correlation of `ntl_pw_gini` with the share of people in lit pixels (`pop_share_lit`) across units is −0.91; `ntl_pw_gini_lit` measures inequality among the lit. Inequality inside a pixel is invisible, so every index is a lower bound that depends on the pixel size.
+
+**L12. A change of satellite changes the spread of light.** Between March and April 2012 the sensor changes how light is spread among pixels, not only its level; no link can undo it, since a factor per unit leaves every inequality index unchanged. Compare months within one era; a month is noisier than a year.
 
 ## 4. Open questions for a later version
 

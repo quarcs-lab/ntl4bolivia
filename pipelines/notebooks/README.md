@@ -10,6 +10,10 @@ Two notebooks for each of the eight datasets. Both are descriptive companions of
 
 Both write their headline numbers to `validation/notebook_summary.json`, under `validation` and `anomalies`.
 
+The inequality notebook of each of the six datasets (2.2) is built by `build_inequality.py` (text:
+`inequality_text.py`): `notebooks/inequality.ipynb` and `.html`, with its numbers in its own file,
+`validation/inequality_summary.json`. `build_overview.py`'s statistics notebook leaves the inequality statistics to it.
+
 ## Commands
 
 Run from `pipelines/`:

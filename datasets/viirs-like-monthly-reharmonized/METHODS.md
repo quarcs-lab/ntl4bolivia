@@ -1,10 +1,10 @@
-# Methods: VIIRS-like monthly, reharmonized (NTL4Bolivia 2.1)
+# Methods: VIIRS-like monthly, reharmonized (NTL4Bolivia 2.2)
 
-`viirs-like-monthly-reharmonized` · NTL4Bolivia 2.1 · [README](README.md) · [DATA_GUIDE](DATA_GUIDE.md) · **METHODS** · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
+`viirs-like-monthly-reharmonized` · NTL4Bolivia 2.2 · [README](README.md) · [DATA_GUIDE](DATA_GUIDE.md) · **METHODS** · [INEQUALITY](INEQUALITY.md) · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
 
 ## 1. Overview
 
-This dataset gives 20 zonal statistics of the monthly VIIRS-like light value for Bolivia's 343 municipalities and
+This dataset gives 32 zonal statistics of the monthly VIIRS-like light value for Bolivia's 343 municipalities and
 indigenous territories, every month from April 1992 to December 2024, and for its 9 departments and the country,
 with quality flags for clouds, fires and repeated months. It is built by the pipeline of the annual datasets, with the
 same grid, units, masks, weights, statistics and checks; this document says what is new for months and refers to
@@ -46,7 +46,12 @@ Each month is one image, reduced like a year of the annual dataset: the area sta
 of the month's year (water of that year and salt flats left out; [annual METHODS §3.2](../viirs-like-reharmonized/METHODS.md#32-the-land-mask-area-statistics)),
 the people statistics over all its pixels weighted by WorldPop 2024 ([§3.3](../viirs-like-reharmonized/METHODS.md#33-the-population-weight-people-statistics)),
 with the annual definitions ([§3.4](../viirs-like-reharmonized/METHODS.md#34-the-zonal-statistics)). The statistics of a family are those of its
-reharmonized image (§5.4), month by month (`pipelines/reharmonize/assemble_rh_monthly.py`).Departments and Bolivia are zones of all their member pixels.
+reharmonized image (§5.4), month by month (`pipelines/reharmonize/assemble_rh_monthly.py`).
+Departments and Bolivia are zones of all their member pixels. The inequality statistics, a core set of the annual
+datasets', are computed by the inequality engine (`pipelines/lib/inequality.py`) as in the annual datasets
+([annual METHODS §3.4](../viirs-like-reharmonized/METHODS.md#34-the-zonal-statistics); [INEQUALITY.md](INEQUALITY.md)), on the
+images of their family with the lit pixels read from the source month (D42); their columns are written to 6
+significant digits (D39).
 
 ### 3.2 The flags
 
@@ -147,7 +152,8 @@ exp(±1.96 × `link_sd_<family>`), as in the annual dataset; the source-scale co
 
 ### 5.4 The images and the statistics of a family
 
-The mean-link image of a month gives every area statistic, the PW-link image every people statistic. The images are
+The mean-link image of a month gives every area statistic, the PW-link image every people statistic; the inequality
+statistics take the image of their view, with the lit pixels of the source month (D42). The images are
 not stored (two float64 images × 393 months); `pipelines/reharmonize/monthly_rh.py` (`image`) rebuilds any month, and
 Earth Engine builds the same from the public asset and the links (§6).
 
@@ -165,10 +171,16 @@ this residual documented and a flag for those months, and not to tune the links 
 - **Run = engine:** the engine's plain and PW means of the images equal the reharmonization's `ntl_mean_rh` and
   `ntl_pw_rh` (largest relative difference 7.2e-14 and 1.0e-14).
 - **Era-1 statistic = original × factor:** in every reconstructed month every scaled statistic equals the original
-  monthly dataset's times exp(link): order statistics exactly, the SD within 1.1e-11.
+  monthly dataset's times exp(link): order statistics exactly, the SD within 1.1e-11; and
+  every inequality statistic equals the original monthly dataset's, since none changes when a unit's pixels are
+  multiplied by one factor (the largest difference of any statistic, 1.1e-11).
+- **The inequality statistics** of the images are those of the engine and its independent implementation, checked
+  on the original months (`pipelines/originals/check_zonal_monthly.py`; [`viirs-like-monthly-original`](../viirs-like-monthly-original/METHODS.md)).
 - **Aggregates = weighted units:** each department's and Bolivia's plain and PW means equal the weighted unit values
   (largest 3.2e-12).
 - **Earth Engine:** the same images built in Earth Engine from the public asset and the links give the same unit
   values on a sample of months (yes; `pipelines/ee/probes/results/ee_rh_check.json`).
+- **Every column of version 2.1** is unchanged in 2.2 (`pipelines/regression/v21_columns.py`; a difference stops
+  the build).
 - **The Stata file** equals the CSV, column by column (`pipelines/stata/check_panel_dta.py`: yes).
 - **Every number in these documents** is re-derived by `pipelines/docs/verify_claims.py` ([CLAIMS.md](CLAIMS.md)).

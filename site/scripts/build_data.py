@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""NTL4Bolivia 2.1: the website's data build.
+"""NTL4Bolivia 2.2: the website's data build.
 
 Reads the four annual datasets (datasets/<id>/), the shared files (datasets/_shared/), the source rasters
 (rasters/) and the common evaluation (evaluation/), never editing them, and writes what the site serves. The two
@@ -19,7 +19,7 @@ the statistics' descriptions and caveats from scripts/stats_text.json. Every inp
 its SHA256SUMS (strictly for the datasets and _shared: no file unlisted) and the evaluation against its lock
 (evaluation/lock.py); the panels and aggregates are checked for balance, keys and their dictionaries; the
 identities that tie the files together are asserted (total light = mean x pixels; reharmonized era 1 =
-original x exp(link) for every scaled statistic; the interval of a reharmonized value; the departments' and
+original x exp(link) for every scaled statistic, and = the original's for every inequality statistic; the interval of a reharmonized value; the departments' and
 Bolivia's values against their units; the log offsets). Any failure stops the build.
 
 The web data, one file per dataset and statistic (a statistic is loaded when the reader picks it):
@@ -95,6 +95,9 @@ MDS = dict(sorted(REG.MDS.items(), key=lambda kv: kv[1].order))     # the monthl
 MSERIES = REG.MSERIES
 SHARED = REG.SHARED
 MONTHLY_EE = "ee_exports/viirs-like-monthly/"   # 1,179 files: served as one zip, not one by one
+# the yearly WorldPop rasters of 2015-2023 (2.2; ~120 MB, read by the _tv statistics): in the repository, not on the site
+# (like the monthly source rasters); the replication kit fetches them (replication_kit/fetch_monthly.py)
+YEARLY_POP = re.compile(r"rasters/pop20(1[5-9]|2[0-3])_(15|30)s\.tif")
 DEFAULT = {"ds": "viirs-like-original", "stat": REG.DEFAULT_STAT}
 N, T = 343, len(YEARS)
 
@@ -105,6 +108,7 @@ LIMIT_TOPICS = [  # (topic, pattern on the QUALITY.md heading); the first match 
     ("partial", r"nine-month"), ("model", r"partly a model"), ("water", r"water"), ("residents", r"without residents"),
     ("small", r"small units"), ("dmsp", r"dmsp-ols"), ("y2024", r"^2024"), ("weight", r"people weight"),
     ("link", r"not identified"), ("error", r"error model"), ("agg", r"^aggregates"),
+    ("inequality", r"^inequality of light"), ("spread", r"spread of light"),
 ]
 ATLAS_PROFILE = ["index_sdg", "sdg1_2_mpi", "sdg1_4_nbi", "sdg1_4_eep", "sdg1_4_ssb", "sdg7_1_cae", "sdg7_1_cep", "sdg11_1_ava", "sdg4_6_alf"]
 EVAL_FILES = ["CRITERIA.md", "criteria.yaml", "criteria.lock", "lock.py", "amendments/2026-12-05.yaml",
@@ -189,7 +193,7 @@ def check(name: str, ok: bool, detail: str = "") -> None:
 
 def digits(st) -> int:
     """Significant digits of a statistic in the web data: more for totals and counts, which are summed or read whole."""
-    return 7 if st.unit in ("count", "persons", "sum") else 4
+    return 7 if st.unit in ("count", "clusters", "persons", "sum") else 4
 
 
 # ------------------------------------------------------------------------------------------------ #
@@ -390,10 +394,15 @@ def main() -> None:
             check(f"{s} {c} identical in both kinds", bool((po[c].to_numpy() == pr[c].to_numpy()).all()))
         W[s] = {"n_px": cube(po, "n_px"), "pop_wp_2024": pw, "pop_census": cube(popc, "pop_census")}
         e1 = (pr.year <= ser.era1[1]).to_numpy() & ~((s == "dmsp-like") & (pr.year == 2009)).to_numpy()
-        scaled = [st for st in r.stats() if st.kind != "size"]
+        scaled = [st for st in r.stats() if st.kind != "size" and not st.shape]
         bad = [st.id for st in scaled
                if not close(pr[r.col(st)][e1], po[st.id][e1] * np.exp(pr[f"link_ln_{st.family}"][e1])).all()]
         check(f"{r.id} era 1 = original x exp(link of the family), {len(scaled)} statistics", not bad, str(bad) if bad else "")
+        # 2.2: an inequality statistic ignores scale, and era 1 of the reharmonized image is the source times one factor
+        # per unit, so there it equals the original's (D42)
+        shape = [st for st in r.stats() if st.shape]
+        bad = [st.id for st in shape if not close(pr[r.col(st)][e1], po[st.id][e1]).all()]
+        check(f"{r.id} era 1: each inequality statistic = the original's, {len(shape)} statistics", not bad, str(bad) if bad else "")
         for w, h in HEADLINE.items():
             v, lo, hi = pr[r.col(h)], pr[f"{r.col(h)}_lo"], pr[f"{r.col(h)}_hi"]
             sd, ea = pr[f"link_sd_{w}"], (pr.year <= ser.era1[1]).to_numpy()
@@ -455,7 +464,8 @@ def main() -> None:
     for k, st in STATS.items():
         tx = TEXT[k]
         meta["stats"][k] = {
-            "id": k, "family": st.family, "kind": st.kind, "unit": st.unit, "scale": st.scale, "rh": st.rh, "menu": st.menu,
+            "id": k, "family": st.family, "kind": st.kind, "unit": st.unit, "scale": st.scale, "rh": st.rh, "shape": st.shape,
+            "view": st.view, "menu": st.menu,
             "evaluated": st.evaluated, "series": list(st.series), "years": list(st.years), "source": st.source,
             "threshold": st.threshold, "q": st.q, "limit": tx["limit"],
             "en": {"name": st.en[0], "short": st.en[1], **tx["en"]}, "es": {"name": st.es[0], "short": st.es[1], **tx["es"]},
@@ -483,6 +493,10 @@ def main() -> None:
         lim = limits(d)
         topics = {x["topic"] for x in lim}
         cat = {c["statistic"]: c for c in summaries[i]["overview"]["catalogue"]}
+        # the inequality statistics are in their own notebook's catalogue (build_inequality.py): its 'one value, last' is 2024
+        for c in json.loads((d.folder / "validation" / "inequality_summary.json").read_text())["catalogue"]:
+            cat.setdefault(c["statistic"], {"one value 2024": c["one value, last"], "missing": c["missing"],
+                                            "zero 2024": float(np.mean(cube(df, c["column"])[:, -1] == 0))})
         vars_meta, agg = {}, {"stats": [st.id for st in d.stats()], "zones": zone_codes, "v": {}, "lo": {}, "hi": {}}
         for st in d.stats():
             col = d.col(st)
@@ -748,6 +762,7 @@ DOC_TITLES = {
     "README.md": ("docs", "Read me first", "Léame primero"),
     "DATA_GUIDE.md": ("docs", "Data guide: files, variables, caveats", "Guía de datos: archivos, variables, advertencias"),
     "METHODS.md": ("docs", "Methods", "Métodos"),
+    "INEQUALITY.md": ("docs", "Inequality inside the units", "Desigualdad dentro de las unidades"),
     "QUALITY.md": ("docs", "Quality: fitness for use and limitations", "Calidad: aptitud de uso y limitaciones"),
     "CLAIMS.md": ("docs", "Claims: every number of the documents, re-derived", "Afirmaciones: cada cifra de los documentos, re-derivada"),
     "DECISIONS.md": ("docs", "Decisions", "Decisiones"),
@@ -773,6 +788,9 @@ DOC_TITLES = {
     "validation/placebo_tasks.csv": ("validation", "Placebo-seam backtests (CSV)", "Pruebas de costura placebo (CSV)"),
     "notebooks/statistics.html": ("notebooks", "Executed notebook: every statistic, an overview (HTML)", "Cuaderno ejecutado: todos los estadísticos, un resumen (HTML)"),
     "notebooks/statistics.ipynb": ("notebooks", "Executed notebook: every statistic, an overview (Jupyter)", "Cuaderno ejecutado: todos los estadísticos, un resumen (Jupyter)"),
+    "notebooks/inequality.html": ("notebooks", "Executed notebook: inequality inside the units (HTML)", "Cuaderno ejecutado: desigualdad dentro de las unidades (HTML)"),
+    "notebooks/inequality.ipynb": ("notebooks", "Executed notebook: inequality inside the units (Jupyter)", "Cuaderno ejecutado: desigualdad dentro de las unidades (Jupyter)"),
+    "validation/inequality_summary.json": ("validation", "The numbers the inequality notebook's text quotes (JSON)", "Las cifras que cita el texto del cuaderno de desigualdad (JSON)"),
     **{f"notebooks/{k}_{st}.{ext}": ("notebooks", f"Executed notebook: {en}, {st} ({fmt})", f"Cuaderno ejecutado: {es}, {st} ({fmt})")
        for k, en, es in (("validation", "validation", "validación"), ("anomalies", "space-time anomalies", "anomalías espacio-temporales"))
        for st in EVALUATED for ext, fmt in (("html", "HTML"), ("ipynb", "Jupyter"))},
@@ -930,7 +948,8 @@ def build_downloads(catalog, units, panels, aggs, geo, medium_path, dsums, shsum
             "Ancha, lista para mapear: municipios, los dos estadísticos evaluados (Shapefile, ZIP)", N, None)
 
     sh = DATA_OUT / "shared"
-    mirror(SHARED, sh, {k: v for k, v in shsums.items() if not k.startswith(MONTHLY_EE)}, ["SHA256SUMS"], shared_title, catalog, "shared")
+    mirror(SHARED, sh, {k: v for k, v in shsums.items() if not k.startswith(MONTHLY_EE) and not YEARLY_POP.fullmatch(k)},
+           ["SHA256SUMS"], shared_title, catalog, "shared")
     f = sh / "boundaries" / "bolivia343.gpkg"
     geo[["geo_id", "ine_mun_id", "mun_name", "mun_name_ascii", "dept", "dept_code", "unit_type", "area_geod_km2", "prov_id", "fifth", "geometry"]].to_file(
         f, layer="municipalities", driver="GPKG")

@@ -1,6 +1,6 @@
-# Data guide: VIIRS-like monthly, original (NTL4Bolivia 2.1)
+# Data guide: VIIRS-like monthly, original (NTL4Bolivia 2.2)
 
-`viirs-like-monthly-original` · NTL4Bolivia 2.1 · [README](README.md) · **DATA_GUIDE** · [METHODS](METHODS.md) · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
+`viirs-like-monthly-original` · NTL4Bolivia 2.2 · [README](README.md) · **DATA_GUIDE** · [METHODS](METHODS.md) · [INEQUALITY](INEQUALITY.md) · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
 
 This guide is for the user of the data: what each file and column is, where it comes from, and what to watch
 before running a regression. How the numbers were computed is in [METHODS.md](METHODS.md); how good they are, in
@@ -10,9 +10,10 @@ guide says what changes when they are taken month by month.
 
 ## 1. At a glance
 
-- **What:** 29 zonal statistics of the VIIRS-like light value for each unit and month: 19 area statistics
-  over the unit's land pixels and 10 people statistics over all its pixels, weighted by WorldPop 2024 population
-  (§7); and quality flags for clouds, fires and repeated months.
+- **What:** 39 zonal statistics of the VIIRS-like light value for each unit and month: 19 area statistics
+  over the unit's land pixels, 10 people statistics over all its pixels, weighted by WorldPop 2024 population
+  (§7), and 10 statistics of how unequal the light is inside the
+  unit ([INEQUALITY.md](INEQUALITY.md)); and quality flags for clouds, fires and repeated months.
 - **Where and when:** Bolivia's 343 municipalities and indigenous territories (SDSN Bolivia 2025 limits), every month
   from April 1992 to December 2024 (393 months): 134,799 unit-months, no gaps; the 9 departments and Bolivia
   in `data/aggregates.csv`.
@@ -30,7 +31,7 @@ guide says what changes when they are taken month by month.
 **Cite the dataset as:**
 
 > Mendez, C. (2026). *NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992–2024* [data set
-> `viirs-like-monthly-original`, version 2.1]. Nagoya University.
+> `viirs-like-monthly-original`, version 2.2]. Nagoya University.
 
 and name the statistic (the column) you use. **Cite the sources it is built from** (full entries in
 [`references.bib`](references.bib)):
@@ -61,6 +62,8 @@ data, EOG's VIIRS composites and NASA's FIRMS data are free to use with attribut
 | `validation/claims.json` | | the claims of these documents, for `verify_claims.py` |
 | `validation/notebook_summary.json` | | the numbers the notebook's text quotes, written by the executed notebook |
 | `notebooks/monthly.ipynb`, `.html` | | the months: Bolivia month by month, the seasons, clouds and fires, the seam by fifth (it reproduces `seam_stats_monthly.json`), the months against the annual dataset |
+| `validation/inequality_summary.json` | | the numbers the inequality notebook's text quotes, written by the executed notebook |
+| `notebooks/inequality.ipynb`, `.html` | | the inequality statistics: the electrification margin, the median unit over time, Bolivia within and between units |
 
 The monthly source images over Bolivia, one GeoTIFF per month, are in [`rasters/viirs-like-monthly/`](../../rasters/README.md).
 In [`datasets/_shared/`](../_shared/README.md), common to the six datasets: `units.csv` (the 343 units and the common
@@ -135,9 +138,9 @@ the next, never within a year.
 1. **Membership.** A light pixel belongs to the unit that contains its centre, as Earth Engine rasterizes the
    boundaries; a department is the union of its units. The same as the annual datasets.
 2. **Zonal statistics.** The annual datasets' local engine (`pipelines/lib/zonal.py`) reads each month's image once and
-   computes every statistic of every unit, department and Bolivia exactly. Earth Engine reduces the same months, and
-   the two agree: every count exactly, the means and sums within 1e-12 (relative), the minimum, maximum and SDs within
-   1e-9 (METHODS.md §3).
+   computes every statistic of every unit, department and Bolivia exactly, the inequality statistics with the
+   inequality engine (`pipelines/lib/inequality.py`). Earth Engine reduces the same months, and the two agree: every
+   count exactly, the means and sums within 1e-12 (relative), the minimum, maximum and SDs within 1e-9 (METHODS.md §3).
 3. **Flags.** Earth Engine reduces the two flag sources over each unit's land pixels, month by month
    (`pipelines/ee/flags_monthly.py`); `flag_repeat_months` and `flag_viirs_2012` are computed from the panel.
 
@@ -178,9 +181,21 @@ Rebuild instructions: [REPLICATION.md](REPLICATION.md).
 | `ntl_pw_sd` | Population-weighted SD of light among residents, nW/cm²/sr | people | yes |  |
 | `pop_lit` | WorldPop 2024 population on pixels above 0.4 nW | people | Explorer |  |
 | `pop_share_lit` | Share of people (WorldPop 2024) on pixels above 0.4 nW | people | yes |  |
+| `ntl_theil` | Theil T of land light | area | Explorer |  |
+| `ntl_top1` | Top 1 % share of land light | area | Explorer |  |
+| `ntl_pw_gini` | Gini of light among people | people | Explorer |  |
+| `ntl_pw_theil` | Theil T of light among people | people | Explorer |  |
+| `ntl_pw_top10` | Top 10 % share of light among people | people | Explorer |  |
+| `ntl_pw_gini_lit` | Gini of light among people, lit only | people | Explorer |  |
+| `ntl_lpp_gini` | Gini of light per person | people | Explorer |  |
+| `ntl_lpp_theil` | Theil T of light per person | people | Explorer |  |
+| `ntl_lpp_top10` | Top 10 % share of light per person | people | Explorer |  |
+| `ntl_nldi` | Night Light Development Index: people against light (Elvidge et al. 2012) | people | Explorer |  |
 
 **Family**, **menu** and every definition (the percentiles of land pixels and of people, the SDs, the CV and the
-Gini, lit pixels) are those of the annual dataset: [its §7](../viirs-like-original/DATA_GUIDE.md#7-the-statistics). The menu
+Gini, lit pixels) are those of the annual dataset: [its §7](../viirs-like-original/DATA_GUIDE.md#7-the-statistics). The
+inequality statistics (from `ntl_theil` on) are a core set of the annual dataset's, defined in
+[INEQUALITY.md](INEQUALITY.md); the columns new in 2.2 are written to 6 significant digits. The menu
 rule is the annual one, applied to the 343 units × 12 months of 2024 pooled; the monthly menu is the annual menu.
 On the pooled months the rule would also admit the light of the median resident (`ntl_pw_p50`: one value is shared
 by 49 % of the unit-months, just under half); it stays in the Explorer's list, as in the annual series, so that the two
@@ -233,21 +248,31 @@ menus agree (`pipelines/originals/results/stats_menu_monthly.json`).
 | 33 | `ntl_pw_sd` | Population-weighted SD of light among residents, nW/cm²/sr | nW/cm²/sr |
 | 34 | `pop_lit` | WorldPop 2024 population on pixels above 0.4 nW | persons |
 | 35 | `pop_share_lit` | Share of people (WorldPop 2024) on pixels above 0.4 nW | share (0-1) |
-| 36 | `flag_mask_change` | 1 = water mask moved n_px by more than 1 % since the month before |  |
-| 37 | `flag_light_pc10` | 1 = light per person above 10 x the national ratio that month |  |
-| 38 | `flag_repeat_months` | 1 = a reconstructed month whose image of the unit repeats another month |  |
-| 39 | `flag_obs_gap` | 1 = more than 10 % of the unit's light had no clear-sky observation |  |
-| 40 | `flag_fire` | 1 = more than 10 % of the month's light fell on pixels with an active fire |  |
-| 41 | `flag_viirs_2012` | 1 = one of the first VIIRS months, April to December 2012 (they sit low) |  |
-| 42 | `obs_none_share` | Share of the unit's land pixels with no clear-sky VIIRS observation that month | share (0-1) |
-| 43 | `obs_none_light_share` | Share of the unit's usual light on pixels not observed that month | share (0-1) |
-| 44 | `fire_share` | Share of the unit's land pixels with an active fire that month (FIRMS) | share (0-1) |
-| 45 | `fire_light_share` | Share of the month's light on pixels with an active fire | share (0-1) |
-| 46 | `ln_ntl_mean` | ln(ntl_mean); missing where ntl_mean = 0 |  |
-| 47 | `ln_ntl_pw` | ln(ntl_pw); missing where ntl_pw = 0 |  |
-| 48 | `ine_mun_id` | INE 2024 municipal code (6 digits, string) |  |
-| 49 | `mun_name` | Municipality or TIOC name (Spanish, with accents) |  |
-| 50 | `dept` | Department |  |
+| 36 | `ntl_theil` | Theil T of land light |  |
+| 37 | `ntl_top1` | Top 1 % share of land light | share (0-1) |
+| 38 | `ntl_pw_gini` | Gini of light among people |  |
+| 39 | `ntl_pw_theil` | Theil T of light among people |  |
+| 40 | `ntl_pw_top10` | Top 10 % share of light among people | share (0-1) |
+| 41 | `ntl_pw_gini_lit` | Gini of light among people, lit only |  |
+| 42 | `ntl_lpp_gini` | Gini of light per person |  |
+| 43 | `ntl_lpp_theil` | Theil T of light per person |  |
+| 44 | `ntl_lpp_top10` | Top 10 % share of light per person | share (0-1) |
+| 45 | `ntl_nldi` | Night Light Development Index: people against light (Elvidge et al. 2012) |  |
+| 46 | `flag_mask_change` | 1 = water mask moved n_px by more than 1 % since the month before |  |
+| 47 | `flag_light_pc10` | 1 = light per person above 10 x the national ratio that month |  |
+| 48 | `flag_repeat_months` | 1 = a reconstructed month whose image of the unit repeats another month |  |
+| 49 | `flag_obs_gap` | 1 = more than 10 % of the unit's light had no clear-sky observation |  |
+| 50 | `flag_fire` | 1 = more than 10 % of the month's light fell on pixels with an active fire |  |
+| 51 | `flag_viirs_2012` | 1 = one of the first VIIRS months, April to December 2012 (they sit low) |  |
+| 52 | `obs_none_share` | Share of the unit's land pixels with no clear-sky VIIRS observation that month | share (0-1) |
+| 53 | `obs_none_light_share` | Share of the unit's usual light on pixels not observed that month | share (0-1) |
+| 54 | `fire_share` | Share of the unit's land pixels with an active fire that month (FIRMS) | share (0-1) |
+| 55 | `fire_light_share` | Share of the month's light on pixels with an active fire | share (0-1) |
+| 56 | `ln_ntl_mean` | ln(ntl_mean); missing where ntl_mean = 0 |  |
+| 57 | `ln_ntl_pw` | ln(ntl_pw); missing where ntl_pw = 0 |  |
+| 58 | `ine_mun_id` | INE 2024 municipal code (6 digits, string) |  |
+| 59 | `mun_name` | Municipality or TIOC name (Spanish, with accents) |  |
+| 60 | `dept` | Department |  |
 
 Definitions:
 - **`geo_id`**: The SDSN Bolivia 2025 key of the unit, BO-dd-pp-mm (department, province, municipality in SDSN order, not INE order). The boundary files carry the same key: merge geometry on it. 343 units: 335 municipalities, 5 indigenous autonomies and 3 indigenous originary peasant territories (TIOC).
@@ -320,6 +345,26 @@ Definitions:
 
 - **`pop_share_lit`**: `pop_lit` / `pop_wp_2024`: the share of the unit's residents who live on a pixel whose value is above 0.4 nW. Computed by the local zonal engine (pipelines/lib/zonal.py) for every month, checked against Earth Engine's reductions of the same months and against an independent implementation (METHODS.md).
 
+- **`ntl_theil`**: The Theil T index (generalized entropy, alpha = 1) of land light. The observations are the unit's land pixels, each once, a dark pixel as 0. The sum over the observations of (a / A) ln(k / mu), with k the value, a = w k the observation's amount (w its weight), A the total and mu the weighted mean; 0 ln 0 = 0. 0 when equal; larger when the light concentrates at the top. At department and Bolivia level it splits exactly into the `_within` and `_between` columns of aggregates.csv. Computed by the local inequality engine (pipelines/lib/inequality.py) on the zonal engine's pixels, and checked against an independent implementation for every unit, department and Bolivia in every month (INEQUALITY.md); written to 6 significant digits. Not evaluated (QUALITY.md).
+
+- **`ntl_top1`**: The share of the unit's light held by its brightest hundredth of land pixels. The observations are the unit's land pixels, each once, a dark pixel as 0. 1 - L(0.99), with the Lorenz curve L linear within a step. Computed by the local inequality engine (pipelines/lib/inequality.py) on the zonal engine's pixels, and checked against an independent implementation for every unit, department and Bolivia in every month (INEQUALITY.md); written to 6 significant digits. Not evaluated (QUALITY.md).
+
+- **`ntl_pw_gini`**: The Gini coefficient of light among people. Each person (WorldPop 2024) gets the light of the pixel they live in: the observations are the unit's pixels with people, each weighted by its people. One minus twice the area under the Lorenz curve, equal values merged into one step: 0 when every observation has the same value; near 1 when almost all the light is in one place. Computed by the local inequality engine (pipelines/lib/inequality.py) on the zonal engine's pixels, and checked against an independent implementation for every unit, department and Bolivia in every month (INEQUALITY.md); written to 6 significant digits. Not evaluated (QUALITY.md).
+
+- **`ntl_pw_theil`**: The Theil T index (generalized entropy, alpha = 1) of light among people. Each person (WorldPop 2024) gets the light of the pixel they live in: the observations are the unit's pixels with people, each weighted by its people. The sum over the observations of (a / A) ln(k / mu), with k the value, a = w k the observation's amount (w its weight), A the total and mu the weighted mean; 0 ln 0 = 0. 0 when equal; larger when the light concentrates at the top. At department and Bolivia level it splits exactly into the `_within` and `_between` columns of aggregates.csv. Computed by the local inequality engine (pipelines/lib/inequality.py) on the zonal engine's pixels, and checked against an independent implementation for every unit, department and Bolivia in every month (INEQUALITY.md); written to 6 significant digits. Not evaluated (QUALITY.md).
+
+- **`ntl_pw_top10`**: The share of the person-weighted light (people times light) held by the best-lit tenth of the people. Each person (WorldPop 2024) gets the light of the pixel they live in: the observations are the unit's pixels with people, each weighted by its people. 1 - L(0.9), with the Lorenz curve L linear within a step. Computed by the local inequality engine (pipelines/lib/inequality.py) on the zonal engine's pixels, and checked against an independent implementation for every unit, department and Bolivia in every month (INEQUALITY.md); written to 6 significant digits. Not evaluated (QUALITY.md).
+
+- **`ntl_pw_gini_lit`**: The Gini coefficient of light among people, over the lit residents only (light in the source image above 0.4 nW). Each person (WorldPop 2024) gets the light of the pixel they live in: the observations are the unit's pixels with people, each weighted by its people. As `ntl_pw_gini` over those observations: how unequal the light is among those who have some, whatever the share left dark. Missing where nothing is lit. Computed by the local inequality engine (pipelines/lib/inequality.py) on the zonal engine's pixels, and checked against an independent implementation for every unit, department and Bolivia in every month (INEQUALITY.md); written to 6 significant digits. Not evaluated (QUALITY.md).
+
+- **`ntl_lpp_gini`**: The Gini coefficient of light per person. Each populated pixel's light is shared equally among its residents (WorldPop 2024): the observations are the unit's pixels with people, each weighted by its people, with the value light / people; the light of pixels with no people is left out (`share_light_nopop`). One minus twice the area under the Lorenz curve, equal values merged into one step: 0 when every observation has the same value; near 1 when almost all the light is in one place. Computed by the local inequality engine (pipelines/lib/inequality.py) on the zonal engine's pixels, and checked against an independent implementation for every unit, department and Bolivia in every month (INEQUALITY.md); written to 6 significant digits. Not evaluated (QUALITY.md).
+
+- **`ntl_lpp_theil`**: The Theil T index (generalized entropy, alpha = 1) of light per person. Each populated pixel's light is shared equally among its residents (WorldPop 2024): the observations are the unit's pixels with people, each weighted by its people, with the value light / people; the light of pixels with no people is left out (`share_light_nopop`). The sum over the observations of (a / A) ln(k / mu), with k the value, a = w k the observation's amount (w its weight), A the total and mu the weighted mean; 0 ln 0 = 0. 0 when equal; larger when the light concentrates at the top. At department and Bolivia level it splits exactly into the `_within` and `_between` columns of aggregates.csv. Computed by the local inequality engine (pipelines/lib/inequality.py) on the zonal engine's pixels, and checked against an independent implementation for every unit, department and Bolivia in every month (INEQUALITY.md); written to 6 significant digits. Not evaluated (QUALITY.md).
+
+- **`ntl_lpp_top10`**: The share of the light held by the tenth of the people with the most light per person. Each populated pixel's light is shared equally among its residents (WorldPop 2024): the observations are the unit's pixels with people, each weighted by its people, with the value light / people; the light of pixels with no people is left out (`share_light_nopop`). 1 - L(0.9), with the Lorenz curve L linear within a step. Computed by the local inequality engine (pipelines/lib/inequality.py) on the zonal engine's pixels, and checked against an independent implementation for every unit, department and Bolivia in every month (INEQUALITY.md); written to 6 significant digits. Not evaluated (QUALITY.md).
+
+- **`ntl_nldi`**: The Night Light Development Index of Elvidge et al. (2012): the unit's pixels with people (WorldPop 2024) or light, from dimmest to brightest (equal values merged), and one minus twice the area under the curve of their cumulative people against their cumulative light. 0 when light is spread like people; near 1 when most people live where little of the light is. A concentration index of light against people, not the Gini of one variable. Computed by the local inequality engine (pipelines/lib/inequality.py) on the zonal engine's pixels, and checked against an independent implementation for every unit, department and Bolivia in every month (INEQUALITY.md); written to 6 significant digits. Not evaluated (QUALITY.md).
+
 - **`flag_mask_change`**: 1 if the unit's land-pixel count `n_px` differs from the previous month's by more than 1 %; 0 otherwise and in 1992-04. The water mask is yearly, so a flag falls in a January. A change in an area statistic in a flagged month may come from the mask. Values: 0 = no; 1 = yes.
 
 - **`flag_light_pc10`**: 1 if `ntl_pc_census` exceeds ten times the national ratio of light to census population that month: light without matching residents, such as industrial sites. Values: 0 = no; 1 = yes.
@@ -356,7 +401,14 @@ Definitions:
 One row per department (`level` = `dept`, `zone` = its INE code) or Bolivia (`level` = `nation`, `zone` = `BO`) and
 month, with the panel's statistics computed over all the member pixels of the zone, and the flags' shares over the
 zone's pixels. For the plain and PW means a zone's value equals the average of its units weighted by `n_px` and by
-`pop_wp_2024`.
+`pop_wp_2024`. An inequality statistic of a zone is computed over the zone's own pixels too, and for each view the
+zone's Theil T is also split into a part within units and a part between them ([INEQUALITY.md](INEQUALITY.md) §2):
+- **`ntl_theil_within`**: The part of the zone's `ntl_theil` that is inequality within units: the sum over the zone's units of each unit's share of the zone's land light (the sum of its land pixels' light) times the unit's own `ntl_theil`. `ntl_theil_within` + `ntl_theil_between` = `ntl_theil` (Shorrocks 1980), within rounding. Departments and Bolivia only (aggregates.csv).
+- **`ntl_theil_between`**: The part of the zone's `ntl_theil` that is inequality between units: the sum over the zone's units of each unit's share of the zone's land light (the sum of its land pixels' light) times ln(unit mean / zone mean), the means of land light. `ntl_theil_within` + `ntl_theil_between` = `ntl_theil` (Shorrocks 1980), within rounding. Departments and Bolivia only (aggregates.csv).
+- **`ntl_pw_theil_within`**: The part of the zone's `ntl_pw_theil` that is inequality within units: the sum over the zone's units of each unit's share of the light of the zone's people (the sum over its pixels of people times light) times the unit's own `ntl_pw_theil`. `ntl_pw_theil_within` + `ntl_pw_theil_between` = `ntl_pw_theil` (Shorrocks 1980), within rounding. Departments and Bolivia only (aggregates.csv).
+- **`ntl_pw_theil_between`**: The part of the zone's `ntl_pw_theil` that is inequality between units: the sum over the zone's units of each unit's share of the light of the zone's people (the sum over its pixels of people times light) times ln(unit mean / zone mean), the PW means. `ntl_pw_theil_within` + `ntl_pw_theil_between` = `ntl_pw_theil` (Shorrocks 1980), within rounding. Departments and Bolivia only (aggregates.csv).
+- **`ntl_lpp_theil_within`**: The part of the zone's `ntl_lpp_theil` that is inequality within units: the sum over the zone's units of each unit's share of the light of the zone's populated pixels times the unit's own `ntl_lpp_theil`. `ntl_lpp_theil_within` + `ntl_lpp_theil_between` = `ntl_lpp_theil` (Shorrocks 1980), within rounding. Departments and Bolivia only (aggregates.csv).
+- **`ntl_lpp_theil_between`**: The part of the zone's `ntl_lpp_theil` that is inequality between units: the sum over the zone's units of each unit's share of the light of the zone's populated pixels times ln(unit mean / zone mean), the means of light per person. `ntl_lpp_theil_within` + `ntl_lpp_theil_between` = `ntl_lpp_theil` (Shorrocks 1980), within rounding. Departments and Bolivia only (aggregates.csv).
 
 
 ## 8. Caveats: read before you regress
@@ -482,7 +534,8 @@ has a median of 1.010 in era 1 (1992–2011) and 0.993 in era 2 (2013–2024); f
 
 ### 8.11 The fixed people weight, the moving mask, small units
 
-The people weight is WorldPop 2024 in every month; a people statistic moves only with light. The water mask changes
+The people weight is WorldPop 2024 in every month; a people statistic moves only with light (and so does an
+inequality statistic of the people: the yearly-people `_tv` columns are in the annual datasets only). The water mask changes
 once a year, in January (`flag_mask_change`: 126 unit-months of 17 units). The smallest unit
 holds a few dozen pixels: a month's maximum and upper percentiles move with one pixel.
 

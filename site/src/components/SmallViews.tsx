@@ -15,7 +15,7 @@ import { MONTHLY, isMRH, type MonthlyDatasetMeta, type MonthlyId } from '../lib/
 /** The documents every dataset has, in reading order (docs_sync.mjs writes them as <dataset>/<doc>.md). */
 export const DOCS: [string, string, string][] = [
   ['readme', 'Read me first', 'Léame primero'], ['data-guide', 'Data guide', 'Guía de datos'], ['methods', 'Methods', 'Métodos'],
-  ['quality', 'Quality and limitations', 'Calidad y limitaciones'], ['claims', 'Claims register', 'Registro de afirmaciones'], ['decisions', 'Decisions', 'Decisiones'],
+  ['inequality', 'Inequality inside the units', 'Desigualdad dentro de las unidades'], ['quality', 'Quality and limitations', 'Calidad y limitaciones'], ['claims', 'Claims register', 'Registro de afirmaciones'], ['decisions', 'Decisions', 'Decisiones'],
   ['replication', 'Replication', 'Replicación'], ['primer', 'Primer for students', 'Introducción para estudiantes'], ['exercises', 'Exercises', 'Ejercicios'],
   ['audit', 'Audit', 'Auditoría'], ['changelog', 'Changelog', 'Registro de cambios'], ['license', 'Licence', 'Licencia'],
 ];
@@ -87,7 +87,7 @@ export function WhichDataset({ lang, meta, ev, titles }: { lang: Lang; meta: Met
       </div>
 
       <h2 class="mt-12 text-[22px] font-semibold">{L('The statistics of the menu', 'Los estadísticos del menú')}</h2>
-      <p class="mt-2 text-ink-2 max-w-[75ch] text-[14.5px]">{L('The dashboards offer these statistics; the Explorer’s “all statistics” adds the nearly constant ones and the sizes and weights. ★ marks the two evaluated ones.', 'Los tableros ofrecen estos estadísticos; “todos los estadísticos” del Explorador añade los casi constantes y los tamaños y ponderaciones. ★ marca los dos evaluados.')}{' '}
+      <p class="mt-2 text-ink-2 max-w-[75ch] text-[14.5px]">{L('The dashboards offer these statistics; the Explorer’s “all statistics” adds the nearly constant ones, the inequality statistics of 2.2 and the sizes and weights. ★ marks the two evaluated ones.', 'Los tableros ofrecen estos estadísticos; “todos los estadísticos” del Explorador añade los casi constantes, los estadísticos de desigualdad de 2.2 y los tamaños y ponderaciones. ★ marca los dos evaluados.')}{' '}
         <a class="text-sand hover:underline" href={`${link('methods', lang)}#statistics`}>{L('The full catalogue', 'El catálogo completo')} →</a></p>
       {GROUPS.map((g) => {
         const items = menu.filter((x) => groupOf(x) === g);
@@ -100,7 +100,7 @@ export function WhichDataset({ lang, meta, ev, titles }: { lang: Lang; meta: Met
                 <div class="card p-5">
                   <div class="flex items-center gap-2 flex-wrap">
                     <h4 class="text-[17px] font-semibold">{m[lang].name}{m.evaluated && <span class="ml-1.5 text-turq">★</span>}</h4>
-                    <span class="chip !py-0.5">{m.rh ? L('all four datasets', 'los cuatro conjuntos') : L('original datasets', 'conjuntos originales')}</span>
+                    <span class="chip !py-0.5">{m.rh || m.shape ? L('all four datasets', 'los cuatro conjuntos') : L('original datasets', 'conjuntos originales')}</span>
                     <span class="ml-auto flex gap-1">{m.series.map((sk) => <span class="chip !py-0.5">{dot(sk)}{s.ds[sk]}</span>)}</span>
                   </div>
                   <p class="mt-1 text-[12px] text-ink-3 font-mono">{m.id} · {m.scale === 'log' ? L('log scale', 'escala log') : L('linear scale', 'escala lineal')}</p>

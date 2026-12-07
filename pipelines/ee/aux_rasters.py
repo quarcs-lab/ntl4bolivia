@@ -310,6 +310,28 @@ def write(path, arr, g, dtype, tags, band_names):
             dst.set_band_description(i, b)
 
 
+def download_pop_tv():
+    """WorldPop R2025A of each year 2015-2023 on both grids, one file per year like pop2024 (2.2: the yearly-people
+    inequality statistics; 2024 is pop2024_<grid>.tif, and the asset's 2024 band must equal it). From the asset of
+    submit_pop(), or from its cached copy pipelines/work/poptv_<grid>.tif when present (fetched from the same asset)."""
+    years = list(range(2015, 2025))
+    for g in GRIDS.values():
+        cache = REPO / 'pipelines' / 'work' / f'poptv_{g.key}.tif'
+        if cache.exists():
+            with rasterio.open(cache) as r:
+                a = r.read().astype('float64')
+        else:
+            a = fetch(f'{AUX}/poptv_{g.key}', g, [f'p{y}' for y in years], 'float64')
+        with rasterio.open(SHARED / f'pop2024_{g.key}.tif') as r:
+            if not np.array_equal(a[-1], r.read(1)):
+                raise SystemExit(f'poptv_{g.key}: the 2024 band differs from pop2024_{g.key}.tif')
+        for k, y in enumerate(years[:-1]):
+            write(SHARED / f'pop{y}_{g.key}.tif', a[k:k + 1], g, 'float64',
+                  {'source': WORLDPOP + f' (BOL, {y})', 'meaning': 'people per light pixel (area-split sum)',
+                   'earth_engine_asset': f'{AUX}/poptv_{g.key} (band p{y})'}, ['pop'])
+        print(g.key, 'people', [round(float(a[k].sum())) for k in range(len(years))], flush=True)
+
+
 def download():
     SHARED.mkdir(parents=True, exist_ok=True)
     for g in GRIDS.values():
@@ -332,5 +354,5 @@ def download():
 
 
 if __name__ == '__main__':
-    {'submit': submit, 'submit_salt': submit_salt, 'submit_saltB': submit_saltB, 'submit_pop': submit_pop, 'submit_water': submit_water, 'submit_water30': lambda: submit_water(('30s',)), 'submit_water30_stage1': submit_water30_stage1, 'submit_water30_stage2': submit_water30_stage2, 'status': status, 'download': download,
+    {'submit': submit, 'submit_salt': submit_salt, 'submit_saltB': submit_saltB, 'submit_pop': submit_pop, 'submit_water': submit_water, 'submit_water30': lambda: submit_water(('30s',)), 'submit_water30_stage1': submit_water30_stage1, 'submit_water30_stage2': submit_water30_stage2, 'status': status, 'download': download, 'download_pop_tv': download_pop_tv,
      'download_salt': download_salt}[sys.argv[1]]()

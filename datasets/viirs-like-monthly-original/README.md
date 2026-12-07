@@ -1,13 +1,18 @@
 # VIIRS-like monthly, original: night lights for Bolivia's 343 municipalities, month by month, April 1992 – December 2024
 
-`viirs-like-monthly-original` · NTL4Bolivia 2.1 · **README** · [DATA_GUIDE](DATA_GUIDE.md) · [METHODS](METHODS.md) · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
+`viirs-like-monthly-original` · NTL4Bolivia 2.2 · **README** · [DATA_GUIDE](DATA_GUIDE.md) · [METHODS](METHODS.md) · [INEQUALITY](INEQUALITY.md) · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
+
+> **NTL4Bolivia 2.2** adds 10 statistics of how unequal the light is inside each unit, a core set of the
+> annual datasets' ([INEQUALITY.md](INEQUALITY.md)). Every column of version 2.1 is unchanged
+> ([CHANGELOG.md](CHANGELOG.md)).
 
 This is one of the two **monthly** datasets of NTL4Bolivia, new in version 2.1 ([all six datasets](../../README.md)).
 For each of Bolivia's 343 municipalities and indigenous territories (SDSN Bolivia 2025 limits) and each month from
-April 1992 to December 2024, it gives **29 zonal statistics** of the light of Cheng et al.'s (2026)
-monthly VIIRS-like series: 19 over the unit's land pixels and 10 over its pixels weighted by where people live.
-They are the statistics of the annual dataset [`viirs-like-original`](../viirs-like-original/README.md), computed in the same way,
-one month at a time. What the months add is what a year averages away: the seasons, and changes that last a few
+April 1992 to December 2024, it gives **39 zonal statistics** of the light of Cheng et al.'s (2026)
+monthly VIIRS-like series: 19 over the unit's land pixels, 10 over its pixels weighted by where people
+live and 10 of how unequal the light is inside the unit. They are statistics of the annual dataset
+[`viirs-like-original`](../viirs-like-original/README.md) (all of its area and people statistics, and a core set of its
+inequality statistics), computed in the same way, one month at a time. What the months add is what a year averages away: the seasons, and changes that last a few
 weeks.
 
 It is an **original** dataset: the source's values, reduced as they are. The series joins two satellite eras,
@@ -19,13 +24,13 @@ reharmonized version is [`viirs-like-monthly-reharmonized`](../viirs-like-monthl
 |---|---|
 | units | 343: 335 municipalities, 5 indigenous autonomies and 3 TIOC; key `geo_id` |
 | months | April 1992 – December 2024, 393 months: 134,799 unit-months, no gaps (key `geo_id`, `period` = YYYY-MM); departments and Bolivia in `data/aggregates.csv` |
-| statistics | 29, those of [`viirs-like-original`](../viirs-like-original/DATA_GUIDE.md#7-the-statistics): area statistics over the land pixels of the month's year and people statistics weighted by WorldPop R2025A 2024 |
+| statistics | 39, of those of [`viirs-like-original`](../viirs-like-original/DATA_GUIDE.md#7-the-statistics): area statistics over the land pixels of the month's year, people statistics weighted by WorldPop R2025A 2024, and inequality statistics in both ([INEQUALITY.md](INEQUALITY.md)) |
 | headline statistics | `ntl_mean` (the plain mean) and `ntl_pw` (the PW mean); judged at the seam only, not against census benchmarks |
 | quality flags | `flag_mask_change`, `flag_light_pc10`, `flag_obs_gap` (clouds), `flag_fire` (fires), `flag_repeat_months` (repeated reconstructed months), `flag_viirs_2012` (the first VIIRS months), with the shares behind them |
 | pixels | 15″ (about 464 m), a pixel belongs to the unit that contains its centre |
 | eras | era 1, 1992-04–2012-03 (reconstructed from DMSP), and era 2, 2012-04–2024-12 (VIIRS) |
 | zeros | `ntl_mean` is 0 in 3.7 % of unit-months (era 1: 4.6 %; era 2: 2.2 %); `ntl_pw` is 0 in 6.0 % of unit-months (era 1: 8.5 %; era 2: 2.2 %) |
-| version | 2.1, 2026-12-06 (new in NTL4Bolivia 2.1) |
+| version | 2.2, 2026-12-07 (new in NTL4Bolivia 2.1) |
 | license | CC BY 4.0 ([LICENSE.md](LICENSE.md)); the sources' terms in [DATA_GUIDE.md §2](DATA_GUIDE.md#2-how-to-cite-and-the-license) |
 
 ## What the seam check found
@@ -79,6 +84,9 @@ caveats, or stay within an era.
   image repeats another month of the same year exactly (`flag_repeat_months`): there the month-to-month change was
   not observed.
 - **The people weight is fixed at 2024.** A people statistic moves only with light.
+- **Inequality of light is not inequality of income.** Where many people live in dark pixels, the inequality
+  statistics of the people mostly measure who has light; `ntl_pw_gini_lit` measures inequality among the lit.
+  Compare months within one era ([INEQUALITY.md](INEQUALITY.md) §5).
 
 The full list is [DATA_GUIDE.md §8](DATA_GUIDE.md#8-caveats-read-before-you-regress) and [QUALITY.md](QUALITY.md#3-limitations-register).
 
@@ -94,6 +102,7 @@ The full list is [DATA_GUIDE.md §8](DATA_GUIDE.md#8-caveats-read-before-you-reg
 | `validation/claims.json` | every number in these documents, for `verify_claims.py` |
 | `validation/notebook_summary.json` | every number the notebook's text quotes, written by the notebook |
 | `notebooks/monthly.ipynb`, `.html` | the months, executed: Bolivia month by month, the seasons of each era, clouds and fires, the seam by fifth, the months against the annual dataset |
+| `notebooks/inequality.ipynb`, `.html` | the inequality statistics: the electrification margin, the median unit over time, Bolivia within and between units |
 | `SHA256SUMS` | checksums of every file |
 
 The monthly source images over Bolivia are in [`rasters/viirs-like-monthly/`](../../rasters/README.md), one GeoTIFF
@@ -121,7 +130,7 @@ P <- read.csv("data/panel.csv", colClasses = c(geo_id = "character", ine_mun_id 
 ## Cite
 
 > Mendez, C. (2026). *NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992–2024* [data set
-> `viirs-like-monthly-original`, version 2.1]. Nagoya University.
+> `viirs-like-monthly-original`, version 2.2]. Nagoya University.
 
 and name the statistic you use. Cite also the sources (Cheng et al., 2026, for the light; WorldPop for the people
 weight; EOG and FIRMS for the flags): [DATA_GUIDE.md §2](DATA_GUIDE.md#2-how-to-cite-and-the-license),

@@ -1,4 +1,4 @@
-"""The monthly datasets (2.1) through a real stdio client: the listings, the refusals between annual and monthly tools,
+"""The monthly datasets (2.1; version 2.2) through a real stdio client: the listings, the refusals between annual and monthly tools,
 get_monthly_series and seasonality. Values are checked against the published panel.csv.gz, aggregates.csv and
 aggregates.json, read here with the gzip, csv and json modules (independently of the server's DuckDB)."""
 import csv
@@ -13,7 +13,8 @@ import pytest
 pytestmark = pytest.mark.anyio
 
 MO, MR = "viirs-like-monthly-original", "viirs-like-monthly-reharmonized"
-N_STATS = {MO: 29, MR: 20}
+N_STATS = {MO: 39, MR: 32}      # 2.2: the 2.1 statistics and 10 inequality statistics (and, reharmonized, the CV and Gini)
+VERSION = "2.2"
 EL_ALTO = "BO-04-17-02"
 LA_PAZ = "BO-04-17-04"
 FLAGS = ("flag_obs_gap", "flag_fire", "flag_repeat_months", "flag_viirs_2012")
@@ -41,13 +42,13 @@ def close(a, b):
 
 
 def names_the_monthly_answer(r, dataset, statistic):
-    """A monthly answer names the dataset, the statistic and version 2.1, says 'not evaluated', and gives the seam check."""
-    assert r["dataset"] == dataset and r["statistic"] == statistic and r["version"] == "2.1", r.get("error")
+    """A monthly answer names the dataset, the statistic and its version, says 'not evaluated', and gives the seam check."""
+    assert r["dataset"] == dataset and r["statistic"] == statistic and r["version"] == VERSION, r.get("error")
     assert r["frequency"] == "monthly" and r["evaluated"] is False
-    assert r["report_as"] == f"{dataset}, statistic {statistic} (column {r['column']}), NTL4Bolivia 2.1; not evaluated"
+    assert r["report_as"] == f"{dataset}, statistic {statistic} (column {r['column']}), NTL4Bolivia {VERSION}; not evaluated"
     assert "not evaluated" in r["evaluation"] and "amendment 2" in r["evaluation"]
     assert r["seam_check"]["amendment"] == 2 and r["seam_check"]["missed"] and r["seam_check"]["reharmonize"] is True
-    assert "version 2.1" in r["cite"] and r["sources"]
+    assert f"version {VERSION}" in r["cite"] and r["sources"]
     assert any(c.startswith("Not evaluated") for c in r["caveats"])
 
 
@@ -68,22 +69,22 @@ async def test_listings_include_the_monthly_datasets(mcp_call):
         ("list_statistics", {}), ("get_scorecard", {"dataset": MO})])
     m = {d["id"]: d for d in ds["monthly_datasets"]}
     assert {k: v["statistics"] for k, v in m.items()} == N_STATS
-    assert all(d["frequency"] == "monthly" and d["version"] == "2.1" for d in m.values())
-    assert all(d["frequency"] == "annual" and d["version"] == "2.0" for d in ds["datasets"])
+    assert all(d["frequency"] == "monthly" and d["version"] == VERSION for d in m.values())
+    assert all(d["frequency"] == "annual" and d["version"] == VERSION for d in ds["datasets"])
     assert m[MO]["annual_dataset"] == "viirs-like-original" and "get_monthly_series" in ds["frequencies"]
 
     assert de["frequency"] == "monthly" and de["seam"] == ["2012-03", "2012-04"] and de["periods"] == ["1992-04", "2024-12"]
     assert de["step_2017"]["period"] == "2017-01" and de["evaluation"]["amendment"] == 2
-    assert len(de["statistics"]) == 20 and "definition" not in de["statistics"][0] and "get_monthly_series" in de["note"]
+    assert len(de["statistics"]) == 32 and "definition" not in de["statistics"][0] and "get_monthly_series" in de["note"]
     assert set(FLAGS) <= {f["name"] for f in de["flags"]}
 
-    assert st["n"] == 20 and st["frequency"] == "monthly" and st["version"] == "2.1"
+    assert st["n"] == 32 and st["frequency"] == "monthly" and st["version"] == VERSION
     assert not any(s["evaluated"] for s in st["statistics"])
     cols = {s["id"]: s["column"] for s in st["statistics"]}
-    assert cols["ntl_p90"] == "ntl_p90_rh" and "share_lit" not in cols
+    assert cols["ntl_p90"] == "ntl_p90_rh" and "share_lit" not in cols and cols["ntl_lpp_top10"] == "ntl_lpp_top10_rh"
 
     s = {x["id"]: x for x in sa["statistics"]}
-    assert sa["n"] == 37 and set(s["ntl_mean"]["monthly_datasets"]) == {MO, MR} and s["share_lit"]["monthly_datasets"] == [MO]
+    assert sa["n"] == 99 and set(s["ntl_mean"]["monthly_datasets"]) == {MO, MR} and s["share_lit"]["monthly_datasets"] == [MO]
     assert s["share_litt"]["monthly_datasets"] == []
 
     assert sc["evaluated"] is False and sc["scorecard"] == [] and sc["seam_check"]["amendment"] == 2
@@ -95,7 +96,7 @@ async def test_findings_and_documents_of_the_monthly_datasets(mcp_call):
         ("read_document", {"dataset": MO, "doc": "data-guide", "section": "8.1"}),
         ("read_document", {"dataset": "evaluation", "doc": "monthly"})])
     assert [x["id"] for x in f["findings"]] == ["N1", "N2", "N3", "N4"]
-    assert len(ld["documents"]) == 12 and all(d["dataset"] == MO for d in ld["documents"])
+    assert len(ld["documents"]) == 13 and all(d["dataset"] == MO for d in ld["documents"])
     assert rd["section"].startswith("8.1") and "season" in rd["markdown"].lower(), rd
     assert "seam" in ev["markdown"].lower(), ev
 
@@ -294,3 +295,22 @@ async def test_seasonality_of_bolivia_is_close_to_the_data_guide(mcp_call):
 async def test_seasonality_refuses_a_size(mcp_call):
     r = await mcp_call("seasonality", dataset=MO, unit=EL_ALTO, statistic="n_px")
     assert "no seasons" in r["error"]
+
+
+# ---------------------------------------------------------------------------------------------- inequality (2.2)
+async def test_get_inequality_of_a_month(mcp_call, site):
+    """A unit's monthly inequality statistics (reharmonized: the _rh columns) and Bolivia's Theil parts, against the
+    published panel.csv.gz and aggregates.csv."""
+    u, z = await many(mcp_call, [("get_inequality", {"place": EL_ALTO, "dataset": MR, "period": "2020-06"}),
+                                 ("get_inequality", {"place": "Bolivia", "dataset": MO, "period": "2010-01"})])
+    P = mpanel(site["dist"], MR, EL_ALTO)["2020-06"]
+    vals = {s["column"]: s["value"] for v in u["views"] for s in v["statistics"]}
+    assert len(vals) == 12 and "ntl_gini_rh" in vals and "ntl_lpp_top10_rh" in vals
+    assert all(close(x, num(P[c])) for c, x in vals.items())
+    assert u["period"] == "2020-06" and u["era"] == 2 and u["frequency"] == "monthly" and u["version"] == VERSION
+    assert close(u["context"]["pop_share_lit"], num(mpanel(site["dist"], MO, EL_ALTO)["2020-06"]["pop_share_lit"]))
+    A = maggregates(site["dist"], MO, "BO")["2010-01"]
+    assert set(z["decomposition"]) == {"ntl_theil", "ntl_pw_theil", "ntl_lpp_theil"} and z["era"] == 1
+    for k, x in z["decomposition"].items():
+        assert close(x["total"], num(A[k])) and close(x["within"], num(A[f"{k}_within"])) and close(x["between"], num(A[f"{k}_between"]))
+    assert any(c.startswith("Monthly") for c in z["caveats"]) and "not evaluated" in z["report_as"]

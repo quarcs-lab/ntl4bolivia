@@ -1,36 +1,41 @@
 # VIIRS-like, reharmonized: night lights for Bolivia's 343 municipalities, 1992–2024
 
-`viirs-like-reharmonized` · NTL4Bolivia 2.0 · **README** · [DATA_GUIDE](DATA_GUIDE.md) · [METHODS](METHODS.md) · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
+`viirs-like-reharmonized` · NTL4Bolivia 2.2 · **README** · [DATA_GUIDE](DATA_GUIDE.md) · [METHODS](METHODS.md) · [INEQUALITY](INEQUALITY.md) · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
 
-> **NTL4Bolivia 2.1** adds two monthly datasets, [`viirs-like-monthly-original`](../viirs-like-monthly-original/README.md) and [`viirs-like-monthly-reharmonized`](../viirs-like-monthly-reharmonized/README.md): the
-> statistics of the VIIRS-like series, month by month, April 1992 – December 2024. This dataset is unchanged: its
-> data are version 2.0's, byte for byte ([CHANGELOG.md](CHANGELOG.md)).
+> **NTL4Bolivia 2.2** adds 61 statistics of how unequal the light is inside each unit
+> ([INEQUALITY.md](INEQUALITY.md)): in three views (the land, the people, light per person), between its
+> settlements, and, for departments and Bolivia, split into the part within units and the part between them. Every
+> column of version 2.1 is unchanged ([CHANGELOG.md](CHANGELOG.md)). Version 2.1 added two monthly datasets,
+> [`viirs-like-monthly-original`](../viirs-like-monthly-original/README.md) and [`viirs-like-monthly-reharmonized`](../viirs-like-monthly-reharmonized/README.md).
 
-This is one of the four datasets of **NTL4Bolivia 2.0** ([all four](../../README.md)). For each of Bolivia's
-343 municipalities and indigenous territories (SDSN Bolivia 2025 limits) and each year 1992–2024, it gives
-**20 zonal statistics** of the VIIRS-like light of Cheng et al. (2026): 13 over the unit's land pixels
-(the plain mean, the total, the minimum, percentiles, the maximum, the spread, ...)
-and 7 over its pixels weighted by where people live (the population-weighted mean, the light of the median
-resident, ...). [DATA_GUIDE.md §7](DATA_GUIDE.md#7-the-statistics) lists them all.
+This is one of the four annual datasets of **NTL4Bolivia 2.2** ([all six](../../README.md)). For each of
+Bolivia's 343 municipalities and indigenous territories (SDSN Bolivia 2025 limits) and each year 1992–2024, it gives
+**83 zonal statistics** of the VIIRS-like light of Cheng et al. (2026): 15 over the unit's land pixels
+(the plain mean, the total, the minimum, percentiles, the maximum, the spread, ...),
+7 over its pixels weighted by where people live (the population-weighted mean, the light of the median
+resident, ...) and 61 of how unequal the light is inside the unit (24 of them in 2015–2024 only).
+[DATA_GUIDE.md §7](DATA_GUIDE.md#7-the-statistics) lists them all; [INEQUALITY.md](INEQUALITY.md) explains the
+inequality statistics.
 
 It is a **reharmonized** dataset: the VIIRS-like series joins two satellite eras, era 1, 1992–2011 (reconstructed from DMSP), and era 2, 2012–2024 (VIIRS). Here
 era 1 is rescaled, unit by unit, by a link estimated where the eras meet, so that a change across the seam
 (2011 to 2013) is measured on one scale. There are two links per unit: the **mean link** rescales
 every area statistic and the **PW link** every people statistic. Each era-1 value of the two linked statistics comes
 with a 95 % interval that carries the link's uncertainty. A link rescales light, so it cannot fix a count or a share:
-the 8 statistics of that kind (lit pixels and the people in them, lit shares, the CV, the Gini) are
-only in the original dataset, [`viirs-like-original`](../viirs-like-original/README.md).
+the 7 statistics of that kind (lit pixels and the people in them, lit shares) are only in the
+original dataset, [`viirs-like-original`](../viirs-like-original/README.md). The inequality statistics do not change when light is
+rescaled; this dataset computes them on its own images ([INEQUALITY.md](INEQUALITY.md)).
 
 | | |
 |---|---|
 | units | 343: 335 municipalities, 5 indigenous autonomies and 3 TIOC; key `geo_id` |
 | years | 1992–2024, annual: 11,319 unit-years, no gaps; departments and Bolivia in `data/aggregates.csv` |
-| statistics | 20: area statistics over the year's land pixels (permanent water by year and salt flats left out) and people statistics over all of the unit's pixels, weighted by WorldPop R2025A 2024 (fixed for all years) |
+| statistics | 83: area statistics over the year's land pixels (permanent water by year and salt flats left out), people statistics over all of the unit's pixels, weighted by WorldPop R2025A 2024 (fixed for all years), and inequality statistics in both ([INEQUALITY.md](INEQUALITY.md)) |
 | evaluated | `ntl_mean_rh` (the plain mean) and `ntl_pw_rh` (the PW mean), each with a 95 % interval in era 1 (`_lo`, `_hi`); the other statistics were not evaluated |
 | pixels | 15″ (about 464 m), a pixel belongs to the unit that contains its centre |
 | eras | era 1, 1992–2011 (reconstructed from DMSP), and era 2, 2012–2024 (VIIRS) |
 | zeros | `ntl_mean_rh` is 0 in 3.7 % of unit-years (era 1: 4.9 %; era 2: 2.0 %); `ntl_pw_rh` is 0 in 6.0 % of unit-years (era 1: 8.6 %; era 2: 2.1 %) |
-| version | 2.0, 2026-12-05 |
+| version | 2.2, 2026-12-07 |
 | license | CC BY 4.0 ([LICENSE.md](LICENSE.md)); the sources' terms in [DATA_GUIDE.md §2](DATA_GUIDE.md#2-how-to-cite-and-the-license) |
 
 ## What the common evaluation found
@@ -68,7 +73,7 @@ purpose, [`evaluation/RECOMMENDATION.md`](../../evaluation/RECOMMENDATION.md).
   `link_common_sd` for aggregates.
 - **A residual seam in the darkest fifth of the PW mean.** The evaluation finds that the darkest fifth still steps by
   +0.54 log points across the seam (C1 fails for `ntl_pw_rh`). This is a
-  known limitation of version 1.0, unchanged in 2.0 ([QUALITY.md](QUALITY.md), L01).
+  known limitation of version 1.0, unchanged in 2.2 ([QUALITY.md](QUALITY.md), L01).
 - **The other statistics were linked, not tested.** A link was fitted so that its own headline (the plain mean, or the
   PW mean) continues across the seam. The other statistics of a family are multiplied by the same factor; whether
   each is continuous was not part of the evaluation. In the descriptive check of the seam
@@ -77,7 +82,11 @@ purpose, [`evaluation/RECOMMENDATION.md`](../../evaluation/RECOMMENDATION.md).
 - **Zeros.** A log drops a zero; say how many units a growth rate uses.
 - **Nine-month years.** 1992 and 2012 cover April to December only (`partial_year` = 1). Use 1993 and 2013 as endpoints.
 - **A step in January 2017.** The VIIRS input of the source changed; dim units step most. This dataset corrects it with a per-pixel offset (c0).
-- **The people weight is fixed at 2024.** A people statistic moves only with light, never with where people live.
+- **The people weight is fixed at 2024.** A people statistic moves only with light, never with where people live
+  (the `_tv` inequality statistics, 2015–2024 only, use each year's WorldPop).
+- **Inequality of light is not inequality of income.** Where many people live in dark pixels, the inequality
+  statistics of the people mostly measure who has light; their `_lit` versions measure inequality among the lit.
+  Compare years within one era: a change of satellite changes how light is spread ([INEQUALITY.md](INEQUALITY.md) §5).
 
 The full list is [DATA_GUIDE.md §8](DATA_GUIDE.md#8-caveats-read-before-you-regress).
 
@@ -95,6 +104,7 @@ The full list is [DATA_GUIDE.md §8](DATA_GUIDE.md#8-caveats-read-before-you-reg
 | `rasters/mean/`, `rasters/pw/` | the reharmonized pixel values of each family, one GeoTIFF (COG, float64) per year; also on Earth Engine |
 | `validation/anomalies.csv` | unit-years flagged by the anomaly screens on `ntl_mean_rh` and `ntl_pw_rh` (column `statistic`) |
 | `notebooks/statistics.ipynb`, `.html` | every statistic at a glance: zeros, rank agreement, Bolivia over time, the seam |
+| `notebooks/inequality.ipynb`, `.html` | the inequality statistics: the electrification margin, the median unit over time, Bolivia within and between units |
 | `notebooks/validation_<statistic>.ipynb`, `.html` | the validation notebooks of `ntl_mean` and `ntl_pw`, executed |
 | `notebooks/anomalies_<statistic>.ipynb`, `.html` | the anomaly notebooks of `ntl_mean` and `ntl_pw`, executed |
 | `validation/claims.json` | every number in these documents, for `verify_claims.py` |
@@ -124,7 +134,7 @@ Map it with the boundaries: `datasets/_shared/boundaries/bolivia343.geojson`, me
 ## Cite
 
 > Mendez, C. (2026). *NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992–2024* [data set
-> `viirs-like-reharmonized`, version 2.0]. Nagoya University.
+> `viirs-like-reharmonized`, version 2.2]. Nagoya University.
 
 and name the statistic you use. Cite also the sources (Cheng et al. (2026) for the light, WorldPop for the people
 weight): [DATA_GUIDE.md §2](DATA_GUIDE.md#2-how-to-cite-and-the-license), [`references.bib`](references.bib), [`CITATION.cff`](CITATION.cff).

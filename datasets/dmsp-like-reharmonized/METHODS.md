@@ -1,10 +1,10 @@
-# Methods: DMSP-like, reharmonized (NTL4Bolivia 2.0)
+# Methods: DMSP-like, reharmonized (NTL4Bolivia 2.2)
 
-`dmsp-like-reharmonized` · NTL4Bolivia 2.0 · [README](README.md) · [DATA_GUIDE](DATA_GUIDE.md) · **METHODS** · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
+`dmsp-like-reharmonized` · NTL4Bolivia 2.2 · [README](README.md) · [DATA_GUIDE](DATA_GUIDE.md) · **METHODS** · [INEQUALITY](INEQUALITY.md) · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
 
 ## 1. Overview
 
-This dataset gives 20 zonal statistics of the DMSP-like light value for Bolivia's 343 municipalities and
+This dataset gives 83 zonal statistics of the DMSP-like light value for Bolivia's 343 municipalities and
 indigenous territories, every year 1992–2024, and for its 9 departments and the country. It is the reharmonized
 version of [`dmsp-like-original`](../dmsp-like-original/README.md): era 1 (1992–2013) is multiplied, unit by unit, by a link that
 puts it on the scale of era 2 (2014–2024), and era 2 is corrected for the January 2017 input step. Each unit has two
@@ -24,7 +24,7 @@ on one set of criteria frozen before the run ([`evaluation/CRITERIA.md`](../../e
 |---|---|---|
 | light | Chiovelli et al. (2026), DMSP-like, 30″ (about 928 m), DN, 1992–2024 | `projects/ee-carlosmendez777/assets/dmsp_like_econ` |
 | boundaries | SDSN Bolivia 2025, 343 units | `projects/ee-carlosmendez777/assets/bolivia/bolivia343` |
-| population | WorldPop R2025A, 100 m, constrained, v1; 2024 (2015–2024 for `ntl_pw_tv`) | `WorldPop/GP/100m/R2025A/v1/pop` |
+| population | WorldPop R2025A, 100 m, constrained, v1; 2024 (2015–2024 for `ntl_pw_tv` and the yearly-people inequality statistics) | `WorldPop/GP/100m/R2025A/v1/pop` |
 | water | JRC Global Surface Water v1.4, Yearly Water Classification History, 1984–2021 | `JRC/GSW1_4/YearlyHistory` |
 | salt flats | MODIS MCD43A3 albedo and MOD13A1 NDVI, dry seasons 2015–2020; SRTM 90 m elevation | `MODIS/061/MCD43A3`, `MODIS/061/MOD13A1`, `CGIAR/SRTM90_V4` |
 | auxiliary light | the VIIRS-like series (Cheng et al., 2026), averaged onto 30″, gives the emulator's features (§4.2) | `projects/ee-carlosmendez777/assets/viirs_like_annual` |
@@ -65,7 +65,9 @@ area). The result, people per light pixel, is computed in Earth Engine, checked 
 committed WorldPop raster, and shipped (`datasets/_shared/rasters/pop2024_30s.tif`). WorldPop 2024 in Earth
 Engine equals the committed raster cell by cell (probe P3). Every people statistic takes all of the unit's pixels
 (`n_px_all`, no water or salt mask: unpopulated pixels have no weight) with these weights, the same in every year, so
-it moves only with light. The check column `ntl_pw_tv` uses the same year's WorldPop (2015–2024).
+it moves only with light. The check column `ntl_pw_tv` uses the same year's WorldPop (2015–2024), and so do the
+yearly-people inequality statistics (columns ending in `_tv_rh`): each year's WorldPop 2015–2023 is put on the
+light grid in the same way and shipped next to 2024's (`datasets/_shared/rasters/pop<year>_30s.tif`).
 
 ### 3.4 The zonal statistics
 
@@ -79,7 +81,18 @@ pixels (from the unit labels of §3.1) and computes every statistic of every uni
   value. **The light of the q-th percentile resident** is the smallest value x whose cumulative population, over the
   pixels sorted by value (ties by pixel), reaches q % of the unit's: the lower weighted quantile.
 - **The SDs** in the population form, two-pass: √(Σ(x − mean)²/n), and √(Σw(x − `ntl_pw`)²/Σw) for people.
-- **Light per person** (`ntl_pc_census`): `ntl_sum` over `pop_census`, the census population interpolated between
+- **The CV and the Gini**: `ntl_sd` / `ntl_mean`, and Σ(2i − n − 1) x₍ᵢ₎ / (n Σx) over the sorted land-pixel values,
+  dark pixels included as 0; missing (never 0) where the unit's light sums to 0.
+- **The inequality statistics** ([INEQUALITY.md](INEQUALITY.md)): the inequality engine (`pipelines/lib/inequality.py`)
+  takes the same members and zones. Each view's observations are sorted by zone and value in one pass; equal values
+  are merged into one step of the Lorenz curve, the Gini and the NLDI are one minus twice the area under it, the top
+  shares read it as linear within a step, and the Theil T, the MLD, the Atkinson index, the Hoover index and the CV
+  are sums over the observations. The clusters of lit land are labelled zone by zone (pixels that touch at a side or a
+  corner, inside the zone), and Moran's I sums each pixel's products with its 8 neighbours inside the zone, in blocks
+  of 4,096 (D43).
+  The within and between parts of the departments' and Bolivia's Theil T and MLD are built from the units' and the
+  zone's values (Shorrocks 1980). Here they are computed on the images of §4.6, the lit pixels read from the
+  source image (D42).- **Light per person** (`ntl_pc_census`): `ntl_sum` over `pop_census`, the census population interpolated between
   censuses (`datasets/_shared/bolivia343_population_annual_census.csv`).
 
 A department or Bolivia is a zone like a unit: its statistics are taken over all its member pixels at once, so its
@@ -97,6 +110,12 @@ without credentials. The checks:
   (the SD relative to max(SD, mean));
 - the local engine against an independent, plain implementation (`pipelines/lib/zonal_ref.py`: a loop over units,
   sorted arrays) for every unit, department and year: the order statistics exactly, the SDs and the Gini within 1e-10;
+- the inequality engine against an independent implementation (`pipelines/lib/inequality_ref.py`: pandas tie
+  merges, trapezoids, term-by-term sums, a breadth-first search for the clusters, a convolution for Moran's I) for every
+  inequality statistic of every unit, department and year, within 1e-10 (the largest difference is
+  7.7e-14); the Gini of every zone of at most 1,500
+  observations equals the mean absolute difference over all its pairs, and the within and between parts add up to
+  the total within 1e-12;
 - the same graph written in JavaScript (`pipelines/ee/ntl_bolivia343.js`), run in the Code Editor and under Node, must
   reproduce the Python results within 1e-12 (relative): over the 66 series-years the largest
   difference is 4.6e-16, the last bit or two of a double.
@@ -206,9 +225,12 @@ Each family has its own pixel image, the same in era 2 and different in era 1:
 Because a link is one positive factor per unit, every statistic that scales with light (the sum, the mean, the
 minimum, the percentiles, the maximum, the SD, light per person) is, in era 1, the factor times the same statistic of
 the era-1 source (2009: of the repaired D*); the zonal engine on the images reproduces this identity.
-A statistic that does not scale (a count of lit pixels, a lit share, the CV, the Gini) cannot be linked this way: a
-factor moves only the threshold of a count or a share, and leaves the CV and the Gini unchanged. These statistics are
-left out of the reharmonized dataset.
+A count of lit pixels or a lit share cannot be linked this way: a factor moves only its threshold. These statistics
+are left out of the reharmonized dataset. The inequality statistics, the CV and the Gini among them, do not change at
+all when every pixel of a unit is multiplied by one factor: since 2.2 they are computed on the images of their
+family, with the lit pixels read from the source image (a link rescales light, it does not change what the sensor
+saw lit), and they equal those of [`dmsp-like-original`](../dmsp-like-original/INEQUALITY.md) wherever the image is the source
+times one factor per unit ([INEQUALITY.md](INEQUALITY.md) §6; D42).
 
 The two linked headlines are the reharmonization's own values:
 - `ntl_mean_rh` and `ntl_pw_rh`, with the interval × exp(± 1.96 `link_sd_<family>`) in era 1 (`_lo`, `_hi`); where the
@@ -231,9 +253,12 @@ The two linked headlines are the reharmonization's own values:
 | the local engine against Earth Engine, the 1.0 statistics of the original DMSP-like dataset (all but `ntl_pw_tv`, which only Earth Engine computes), every unit and year | 0 failures |
 | the local engine against Earth Engine's minimum, maximum and SD, every unit and year | largest relative difference 1.7e-12 (SD), 0.0e+00 (maximum) |
 | the local engine against the independent implementation, every statistic, unit, department and year | passes |
+| the inequality engine against its independent implementation, every inequality statistic, unit, department and year (1e-10) | largest relative difference 7.7e-14 |
+| every column of version 2.1, unchanged (`pipelines/regression/v21_columns.py`) | enforced: a difference stops the build |
 | membership fingerprints reproduced locally | yes |
 | the ported code with legacy options reproduces the legacy links (regression gate) | yes |
 | the zonal engine on the images reproduces the reharmonization's headlines | largest relative difference 1.5e-14 (mean), 7.5e-15 (PW) |
+| where the image is the source times one factor per unit, every statistic against the original's (times the factor, for a statistic that scales; unchanged, for an inequality statistic) | largest relative difference 2.1e-12 |
 | the reharmonized images built in Earth Engine, reduced there, against the panel (all years) | largest relative difference 1.5e-14 (mean link), 8.2e-15 (PW link) |
 | the COGs of `rasters/`, reduced locally, against every statistic of the panel | largest relative difference 1.5e-14 (mean link), 7.3e-15 (PW link) |
 | the Stata file against the CSV (`check_panel_dta.py`) | every value equal |

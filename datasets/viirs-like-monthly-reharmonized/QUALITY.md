@@ -1,6 +1,6 @@
-# Quality statement and limitations: VIIRS-like monthly, reharmonized (NTL4Bolivia 2.1)
+# Quality statement and limitations: VIIRS-like monthly, reharmonized (NTL4Bolivia 2.2)
 
-`viirs-like-monthly-reharmonized` · NTL4Bolivia 2.1 · [README](README.md) · [DATA_GUIDE](DATA_GUIDE.md) · [METHODS](METHODS.md) · **QUALITY** · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
+`viirs-like-monthly-reharmonized` · NTL4Bolivia 2.2 · [README](README.md) · [DATA_GUIDE](DATA_GUIDE.md) · [METHODS](METHODS.md) · [INEQUALITY](INEQUALITY.md) · **QUALITY** · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
 
 What this dataset is good for, how well its construction and its signal were checked, and what it cannot do. The
 evidence is the frozen seam check of the monthly data (amendment 2 of the evaluation criteria,
@@ -25,14 +25,15 @@ are annual. For levels and long-run growth, its recommendation for the annual da
 
 ### 2.1 Completeness
 
-Every unit has a value of every statistic in every month (134,799 unit-months); the log columns are missing where their statistic is 0. The cloud
+Every unit has a value of every statistic in every month (134,799 unit-months), except the ratios whose
+denominator is 0 (the inequality statistics of a view with no light); the log columns are missing where their statistic is 0. The cloud
 shares start in April 2012 and the fire shares in November 2000; before, they are missing. Zeros are more frequent
 than in the annual data: `ntl_mean_rh` is 0 in 4.6 % of era-1 and 2.4 % of era-2 unit-months; `ntl_pw_rh` is 0 in 8.5 % of era-1 and 2.4 % of era-2 unit-months.
 ### 2.2 Construction accuracy
 
 The engine reproduces the reharmonization's headline values (largest relative difference 7.2e-14); every
-era-1 statistic is the original's times the unit's link; the aggregates equal the weighted units; Earth Engine builds
-the same images ([METHODS.md §6](METHODS.md#6-checks-of-the-computation)).
+era-1 statistic is the original's times the unit's link, and every inequality statistic the original's; the aggregates
+equal the weighted units; Earth Engine builds the same images ([METHODS.md §6](METHODS.md#6-checks-of-the-computation)).
 
 ### 2.3 Temporal comparability: the seam
 
@@ -117,6 +118,10 @@ The source images are the HKU Data Hub files; every statistic is rebuilt from th
 **L11. The links are estimates.** For 36 units the mean link, and for 47 the PW link, is a prior; carry the intervals and, for aggregates, the common error of each fifth.
 
 **L12. No stored pixel products.** The reharmonized images of the months are not stored; `pipelines/reharmonize/monthly_rh.py` and Earth Engine rebuild them.
+
+**L13. Inequality of light is not inequality of income.** The inequality statistics ([INEQUALITY.md](INEQUALITY.md)) describe how light is spread over a unit's land and people. Where many people live in dark pixels, the people and light-per-person indices mostly measure who has light: in 2024-12 the rank correlation of `ntl_pw_gini_rh` with the share of people in lit pixels (`pop_share_lit` of the original dataset) across units is −0.92; `ntl_pw_gini_lit_rh` measures inequality among the lit. Inequality inside a pixel is invisible, so every index is a lower bound that depends on the pixel size.
+
+**L14. A change of satellite changes the spread of light.** Between March and April 2012 the sensor changes how light is spread among pixels, not only its level; no link can undo it, since a factor per unit leaves every inequality index unchanged. Compare months within one era; a month is noisier than a year.
 
 ## 4. Open questions for a later version
 

@@ -3,21 +3,25 @@
 
 {{ m.nav(d, 'DECISIONS') }}
 
-The decisions behind NTL4Bolivia {{ VERSION }}, in one list shared by the four datasets (each says which datasets it
-concerns). D01–D17 were taken for version 1.0, which had eight datasets, one per series, kind and headline (D01, which
-D18 replaces); they still hold, read with "the plain mean" and "the PW mean" as the two families of statistics
-of each dataset. D18–D27 were taken for version {{ VERSION }}. Decisions marked **owner** were taken by the project's
-owner, at a checkpoint or in the plan, with the evidence listed; the others are design choices of the pipeline. Rows
-that concern this dataset are in the first table.
+The decisions behind NTL4Bolivia {{ VERSION }}, in one list shared by the four annual datasets (each says which datasets
+it concerns). D01–D17 were taken for version 1.0, which had eight datasets, one per series, kind and headline (D01,
+which D18 replaces); they still hold, read with "the plain mean" and "the PW mean" as the two families of statistics
+of each dataset. D18–D27 were taken for version {{ V20 }}; D39–D46, for version {{ RELEASE }}, concern the inequality
+statistics, in all six datasets ([INEQUALITY.md](INEQUALITY.md)). D28–D38 were taken for the two monthly datasets of
+version {{ V21 }} and are in their DECISIONS.md ([`{{ MDS['viirs-like-monthly-original'].id }}`](../{{ MDS['viirs-like-monthly-original'].id }}/DECISIONS.md)).
+Decisions marked **owner** were taken by the project's owner, at a checkpoint or in the plan, with the evidence
+listed; the others are design choices of the pipeline. Rows that concern this dataset are in the first table.
 
 {% from '_decisions.j2' import rows_ with context %}
-{% macro concerns(a) -%}{{ a == 'all' or a == d.id or (a == 'reharmonized' and rh) or (a == 'original' and not rh) }}{%- endmacro %}
+{% from '_decisions22.j2' import rows22 with context %}
+{% set ALLROWS = rows_ + rows22 %}
+{% macro concerns(a) -%}{{ a in ('all', 'annual') or a == d.id or (a == 'reharmonized' and rh) or (a == 'original' and not rh) }}{%- endmacro %}
 
 ## 1. Decisions that concern this dataset
 
 | id | decision | by | why |
 |---|---|---|---|
-{% for id_, a, who, what, why in rows_ if concerns(a) == 'True' %}
+{% for id_, a, who, what, why in ALLROWS if concerns(a) == 'True' %}
 | {{ id_ }} | {{ what }} | {{ who }} | {{ why }} |
 {% endfor %}
 
@@ -25,7 +29,7 @@ that concern this dataset are in the first table.
 
 | id | concerns | decision | by | why |
 |---|---|---|---|---|
-{% for id_, a, who, what, why in rows_ if concerns(a) != 'True' %}
+{% for id_, a, who, what, why in ALLROWS if concerns(a) != 'True' %}
 | {{ id_ }} | {{ a }} | {{ what }} | {{ who }} | {{ why }} |
 {% endfor %}
 

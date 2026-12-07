@@ -6,7 +6,8 @@ public/api/v2/
                                                 columns, flags, the seam check's verdict, limitations, caveats, files
                                                 (the panel compressed), documents, citation
     datasets/<monthly id>/aggregates.json       the 9 departments and Bolivia x 393 months: every statistic of the menu,
-                                                and the share of light unobserved and in fire pixels
+                                                the share of light unobserved and in fire pixels, and (2.2) the parts
+                                                within and between units of each view's Theil T
     datasets/<monthly id>/units/<geo_id>.json   one unit, 393 months: the two headline statistics (and, reharmonized,
                                                 their 95 % bounds and the links), the flags and the shares of light
                                                 unobserved and in fire pixels
@@ -54,11 +55,14 @@ CAVEATS = {
     "zeros": "Zeros are real (no detected light, or clouds: see flag_obs_gap), not missing; a log drops them.",
     "pw": "The people statistics weight by WorldPop 2024 in every month: they move with light only.",
 }
+INEQ_CAVEAT = ("The inequality statistics (a core set of the annual datasets', 6 significant digits; INEQUALITY.md) describe how "
+               "light is spread inside a unit, not income; months with clouds or fires (the flags) can be noisy, and a change of "
+               "satellite changes them, so compare them within one era.")
 
 
 def build_monthly(v: "V2") -> dict:
     """Write the monthly endpoints; return what the annual files link to: {'lines', 'columns', 'endpoints'}."""
-    from api import API, CITE_RULE, NOT_SCALED, ADDITIVE, Z, combine, dataset_docs, listed, num, url
+    from api import API, CITE_RULE, NOT_SCALED, ADDITIVE, Z, PARTS_RULE, combine, dataset_docs, listed, num, url, zone_parts
     c = v.ctx
     MDS, P = c["MDS"], c["MONTHS"]
     N, M = v.N, len(P)
@@ -94,7 +98,9 @@ def build_monthly(v: "V2") -> dict:
             r = pdct.loc[col]
             e = {"id": st.id, "column": col, "label": r.label, "units": r.units or None, "family": st.family, "kind": st.kind,
                  "scale": st.scale, "menu": st.menu, "definition": r.definition}
-            if d.rh and st.kind != "size":
+            if st.view:
+                e["view"] = st.view
+            if d.rh and st.rh and st.kind != "size":
                 e["interval"] = (f"{col}_lo, {col}_hi" if st.id in v.EVALUATED
                                  else f"value x exp(-/+1.96 link_sd_{st.family}) in era 1; lo = hi = value in era 2")
             statlist.append(e)
@@ -121,8 +127,10 @@ def build_monthly(v: "V2") -> dict:
                CAVEATS["clouds"], CAVEATS["fires"], CAVEATS["repeat"], CAVEATS["viirs_2012"], CAVEATS["annual"].format(**fmt),
                CAVEATS["benchmarks"], CAVEATS["zeros"], CAVEATS["pw"]]
         if d.rh:
-            cav.insert(1, "Only the statistics that scale with light are here (and the sizes, unchanged): " + NOT_SCALED
-                       + ", so the counts, lit shares, CV and Gini are only in the original monthly dataset.")
+            cav.insert(1, "Here are the statistics that scale with light (linked), the sizes (unchanged) and the inequality "
+                       "statistics (recomputed on this dataset's images, no interval): " + NOT_SCALED + ", so the counts and lit "
+                       "shares are only in the original monthly dataset.")
+        cav.append(INEQ_CAVEAT)
         cite = mm["cite"]
         doc = {
             **line,
@@ -155,8 +163,13 @@ def build_monthly(v: "V2") -> dict:
                               "and data/panel.dta (SHA256SUMS lists them unzipped). The monthly source rasters are in the "
                               "repository (rasters/viirs-like-monthly/) and the Earth Engine asset, not on the site."},
             "documents": dataset_docs(i),
-            "notebooks": {"monthly": url(f"data/{i}/notebooks/monthly.html")},
+            "notebooks": {"monthly": url(f"data/{i}/notebooks/monthly.html"), "inequality": url(f"data/{i}/notebooks/inequality.html")},
             "page": url("monthly/"),
+            "inequality": {"statistics": sum(st.kind == "inequality" or bool(st.shape) for st in stats),
+                           "views": sorted({st.view for st in stats if st.view}),
+                           "document": url(f"docs/{i}/inequality/"),
+                           "parts": url(f"{API}datasets/{i}/aggregates.json") + " (parts)",
+                           "notebook": url(f"data/{i}/notebooks/inequality.html")},
             "endpoints": {"aggregates": url(f"{API}datasets/{i}/aggregates.json"), "unit": url(f"{API}datasets/{i}/units/{{geo_id}}.json")},
             "cite": cite, "how_to_cite": (f"Name the dataset, the statistic and the version with every number (for example: {i}, ntl_mean, "
                             f"NTL4Bolivia {d.version}), and cite the dataset (its 'cite') and its source series. The monthly "
@@ -169,13 +182,16 @@ def build_monthly(v: "V2") -> dict:
         for z, zr in a.groupby("zone", sort=False):
             zones.append({"zone": z, "level": zr.level.iloc[0], "name": zr.name.iloc[0], "units": int(G[z].sum()),
                           "values": {st.id: [num(x, v.digits(st)) for x in zr[d.col(st)]] for st in stats if st.id in menu},
-                          "shares": {k: [num(x, 4) for x in zr[k]] for k in SHARES}})
+                          "shares": {k: [num(x, 4) for x in zr[k]] for k in SHARES},
+                          "parts": zone_parts(zr)})
         agg = {"dataset": i, "version": d.version, "periods": P, "statistics": [st.id for st in stats if st.id in menu],
                "columns": {st.id: d.col(st) for st in stats if st.id in menu},
                "units_of_measure": {st.id: v.unit_of(st, s.stats_key) for st in stats if st.id in menu},
                "rule": "Each value is the statistic over all the member pixels of the zone that month, computed directly; for the plain "
                        "and PW means it equals the average of the units weighted by n_px and by pop_wp_2024. Every statistic: "
                        "data/aggregates.csv.",
+               "parts_rule": PARTS_RULE.replace("Theil T and the mean log deviation of the lit (MLD) of each view",
+                                                "Theil T of each view (the monthly core set has no MLD of the lit)"),
                "zones": zones, "source": url(f"data/{i}/data/aggregates.csv"), "cite": cite}
         if d.rh:
             e1 = np.array([t <= s.era1[1] for t in P])
@@ -221,10 +237,11 @@ def build_monthly(v: "V2") -> dict:
             v.w(f"datasets/{i}/units/{u.geo_id}.json", e)
 
     endpoints = [
-        ("datasets/{monthly_id}.json", "One monthly dataset (2.1): eras, seam and January 2017 step by month, its statistics and columns, "
+        ("datasets/{monthly_id}.json", "One monthly dataset (2.1; inequality statistics since 2.2): eras, seam and January 2017 step by month, its statistics and columns, "
                                        "the flags, the seam check's verdict, limitations, caveats, files (the panel compressed), documents."),
-        ("datasets/{monthly_id}/aggregates.json", "The 9 departments and Bolivia x 393 months: the menu statistics and the shares of "
-                                                  "light unobserved and in fire pixels."),
+        ("datasets/{monthly_id}/aggregates.json", "The 9 departments and Bolivia x 393 months: the menu statistics, the shares of "
+                                                  "light unobserved and in fire pixels, and the parts within and between units "
+                                                  "of each view's Theil T."),
         ("datasets/{monthly_id}/units/{geo_id}.json", "One unit, 393 months: the two headline statistics (reharmonized: their 95 % bounds "
                                                       "and the links), the flags, the shares of light unobserved and in fire pixels."),
     ]

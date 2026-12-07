@@ -33,16 +33,18 @@ def render(d, stat, J):
     rh_t = ''
     if rh:
         rh_t = (f"\n\n**Reharmonized.** Each statistic of light is the same statistic of a linked image: area statistics "
-                f"use the mean link (`link_ln_mean`), people statistics the PW link (`link_ln_pw`). The counts, lit shares, "
-                f"CV and Gini are not here: a link rescales light, so it cannot fix a count or a share. They are in "
-                f"`{s.key}-original`. The columns of the reharmonized statistics end in `_rh` (`ntl_mean_rh`); this "
+                f"use the mean link (`link_ln_mean`), people statistics the PW link (`link_ln_pw`). The counts and lit "
+                f"shares are not here: a link rescales light, so it cannot fix a count or a share. They are in "
+                f"`{s.key}-original`. The CV and the Gini ignore scale; this dataset computes them on its own images. The columns of the reharmonized statistics end in `_rh` (`ntl_mean_rh`); this "
                 f"notebook names each statistic by its id (`ntl_mean`).")
     T['title'] = f"""# {d.title}: every statistic at a glance
 
 **Dataset** `{d.id}` (version {d.version}). It carries {n} zonal statistics of each unit and year:
 {len(fam.get('area', []))} over the unit's land pixels (area statistics) and {len(fam.get('people', []))} over all its
 pixels weighted by WorldPop 2024 population (people statistics), size statistics included. The unit of light is
-{O['unit']}; {O['n_units']} municipalities and indigenous territories (TIOCs), {first}–{last}.{rh_t}
+{O['unit']}; {O['n_units']} municipalities and indigenous territories (TIOCs), {first}–{last}. Its
+{O['n_inequality']} further statistics of inequality inside the units (version 2.2) have their own notebook,
+`inequality.ipynb`.{rh_t}
 
 **What this notebook is.** A description of all the statistics side by side: which ones vary from unit to unit,
 where they are zero, how differently they rank the units, how Bolivia's value of each moves, and how each behaves at
@@ -76,9 +78,13 @@ years; the Explorer lists every statistic."""
     design = [k for k in by if k in MENU_DESIGN and by[k]['one value 2024'] < rule['max_share_one_value'] and not by[k]['menu']]
     miss = [r for r in rows if r['missing'] > 0]
     miss_t = ', '.join(f"`{r['statistic']}` ({pct(r['missing'], 1)})" for r in miss) if miss else 'none'
-    miss_why = (" A ratio is missing where its denominator is 0 (the CV and the Gini where the unit's light sums to 0, the "
-                "mean of lit pixels where none is lit), and `ntl_pw_tv` before 2015, when the yearly WorldPop begins."
-                if miss else '')
+    ids = {r['statistic'] for r in miss}
+    why = [w for k, w in (('ntl_cv', "the CV and the Gini where the unit's light sums to 0"),
+                          ('ntl_mean_lit', 'the mean of lit pixels where none is lit')) if k in ids]
+    tv = sorted(k for k in ids if k.endswith('_tv'))
+    miss_why = ((f" A ratio is missing where its denominator is 0 ({'; '.join(why)})." if why else '')
+                + (f" {_names(tv)} {'is' if len(tv) == 1 else 'are'} missing before 2015, when the yearly WorldPop begins."
+                   if tv else ''))
     T['catalogue_after'] = f"""- **In the menu:** {len(menu)} of the {n} statistics: {_names(menu)}.
 - **Near-constant in {rule['year']}** (one value shared by at least {pct(rule['max_share_one_value'])} of the units):
   {_shares(rows, 'one value 2024', near) if near else 'none'}.

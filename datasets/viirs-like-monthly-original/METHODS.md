@@ -1,10 +1,10 @@
-# Methods: VIIRS-like monthly, original (NTL4Bolivia 2.1)
+# Methods: VIIRS-like monthly, original (NTL4Bolivia 2.2)
 
-`viirs-like-monthly-original` · NTL4Bolivia 2.1 · [README](README.md) · [DATA_GUIDE](DATA_GUIDE.md) · **METHODS** · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
+`viirs-like-monthly-original` · NTL4Bolivia 2.2 · [README](README.md) · [DATA_GUIDE](DATA_GUIDE.md) · **METHODS** · [INEQUALITY](INEQUALITY.md) · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
 
 ## 1. Overview
 
-This dataset gives 29 zonal statistics of the monthly VIIRS-like light value for Bolivia's 343 municipalities and
+This dataset gives 39 zonal statistics of the monthly VIIRS-like light value for Bolivia's 343 municipalities and
 indigenous territories, every month from April 1992 to December 2024, and for its 9 departments and the country,
 with quality flags for clouds, fires and repeated months. It is built by the pipeline of the annual datasets, with the
 same grid, units, masks, weights, statistics and checks; this document says what is new for months and refers to
@@ -47,7 +47,11 @@ with the annual definitions ([§3.4](../viirs-like-original/METHODS.md#34-the-zo
 (`pipelines/lib/zonal.py`) computes every statistic of every unit, department and Bolivia, month by month
 (`pipelines/originals/assemble_monthly.py`). Earth Engine reduces the same 393 months
 (`pipelines/ee/originals.py --monthly`, cached in `datasets/_shared/ee_exports/viirs-like-monthly/`), and `ntl_pw_tv`
-(the PW mean with the same year's WorldPop, 2015–2024) is Earth Engine's only, as in the annual dataset.Departments and Bolivia are zones of all their member pixels.
+(the PW mean with the same year's WorldPop, 2015–2024) is Earth Engine's only, as in the annual dataset.
+Departments and Bolivia are zones of all their member pixels. The inequality statistics, a core set of the annual
+datasets', are computed by the inequality engine (`pipelines/lib/inequality.py`) as in the annual datasets
+([annual METHODS §3.4](../viirs-like-original/METHODS.md#34-the-zonal-statistics); [INEQUALITY.md](INEQUALITY.md)); their columns are written to 6
+significant digits (D39).
 
 ### 3.2 The flags
 
@@ -108,8 +112,14 @@ log points (seam block less the ordinary median, by fifth):
 - **Engine = an independent implementation** (`pipelines/lib/zonal_ref.py`), every month, units, departments and
   Bolivia (`pipelines/originals/check_zonal_monthly.py`): order statistics equal; the largest relative difference of the
   SD 1.2e-11; all pass (yes).
+- **The inequality engine = its independent implementation** (`pipelines/lib/inequality_ref.py`), every inequality
+  statistic of every unit, department and Bolivia in every month, within 1e-10 (the largest relative difference
+  1.8e-13, the pairwise Gini of the small zones and the within + between identity included); the
+  published 6-digit columns equal the engine's within 5e-06 (relative).
 - **The JavaScript twin** of the Earth Engine reductions (`pipelines/ee/ntl_bolivia343.js`) gives the same numbers on
   10 months (yes; `pipelines/ee/probes/results/js_parity_monthly.json`).
 - **The flags:** the pixel counts behind the panel's flags equal the engine's land pixels (0 unit-months differ).
+- **Every column of version 2.1** is unchanged in 2.2 (`pipelines/regression/v21_columns.py`; a difference stops
+  the build).
 - **The Stata file** equals the CSV, column by column (`pipelines/stata/check_panel_dta.py`: yes).
 - **Every number in these documents** is re-derived by `pipelines/docs/verify_claims.py` ([CLAIMS.md](CLAIMS.md)).

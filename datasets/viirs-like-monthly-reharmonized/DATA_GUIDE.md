@@ -1,6 +1,6 @@
-# Data guide: VIIRS-like monthly, reharmonized (NTL4Bolivia 2.1)
+# Data guide: VIIRS-like monthly, reharmonized (NTL4Bolivia 2.2)
 
-`viirs-like-monthly-reharmonized` · NTL4Bolivia 2.1 · [README](README.md) · **DATA_GUIDE** · [METHODS](METHODS.md) · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
+`viirs-like-monthly-reharmonized` · NTL4Bolivia 2.2 · [README](README.md) · **DATA_GUIDE** · [METHODS](METHODS.md) · [INEQUALITY](INEQUALITY.md) · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
 
 This guide is for the user of the data: what each file and column is, where it comes from, and what to watch
 before running a regression. How the numbers were computed is in [METHODS.md](METHODS.md); how good they are, in
@@ -10,9 +10,10 @@ guide says what changes when they are taken month by month.
 
 ## 1. At a glance
 
-- **What:** 20 zonal statistics of the VIIRS-like light value for each unit and month: 13 area statistics
-  over the unit's land pixels and 7 people statistics over all its pixels, weighted by WorldPop 2024 population
-  (§7), with era 1 linked to era 2 unit by unit; and quality flags for clouds, fires and repeated months.
+- **What:** 32 zonal statistics of the VIIRS-like light value for each unit and month: 15 area statistics
+  over the unit's land pixels, 7 people statistics over all its pixels, weighted by WorldPop 2024 population
+  (§7), with era 1 linked to era 2 unit by unit, and 10 statistics of how unequal the light is inside the
+  unit ([INEQUALITY.md](INEQUALITY.md)); and quality flags for clouds, fires and repeated months.
 - **Where and when:** Bolivia's 343 municipalities and indigenous territories (SDSN Bolivia 2025 limits), every month
   from April 1992 to December 2024 (393 months): 134,799 unit-months, no gaps; the 9 departments and Bolivia
   in `data/aggregates.csv`.
@@ -30,7 +31,7 @@ guide says what changes when they are taken month by month.
 **Cite the dataset as:**
 
 > Mendez, C. (2026). *NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992–2024* [data set
-> `viirs-like-monthly-reharmonized`, version 2.1]. Nagoya University.
+> `viirs-like-monthly-reharmonized`, version 2.2]. Nagoya University.
 
 and name the statistic (the column) you use. **Cite the sources it is built from** (full entries in
 [`references.bib`](references.bib)):
@@ -63,6 +64,8 @@ data, EOG's VIIRS composites and NASA's FIRMS data are free to use with attribut
 | `validation/claims.json` | | the claims of these documents, for `verify_claims.py` |
 | `validation/notebook_summary.json` | | the numbers the notebook's text quotes, written by the executed notebook |
 | `notebooks/monthly.ipynb`, `.html` | | the months: Bolivia month by month, the seasons, clouds and fires, the seam by fifth (it reproduces `seam_stats_monthly.json`), the months against the annual dataset |
+| `validation/inequality_summary.json` | | the numbers the inequality notebook's text quotes, written by the executed notebook |
+| `notebooks/inequality.ipynb`, `.html` | | the inequality statistics: the electrification margin, the median unit over time, Bolivia within and between units |
 
 The monthly source images over Bolivia, one GeoTIFF per month, are in [`rasters/viirs-like-monthly/`](../../rasters/README.md).
 In [`datasets/_shared/`](../_shared/README.md), common to the six datasets: `units.csv` (the 343 units and the common
@@ -142,7 +145,9 @@ the next, never within a year.
    set to 0, from April 2012). Every era-1 month, January–March 2012 included, is multiplied by the unit's link:
    exp(`link_ln_mean`) for the **mean-link image**, exp(`link_ln_pw`) for the **PW-link image** (METHODS.md §5).
 4. **Two families.** Every area statistic is computed on the mean-link image, every people statistic on the PW-link
-   image. Statistics that a link cannot rescale are left out: they are in [`viirs-like-monthly-original`](../viirs-like-monthly-original/DATA_GUIDE.md).
+   image. Statistics that a link cannot rescale are left out: they are in [`viirs-like-monthly-original`](../viirs-like-monthly-original/DATA_GUIDE.md). The
+   inequality statistics, which ignore scale, are computed on the image of their family, with the lit pixels of the
+   source image ([INEQUALITY.md](INEQUALITY.md) §6).
 5. **Flags.** Earth Engine reduces the two flag sources over each unit's land pixels, month by month
    (`pipelines/ee/flags_monthly.py`); `flag_repeat_months` and `flag_viirs_2012` are computed from the panel.
 
@@ -169,13 +174,28 @@ Rebuild instructions: [REPLICATION.md](REPLICATION.md).
 | `ntl_max_rh` | Reharmonized brightest land pixel (maximum), nW/cm²/sr (mean link) | area | yes |  |
 | `ntl_pc_census_rh` | Reharmonized total light per person (census): ntl_sum_rh / pop_census | area | yes |  |
 | `ntl_sd_rh` | Reharmonized SD of light over land pixels, nW/cm²/sr (mean link) | area | yes |  |
+| `ntl_cv_rh` | Coefficient of variation of reharmonized light, land pixels (mean link image) | area | yes |  |
+| `ntl_gini_rh` | Gini of reharmonized light over land pixels (mean link image) | area | yes |  |
 | `ntl_pw_rh` | Reharmonized PW mean light, nW/cm²/sr (PW link) | people | yes | yes |
 | `ntl_pw_p10_rh` | Reharmonized light of the 10th-percentile person, nW/cm²/sr (PW link) | people | Explorer |  |
 | `ntl_pw_p50_rh` | Reharmonized light of the median person, nW/cm²/sr (PW link) | people | Explorer |  |
 | `ntl_pw_p90_rh` | Reharmonized light of the 90th-percentile person, nW/cm²/sr (PW link) | people | yes |  |
 | `ntl_pw_sd_rh` | Reharmonized PW SD of light among residents, nW/cm²/sr (PW link) | people | yes |  |
+| `ntl_theil_rh` | Reharmonized Theil T of land light (mean link image) | area | Explorer |  |
+| `ntl_top1_rh` | Reharmonized top 1 % share of land light (mean link image) | area | Explorer |  |
+| `ntl_pw_gini_rh` | Reharmonized Gini of light among people (PW link image) | people | Explorer |  |
+| `ntl_pw_theil_rh` | Reharmonized Theil T of light among people (PW link image) | people | Explorer |  |
+| `ntl_pw_top10_rh` | Reharmonized top 10 % share of light among people (PW link image) | people | Explorer |  |
+| `ntl_pw_gini_lit_rh` | Reharmonized Gini of light among people, lit only (PW link image) | people | Explorer |  |
+| `ntl_lpp_gini_rh` | Reharmonized Gini of light per person (PW link image) | people | Explorer |  |
+| `ntl_lpp_theil_rh` | Reharmonized Theil T of light per person (PW link image) | people | Explorer |  |
+| `ntl_lpp_top10_rh` | Reharmonized top 10 % share of light per person (PW link image) | people | Explorer |  |
+| `ntl_nldi_rh` | Reharmonized Night Light Development Index (PW link image) | people | Explorer |  |
 
-**Family**, **menu** and every definition (the percentiles of land pixels and of people, the SDs) are those of the annual dataset: [its §7](../viirs-like-reharmonized/DATA_GUIDE.md#7-the-statistics). The menu
+**Family**, **menu** and every definition (the percentiles of land pixels and of people, the SDs, the CV and the
+Gini) are those of the annual dataset: [its §7](../viirs-like-reharmonized/DATA_GUIDE.md#7-the-statistics). The
+inequality statistics (from `ntl_theil_rh` on) are a core set of the annual dataset's, defined in
+[INEQUALITY.md](INEQUALITY.md); the columns new in 2.2 are written to 6 significant digits. The menu
 rule is the annual one, applied to the 343 units × 12 months of 2024 pooled; the monthly menu is the annual menu.
 On the pooled months the rule would also admit the light of the median resident (`ntl_pw_p50`: one value is shared
 by 49 % of the unit-months, just under half); it stays in the Explorer's list, as in the annual series, so that the two
@@ -214,43 +234,55 @@ menus agree (`pipelines/originals/results/stats_menu_monthly.json`).
 | 19 | `ntl_max_rh` | Reharmonized brightest land pixel (maximum), nW/cm²/sr (mean link) | nW/cm²/sr |
 | 20 | `ntl_pc_census_rh` | Reharmonized total light per person (census): ntl_sum_rh / pop_census | nW/cm²/sr x pixel per person |
 | 21 | `ntl_sd_rh` | Reharmonized SD of light over land pixels, nW/cm²/sr (mean link) | nW/cm²/sr |
-| 22 | `ntl_pw_rh` | Reharmonized PW mean light, nW/cm²/sr (PW link) | nW/cm²/sr |
-| 23 | `ntl_pw_p10_rh` | Reharmonized light of the 10th-percentile person, nW/cm²/sr (PW link) | nW/cm²/sr |
-| 24 | `ntl_pw_p50_rh` | Reharmonized light of the median person, nW/cm²/sr (PW link) | nW/cm²/sr |
-| 25 | `ntl_pw_p90_rh` | Reharmonized light of the 90th-percentile person, nW/cm²/sr (PW link) | nW/cm²/sr |
-| 26 | `ntl_pw_sd_rh` | Reharmonized PW SD of light among residents, nW/cm²/sr (PW link) | nW/cm²/sr |
-| 27 | `ntl_mean_rh_lo` | Lower end of the 95 % interval of ntl_mean_rh (era 1; = value in era 2) | nW/cm²/sr |
-| 28 | `ntl_mean_rh_hi` | Upper end of the 95 % interval of ntl_mean_rh (era 1; = value in era 2) | nW/cm²/sr |
-| 29 | `ntl_mean_rh_rs` | ntl_mean_rh on the reconstruction's scale: era 1 unlinked, era 2 / link | nW/cm²/sr (reconstruction scale) |
-| 30 | `ntl_pw_rh_lo` | Lower end of the 95 % interval of ntl_pw_rh (era 1; = value in era 2) | nW/cm²/sr |
-| 31 | `ntl_pw_rh_hi` | Upper end of the 95 % interval of ntl_pw_rh (era 1; = value in era 2) | nW/cm²/sr |
-| 32 | `ntl_pw_rh_rs` | ntl_pw_rh on the reconstruction's scale: era 1 unlinked, era 2 / link | nW/cm²/sr (reconstruction scale) |
-| 33 | `flag_rh_dark_mean` | 1 = era-1 source plain mean over land is 0 here, so ntl_mean_rh = 0 x link = 0 |  |
-| 34 | `flag_rh_dark_pw` | 1 = era-1 source population-weighted mean is 0 here, so ntl_pw_rh = 0 x link = 0 |  |
-| 35 | `flag_repeat_months` | 1 = a reconstructed month whose image of the unit repeats another month |  |
-| 36 | `flag_obs_gap` | 1 = more than 10 % of the unit's light had no clear-sky observation |  |
-| 37 | `flag_fire` | 1 = more than 10 % of the month's light fell on pixels with an active fire |  |
-| 38 | `flag_viirs_2012` | 1 = one of the first VIIRS months, April to December 2012 (they sit low) |  |
-| 39 | `obs_none_share` | Share of the unit's land pixels with no clear-sky VIIRS observation that month | share (0-1) |
-| 40 | `obs_none_light_share` | Share of the unit's usual light on pixels not observed that month | share (0-1) |
-| 41 | `fire_share` | Share of the unit's land pixels with an active fire that month (FIRMS) | share (0-1) |
-| 42 | `fire_light_share` | Share of the month's light on pixels with an active fire | share (0-1) |
-| 43 | `ln_ntl_mean_rh` | ln(ntl_mean_rh); missing where it is 0 |  |
-| 44 | `ln_ntl_pw_rh` | ln(ntl_pw_rh); missing where it is 0 |  |
-| 45 | `link_ln_mean` | The unit's mean link, ln L (posterior; constant over years) |  |
-| 46 | `link_sd_mean` | Total s.d. of link_ln_mean (posterior and common error); 95 % = +-1.96 sd |  |
-| 47 | `link_common_sd_mean` | Common-error s.d. of the mean link in the unit's fifth (does not average out) |  |
-| 48 | `link_weight_mean` | Weight on the unit's own raw mean link (0 = prior only, not identified) |  |
-| 49 | `link_identified_mean` | 1 = own mean link measured (both sides usable in the anchor year) |  |
-| 50 | `link_ln_pw` | The unit's PW link, ln L (posterior; constant over years) |  |
-| 51 | `link_sd_pw` | Total s.d. of link_ln_pw (posterior and common error); 95 % = +-1.96 sd |  |
-| 52 | `link_common_sd_pw` | Common-error s.d. of the PW link in the unit's fifth (does not average out) |  |
-| 53 | `link_weight_pw` | Weight on the unit's own raw PW link (0 = prior only, not identified) |  |
-| 54 | `link_identified_pw` | 1 = own PW link measured (both sides usable in the anchor year) |  |
-| 55 | `ine_mun_id` | INE 2024 municipal code (6 digits, string) |  |
-| 56 | `mun_name` | Municipality or TIOC name (Spanish, with accents) |  |
-| 57 | `dept` | Department |  |
-| 58 | `fifth` | Common fifth of brightness (1 = darkest; VIIRS-like PW mean 2009-2011) |  |
+| 22 | `ntl_cv_rh` | Coefficient of variation of reharmonized light, land pixels (mean link image) |  |
+| 23 | `ntl_gini_rh` | Gini of reharmonized light over land pixels (mean link image) |  |
+| 24 | `ntl_pw_rh` | Reharmonized PW mean light, nW/cm²/sr (PW link) | nW/cm²/sr |
+| 25 | `ntl_pw_p10_rh` | Reharmonized light of the 10th-percentile person, nW/cm²/sr (PW link) | nW/cm²/sr |
+| 26 | `ntl_pw_p50_rh` | Reharmonized light of the median person, nW/cm²/sr (PW link) | nW/cm²/sr |
+| 27 | `ntl_pw_p90_rh` | Reharmonized light of the 90th-percentile person, nW/cm²/sr (PW link) | nW/cm²/sr |
+| 28 | `ntl_pw_sd_rh` | Reharmonized PW SD of light among residents, nW/cm²/sr (PW link) | nW/cm²/sr |
+| 29 | `ntl_theil_rh` | Reharmonized Theil T of land light (mean link image) |  |
+| 30 | `ntl_top1_rh` | Reharmonized top 1 % share of land light (mean link image) | share (0-1) |
+| 31 | `ntl_pw_gini_rh` | Reharmonized Gini of light among people (PW link image) |  |
+| 32 | `ntl_pw_theil_rh` | Reharmonized Theil T of light among people (PW link image) |  |
+| 33 | `ntl_pw_top10_rh` | Reharmonized top 10 % share of light among people (PW link image) | share (0-1) |
+| 34 | `ntl_pw_gini_lit_rh` | Reharmonized Gini of light among people, lit only (PW link image) |  |
+| 35 | `ntl_lpp_gini_rh` | Reharmonized Gini of light per person (PW link image) |  |
+| 36 | `ntl_lpp_theil_rh` | Reharmonized Theil T of light per person (PW link image) |  |
+| 37 | `ntl_lpp_top10_rh` | Reharmonized top 10 % share of light per person (PW link image) | share (0-1) |
+| 38 | `ntl_nldi_rh` | Reharmonized Night Light Development Index (PW link image) |  |
+| 39 | `ntl_mean_rh_lo` | Lower end of the 95 % interval of ntl_mean_rh (era 1; = value in era 2) | nW/cm²/sr |
+| 40 | `ntl_mean_rh_hi` | Upper end of the 95 % interval of ntl_mean_rh (era 1; = value in era 2) | nW/cm²/sr |
+| 41 | `ntl_mean_rh_rs` | ntl_mean_rh on the reconstruction's scale: era 1 unlinked, era 2 / link | nW/cm²/sr (reconstruction scale) |
+| 42 | `ntl_pw_rh_lo` | Lower end of the 95 % interval of ntl_pw_rh (era 1; = value in era 2) | nW/cm²/sr |
+| 43 | `ntl_pw_rh_hi` | Upper end of the 95 % interval of ntl_pw_rh (era 1; = value in era 2) | nW/cm²/sr |
+| 44 | `ntl_pw_rh_rs` | ntl_pw_rh on the reconstruction's scale: era 1 unlinked, era 2 / link | nW/cm²/sr (reconstruction scale) |
+| 45 | `flag_rh_dark_mean` | 1 = era-1 source plain mean over land is 0 here, so ntl_mean_rh = 0 x link = 0 |  |
+| 46 | `flag_rh_dark_pw` | 1 = era-1 source population-weighted mean is 0 here, so ntl_pw_rh = 0 x link = 0 |  |
+| 47 | `flag_repeat_months` | 1 = a reconstructed month whose image of the unit repeats another month |  |
+| 48 | `flag_obs_gap` | 1 = more than 10 % of the unit's light had no clear-sky observation |  |
+| 49 | `flag_fire` | 1 = more than 10 % of the month's light fell on pixels with an active fire |  |
+| 50 | `flag_viirs_2012` | 1 = one of the first VIIRS months, April to December 2012 (they sit low) |  |
+| 51 | `obs_none_share` | Share of the unit's land pixels with no clear-sky VIIRS observation that month | share (0-1) |
+| 52 | `obs_none_light_share` | Share of the unit's usual light on pixels not observed that month | share (0-1) |
+| 53 | `fire_share` | Share of the unit's land pixels with an active fire that month (FIRMS) | share (0-1) |
+| 54 | `fire_light_share` | Share of the month's light on pixels with an active fire | share (0-1) |
+| 55 | `ln_ntl_mean_rh` | ln(ntl_mean_rh); missing where it is 0 |  |
+| 56 | `ln_ntl_pw_rh` | ln(ntl_pw_rh); missing where it is 0 |  |
+| 57 | `link_ln_mean` | The unit's mean link, ln L (posterior; constant over years) |  |
+| 58 | `link_sd_mean` | Total s.d. of link_ln_mean (posterior and common error); 95 % = +-1.96 sd |  |
+| 59 | `link_common_sd_mean` | Common-error s.d. of the mean link in the unit's fifth (does not average out) |  |
+| 60 | `link_weight_mean` | Weight on the unit's own raw mean link (0 = prior only, not identified) |  |
+| 61 | `link_identified_mean` | 1 = own mean link measured (both sides usable in the anchor year) |  |
+| 62 | `link_ln_pw` | The unit's PW link, ln L (posterior; constant over years) |  |
+| 63 | `link_sd_pw` | Total s.d. of link_ln_pw (posterior and common error); 95 % = +-1.96 sd |  |
+| 64 | `link_common_sd_pw` | Common-error s.d. of the PW link in the unit's fifth (does not average out) |  |
+| 65 | `link_weight_pw` | Weight on the unit's own raw PW link (0 = prior only, not identified) |  |
+| 66 | `link_identified_pw` | 1 = own PW link measured (both sides usable in the anchor year) |  |
+| 67 | `ine_mun_id` | INE 2024 municipal code (6 digits, string) |  |
+| 68 | `mun_name` | Municipality or TIOC name (Spanish, with accents) |  |
+| 69 | `dept` | Department |  |
+| 70 | `fifth` | Common fifth of brightness (1 = darkest; VIIRS-like PW mean 2009-2011) |  |
 
 Definitions:
 - **`geo_id`**: The SDSN Bolivia 2025 key of the unit, BO-dd-pp-mm (department, province, municipality in SDSN order, not INE order). The boundary files carry the same key: merge geometry on it. 343 units: 335 municipalities, 5 indigenous autonomies and 3 indigenous originary peasant territories (TIOC).
@@ -295,6 +327,10 @@ Definitions:
 
 - **`ntl_sd_rh`**: The standard deviation of the light value over the unit's land pixels, in the population form (the sum of squared deviations from `ntl_mean` divided by n = `n_px`, not n - 1); 0 for a unit whose land pixels are all equally bright. Reharmonized: the same statistic of the mean link's image of the month (not shipped: pipelines/reharmonize/monthly_rh.py rebuilds any month, and Earth Engine builds the same image): in era 1 (1992-04 to 2012-03) each pixel is the reconstructed month times the unit's link exp(`link_ln_mean`), so that era 1 is on the era-2 scale; in era 2 (2012-04 to 2024-12) each pixel is the VIIRS value with the January 2017 offset c0 = 0.105985 nW removed from 2017 (max(V - c0, 0)) and every value below the floor F = 0.17 nW set to 0, the same pixels in both families (the original dataset has neither correction). In era 1 its 95 % interval is the value times exp(-1.96 `link_sd_mean`) to exp(+1.96 `link_sd_mean`) (the panel carries it for `ntl_mean_rh` only). The link was fitted on `ntl_mean_rh`, not on this statistic: this statistic was not evaluated, and its continuity across the seam was not tested (QUALITY.md).
 
+- **`ntl_cv_rh`**: `ntl_sd` / `ntl_mean`: the spread of the unit's land pixels relative to their mean. Missing where `ntl_mean` is 0. Reharmonized: the same statistic computed on the mean link's image of the month (not shipped: pipelines/reharmonize/monthly_rh.py rebuilds any month), with the pixels that are lit read from the source image. It ignores scale, so in a month where each unit's image is the source times one factor it equals the original monthly dataset's value; it differs where the reharmonization is not one factor per unit (INEQUALITY.md says in which months). Written to 6 significant digits. Not evaluated (QUALITY.md).
+
+- **`ntl_gini_rh`**: The Gini coefficient of the light value over the unit's land pixels, dark pixels included as 0: the sum over i of (2i - n - 1) x(i), divided by n times the sum of x, where x(i) is the i-th smallest of the n = `n_px` values. 0 if every land pixel is equally bright; close to 1 if one pixel holds almost all the light. Missing where the unit's light sums to 0. Reharmonized: the same statistic computed on the mean link's image of the month (not shipped: pipelines/reharmonize/monthly_rh.py rebuilds any month), with the pixels that are lit read from the source image. It ignores scale, so in a month where each unit's image is the source times one factor it equals the original monthly dataset's value; it differs where the reharmonization is not one factor per unit (INEQUALITY.md says in which months). Written to 6 significant digits. Not evaluated (QUALITY.md).
+
 - **`ntl_pw_rh`**: The population-weighted mean of the VIIRS-like monthly light value over the 15″ (about 464 m) pixels whose centre is in the unit: the sum of w x light over the sum of w, where w is WorldPop R2025A 2024 population summed into each light pixel (edge cells split by area). The weight is fixed at 2024 for every year, so the statistic moves only with light. No water or salt mask: unpopulated pixels have no weight. Reharmonized: the same statistic of the PW link's image of the month (not shipped: pipelines/reharmonize/monthly_rh.py rebuilds any month, and Earth Engine builds the same image): in era 1 (1992-04 to 2012-03) each pixel is the reconstructed month times the unit's link exp(`link_ln_pw`), so that era 1 is on the era-2 scale; in era 2 (2012-04 to 2024-12) each pixel is the VIIRS value with the January 2017 offset c0 = 0.105985 nW removed from 2017 (max(V - c0, 0)) and every value below the floor F = 0.17 nW set to 0, the same pixels in both families (the original dataset has neither correction). In era 1 its 95 % interval is the value times exp(-1.96 `link_sd_pw`) to exp(+1.96 `link_sd_pw`) (the panel carries it for `ntl_pw_rh` only). The link was fitted on this statistic (on the yearly means of the months). The monthly seam check of the evaluation (amendment 2) judged the original monthly dataset, not this one; its descriptive run on this statistic is in pipelines/reharmonize/results/seam_stats_monthly.json (QUALITY.md). Computed by the reharmonization (pipelines/reharmonize) and checked against the zonal engine on each month's image and against Earth Engine's image of the family on a sample of months.
 
 - **`ntl_pw_p10_rh`**: The light of the 10th-percentile resident: the smallest light value x among the unit's pixels such that the WorldPop 2024 population on pixels at or below x is at least 10 % of the unit's population (`pop_wp_2024`); the lower weighted quantile, ties in light ordered by pixel. An observed pixel value. Reharmonized: the same statistic of the PW link's image of the month (not shipped: pipelines/reharmonize/monthly_rh.py rebuilds any month, and Earth Engine builds the same image): in era 1 (1992-04 to 2012-03) each pixel is the reconstructed month times the unit's link exp(`link_ln_pw`), so that era 1 is on the era-2 scale; in era 2 (2012-04 to 2024-12) each pixel is the VIIRS value with the January 2017 offset c0 = 0.105985 nW removed from 2017 (max(V - c0, 0)) and every value below the floor F = 0.17 nW set to 0, the same pixels in both families (the original dataset has neither correction). In era 1 its 95 % interval is the value times exp(-1.96 `link_sd_pw`) to exp(+1.96 `link_sd_pw`) (the panel carries it for `ntl_pw_rh` only). The link was fitted on `ntl_pw_rh`, not on this statistic: this statistic was not evaluated, and its continuity across the seam was not tested (QUALITY.md).
@@ -304,6 +340,26 @@ Definitions:
 - **`ntl_pw_p90_rh`**: The light of the 90th-percentile resident: the smallest light value x among the unit's pixels such that the WorldPop 2024 population on pixels at or below x is at least 90 % of the unit's population (`pop_wp_2024`); the lower weighted quantile, ties in light ordered by pixel. An observed pixel value. Reharmonized: the same statistic of the PW link's image of the month (not shipped: pipelines/reharmonize/monthly_rh.py rebuilds any month, and Earth Engine builds the same image): in era 1 (1992-04 to 2012-03) each pixel is the reconstructed month times the unit's link exp(`link_ln_pw`), so that era 1 is on the era-2 scale; in era 2 (2012-04 to 2024-12) each pixel is the VIIRS value with the January 2017 offset c0 = 0.105985 nW removed from 2017 (max(V - c0, 0)) and every value below the floor F = 0.17 nW set to 0, the same pixels in both families (the original dataset has neither correction). In era 1 its 95 % interval is the value times exp(-1.96 `link_sd_pw`) to exp(+1.96 `link_sd_pw`) (the panel carries it for `ntl_pw_rh` only). The link was fitted on `ntl_pw_rh`, not on this statistic: this statistic was not evaluated, and its continuity across the seam was not tested (QUALITY.md).
 
 - **`ntl_pw_sd_rh`**: The population-weighted standard deviation of the light value over the unit's pixels: the square root of the sum of w x (light - `ntl_pw`) squared over the sum of w, with the weights of `ntl_pw`. How unequal the light is among the unit's residents. Reharmonized: the same statistic of the PW link's image of the month (not shipped: pipelines/reharmonize/monthly_rh.py rebuilds any month, and Earth Engine builds the same image): in era 1 (1992-04 to 2012-03) each pixel is the reconstructed month times the unit's link exp(`link_ln_pw`), so that era 1 is on the era-2 scale; in era 2 (2012-04 to 2024-12) each pixel is the VIIRS value with the January 2017 offset c0 = 0.105985 nW removed from 2017 (max(V - c0, 0)) and every value below the floor F = 0.17 nW set to 0, the same pixels in both families (the original dataset has neither correction). In era 1 its 95 % interval is the value times exp(-1.96 `link_sd_pw`) to exp(+1.96 `link_sd_pw`) (the panel carries it for `ntl_pw_rh` only). The link was fitted on `ntl_pw_rh`, not on this statistic: this statistic was not evaluated, and its continuity across the seam was not tested (QUALITY.md).
+
+- **`ntl_theil_rh`**: The Theil T index (generalized entropy, alpha = 1) of land light. The observations are the unit's land pixels, each once, a dark pixel as 0. The sum over the observations of (a / A) ln(k / mu), with k the value, a = w k the observation's amount (w its weight), A the total and mu the weighted mean; 0 ln 0 = 0. 0 when equal; larger when the light concentrates at the top. At department and Bolivia level it splits exactly into the `_within` and `_between` columns of aggregates.csv. Reharmonized: the same statistic computed on the mean link's image of the month (not shipped: pipelines/reharmonize/monthly_rh.py rebuilds any month), with the pixels that are lit read from the source image. It ignores scale, so in a month where each unit's image is the source times one factor it equals the original monthly dataset's value; it differs where the reharmonization is not one factor per unit (INEQUALITY.md says in which months). Written to 6 significant digits. Not evaluated (QUALITY.md).
+
+- **`ntl_top1_rh`**: The share of the unit's light held by its brightest hundredth of land pixels. The observations are the unit's land pixels, each once, a dark pixel as 0. 1 - L(0.99), with the Lorenz curve L linear within a step. Reharmonized: the same statistic computed on the mean link's image of the month (not shipped: pipelines/reharmonize/monthly_rh.py rebuilds any month), with the pixels that are lit read from the source image. It ignores scale, so in a month where each unit's image is the source times one factor it equals the original monthly dataset's value; it differs where the reharmonization is not one factor per unit (INEQUALITY.md says in which months). Written to 6 significant digits. Not evaluated (QUALITY.md).
+
+- **`ntl_pw_gini_rh`**: The Gini coefficient of light among people. Each person (WorldPop 2024) gets the light of the pixel they live in: the observations are the unit's pixels with people, each weighted by its people. One minus twice the area under the Lorenz curve, equal values merged into one step: 0 when every observation has the same value; near 1 when almost all the light is in one place. Reharmonized: the same statistic computed on the PW link's image of the month (not shipped: pipelines/reharmonize/monthly_rh.py rebuilds any month), with the pixels that are lit read from the source image. It ignores scale, so in a month where each unit's image is the source times one factor it equals the original monthly dataset's value; it differs where the reharmonization is not one factor per unit (INEQUALITY.md says in which months). Written to 6 significant digits. Not evaluated (QUALITY.md).
+
+- **`ntl_pw_theil_rh`**: The Theil T index (generalized entropy, alpha = 1) of light among people. Each person (WorldPop 2024) gets the light of the pixel they live in: the observations are the unit's pixels with people, each weighted by its people. The sum over the observations of (a / A) ln(k / mu), with k the value, a = w k the observation's amount (w its weight), A the total and mu the weighted mean; 0 ln 0 = 0. 0 when equal; larger when the light concentrates at the top. At department and Bolivia level it splits exactly into the `_within` and `_between` columns of aggregates.csv. Reharmonized: the same statistic computed on the PW link's image of the month (not shipped: pipelines/reharmonize/monthly_rh.py rebuilds any month), with the pixels that are lit read from the source image. It ignores scale, so in a month where each unit's image is the source times one factor it equals the original monthly dataset's value; it differs where the reharmonization is not one factor per unit (INEQUALITY.md says in which months). Written to 6 significant digits. Not evaluated (QUALITY.md).
+
+- **`ntl_pw_top10_rh`**: The share of the person-weighted light (people times light) held by the best-lit tenth of the people. Each person (WorldPop 2024) gets the light of the pixel they live in: the observations are the unit's pixels with people, each weighted by its people. 1 - L(0.9), with the Lorenz curve L linear within a step. Reharmonized: the same statistic computed on the PW link's image of the month (not shipped: pipelines/reharmonize/monthly_rh.py rebuilds any month), with the pixels that are lit read from the source image. It ignores scale, so in a month where each unit's image is the source times one factor it equals the original monthly dataset's value; it differs where the reharmonization is not one factor per unit (INEQUALITY.md says in which months). Written to 6 significant digits. Not evaluated (QUALITY.md).
+
+- **`ntl_pw_gini_lit_rh`**: The Gini coefficient of light among people, over the lit residents only (light in the source image above 0.4 nW). Each person (WorldPop 2024) gets the light of the pixel they live in: the observations are the unit's pixels with people, each weighted by its people. As `ntl_pw_gini` over those observations: how unequal the light is among those who have some, whatever the share left dark. Missing where nothing is lit. Reharmonized: the same statistic computed on the PW link's image of the month (not shipped: pipelines/reharmonize/monthly_rh.py rebuilds any month), with the pixels that are lit read from the source image. It ignores scale, so in a month where each unit's image is the source times one factor it equals the original monthly dataset's value; it differs where the reharmonization is not one factor per unit (INEQUALITY.md says in which months). Written to 6 significant digits. Not evaluated (QUALITY.md).
+
+- **`ntl_lpp_gini_rh`**: The Gini coefficient of light per person. Each populated pixel's light is shared equally among its residents (WorldPop 2024): the observations are the unit's pixels with people, each weighted by its people, with the value light / people; the light of pixels with no people is left out (`share_light_nopop`). One minus twice the area under the Lorenz curve, equal values merged into one step: 0 when every observation has the same value; near 1 when almost all the light is in one place. Reharmonized: the same statistic computed on the PW link's image of the month (not shipped: pipelines/reharmonize/monthly_rh.py rebuilds any month), with the pixels that are lit read from the source image. It ignores scale, so in a month where each unit's image is the source times one factor it equals the original monthly dataset's value; it differs where the reharmonization is not one factor per unit (INEQUALITY.md says in which months). Written to 6 significant digits. Not evaluated (QUALITY.md).
+
+- **`ntl_lpp_theil_rh`**: The Theil T index (generalized entropy, alpha = 1) of light per person. Each populated pixel's light is shared equally among its residents (WorldPop 2024): the observations are the unit's pixels with people, each weighted by its people, with the value light / people; the light of pixels with no people is left out (`share_light_nopop`). The sum over the observations of (a / A) ln(k / mu), with k the value, a = w k the observation's amount (w its weight), A the total and mu the weighted mean; 0 ln 0 = 0. 0 when equal; larger when the light concentrates at the top. At department and Bolivia level it splits exactly into the `_within` and `_between` columns of aggregates.csv. Reharmonized: the same statistic computed on the PW link's image of the month (not shipped: pipelines/reharmonize/monthly_rh.py rebuilds any month), with the pixels that are lit read from the source image. It ignores scale, so in a month where each unit's image is the source times one factor it equals the original monthly dataset's value; it differs where the reharmonization is not one factor per unit (INEQUALITY.md says in which months). Written to 6 significant digits. Not evaluated (QUALITY.md).
+
+- **`ntl_lpp_top10_rh`**: The share of the light held by the tenth of the people with the most light per person. Each populated pixel's light is shared equally among its residents (WorldPop 2024): the observations are the unit's pixels with people, each weighted by its people, with the value light / people; the light of pixels with no people is left out (`share_light_nopop`). 1 - L(0.9), with the Lorenz curve L linear within a step. Reharmonized: the same statistic computed on the PW link's image of the month (not shipped: pipelines/reharmonize/monthly_rh.py rebuilds any month), with the pixels that are lit read from the source image. It ignores scale, so in a month where each unit's image is the source times one factor it equals the original monthly dataset's value; it differs where the reharmonization is not one factor per unit (INEQUALITY.md says in which months). Written to 6 significant digits. Not evaluated (QUALITY.md).
+
+- **`ntl_nldi_rh`**: The Night Light Development Index of Elvidge et al. (2012): the unit's pixels with people (WorldPop 2024) or light, from dimmest to brightest (equal values merged), and one minus twice the area under the curve of their cumulative people against their cumulative light. 0 when light is spread like people; near 1 when most people live where little of the light is. A concentration index of light against people, not the Gini of one variable. Reharmonized: the same statistic computed on the PW link's image of the month (not shipped: pipelines/reharmonize/monthly_rh.py rebuilds any month), with the pixels that are lit read from the source image. It ignores scale, so in a month where each unit's image is the source times one factor it equals the original monthly dataset's value; it differs where the reharmonization is not one factor per unit (INEQUALITY.md says in which months). Written to 6 significant digits. Not evaluated (QUALITY.md).
 
 - **`ntl_mean_rh_lo`**: Era 1: the era-1 plain mean over land times exp(`link_ln_mean` - 1.96 x `link_sd_mean`), the lower end of a 95 % interval that carries the uncertainty of the link. Era 2: equal to `ntl_mean_rh` (era 2 is not linked).
 
@@ -375,7 +431,14 @@ Definitions:
 One row per department (`level` = `dept`, `zone` = its INE code) or Bolivia (`level` = `nation`, `zone` = `BO`) and
 month, with the panel's statistics computed over all the member pixels of the zone, and the flags' shares over the
 zone's pixels. For the plain and PW means a zone's value equals the average of its units weighted by `n_px` and by
-`pop_wp_2024`.
+`pop_wp_2024`. An inequality statistic of a zone is computed over the zone's own pixels too, and for each view the
+zone's Theil T is also split into a part within units and a part between them ([INEQUALITY.md](INEQUALITY.md) §2):
+- **`ntl_theil_within_rh`**: The part of the zone's `ntl_theil_rh` that is inequality within units: the sum over the zone's units of each unit's share of the zone's land light (the sum of its land pixels' light) times the unit's own `ntl_theil_rh`. `ntl_theil_within_rh` + `ntl_theil_between_rh` = `ntl_theil_rh` (Shorrocks 1980), within rounding. Departments and Bolivia only (aggregates.csv).
+- **`ntl_theil_between_rh`**: The part of the zone's `ntl_theil_rh` that is inequality between units: the sum over the zone's units of each unit's share of the zone's land light (the sum of its land pixels' light) times ln(unit mean / zone mean), the means of land light. `ntl_theil_within_rh` + `ntl_theil_between_rh` = `ntl_theil_rh` (Shorrocks 1980), within rounding. Departments and Bolivia only (aggregates.csv).
+- **`ntl_pw_theil_within_rh`**: The part of the zone's `ntl_pw_theil_rh` that is inequality within units: the sum over the zone's units of each unit's share of the light of the zone's people (the sum over its pixels of people times light) times the unit's own `ntl_pw_theil_rh`. `ntl_pw_theil_within_rh` + `ntl_pw_theil_between_rh` = `ntl_pw_theil_rh` (Shorrocks 1980), within rounding. Departments and Bolivia only (aggregates.csv).
+- **`ntl_pw_theil_between_rh`**: The part of the zone's `ntl_pw_theil_rh` that is inequality between units: the sum over the zone's units of each unit's share of the light of the zone's people (the sum over its pixels of people times light) times ln(unit mean / zone mean), the PW means. `ntl_pw_theil_within_rh` + `ntl_pw_theil_between_rh` = `ntl_pw_theil_rh` (Shorrocks 1980), within rounding. Departments and Bolivia only (aggregates.csv).
+- **`ntl_lpp_theil_within_rh`**: The part of the zone's `ntl_lpp_theil_rh` that is inequality within units: the sum over the zone's units of each unit's share of the light of the zone's populated pixels times the unit's own `ntl_lpp_theil_rh`. `ntl_lpp_theil_within_rh` + `ntl_lpp_theil_between_rh` = `ntl_lpp_theil_rh` (Shorrocks 1980), within rounding. Departments and Bolivia only (aggregates.csv).
+- **`ntl_lpp_theil_between_rh`**: The part of the zone's `ntl_lpp_theil_rh` that is inequality between units: the sum over the zone's units of each unit's share of the light of the zone's populated pixels times ln(unit mean / zone mean), the means of light per person. `ntl_lpp_theil_within_rh` + `ntl_lpp_theil_between_rh` = `ntl_lpp_theil_rh` (Shorrocks 1980), within rounding. Departments and Bolivia only (aggregates.csv).
 
 ### 7.5 `data/links.csv`
 
@@ -545,7 +608,8 @@ unit, the mean of the months of the reharmonized plain mean over the annual reha
 
 ### 8.11 The fixed people weight, the moving mask, small units
 
-The people weight is WorldPop 2024 in every month; a people statistic moves only with light. The water mask changes
+The people weight is WorldPop 2024 in every month; a people statistic moves only with light (and so does an
+inequality statistic of the people: the yearly-people `_tv` columns are in the annual datasets only). The water mask changes
 once a year, in January. The smallest unit
 holds a few dozen pixels: a month's maximum and upper percentiles move with one pixel.
 

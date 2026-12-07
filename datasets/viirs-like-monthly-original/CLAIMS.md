@@ -1,6 +1,6 @@
-# Claims register: VIIRS-like monthly, original (NTL4Bolivia 2.1)
+# Claims register: VIIRS-like monthly, original (NTL4Bolivia 2.2)
 
-`viirs-like-monthly-original` · NTL4Bolivia 2.1 · [README](README.md) · [DATA_GUIDE](DATA_GUIDE.md) · [METHODS](METHODS.md) · [QUALITY](QUALITY.md) · **CLAIMS** · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
+`viirs-like-monthly-original` · NTL4Bolivia 2.2 · [README](README.md) · [DATA_GUIDE](DATA_GUIDE.md) · [METHODS](METHODS.md) · [INEQUALITY](INEQUALITY.md) · [QUALITY](QUALITY.md) · **CLAIMS** · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
 
 Every number printed in this dataset's documents, where it comes from, and how it is checked. Two kinds:
 - **computed**: from this dataset's files and `datasets/_shared/`, by the key shown (grammar in
@@ -11,7 +11,7 @@ Every number printed in this dataset's documents, where it comes from, and how i
   reads the file and compares the printed text.
 
 Run: `cd pipelines && uv run python docs/verify_claims.py viirs-like-monthly-original`. The machine-readable list is
-`validation/claims.json`. 471 claims.
+`validation/claims.json`. 508 claims.
 
 | # | document | kind | key or path | column | source | as printed |
 |---|---|---|---|---|---|---|
@@ -319,170 +319,207 @@ Run: `cd pipelines && uv run python docs/verify_claims.py viirs-like-monthly-ori
 | 302 | METHODS.md | quoted | `n_failures` |  | `pipelines/originals/results/check_ee_monthly.json` | 0 |
 | 303 | METHODS.md | quoted | `vs_ref/unit:ntl_sd` |  | `pipelines/originals/results/check_zonal_monthly.json` | 1.2e-11 |
 | 304 | METHODS.md | quoted | `all_pass` |  | `pipelines/originals/results/check_zonal_monthly.json` | yes |
-| 305 | METHODS.md | quoted | `months_compared` |  | `pipelines/ee/probes/results/js_parity_monthly.json` | 10 |
-| 306 | METHODS.md | quoted | `all_equal` |  | `pipelines/ee/probes/results/js_parity_monthly.json` | yes |
-| 307 | METHODS.md | quoted | `flags_pixels_vs_engine/differ` |  | `pipelines/originals/results/check_ee_monthly.json` | 0 |
-| 308 | METHODS.md | quoted | `results/viirs-like-monthly-original/ok` |  | `pipelines/stata/results/check_panel_dta.json` | yes |
-| 309 | QUALITY.md | computed | `rows` |  | dataset files | 134,799 |
-| 310 | QUALITY.md | computed | `zero_share:1` | `ntl_mean` | dataset files | 4.6 % |
-| 311 | QUALITY.md | computed | `zero_share:2` | `ntl_mean` | dataset files | 2.2 % |
-| 312 | QUALITY.md | computed | `zero_share:1` | `ntl_pw` | dataset files | 8.5 % |
-| 313 | QUALITY.md | computed | `zero_share:2` | `ntl_pw` | dataset files | 2.2 % |
-| 314 | QUALITY.md | quoted | `n_months` |  | `pipelines/originals/results/provenance_monthly.json` | 17 |
-| 315 | QUALITY.md | quoted | `all_identical` |  | `pipelines/originals/results/provenance_monthly.json` | yes |
-| 316 | QUALITY.md | quoted | `M2/power/0.5` |  | `evaluation/results/monthly/viirs-like-monthly-original/ntl_mean.json` | 1.00 |
-| 317 | QUALITY.md | quoted | `M2/power/0.5` |  | `evaluation/results/monthly/viirs-like-monthly-original/ntl_pw.json` | 1.00 |
-| 318 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/1` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +0.93 |
-| 319 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/2` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.05 |
-| 320 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/3` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.23 |
-| 321 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/4` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.41 |
-| 322 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/5` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.15 |
-| 323 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/1` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.13 |
-| 324 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/2` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.32 |
-| 325 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/3` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.20 |
-| 326 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/4` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.21 |
-| 327 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/5` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.03 |
-| 328 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-original:ntl_mean/1` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +1.38 |
-| 329 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-original:ntl_mean/2` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +0.40 |
-| 330 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-original:ntl_mean/3` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.12 |
-| 331 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-original:ntl_mean/4` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.24 |
-| 332 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-original:ntl_mean/5` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.02 |
-| 333 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/1` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +0.24 |
-| 334 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/2` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.01 |
-| 335 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/3` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.09 |
-| 336 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/4` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.11 |
-| 337 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/5` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +0.06 |
-| 338 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/1` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +5.03 |
-| 339 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/2` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +1.00 |
-| 340 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/3` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +0.31 |
-| 341 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/4` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +0.11 |
-| 342 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/5` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +0.11 |
-| 343 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/1` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +0.33 |
-| 344 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/2` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.44 |
-| 345 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/3` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.26 |
-| 346 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/4` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.29 |
-| 347 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/5` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.15 |
-| 348 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-original:ntl_pw/1` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +5.48 |
-| 349 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-original:ntl_pw/2` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +1.74 |
-| 350 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-original:ntl_pw/3` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +0.55 |
-| 351 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-original:ntl_pw/4` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +0.35 |
-| 352 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-original:ntl_pw/5` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +0.27 |
-| 353 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/1` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +0.50 |
-| 354 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/2` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.03 |
-| 355 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/3` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.05 |
-| 356 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/4` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.02 |
-| 357 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/5` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.02 |
-| 358 | QUALITY.md | computed | `season:2:1` | `ntl_mean` | dataset files | 0.88 |
-| 359 | QUALITY.md | computed | `season:2:8` | `ntl_mean` | dataset files | 1.10 |
-| 360 | QUALITY.md | computed | `season:1:3` | `ntl_mean` | dataset files | 0.93 |
-| 361 | QUALITY.md | computed | `season:1:10` | `ntl_mean` | dataset files | 1.08 |
-| 362 | QUALITY.md | computed | `flag_count:flag_obs_gap:1` |  | dataset files | 332 |
-| 363 | QUALITY.md | computed | `flag_count:flag_obs_gap:2` |  | dataset files | 360 |
-| 364 | QUALITY.md | computed | `flag_count:flag_obs_gap:3` |  | dataset files | 297 |
-| 365 | QUALITY.md | computed | `flag_count:flag_obs_gap:4` |  | dataset files | 29 |
-| 366 | QUALITY.md | computed | `flag_count:flag_obs_gap:5` |  | dataset files | 10 |
-| 367 | QUALITY.md | computed | `flag_count:flag_obs_gap:6` |  | dataset files | 2 |
-| 368 | QUALITY.md | computed | `flag_count:flag_obs_gap:7` |  | dataset files | 1 |
-| 369 | QUALITY.md | computed | `flag_count:flag_obs_gap:8` |  | dataset files | 1 |
-| 370 | QUALITY.md | computed | `flag_count:flag_obs_gap:9` |  | dataset files | 8 |
-| 371 | QUALITY.md | computed | `flag_count:flag_obs_gap:10` |  | dataset files | 15 |
-| 372 | QUALITY.md | computed | `flag_count:flag_obs_gap:11` |  | dataset files | 72 |
-| 373 | QUALITY.md | computed | `flag_count:flag_obs_gap:12` |  | dataset files | 226 |
-| 374 | QUALITY.md | computed | `flag_count:flag_obs_gap` |  | dataset files | 1,353 |
-| 375 | QUALITY.md | computed | `flag_count:flag_fire:1` |  | dataset files | 98 |
-| 376 | QUALITY.md | computed | `flag_count:flag_fire:2` |  | dataset files | 106 |
-| 377 | QUALITY.md | computed | `flag_count:flag_fire:3` |  | dataset files | 116 |
-| 378 | QUALITY.md | computed | `flag_count:flag_fire:4` |  | dataset files | 98 |
-| 379 | QUALITY.md | computed | `flag_count:flag_fire:5` |  | dataset files | 86 |
-| 380 | QUALITY.md | computed | `flag_count:flag_fire:6` |  | dataset files | 164 |
-| 381 | QUALITY.md | computed | `flag_count:flag_fire:7` |  | dataset files | 411 |
-| 382 | QUALITY.md | computed | `flag_count:flag_fire:8` |  | dataset files | 783 |
-| 383 | QUALITY.md | computed | `flag_count:flag_fire:9` |  | dataset files | 985 |
-| 384 | QUALITY.md | computed | `flag_count:flag_fire:10` |  | dataset files | 722 |
-| 385 | QUALITY.md | computed | `flag_count:flag_fire:11` |  | dataset files | 284 |
-| 386 | QUALITY.md | computed | `flag_count:flag_fire:12` |  | dataset files | 115 |
-| 387 | QUALITY.md | computed | `flag_count:flag_fire` |  | dataset files | 3,968 |
-| 388 | QUALITY.md | computed | `flag_count:flag_repeat_months:1` |  | dataset files | 539 |
-| 389 | QUALITY.md | computed | `flag_count:flag_repeat_months:2` |  | dataset files | 564 |
-| 390 | QUALITY.md | computed | `flag_count:flag_repeat_months:3` |  | dataset files | 382 |
-| 391 | QUALITY.md | computed | `flag_count:flag_repeat_months:4` |  | dataset files | 408 |
-| 392 | QUALITY.md | computed | `flag_count:flag_repeat_months:5` |  | dataset files | 411 |
-| 393 | QUALITY.md | computed | `flag_count:flag_repeat_months:6` |  | dataset files | 420 |
-| 394 | QUALITY.md | computed | `flag_count:flag_repeat_months:7` |  | dataset files | 407 |
-| 395 | QUALITY.md | computed | `flag_count:flag_repeat_months:8` |  | dataset files | 443 |
-| 396 | QUALITY.md | computed | `flag_count:flag_repeat_months:9` |  | dataset files | 439 |
-| 397 | QUALITY.md | computed | `flag_count:flag_repeat_months:10` |  | dataset files | 480 |
-| 398 | QUALITY.md | computed | `flag_count:flag_repeat_months:11` |  | dataset files | 501 |
-| 399 | QUALITY.md | computed | `flag_count:flag_repeat_months:12` |  | dataset files | 736 |
-| 400 | QUALITY.md | computed | `flag_count:flag_repeat_months` |  | dataset files | 5,730 |
-| 401 | QUALITY.md | quoted | `units/era 1 (1992-2011)/ntl_mean/median_ratio` |  | `pipelines/originals/results/monthly_vs_annual.json` | 1.010 |
-| 402 | QUALITY.md | quoted | `units/era 2 (2013-2024)/ntl_mean/median_ratio` |  | `pipelines/originals/results/monthly_vs_annual.json` | 0.993 |
-| 403 | QUALITY.md | quoted | `units/era 1 (1992-2011)/ntl_mean/within_5pc` |  | `pipelines/originals/results/monthly_vs_annual.json` | 80 % |
-| 404 | QUALITY.md | quoted | `units/era 2 (2013-2024)/ntl_mean/within_5pc` |  | `pipelines/originals/results/monthly_vs_annual.json` | 76 % |
-| 405 | DECISIONS.md | quoted | `viirs-like/all_units/A_lit_px_2013` |  | `pipelines/ee/probes/results/p4_salt.json` | 155 |
-| 406 | DECISIONS.md | quoted | `viirs-like/all_units/B_lit_px_2013` |  | `pipelines/ee/probes/results/p4_salt.json` | 4 |
-| 407 | CHANGELOG.md | computed | `months` |  | dataset files | 393 |
-| 408 | CHANGELOG.md | computed | `rows` |  | dataset files | 134,799 |
-| 409 | EXERCISES.md | computed | `rows` |  | dataset files | 134,799 |
-| 410 | EXERCISES.md | computed | `zero_share` | `ntl_mean` | dataset files | 3.7 % |
-| 411 | EXERCISES.md | computed | `zero_share:1` | `ntl_mean` | dataset files | 4.6 % |
-| 412 | EXERCISES.md | computed | `zero_share:2` | `ntl_mean` | dataset files | 2.2 % |
-| 413 | EXERCISES.md | computed | `always_lit` | `ntl_mean` | dataset files | 249 |
-| 414 | EXERCISES.md | computed | `zero_share` | `ntl_pw` | dataset files | 6.0 % |
-| 415 | EXERCISES.md | computed | `zero_share:1` | `ntl_pw` | dataset files | 8.5 % |
-| 416 | EXERCISES.md | computed | `zero_share:2` | `ntl_pw` | dataset files | 2.2 % |
-| 417 | EXERCISES.md | computed | `always_lit` | `ntl_pw` | dataset files | 234 |
-| 418 | EXERCISES.md | computed | `season:2:1` | `ntl_mean` | dataset files | 0.88 |
-| 419 | EXERCISES.md | computed | `season:2:8` | `ntl_mean` | dataset files | 1.10 |
-| 420 | EXERCISES.md | computed | `season:1:3` | `ntl_mean` | dataset files | 0.93 |
-| 421 | EXERCISES.md | computed | `season:1:10` | `ntl_mean` | dataset files | 1.08 |
-| 422 | EXERCISES.md | computed | `dlog_n:2023-08:2024-08` | `ntl_mean` | dataset files | 339 |
-| 423 | EXERCISES.md | computed | `dlog_median:2023-08:2024-08` | `ntl_mean` | dataset files | +0.049 |
-| 424 | EXERCISES.md | computed | `dlog_n:2023-08:2024-08` | `ntl_pw` | dataset files | 339 |
-| 425 | EXERCISES.md | computed | `dlog_median:2023-08:2024-08` | `ntl_pw` | dataset files | −0.038 |
-| 426 | EXERCISES.md | computed | `national_dlog:2019-04:2020-04` | `ntl_mean` | dataset files | +0.039 |
-| 427 | EXERCISES.md | computed | `national_dlog:2020-02:2020-04` | `ntl_mean` | dataset files | +0.130 |
-| 428 | EXERCISES.md | computed | `national_dlog:2019-04:2020-04` | `ntl_pw` | dataset files | 0.000 |
-| 429 | EXERCISES.md | computed | `national_dlog:2020-02:2020-04` | `ntl_pw` | dataset files | +0.194 |
-| 430 | EXERCISES.md | computed | `dlog_median:2011-04:2012-04:1` | `ntl_mean` | dataset files | +1.19 |
-| 431 | EXERCISES.md | computed | `dlog_median:2011-04:2012-04:2` | `ntl_mean` | dataset files | +0.06 |
-| 432 | EXERCISES.md | computed | `dlog_median:2011-04:2012-04:3` | `ntl_mean` | dataset files | −0.12 |
-| 433 | EXERCISES.md | computed | `dlog_median:2011-04:2012-04:4` | `ntl_mean` | dataset files | −0.30 |
-| 434 | EXERCISES.md | computed | `dlog_median:2011-04:2012-04:5` | `ntl_mean` | dataset files | 0.00 |
-| 435 | EXERCISES.md | computed | `dlog_median:2013-04:2014-04:1` | `ntl_mean` | dataset files | −0.10 |
-| 436 | EXERCISES.md | computed | `dlog_median:2013-04:2014-04:2` | `ntl_mean` | dataset files | −0.06 |
-| 437 | EXERCISES.md | computed | `dlog_median:2013-04:2014-04:3` | `ntl_mean` | dataset files | −0.05 |
-| 438 | EXERCISES.md | computed | `dlog_median:2013-04:2014-04:4` | `ntl_mean` | dataset files | −0.05 |
-| 439 | EXERCISES.md | computed | `dlog_median:2013-04:2014-04:5` | `ntl_mean` | dataset files | +0.07 |
-| 440 | EXERCISES.md | computed | `dlog_median:2011-04:2012-04:1` | `ntl_pw` | dataset files | +5.14 |
-| 441 | EXERCISES.md | computed | `dlog_median:2011-04:2012-04:2` | `ntl_pw` | dataset files | +0.74 |
-| 442 | EXERCISES.md | computed | `dlog_median:2011-04:2012-04:3` | `ntl_pw` | dataset files | +0.21 |
-| 443 | EXERCISES.md | computed | `dlog_median:2011-04:2012-04:4` | `ntl_pw` | dataset files | +0.07 |
-| 444 | EXERCISES.md | computed | `dlog_median:2011-04:2012-04:5` | `ntl_pw` | dataset files | +0.22 |
-| 445 | EXERCISES.md | computed | `dlog_median:2013-04:2014-04:1` | `ntl_pw` | dataset files | +0.04 |
-| 446 | EXERCISES.md | computed | `dlog_median:2013-04:2014-04:2` | `ntl_pw` | dataset files | −0.09 |
-| 447 | EXERCISES.md | computed | `dlog_median:2013-04:2014-04:3` | `ntl_pw` | dataset files | −0.01 |
-| 448 | EXERCISES.md | computed | `dlog_median:2013-04:2014-04:4` | `ntl_pw` | dataset files | −0.03 |
-| 449 | EXERCISES.md | computed | `dlog_median:2013-04:2014-04:5` | `ntl_pw` | dataset files | +0.05 |
-| 450 | EXERCISES.md | computed | `flag_count:flag_obs_gap` |  | dataset files | 1,353 |
-| 451 | EXERCISES.md | computed | `flag_count:flag_obs_gap:2` |  | dataset files | 360 |
-| 452 | EXERCISES.md | computed | `flag_count:flag_obs_gap:7` |  | dataset files | 1 |
-| 453 | EXERCISES.md | computed | `flag_count:flag_fire` |  | dataset files | 3,968 |
-| 454 | EXERCISES.md | computed | `flag_count:flag_fire:9` |  | dataset files | 985 |
-| 455 | EXERCISES.md | computed | `flag_count:flag_fire:2` |  | dataset files | 106 |
-| 456 | EXERCISES.md | computed | `max_unit:2024-08` | `ntl_mean` | dataset files | El Alto |
-| 457 | EXERCISES.md | computed | `max:2024-08` | `ntl_mean` | dataset files | 34.76 |
-| 458 | EXERCISES.md | computed | `median:2024-08` | `ntl_mean` | dataset files | 0.035 |
-| 459 | EXERCISES.md | computed | `max_unit:2024-08` | `ntl_pw` | dataset files | Potosí |
-| 460 | EXERCISES.md | computed | `max:2024-08` | `ntl_pw` | dataset files | 87.49 |
-| 461 | EXERCISES.md | computed | `median:2024-08` | `ntl_pw` | dataset files | 1.557 |
-| 462 | AUDIT.md | quoted | `n_months` |  | `pipelines/originals/results/provenance_monthly.json` | 17 |
-| 463 | AUDIT.md | quoted | `all_identical` |  | `pipelines/originals/results/provenance_monthly.json` | passes |
-| 464 | AUDIT.md | quoted | `15s/fingerprints_reproduced` |  | `datasets/_shared/membership/summary.json` | yes |
-| 465 | AUDIT.md | quoted | `n_failures` |  | `pipelines/originals/results/check_ee_monthly.json` | 0 |
-| 466 | AUDIT.md | quoted | `engine_vs_ee_stats/ntl_sd/max_rel` |  | `pipelines/originals/results/check_ee_monthly.json` | 1.2e-11 |
-| 467 | AUDIT.md | quoted | `all_pass` |  | `pipelines/originals/results/check_zonal_monthly.json` | passes |
-| 468 | AUDIT.md | quoted | `all_equal` |  | `pipelines/ee/probes/results/js_parity_monthly.json` | passes |
-| 469 | AUDIT.md | quoted | `months_compared` |  | `pipelines/ee/probes/results/js_parity_monthly.json` | 10 |
-| 470 | AUDIT.md | quoted | `flags_pixels_vs_engine/differ` |  | `pipelines/originals/results/check_ee_monthly.json` | 0 |
-| 471 | AUDIT.md | quoted | `results/viirs-like-monthly-original/ok` |  | `pipelines/stata/results/check_panel_dta.json` | passes |
+| 305 | METHODS.md | quoted | `max of inequality_vs_ref/*` |  | `pipelines/originals/results/check_zonal_monthly.json` | 1.8e-13 |
+| 306 | METHODS.md | quoted | `files_vs_engine/panel_inequality_6_digits` |  | `pipelines/originals/results/check_zonal_monthly.json` | 5e-06 |
+| 307 | METHODS.md | quoted | `months_compared` |  | `pipelines/ee/probes/results/js_parity_monthly.json` | 10 |
+| 308 | METHODS.md | quoted | `all_equal` |  | `pipelines/ee/probes/results/js_parity_monthly.json` | yes |
+| 309 | METHODS.md | quoted | `flags_pixels_vs_engine/differ` |  | `pipelines/originals/results/check_ee_monthly.json` | 0 |
+| 310 | METHODS.md | quoted | `results/viirs-like-monthly-original/ok` |  | `pipelines/stata/results/check_panel_dta.json` | yes |
+| 311 | INEQUALITY.md | computed | `median:2024-12` | `ntl_gini` | dataset files | 0.977 |
+| 312 | INEQUALITY.md | computed | `agg:BO:2024-12` | `ntl_pw_theil_within` | dataset files | 0.186 |
+| 313 | INEQUALITY.md | computed | `agg:BO:2024-12` | `ntl_pw_theil_between` | dataset files | 0.436 |
+| 314 | INEQUALITY.md | computed | `agg:BO:2024-12` | `ntl_pw_theil` | dataset files | 0.622 |
+| 315 | INEQUALITY.md | computed | `agg:BO:2024-12` | `ntl_lpp_theil_within` | dataset files | 0.494 |
+| 316 | INEQUALITY.md | computed | `agg:BO:2024-12` | `ntl_lpp_theil_between` | dataset files | 0.195 |
+| 317 | INEQUALITY.md | computed | `agg:BO:2024-12` | `ntl_lpp_theil` | dataset files | 0.690 |
+| 318 | INEQUALITY.md | computed | `rho:2024-12:pop_share_lit` | `ntl_pw_gini` | dataset files | −0.91 |
+| 319 | INEQUALITY.md | computed | `rho:2024-12:pop_share_lit` | `ntl_lpp_gini` | dataset files | −0.95 |
+| 320 | INEQUALITY.md | computed | `rho:2024-12:pop_share_lit` | `ntl_nldi` | dataset files | −0.94 |
+| 321 | INEQUALITY.md | computed | `rho:2024-12:pop_share_lit` | `ntl_pw_gini_lit` | dataset files | +0.29 |
+| 322 | INEQUALITY.md | computed | `median:1992-12` | `ntl_pw_gini` | dataset files | 0.841 |
+| 323 | INEQUALITY.md | computed | `median:2011-12` | `ntl_pw_gini` | dataset files | 0.793 |
+| 324 | INEQUALITY.md | computed | `median:2013-12` | `ntl_pw_gini` | dataset files | 0.771 |
+| 325 | INEQUALITY.md | computed | `median:2024-12` | `ntl_pw_gini` | dataset files | 0.711 |
+| 326 | INEQUALITY.md | computed | `median:1992-12` | `ntl_pw_gini_lit` | dataset files | 0.216 |
+| 327 | INEQUALITY.md | computed | `median:2011-12` | `ntl_pw_gini_lit` | dataset files | 0.306 |
+| 328 | INEQUALITY.md | computed | `median:2013-12` | `ntl_pw_gini_lit` | dataset files | 0.337 |
+| 329 | INEQUALITY.md | computed | `median:2024-12` | `ntl_pw_gini_lit` | dataset files | 0.379 |
+| 330 | INEQUALITY.md | computed | `median:1992-12` | `ntl_lpp_gini` | dataset files | 0.932 |
+| 331 | INEQUALITY.md | computed | `median:2011-12` | `ntl_lpp_gini` | dataset files | 0.871 |
+| 332 | INEQUALITY.md | computed | `median:2013-12` | `ntl_lpp_gini` | dataset files | 0.802 |
+| 333 | INEQUALITY.md | computed | `median:2024-12` | `ntl_lpp_gini` | dataset files | 0.760 |
+| 334 | INEQUALITY.md | computed | `median:1992-12` | `ntl_nldi` | dataset files | 0.770 |
+| 335 | INEQUALITY.md | computed | `median:2011-12` | `ntl_nldi` | dataset files | 0.630 |
+| 336 | INEQUALITY.md | computed | `median:2013-12` | `ntl_nldi` | dataset files | 0.627 |
+| 337 | INEQUALITY.md | computed | `median:2024-12` | `ntl_nldi` | dataset files | 0.397 |
+| 338 | QUALITY.md | computed | `rows` |  | dataset files | 134,799 |
+| 339 | QUALITY.md | computed | `zero_share:1` | `ntl_mean` | dataset files | 4.6 % |
+| 340 | QUALITY.md | computed | `zero_share:2` | `ntl_mean` | dataset files | 2.2 % |
+| 341 | QUALITY.md | computed | `zero_share:1` | `ntl_pw` | dataset files | 8.5 % |
+| 342 | QUALITY.md | computed | `zero_share:2` | `ntl_pw` | dataset files | 2.2 % |
+| 343 | QUALITY.md | quoted | `max of inequality_vs_ref/*` |  | `pipelines/originals/results/check_zonal_monthly.json` | 1.8e-13 |
+| 344 | QUALITY.md | quoted | `n_months` |  | `pipelines/originals/results/provenance_monthly.json` | 17 |
+| 345 | QUALITY.md | quoted | `all_identical` |  | `pipelines/originals/results/provenance_monthly.json` | yes |
+| 346 | QUALITY.md | quoted | `M2/power/0.5` |  | `evaluation/results/monthly/viirs-like-monthly-original/ntl_mean.json` | 1.00 |
+| 347 | QUALITY.md | quoted | `M2/power/0.5` |  | `evaluation/results/monthly/viirs-like-monthly-original/ntl_pw.json` | 1.00 |
+| 348 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/1` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +0.93 |
+| 349 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/2` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.05 |
+| 350 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/3` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.23 |
+| 351 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/4` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.41 |
+| 352 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-original:ntl_mean/sizes/excess/seam/5` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.15 |
+| 353 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/1` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.13 |
+| 354 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/2` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.32 |
+| 355 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/3` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.20 |
+| 356 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/4` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.21 |
+| 357 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-reharmonized:ntl_mean_rh/sizes/excess/seam/5` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.03 |
+| 358 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-original:ntl_mean/1` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +1.38 |
+| 359 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-original:ntl_mean/2` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +0.40 |
+| 360 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-original:ntl_mean/3` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.12 |
+| 361 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-original:ntl_mean/4` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.24 |
+| 362 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-original:ntl_mean/5` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.02 |
+| 363 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/1` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +0.24 |
+| 364 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/2` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.01 |
+| 365 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/3` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.09 |
+| 366 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/4` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.11 |
+| 367 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-reharmonized:ntl_mean_rh/5` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +0.06 |
+| 368 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/1` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +5.03 |
+| 369 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/2` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +1.00 |
+| 370 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/3` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +0.31 |
+| 371 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/4` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +0.11 |
+| 372 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-original:ntl_pw/sizes/excess/seam/5` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +0.11 |
+| 373 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/1` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +0.33 |
+| 374 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/2` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.44 |
+| 375 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/3` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.26 |
+| 376 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/4` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.29 |
+| 377 | QUALITY.md | quoted | `results/runs/viirs-like-monthly-reharmonized:ntl_pw_rh/sizes/excess/seam/5` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.15 |
+| 378 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-original:ntl_pw/1` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +5.48 |
+| 379 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-original:ntl_pw/2` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +1.74 |
+| 380 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-original:ntl_pw/3` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +0.55 |
+| 381 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-original:ntl_pw/4` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +0.35 |
+| 382 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-original:ntl_pw/5` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +0.27 |
+| 383 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/1` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | +0.50 |
+| 384 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/2` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.03 |
+| 385 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/3` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.05 |
+| 386 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/4` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.02 |
+| 387 | QUALITY.md | quoted | `results/annual_2011_2013/viirs-like-reharmonized:ntl_pw_rh/5` |  | `pipelines/reharmonize/results/seam_stats_monthly.json` | −0.02 |
+| 388 | QUALITY.md | computed | `season:2:1` | `ntl_mean` | dataset files | 0.88 |
+| 389 | QUALITY.md | computed | `season:2:8` | `ntl_mean` | dataset files | 1.10 |
+| 390 | QUALITY.md | computed | `season:1:3` | `ntl_mean` | dataset files | 0.93 |
+| 391 | QUALITY.md | computed | `season:1:10` | `ntl_mean` | dataset files | 1.08 |
+| 392 | QUALITY.md | computed | `flag_count:flag_obs_gap:1` |  | dataset files | 332 |
+| 393 | QUALITY.md | computed | `flag_count:flag_obs_gap:2` |  | dataset files | 360 |
+| 394 | QUALITY.md | computed | `flag_count:flag_obs_gap:3` |  | dataset files | 297 |
+| 395 | QUALITY.md | computed | `flag_count:flag_obs_gap:4` |  | dataset files | 29 |
+| 396 | QUALITY.md | computed | `flag_count:flag_obs_gap:5` |  | dataset files | 10 |
+| 397 | QUALITY.md | computed | `flag_count:flag_obs_gap:6` |  | dataset files | 2 |
+| 398 | QUALITY.md | computed | `flag_count:flag_obs_gap:7` |  | dataset files | 1 |
+| 399 | QUALITY.md | computed | `flag_count:flag_obs_gap:8` |  | dataset files | 1 |
+| 400 | QUALITY.md | computed | `flag_count:flag_obs_gap:9` |  | dataset files | 8 |
+| 401 | QUALITY.md | computed | `flag_count:flag_obs_gap:10` |  | dataset files | 15 |
+| 402 | QUALITY.md | computed | `flag_count:flag_obs_gap:11` |  | dataset files | 72 |
+| 403 | QUALITY.md | computed | `flag_count:flag_obs_gap:12` |  | dataset files | 226 |
+| 404 | QUALITY.md | computed | `flag_count:flag_obs_gap` |  | dataset files | 1,353 |
+| 405 | QUALITY.md | computed | `flag_count:flag_fire:1` |  | dataset files | 98 |
+| 406 | QUALITY.md | computed | `flag_count:flag_fire:2` |  | dataset files | 106 |
+| 407 | QUALITY.md | computed | `flag_count:flag_fire:3` |  | dataset files | 116 |
+| 408 | QUALITY.md | computed | `flag_count:flag_fire:4` |  | dataset files | 98 |
+| 409 | QUALITY.md | computed | `flag_count:flag_fire:5` |  | dataset files | 86 |
+| 410 | QUALITY.md | computed | `flag_count:flag_fire:6` |  | dataset files | 164 |
+| 411 | QUALITY.md | computed | `flag_count:flag_fire:7` |  | dataset files | 411 |
+| 412 | QUALITY.md | computed | `flag_count:flag_fire:8` |  | dataset files | 783 |
+| 413 | QUALITY.md | computed | `flag_count:flag_fire:9` |  | dataset files | 985 |
+| 414 | QUALITY.md | computed | `flag_count:flag_fire:10` |  | dataset files | 722 |
+| 415 | QUALITY.md | computed | `flag_count:flag_fire:11` |  | dataset files | 284 |
+| 416 | QUALITY.md | computed | `flag_count:flag_fire:12` |  | dataset files | 115 |
+| 417 | QUALITY.md | computed | `flag_count:flag_fire` |  | dataset files | 3,968 |
+| 418 | QUALITY.md | computed | `flag_count:flag_repeat_months:1` |  | dataset files | 539 |
+| 419 | QUALITY.md | computed | `flag_count:flag_repeat_months:2` |  | dataset files | 564 |
+| 420 | QUALITY.md | computed | `flag_count:flag_repeat_months:3` |  | dataset files | 382 |
+| 421 | QUALITY.md | computed | `flag_count:flag_repeat_months:4` |  | dataset files | 408 |
+| 422 | QUALITY.md | computed | `flag_count:flag_repeat_months:5` |  | dataset files | 411 |
+| 423 | QUALITY.md | computed | `flag_count:flag_repeat_months:6` |  | dataset files | 420 |
+| 424 | QUALITY.md | computed | `flag_count:flag_repeat_months:7` |  | dataset files | 407 |
+| 425 | QUALITY.md | computed | `flag_count:flag_repeat_months:8` |  | dataset files | 443 |
+| 426 | QUALITY.md | computed | `flag_count:flag_repeat_months:9` |  | dataset files | 439 |
+| 427 | QUALITY.md | computed | `flag_count:flag_repeat_months:10` |  | dataset files | 480 |
+| 428 | QUALITY.md | computed | `flag_count:flag_repeat_months:11` |  | dataset files | 501 |
+| 429 | QUALITY.md | computed | `flag_count:flag_repeat_months:12` |  | dataset files | 736 |
+| 430 | QUALITY.md | computed | `flag_count:flag_repeat_months` |  | dataset files | 5,730 |
+| 431 | QUALITY.md | quoted | `units/era 1 (1992-2011)/ntl_mean/median_ratio` |  | `pipelines/originals/results/monthly_vs_annual.json` | 1.010 |
+| 432 | QUALITY.md | quoted | `units/era 2 (2013-2024)/ntl_mean/median_ratio` |  | `pipelines/originals/results/monthly_vs_annual.json` | 0.993 |
+| 433 | QUALITY.md | quoted | `units/era 1 (1992-2011)/ntl_mean/within_5pc` |  | `pipelines/originals/results/monthly_vs_annual.json` | 80 % |
+| 434 | QUALITY.md | quoted | `units/era 2 (2013-2024)/ntl_mean/within_5pc` |  | `pipelines/originals/results/monthly_vs_annual.json` | 76 % |
+| 435 | QUALITY.md | computed | `rho:2024-12:pop_share_lit` | `ntl_pw_gini` | dataset files | −0.91 |
+| 436 | DECISIONS.md | quoted | `viirs-like/all_units/A_lit_px_2013` |  | `pipelines/ee/probes/results/p4_salt.json` | 155 |
+| 437 | DECISIONS.md | quoted | `viirs-like/all_units/B_lit_px_2013` |  | `pipelines/ee/probes/results/p4_salt.json` | 4 |
+| 438 | CHANGELOG.md | computed | `months` |  | dataset files | 393 |
+| 439 | CHANGELOG.md | computed | `rows` |  | dataset files | 134,799 |
+| 440 | EXERCISES.md | computed | `rows` |  | dataset files | 134,799 |
+| 441 | EXERCISES.md | computed | `zero_share` | `ntl_mean` | dataset files | 3.7 % |
+| 442 | EXERCISES.md | computed | `zero_share:1` | `ntl_mean` | dataset files | 4.6 % |
+| 443 | EXERCISES.md | computed | `zero_share:2` | `ntl_mean` | dataset files | 2.2 % |
+| 444 | EXERCISES.md | computed | `always_lit` | `ntl_mean` | dataset files | 249 |
+| 445 | EXERCISES.md | computed | `zero_share` | `ntl_pw` | dataset files | 6.0 % |
+| 446 | EXERCISES.md | computed | `zero_share:1` | `ntl_pw` | dataset files | 8.5 % |
+| 447 | EXERCISES.md | computed | `zero_share:2` | `ntl_pw` | dataset files | 2.2 % |
+| 448 | EXERCISES.md | computed | `always_lit` | `ntl_pw` | dataset files | 234 |
+| 449 | EXERCISES.md | computed | `season:2:1` | `ntl_mean` | dataset files | 0.88 |
+| 450 | EXERCISES.md | computed | `season:2:8` | `ntl_mean` | dataset files | 1.10 |
+| 451 | EXERCISES.md | computed | `season:1:3` | `ntl_mean` | dataset files | 0.93 |
+| 452 | EXERCISES.md | computed | `season:1:10` | `ntl_mean` | dataset files | 1.08 |
+| 453 | EXERCISES.md | computed | `dlog_n:2023-08:2024-08` | `ntl_mean` | dataset files | 339 |
+| 454 | EXERCISES.md | computed | `dlog_median:2023-08:2024-08` | `ntl_mean` | dataset files | +0.049 |
+| 455 | EXERCISES.md | computed | `dlog_n:2023-08:2024-08` | `ntl_pw` | dataset files | 339 |
+| 456 | EXERCISES.md | computed | `dlog_median:2023-08:2024-08` | `ntl_pw` | dataset files | −0.038 |
+| 457 | EXERCISES.md | computed | `national_dlog:2019-04:2020-04` | `ntl_mean` | dataset files | +0.039 |
+| 458 | EXERCISES.md | computed | `national_dlog:2020-02:2020-04` | `ntl_mean` | dataset files | +0.130 |
+| 459 | EXERCISES.md | computed | `national_dlog:2019-04:2020-04` | `ntl_pw` | dataset files | 0.000 |
+| 460 | EXERCISES.md | computed | `national_dlog:2020-02:2020-04` | `ntl_pw` | dataset files | +0.194 |
+| 461 | EXERCISES.md | computed | `dlog_median:2011-04:2012-04:1` | `ntl_mean` | dataset files | +1.19 |
+| 462 | EXERCISES.md | computed | `dlog_median:2011-04:2012-04:2` | `ntl_mean` | dataset files | +0.06 |
+| 463 | EXERCISES.md | computed | `dlog_median:2011-04:2012-04:3` | `ntl_mean` | dataset files | −0.12 |
+| 464 | EXERCISES.md | computed | `dlog_median:2011-04:2012-04:4` | `ntl_mean` | dataset files | −0.30 |
+| 465 | EXERCISES.md | computed | `dlog_median:2011-04:2012-04:5` | `ntl_mean` | dataset files | 0.00 |
+| 466 | EXERCISES.md | computed | `dlog_median:2013-04:2014-04:1` | `ntl_mean` | dataset files | −0.10 |
+| 467 | EXERCISES.md | computed | `dlog_median:2013-04:2014-04:2` | `ntl_mean` | dataset files | −0.06 |
+| 468 | EXERCISES.md | computed | `dlog_median:2013-04:2014-04:3` | `ntl_mean` | dataset files | −0.05 |
+| 469 | EXERCISES.md | computed | `dlog_median:2013-04:2014-04:4` | `ntl_mean` | dataset files | −0.05 |
+| 470 | EXERCISES.md | computed | `dlog_median:2013-04:2014-04:5` | `ntl_mean` | dataset files | +0.07 |
+| 471 | EXERCISES.md | computed | `dlog_median:2011-04:2012-04:1` | `ntl_pw` | dataset files | +5.14 |
+| 472 | EXERCISES.md | computed | `dlog_median:2011-04:2012-04:2` | `ntl_pw` | dataset files | +0.74 |
+| 473 | EXERCISES.md | computed | `dlog_median:2011-04:2012-04:3` | `ntl_pw` | dataset files | +0.21 |
+| 474 | EXERCISES.md | computed | `dlog_median:2011-04:2012-04:4` | `ntl_pw` | dataset files | +0.07 |
+| 475 | EXERCISES.md | computed | `dlog_median:2011-04:2012-04:5` | `ntl_pw` | dataset files | +0.22 |
+| 476 | EXERCISES.md | computed | `dlog_median:2013-04:2014-04:1` | `ntl_pw` | dataset files | +0.04 |
+| 477 | EXERCISES.md | computed | `dlog_median:2013-04:2014-04:2` | `ntl_pw` | dataset files | −0.09 |
+| 478 | EXERCISES.md | computed | `dlog_median:2013-04:2014-04:3` | `ntl_pw` | dataset files | −0.01 |
+| 479 | EXERCISES.md | computed | `dlog_median:2013-04:2014-04:4` | `ntl_pw` | dataset files | −0.03 |
+| 480 | EXERCISES.md | computed | `dlog_median:2013-04:2014-04:5` | `ntl_pw` | dataset files | +0.05 |
+| 481 | EXERCISES.md | computed | `flag_count:flag_obs_gap` |  | dataset files | 1,353 |
+| 482 | EXERCISES.md | computed | `flag_count:flag_obs_gap:2` |  | dataset files | 360 |
+| 483 | EXERCISES.md | computed | `flag_count:flag_obs_gap:7` |  | dataset files | 1 |
+| 484 | EXERCISES.md | computed | `flag_count:flag_fire` |  | dataset files | 3,968 |
+| 485 | EXERCISES.md | computed | `flag_count:flag_fire:9` |  | dataset files | 985 |
+| 486 | EXERCISES.md | computed | `flag_count:flag_fire:2` |  | dataset files | 106 |
+| 487 | EXERCISES.md | computed | `max_unit:2024-08` | `ntl_mean` | dataset files | El Alto |
+| 488 | EXERCISES.md | computed | `max:2024-08` | `ntl_mean` | dataset files | 34.76 |
+| 489 | EXERCISES.md | computed | `median:2024-08` | `ntl_mean` | dataset files | 0.035 |
+| 490 | EXERCISES.md | computed | `max_unit:2024-08` | `ntl_pw` | dataset files | Potosí |
+| 491 | EXERCISES.md | computed | `max:2024-08` | `ntl_pw` | dataset files | 87.49 |
+| 492 | EXERCISES.md | computed | `median:2024-08` | `ntl_pw` | dataset files | 1.557 |
+| 493 | EXERCISES.md | computed | `median:2024-12` | `ntl_pw_gini` | dataset files | 0.711 |
+| 494 | EXERCISES.md | computed | `agg:BO:2024-12` | `ntl_pw_theil` | dataset files | 0.622 |
+| 495 | EXERCISES.md | computed | `agg:BO:2024-12` | `ntl_pw_theil_within` | dataset files | 0.186 |
+| 496 | EXERCISES.md | computed | `agg:BO:2024-12` | `ntl_pw_theil_between` | dataset files | 0.436 |
+| 497 | AUDIT.md | quoted | `n_months` |  | `pipelines/originals/results/provenance_monthly.json` | 17 |
+| 498 | AUDIT.md | quoted | `all_identical` |  | `pipelines/originals/results/provenance_monthly.json` | passes |
+| 499 | AUDIT.md | quoted | `15s/fingerprints_reproduced` |  | `datasets/_shared/membership/summary.json` | yes |
+| 500 | AUDIT.md | quoted | `n_failures` |  | `pipelines/originals/results/check_ee_monthly.json` | 0 |
+| 501 | AUDIT.md | quoted | `engine_vs_ee_stats/ntl_sd/max_rel` |  | `pipelines/originals/results/check_ee_monthly.json` | 1.2e-11 |
+| 502 | AUDIT.md | quoted | `all_pass` |  | `pipelines/originals/results/check_zonal_monthly.json` | passes |
+| 503 | AUDIT.md | quoted | `max of inequality_vs_ref/*` |  | `pipelines/originals/results/check_zonal_monthly.json` | 1.8e-13 |
+| 504 | AUDIT.md | quoted | `files_vs_engine/panel_inequality_6_digits` |  | `pipelines/originals/results/check_zonal_monthly.json` | 5e-06 |
+| 505 | AUDIT.md | quoted | `all_equal` |  | `pipelines/ee/probes/results/js_parity_monthly.json` | passes |
+| 506 | AUDIT.md | quoted | `months_compared` |  | `pipelines/ee/probes/results/js_parity_monthly.json` | 10 |
+| 507 | AUDIT.md | quoted | `flags_pixels_vs_engine/differ` |  | `pipelines/originals/results/check_ee_monthly.json` | 0 |
+| 508 | AUDIT.md | quoted | `results/viirs-like-monthly-original/ok` |  | `pipelines/stata/results/check_panel_dta.json` | passes |

@@ -506,7 +506,7 @@ export default function HomeView({ lang }: { lang: Lang }) {
             </h1>
             <dl class="mt-7 grid grid-cols-4 gap-4 max-w-[560px]">
               {[[343, es ? 'municipios y TIOC' : 'municipalities & TIOCs'], [33, es ? 'años, en dos eras' : 'years, in two eras'], [4, es ? 'conjuntos de datos' : 'datasets'],
-                [meta?.stat_order.length ?? 37, es ? 'estadísticos zonales' : 'zonal statistics']].map(([n, l]) => (
+                [meta?.stat_order.length ?? 99, es ? 'estadísticos zonales' : 'zonal statistics']].map(([n, l]) => (
                 <div><dt class="text-[30px] font-semibold num leading-none">{n}</dt><dd class="text-[12.5px] text-ink-3 mt-1.5">{l}</dd></div>
               ))}
             </dl>

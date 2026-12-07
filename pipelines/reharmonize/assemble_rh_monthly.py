@@ -35,17 +35,19 @@ import numpy as np
 import pandas as pd
 
 import monthly_rh
-from assemble_rh import FAMILY_COLS, IDS, ORDER, TOL, TOL_AGG, TOL_SD, rel, scaled
+from assemble_rh import FAMILY_COLS, IDS, ORDER, TOL, TOL_AGG, TOL_SD, TOL_SHAPE, rel, scaled
 from common import PIPE, load, product_dir, record
 from rasters import labels
 
 sys.path[:0] = [str(PIPE / 'lib'), str(PIPE)]
-from registry import DS, MDS, MONTHS, SHARED  # noqa: E402
+from registry import DS, MDS, MONTHS, SHARED, STATS  # noqa: E402
+from inequality import decomp_cols, six_digits  # noqa: E402
 
 D = MDS['viirs-like-monthly-reharmonized']
 O = MDS['viirs-like-monthly-original']
 S = D.series
 BASE = S.stats_key
+NEW22 = [D.col(st) for st in D.stats() if st.shape]      # new in this dataset in 2.2: written to 6 significant digits (D39)
 KEY = ['geo_id', 'year', 'month', 'period', 'era', S.phase_name]
 SOURCE_FLAGS = ['flag_repeat_months', 'flag_obs_gap', 'flag_fire', 'flag_viirs_2012', 'obs_none_share', 'obs_none_light_share',
                 'fire_share', 'fire_light_share']
@@ -67,7 +69,8 @@ def _month(t):
     if path.exists():
         return t
     img = {w: monthly_rh.image(t, _G['lnk'][w], _G['lab'], _G['c0'], _G['F']) for w in FAM}
-    r = _G['Z'].year(int(t[:4]), x_mean=img['mean'], x_pw=img['pw'])
+    x = monthly_rh.month(t)                       # the source month: which pixels are lit (D31)
+    r = _G['Z'].year(int(t[:4]), x_mean=img['mean'], x_pw=img['pw'], x_lit=x)
     tmp = path.with_suffix('.part')
     pd.to_pickle(r, tmp)
     tmp.replace(path)
@@ -151,6 +154,9 @@ def main():
             for w in FAM:
                 fac = np.exp(lnk[w])
                 for c in scaled(D, w, True):
+                    if STATS[c].shape:           # ignores scale: unchanged where the image is the source times a factor
+                        ident[c] = max(ident[c], rel(ru[c], ro[c].to_numpy(), np.maximum(np.abs(ro[c].to_numpy()), 1.0)))
+                        continue
                     want = ro[c].to_numpy() * fac
                     if c in ORDER:
                         e = 0.0 if np.array_equal(ru[c].to_numpy(), want, equal_nan=True) else np.inf
@@ -170,7 +176,7 @@ def main():
                 kk = f'{lev}:{k}'
                 rep['aggregates_vs_weighted_units'][kk] = max(rep['aggregates_vs_weighted_units'].get(kk, 0.0), rel(r[lev][k], v))
     rep['identity'] = ident
-    tol = lambda c: 0.0 if c in ORDER else (TOL_SD if c in ('ntl_sd', 'ntl_pw_sd') else TOL)
+    tol = lambda c: 0.0 if c in ORDER else (TOL_SD if c in ('ntl_sd', 'ntl_pw_sd') else (TOL_SHAPE if STATS[c].shape else TOL))
     rep['failures'] += [f'run_viirs {k} vs the engine: {v}' for k, v in rep['run_vs_engine'].items() if v > TOL]
     rep['failures'] += [f'identity {c}: {v}' for c, v in ident.items() if v > tol(c)]
     rep['failures'] += [f'aggregate {k}: {v}' for k, v in rep['aggregates_vs_weighted_units'].items() if v > TOL_AGG]
@@ -193,7 +199,7 @@ def main():
     assert not np.isinf(P.select_dtypes('number').to_numpy(float)).any(), 'an infinite value'
     (D.folder / 'data').mkdir(parents=True, exist_ok=True)
     (D.folder / 'validation').mkdir(parents=True, exist_ok=True)
-    P.to_csv(D.folder / 'data' / 'panel.csv', index=False, float_format='%.15g')
+    six_digits(P, NEW22).to_csv(D.folder / 'data' / 'panel.csv', index=False, float_format='%.15g')
     # the departments and Bolivia
     Oagg = pd.read_csv(O.folder / 'data' / 'aggregates.csv', dtype={'zone': str})
     cp = pop.merge(U[['geo_id', 'dept_code']], on='geo_id')
@@ -212,14 +218,16 @@ def main():
         out.append(A_)
     A = pd.concat(out, ignore_index=True)
     base = Oagg.set_index(['level', 'zone', 'period']).loc[list(zip(A.level, A.zone, A.period))].reset_index()
-    A = A.rename(columns={c: D.col(c) for c in scaled(D, 'mean') + scaled(D, 'pw')})
+    parts = decomp_cols(st.id for st in D.stats())              # the within/between parts (2.2)
+    A = A.rename(columns={c: D.col(c) for c in scaled(D, 'mean') + scaled(D, 'pw')} | {c: c + '_rh' for c in parts})
     cols = ['level', 'zone', 'name', 'year', 'month', 'period', 'era', S.phase_name]
     for c in ('name', 'month', 'era', S.phase_name, 'n_px', 'n_px_all', 'pop_wp_2024', 'obs_none_share',
               'obs_none_light_share', 'fire_share', 'fire_light_share'):
         A[c] = base[c].to_numpy()
-    A = A[cols + stats + ['obs_none_share', 'obs_none_light_share', 'fire_share', 'fire_light_share']]
+    A = A[cols + stats + ['obs_none_share', 'obs_none_light_share', 'fire_share', 'fire_light_share'] + [c + '_rh' for c in parts]]
     assert not np.isinf(A.select_dtypes('number').to_numpy(float)).any()
-    A.to_csv(D.folder / 'data' / 'aggregates.csv', index=False, float_format='%.15g')
+    six_digits(A, NEW22 + [c + '_rh' for c in parts]).to_csv(
+        D.folder / 'data' / 'aggregates.csv', index=False, float_format='%.15g')
     # the links and the placebo tasks, long by family (the files of each family, stacked as text)
     for rel_path in ('data/links.csv', 'validation/placebo_tasks.csv'):
         head, rows = None, []

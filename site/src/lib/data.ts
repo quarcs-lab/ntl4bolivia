@@ -6,12 +6,14 @@ import { eraOf, isRH, YEARS } from './eras';
 export type Unit = { g: string; i: string; n: string; a: string; d: number; t: string; area: number; q: number; p: string; pop24: number; popc24: number;
   c: [number, number]; b: [number, number, number, number] };
 export type StatText = { name: string; short: string; desc: string; caveat: string; note?: string };
-export type StatUnit = 'bright' | 'sum' | 'pc' | 'count' | 'persons' | 'share' | 'ratio';
-export type StatKind = 'level' | 'spread' | 'extent' | 'size';
+export type StatUnit = 'bright' | 'sum' | 'pc' | 'count' | 'clusters' | 'persons' | 'share' | 'ratio';
+export type StatKind = 'level' | 'spread' | 'extent' | 'size' | 'inequality';
 /** A zonal statistic (pipelines/registry.py STATS, with the site's descriptions from scripts/stats_text.json).
- *  rh: a link rescales it, so the reharmonized datasets carry it; menu: the frozen menu rule admits it;
+ *  rh: a link rescales it, so the reharmonized datasets carry it; shape: an inequality statistic (2.2, or the CV and the
+ *  Gini), which ignores scale, so the reharmonized datasets recompute it on their images; view: its view (INEQUALITY.md);
+ *  menu: the frozen menu rule admits it;
  *  limit: the topic of the QUALITY.md limitation behind its caveat; note: why it is left out of the menu. */
-export type Stat = { id: StatId; family: Family; kind: StatKind; unit: StatUnit; scale: 'log' | 'linear'; rh: boolean; menu: boolean; evaluated: boolean;
+export type Stat = { id: StatId; family: Family; kind: StatKind; unit: StatUnit; scale: 'log' | 'linear'; rh: boolean; shape?: boolean; view?: string; menu: boolean; evaluated: boolean;
   series: SeriesKey[]; years: [number, number]; source: string; threshold: string; q: number; limit: string; en: StatText; es: StatText };
 /** A statistic in one dataset: its column, dictionary entry, log offset and fixed colour domain (over all 33 years),
  *  and the menu rule's evidence (share of units with one value and with 0 in 2024, share missing). */

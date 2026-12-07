@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this dataset, please cite it as below, and cite its sources (references.bib)."
 type: dataset
 title: "NTL4Bolivia: night lights for Bolivia's 343 municipalities, 1992-2024 (viirs-like-original)"
-version: "2.0"
-date-released: "2026-12-05"
+version: "2.2"
+date-released: "2026-12-07"
 license: CC-BY-4.0
 authors:
   - family-names: Mendez
@@ -15,12 +15,16 @@ keywords:
   - municipalities
   - VIIRS-like
   - zonal statistics
+  - spatial inequality
   - original
 abstract: >-
-  VIIRS-like, original: 29 zonal statistics of the VIIRS-like night-light series (Cheng et al. (2026)) for Bolivia's 343
+  VIIRS-like, original: 91 zonal statistics of the VIIRS-like night-light series (Cheng et al. (2026)) for Bolivia's 343
   municipalities and indigenous territories, its 9 departments and the country, annual 1992-2024: of the land pixels
   (among them the plain mean, the total, the percentiles, the maximum and the spread) and of the people (among them the
-  population-weighted mean). One of the four datasets of NTL4Bolivia 2.0; the plain mean and the
+  population-weighted mean), and 63 statistics of the inequality of light inside each municipality (Gini, Theil,
+  Atkinson and other indices over the land, the people and light per person, the Night Light Development Index, the
+  spatial structure of the lit land and inequality between its settlements), with their within/between-municipality
+  decompositions for the departments and the country. One of the four annual datasets of NTL4Bolivia 2.2; the plain mean and the
   population-weighted mean were evaluated against census and atlas benchmarks.
 references:
   - type: article

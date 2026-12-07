@@ -5,7 +5,8 @@ dataset at a glance, for the four datasets.
     uv run python notebooks/build_overview.py --dataset viirs-like-reharmonized
     uv run python notebooks/build_overview.py --all
 
-The notebook describes all the zonal statistics of the dataset (registry.STATS): the catalogue and the menu
+The notebook describes the zonal statistics of the dataset (registry.STATS) other than the inequality statistics
+(kind 'inequality', 2.2: their own notebook is inequality.ipynb, built by build_inequality.py): the catalogue and the menu
 rule's evidence, zeros over time, how differently the statistics rank the units, Bolivia's value of each over
 time (data/aggregates.csv), and each statistic at the seam (the descriptive check of
 pipelines/reharmonize/seam_stats.py, whose numbers it must reproduce). Only the plain mean and the PW mean were
@@ -49,10 +50,11 @@ d = DS[DATASET]
 s = d.series
 P = pd.read_csv(d.folder / 'data' / 'panel.csv', dtype={'geo_id': str, 'ine_mun_id': str})
 A = pd.read_csv(d.folder / 'data' / 'aggregates.csv', dtype={'zone': str})
-STATLIST = d.stats()
+STATLIST = [st for st in d.stats() if st.kind != 'inequality']     # the inequality statistics: inequality.ipynb
 COL = {st.id: d.col(st) for st in STATLIST}
 MENU = [st.id for st in STATLIST if st.menu]
 S = {'dataset': DATASET, 'kind': d.kind, 'series': s.key, 'n_statistics': len(STATLIST), 'menu': MENU,
+     'n_inequality': sum(st.kind == 'inequality' for st in d.stats()),
      'evaluated': [st.id for st in STATLIST if st.evaluated], 'seam': list(s.seam), 'era1': list(s.era1),
      'era2': list(s.era2), 'unit': s.unit, 'first_year': YEARS[0], 'last_year': YEARS[-1],
      'partial': list(s.partial_years), 'n_units': int(P.geo_id.nunique())}

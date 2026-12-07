@@ -1,30 +1,33 @@
-# NTL4Bolivia 2.1: replication kit
+# NTL4Bolivia 2.2: replication kit
 
-This kit rebuilds the six NTL4Bolivia 2.1 datasets and their evaluation with one command, and compares every output
+This kit rebuilds the six NTL4Bolivia 2.2 datasets and their evaluation with one command, and compares every output
 with the published one. It ends with **REPRODUCED** or **NOT REPRODUCED**.
 
-The four annual datasets are `{viirs-like,dmsp-like}-{original,reharmonized}`, every year 1992–2024 (version 2.0);
-the two monthly datasets are `viirs-like-monthly-{original,reharmonized}`, every month from April 1992 to December
-2024 (version 2.1). All are night light for Bolivia's 343 municipalities and indigenous territories, each with many
-zonal statistics (the plain mean, the population-weighted mean, percentiles, the spread, lit shares, …)
-(https://quarcs-lab.github.io/ntl4bolivia/).
+The four annual datasets are `{viirs-like,dmsp-like}-{original,reharmonized}`, every year 1992–2024; the two
+monthly datasets are `viirs-like-monthly-{original,reharmonized}`, every month from April 1992 to December 2024. All
+six are version 2.2, night light for Bolivia's 343 municipalities and indigenous territories, each with many zonal
+statistics (the plain mean, the population-weighted mean, percentiles, the spread, lit shares, and since 2.2 the
+inequality of light inside each unit) (https://quarcs-lab.github.io/ntl4bolivia/).
 
 ## What it rebuilds, and from what
 
 The Earth Engine step (zonal reductions of the source rasters over the 343 units) is not rerun: its results are
 cached in `datasets/_shared/ee_exports/`, with the pixel rasters it used (`datasets/_shared/rasters/`). Everything
 after it is rebuilt: the census and atlas benchmarks; the two original datasets, every statistic from the local zonal
-engine (checked against Earth Engine's cached reductions and against an independent implementation); the
+engine and its inequality statistics (checked against Earth Engine's cached reductions and against independent
+implementations); the
 reharmonization of both series (links, sensitivities, the two reharmonized datasets from the two link families, and
 their pixel rasters); the evaluation against its frozen criteria and amendment 1; the two monthly datasets (the
 original monthly panel from the monthly reductions and rasters, its independent check, the frozen seam check of
 amendment 2, the monthly reharmonization and its seam); the dictionaries; the Stata files (if Stata is installed);
 the executed notebooks; every document and the check of every number in it; the checks that every column, notebook
-number and document claim of NTL4Bolivia 1.0 is reproduced; and the checksums.
+number and document claim of NTL4Bolivia 1.0 is reproduced, and that every column of 2.1 is unchanged; and the
+checksums.
 
 The checks against 1.0 read fingerprints frozen from the 1.0 release (`pipelines/regression/v1_columns.sha256`,
-`pipelines/notebooks/v1_notebooks.sha256`, `pipelines/docs/v1_claims.json`, `evaluation/amendments/`): the kit needs
-no git and no 1.0 files.
+`pipelines/notebooks/v1_notebooks.sha256`, `pipelines/docs/v1_claims.json`, `evaluation/amendments/`), and the check
+against 2.1 reads `pipelines/regression/v21_columns.sha256`, frozen from the tag `v2.1`: the kit needs no git and no
+earlier release.
 
 ## What is inside
 
@@ -33,13 +36,13 @@ The folders mirror the NTL4Bolivia repository, so every script finds its inputs 
 | folder | content |
 |---|---|
 | `rasters/` | **the original data:** 66 annual night-light GeoTIFFs of Bolivia, 1992–2024: VIIRS-like (Cheng et al. 2026) and DMSP-like (Chiovelli et al. 2026), cropped on the source's own grid, values unchanged; and the checksums of the 393 monthly VIIRS-like GeoTIFFs, which `fetch_monthly.py` fetches |
-| `datasets/_shared/` | the cached Earth Engine reductions of the annual datasets (`ee_exports/`; the monthly ones, 108 MB, are fetched), the shared rasters (unit labels, water, salt, WorldPop 2024 on the light grids), the membership exceptions; and the published shared tables |
-| `datasets/<id>/` | the six datasets as published (the run rebuilds them). Left out: the reharmonized pixel rasters (`rasters/mean/`, `rasters/pw/`, about 100 MB), which the run rebuilds and the comparison checks against their published SHA-256; and the two monthly panels (`data/panel.csv`, `data/panel.dta`, about 230 MB), which `fetch_monthly.py` fetches |
+| `datasets/_shared/` | the cached Earth Engine reductions of the annual datasets (`ee_exports/`; the monthly ones, 108 MB, are fetched), the shared rasters (unit labels, water, salt, WorldPop 2024 on the light grids; WorldPop 2015–2023, about 120 MB, is fetched), the membership exceptions; and the published shared tables |
+| `datasets/<id>/` | the six datasets as published (the run rebuilds them). Left out: the reharmonized pixel rasters (`rasters/mean/`, `rasters/pw/`, about 100 MB), which the run rebuilds and the comparison checks against their published SHA-256; and the two monthly panels (`data/panel.csv`, `data/panel.dta`, about 280 MB), which `fetch_monthly.py` fetches |
 | `evaluation/` | the frozen criteria (`CRITERIA.md`, `criteria.yaml`, `criteria.lock`), amendments 1 and 2 (`amendments/`, read by `lock.py`), the code (`run.py`, and `monthly.py` for the monthly seam check) and the published results |
 | `pipelines/` | the code (`run_all.sh`), its locked environment (`uv.lock`), the inputs of the benchmarks (INE tables, SDSN atlas, boundaries), the recorded results of the Earth Engine checks and the 1.0 fingerprints |
 | `legacy/` | the six files of the legacy packages that the run reads |
-| `replicate.sh` | fetches the monthly files, runs the pipeline, then the comparison |
-| `fetch_monthly.py` | fetches the monthly datasets' large files (the 393 monthly rasters from the repository at the tag `v2.1`; the monthly reductions and the published monthly panels from the website's downloads) and checks each against the kit's `SHA256SUMS` |
+| `replicate.sh` | fetches the large files, runs the pipeline, then the comparison |
+| `fetch_monthly.py` | fetches the large files: the 393 monthly rasters and the 18 yearly WorldPop rasters of 2015–2023 from the repository at the tag `v2.2`, the monthly reductions and the published monthly panels from the website's downloads; it checks each against the kit's `SHA256SUMS` |
 | `compare_outputs.py` | compares the new outputs with the published ones |
 | `LICENSE` | the legal code of CC BY 4.0, the licence of everything in the kit |
 
@@ -50,19 +53,19 @@ The folders mirror the NTL4Bolivia repository, so every script finds its inputs 
   `pipelines/uv.lock`; it needs the network once.
 - **Stata 14 or later** (optional), for `panel.dta` and `codebook.pdf`: set `STATA` to the `stata-se` or `stata-mp`
   binary if it is not found. Without Stata the published `.dta` files are kept and reported as such.
-- **Network:** `fetch_monthly.py` downloads about 400 MB once (GitHub and the website).
+- **Network:** `fetch_monthly.py` downloads about 520 MB once (GitHub and the website).
 - **Resources:** about 8 GB of memory and 2.5 GB of free disk; several hours (last section).
 
 ## Run
 
 ```sh
-unzip ntl4bolivia-2.1-replication-kit.zip
-unzip ntl4bolivia-2.1-replication-kit-inputs.zip     # the input data, into the same folder
-cd ntl4bolivia-2.1-replication-kit
+unzip ntl4bolivia-2.2-replication-kit.zip
+unzip ntl4bolivia-2.2-replication-kit-inputs.zip     # the input data, into the same folder
+cd ntl4bolivia-2.2-replication-kit
 bash replicate.sh
 ```
 
-`replicate.sh` first fetches the monthly files (`fetch_monthly.py`), keeps a copy of the published outputs in
+`replicate.sh` first fetches the large files (`fetch_monthly.py`), keeps a copy of the published outputs in
 `published/`, then runs
 `pipelines/run_all.sh --downstream`, renders the documents and dictionaries once more with `--check`, and runs
 `compare_outputs.py`.
@@ -120,4 +123,4 @@ The 217 byte-identical files include the 132 reharmonized pixel rasters; the 27 
 `panel.dta`, `codebook.pdf` and `SHA256SUMS` of each dataset and 15 results of the reharmonization (`written_utc`).
 
 Licence: CC BY 4.0 for everything in the kit, data, documents and code (`LICENSE`). Cite the dataset you use, the
-statistic and the version (2.0 for the annual datasets, 2.1 for the monthly ones; see each dataset's `CITATION.cff`).
+statistic and the version (2.2; see each dataset's `CITATION.cff`).

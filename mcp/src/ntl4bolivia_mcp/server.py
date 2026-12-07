@@ -1,6 +1,7 @@
-"""The NTL4Bolivia MCP server (stdio). Tools in five groups: data lookup, findings and documents, read-only SQL,
-ready-made analyses (the four annual datasets), and the months (the two monthly datasets of release 2.1). Every answer
-names the dataset, the statistic and the dataset's version and carries caveats, sources and a citation.
+"""The NTL4Bolivia MCP server (stdio). Tools in six groups: data lookup, findings and documents, read-only SQL,
+ready-made analyses (the four annual datasets), the months (the two monthly datasets of release 2.1), and inequality
+inside the units (release 2.2). Every answer names the dataset, the statistic and the dataset's version and carries
+caveats, sources and a citation.
 
 Run:  ntl4bolivia-mcp            (or: python -m ntl4bolivia_mcp)
 """
@@ -18,27 +19,33 @@ from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from . import DATA_VERSION, __version__
-from .analysis import NOT_SCALED, AnalysisError, Analyst
+from .analysis import NOT_SCALED, NOT_SHAPE, AnalysisError, Analyst
 from .data import API, TABLES, DataVersionError, Store, fold
+from .inequality import Inequality
 from .monthly import Monthly
 
 INSTRUCTIONS = f"""NTL4Bolivia {DATA_VERSION}: night lights for Bolivia's 343 municipalities and indigenous territories, 1992-2024.
-Four annual datasets (version 2.0, unchanged in {DATA_VERSION}): viirs-like-original, viirs-like-reharmonized,
-dmsp-like-original, dmsp-like-reharmonized; and, new in {DATA_VERSION}, two monthly datasets (April 1992 - December 2024):
-viirs-like-monthly-original and viirs-like-monthly-reharmonized. Each carries many zonal statistics per unit and year or
-month (list_statistics): ntl_mean (plain mean over land, the default), ntl_pw (population-weighted mean), quantiles,
-totals, spread, lit shares and more. Only ntl_mean and ntl_pw of the annual datasets were evaluated; the monthly datasets
-were judged at the seam only.
-Rules: name the dataset, the statistic and the dataset's version with every number (each answer's report_as: the annual
-datasets are 2.0, the monthly ones {DATA_VERSION}), and say 'not evaluated' for any other statistic and for every monthly
-number; compute change within one satellite era only (VIIRS-like 1992-2011 | 2012-2024, DMSP-like 1992-2013 | 2014-2024,
-monthly 1992-04..2012-03 | 2012-04..2024-12): across the seam, growth() switches a statistic that scales with light to the
-reharmonized dataset and gives a 95 % interval, and refuses counts, lit shares, the CV and the Gini ({NOT_SCALED});
+Four annual datasets: viirs-like-original, viirs-like-reharmonized, dmsp-like-original, dmsp-like-reharmonized; and two
+monthly datasets (April 1992 - December 2024): viirs-like-monthly-original and viirs-like-monthly-reharmonized; all six
+are version {DATA_VERSION}. Each carries many zonal statistics per unit and year or month (list_statistics): ntl_mean
+(plain mean over land, the default), ntl_pw (population-weighted mean), quantiles, totals, spread, lit shares and more,
+and, new in {DATA_VERSION}, the inequality of light inside each unit (get_inequality: the Gini, Theil, Atkinson, Hoover
+and top shares of three views, area, people and light per person; the NLDI; the clusters of lit land and its
+settlements; for departments and Bolivia, the parts within and between units). Only ntl_mean and ntl_pw of the annual
+datasets were evaluated; the monthly datasets were judged at the seam only.
+Rules: name the dataset, the statistic and the dataset's version with every number (each answer's report_as), and say
+'not evaluated' for any other statistic and for every monthly number; compute change within one satellite era only
+(VIIRS-like 1992-2011 | 2012-2024, DMSP-like 1992-2013 | 2014-2024, monthly 1992-04..2012-03 | 2012-04..2024-12): across
+the seam, growth() switches a statistic that scales with light to the reharmonized dataset and gives a 95 % interval, and
+refuses counts and lit shares ({NOT_SCALED}) and the inequality statistics, the CV and the Gini among them (no link fixes
+them); light is not income, and where many people live in dark pixels the people and light-per-person inequality indices
+mostly measure who has light (read them with pop_share_lit, or use the _lit ones);
 VIIRS-like 1992 and 2012 are partial years; zeros are real darkness; cite the dataset. Months: compare a month with the
 same calendar month, read seasons within one era, and mind the flags (clouds, fires, repeated months, April-December 2012)
 and the January 2017 step. Start with get_findings or get_recommendation for questions about the project, find_unit for a
-place, list_statistics for what can be measured, get_monthly_series and seasonality for months, and run_sql (list_tables
-first; the annual datasets) for anything else."""
+place, list_statistics for what can be measured, get_monthly_series and seasonality for months, get_inequality for
+inequality inside a unit, a department or Bolivia, and run_sql (list_tables first; the annual datasets) for anything
+else."""
 
 mcp = MCPServer("ntl4bolivia", title="NTL4Bolivia night lights", instructions=INSTRUCTIONS, version=__version__,
                 website_url="https://quarcs-lab.github.io/ntl4bolivia/ai/")
@@ -46,7 +53,9 @@ RO = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
 store = Store()
 an = Analyst(store)
 mo = Monthly(store, an)
-DOCS = {"readme": "README.md", "data-guide": "DATA_GUIDE.md", "methods": "METHODS.md", "quality": "QUALITY.md",
+iq = Inequality(store, an, mo)
+DOCS = {"readme": "README.md", "data-guide": "DATA_GUIDE.md", "methods": "METHODS.md", "inequality": "INEQUALITY.md",
+        "quality": "QUALITY.md",
         "claims": "CLAIMS.md", "decisions": "DECISIONS.md", "changelog": "CHANGELOG.md", "replication": "REPLICATION.md",
         "primer": "PRIMER.md", "exercises": "EXERCISES.md", "audit": "AUDIT.md", "license": "LICENSE.md"}   # page -> file
 PROJECT_DOCS = {("shared", "readme"): "docs/shared/readme/index.md", ("evaluation", "criteria"): "docs/evaluation/criteria/index.md",
@@ -116,8 +125,9 @@ def list_statistics(dataset: Annotated[str | None, Field(description="A dataset 
                                                                    "(with their columns)")] = None,
                     family: Literal["mean", "pw"] | None = None) -> dict:
     """The zonal statistics: id, label, family (mean = land pixels, pw = people), kind, unit, whether they were evaluated,
-    and how the reharmonized datasets treat them (scaled, unchanged, or original only). With a monthly dataset, its
-    statistics and columns (none evaluated against benchmarks)."""
+    and how the reharmonized datasets treat them (scaled, unchanged, recomputed, or original only); the inequality
+    statistics (release 2.2) also give their view. With a monthly dataset, its statistics and columns (none evaluated
+    against benchmarks)."""
     S = store.statistics()
     if store.is_monthly(dataset):
         return monthly_statistics(dataset, family, S)
@@ -130,6 +140,10 @@ def list_statistics(dataset: Annotated[str | None, Field(description="A dataset 
         e = {"id": k, "label": s["label"], "family": s["family"], "kind": s["kind"],
              "unit": s["units"].get(d["series"]) if d else s["units"], "scale": s["scale"], "evaluated": s["evaluated"],
              "reharmonized": s["reharmonized"], "definition": s["definition"]}
+        if s.get("view"):
+            e["view"] = s["view"]
+        if list(s["years"]) != [1992, 2024]:
+            e["years"] = s["years"]
         if d:
             e["column"] = cols[k]
         else:
@@ -138,7 +152,11 @@ def list_statistics(dataset: Annotated[str | None, Field(description="A dataset 
         out.append(e)
     notes = ["Only ntl_mean and ntl_pw were evaluated; every other statistic is descriptive (not evaluated).",
              "reharmonized: 'scaled' = in the reharmonized datasets as <id>_rh with an era-1 interval; 'unchanged' = a size; "
-             f"'original only' = {NOT_SCALED}, so it cannot be compared across the seam."]
+             "'recomputed' = an inequality statistic, in the reharmonized datasets as <id>_rh computed on their own images, with "
+             f"no interval and not comparable across the seam ({NOT_SHAPE}); 'original only' = {NOT_SCALED}, so it cannot be "
+             "compared across the seam.",
+             "The inequality statistics (kind 'inequality', and the CV and the Gini): get_inequality gives them for a place, by "
+             "view."]
     if not dataset:
         notes.append("evaluated refers to the annual datasets: no statistic of the monthly datasets (monthly_datasets) was "
                      "evaluated against the benchmarks.")
@@ -154,13 +172,15 @@ def monthly_statistics(dataset: str, family: str | None, S: dict) -> dict:
             continue
         out.append({"id": x["id"], "label": x["label"], "family": x["family"], "kind": x["kind"], "unit": x["units"],
                     "scale": x["scale"], "evaluated": False, "reharmonized": S.get(x["id"], {}).get("reharmonized"),
-                    "definition": x["definition"], "column": x["column"]})
+                    "definition": x["definition"], "column": x["column"], **({"view": x["view"]} if x.get("view") else {})})
     return {"statistics": out, "n": len(out), "dataset": dataset, "frequency": "monthly", "version": d["version"],
             "notes": ["Not evaluated: the monthly datasets were judged at the seam only (evaluation amendment 2), not against "
                       "the census and atlas benchmarks; say 'not evaluated' for every monthly number.",
                       "reharmonized: 'scaled' = in the reharmonized monthly dataset as <id>_rh with an era-1 interval; "
-                      f"'unchanged' = a size; 'original only' = {NOT_SCALED}.",
-                      "Values: get_monthly_series(dataset, unit, statistic); seasons: seasonality(dataset, unit, statistic)."],
+                      "'unchanged' = a size; 'recomputed' = an inequality statistic, computed on the reharmonized images, no "
+                      f"interval; 'original only' = {NOT_SCALED}.",
+                      "Values: get_monthly_series(dataset, unit, statistic); seasons: seasonality(dataset, unit, statistic); "
+                      "the inequality statistics of a place in one month: get_inequality(place, dataset, period)."],
             "sources": [store.base + API + "statistics.json", store.base + f"{API}datasets/{dataset}.json"]}
 
 
@@ -276,10 +296,10 @@ def compare_units(units: Annotated[list[str], Field(description="1-20 units (geo
 # ============================================================================================== findings and documents
 @mcp.tool(annotations=RO)
 @guard
-def get_findings(topic: Literal["evaluation", "light", "problems", "monthly", "methods"] | None = None) -> dict:
+def get_findings(topic: Literal["evaluation", "light", "problems", "monthly", "inequality", "methods"] | None = None) -> dict:
     """The project's main findings (every number re-derived by independent code): which series for what, what the light
-    shows within each era, problems found in the data, the monthly datasets, methods in brief. Each finding names its
-    series as <dataset>/<statistic>."""
+    shows within each era, problems found in the data, the monthly datasets, inequality inside the units, methods in
+    brief. Each finding names its series as <dataset>/<statistic>."""
     F = store.json(API + "findings.json")
     fs = [f for f in F["findings"] if topic is None or f["topic"] == topic]
     return {"topics": F["topics"], "findings": [{k: f[k] for k in ("id", "topic", "title", "statement", "caveats", "datasets", "source_urls")}
@@ -483,8 +503,11 @@ def run_sql(query: Annotated[str, Field(description="One read-only DuckDB SELECT
     return {"columns": cols, "rows": [list(r) for r in rows[:max_rows]], "truncated": len(rows) > max_rows, "version": version,
             "caveats": [f"Name the dataset, the statistic and the version (the annual datasets are {version}) of every number; say "
                         "'not evaluated' for any statistic other than ntl_mean and ntl_pw.",
-                        "Do not compute change across the seam with an original dataset; counts, lit shares, the CV and the Gini "
-                        f"cannot be compared across it at all ({NOT_SCALED})."]}
+                        "Do not compute change across the seam with an original dataset; counts and lit shares cannot be compared "
+                        f"across it at all ({NOT_SCALED}), nor the inequality statistics, the CV and the Gini among them, in any "
+                        "dataset (no link fixes them).",
+                        "decompositions: within + between = the zone's value in aggregates; a zone's inequality statistic is "
+                        "computed over its pixels, never averaged over its units."]}
 
 
 # ============================================================================================== analyses
@@ -495,8 +518,8 @@ def growth(dataset: DatasetId, start: Year, end: Year, statistic: Statistic = "n
            department: Annotated[str | None, Field(description="A department for a department aggregate; omit both for Bolivia")] = None) -> dict:
     """The change of one statistic between two years, for one unit or an aggregate (a department, or Bolivia), as a log
     change. Across the seam: a statistic that scales with light is computed on the reharmonized dataset of the same
-    series, with a 95 % interval and the evaluation's caveats; a count, share, CV or Gini is refused (a link cannot fix
-    it), with the change within each era instead."""
+    series, with a 95 % interval and the evaluation's caveats; a count, a share or an inequality statistic (the CV, the
+    Gini, ...) is refused (no link fixes it), with the change within each era instead."""
     return an.growth(dataset, start, end, statistic=statistic, unit=unit, department=department)
 
 
@@ -550,6 +573,21 @@ def seasonality(dataset: MonthlyId, unit: Place, statistic: MonthlyStatistic = "
 
 
 # ============================================================================================== resources and prompts
+# ============================================================================================== inequality (2.2)
+@mcp.tool(annotations=RO)
+@guard
+def get_inequality(place: Place, dataset: AnyDatasetId = "viirs-like-original",
+                   period: Annotated[str | None, Field(description="A year 1992-2024 (annual dataset; default 2024) or a month "
+                                                                   "YYYY-MM (monthly dataset; default 2024-12)")] = None) -> dict:
+    """Inequality of light inside a unit, a department or Bolivia (release 2.2; the dataset's INEQUALITY.md): every
+    inequality statistic of the dataset in one year (an annual dataset) or month (a monthly one, a core set), grouped by
+    view (area: the land pixels; people: the pixels weighted by their people; light per person; the NLDI; the spatial
+    structure of the lit land; the settlements; and, 2015-2024, the people statistics with each year's people), with the
+    share of people in lit pixels to read them with; for a department or Bolivia also each view's Theil T and MLD of the
+    lit split into the parts within and between its units. Not evaluated; light is not income."""
+    return iq.get(place, dataset, period)
+
+
 @mcp.resource("ntl4bolivia://findings", mime_type="text/markdown")
 def findings_resource() -> str:
     """The main findings (FINDINGS.md)."""
@@ -564,7 +602,7 @@ def llms_full_resource() -> str:
 
 @mcp.resource("ntl4bolivia://statistics", mime_type="application/json")
 def statistics_resource() -> str:
-    """The 37 statistics as JSON (api/v2/statistics.json)."""
+    """Every statistic as JSON (api/v2/statistics.json)."""
     return store.text(API + "statistics.json")
 
 

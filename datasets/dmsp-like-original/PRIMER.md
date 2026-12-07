@@ -1,6 +1,6 @@
-# Primer: night lights from zero, for DMSP-like, original (NTL4Bolivia 2.0)
+# Primer: night lights from zero, for DMSP-like, original (NTL4Bolivia 2.2)
 
-`dmsp-like-original` · NTL4Bolivia 2.0 · [README](README.md) · [DATA_GUIDE](DATA_GUIDE.md) · [METHODS](METHODS.md) · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · **PRIMER** · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
+`dmsp-like-original` · NTL4Bolivia 2.2 · [README](README.md) · [DATA_GUIDE](DATA_GUIDE.md) · [METHODS](METHODS.md) · [INEQUALITY](INEQUALITY.md) · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · **PRIMER** · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
 
 For a reader who has not worked with satellite data. It explains what the numbers of this dataset are, from the
 sensor to the municipality. The specifics of this dataset are in [DATA_GUIDE.md](DATA_GUIDE.md).
@@ -38,7 +38,7 @@ a square on a fixed grid, here 30″ (about 928 m).
 ## 4. From pixels to municipalities: zonal statistics
 
 A municipality's value is a statistic of the pixels inside it, and different statistics answer different questions.
-This dataset has 37 of them, in two families.
+This dataset has 99 of them: two families of the light's level and extent, and the inequality statistics.
 - **Area statistics** describe the unit's land pixels, dark ones included as 0. The **plain mean** is light per unit
   of land; the total, the brightest pixel, the percentiles and the spread describe the same pixels in other ways.
   Pixels that are lakes (in that year) or salt flats are left out, because they are not land on which people could
@@ -46,6 +46,11 @@ This dataset has 37 of them, in two families.
 - **People statistics** weight each pixel by the people living in it (WorldPop 2024). The **population-weighted (PW)
   mean** is the light where people live; the light of the 90th percentile resident or the share of people in lit
   pixels describe how that light is shared. Pixels with nobody living in them get no weight.
+- **Inequality statistics** describe how unevenly the light is spread inside the unit: over its land, over its people
+  (each with the light of the pixel they live in), as light per person, and between its separate lit places. A Gini
+  of 0 means every pixel (or person) has the same light, near 1 that one has almost all of it. Where many people live
+  in the dark, the inequality among people mostly measures who has light at all; light is not income
+  ([INEQUALITY.md](INEQUALITY.md)).
 
 Which pixels are "inside"? Here, those whose **centre** lies within the boundary. A border pixel belongs entirely to
 one unit. In most municipalities most pixels are dark, so many statistics (the minimum, the median pixel) are 0
@@ -72,6 +77,8 @@ estimates a link per unit to bridge it.
 | seam | where two eras meet |
 | zonal statistic | a statistic of the pixels in a zone (here, a municipality, a department or Bolivia) |
 | percentile | the value below which a given share of the pixels (or of the people) lies |
+| Gini, Theil | indices of inequality: 0 when all have the same light; the Gini at most 1 |
+| within, between | the parts of a department's or Bolivia's inequality inside its units and between them |
 | evaluated | judged by the project's common evaluation: only the plain mean and the PW mean |
 | link | the ratio that puts one era on the other's scale, unit by unit |
 | fifth | one of five groups of 68–69 units ranked by brightness in 2009–2011 |

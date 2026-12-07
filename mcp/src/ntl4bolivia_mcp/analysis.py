@@ -13,10 +13,12 @@ an original dataset:
                     share of the aggregate's era-1 light x its link_common_sd), added in full as DATA_GUIDE §8.1 says,
                     and idiosyncratic = sqrt(sum over units of (share x sqrt(link_sd^2 - link_common_sd^2))^2); for the
                     other statistics no interval (the zone's value is computed from its pixels, not from its units)
-  - a statistic that does not scale (counts, lit shares, the CV, the Gini, pop_share_lit, ntl_pw_tv) is refused: a link
-    rescales light; it cannot fix counts or shares. The answer gives the change within each era instead.
+  - a statistic that does not scale (counts, lit shares, pop_share_lit, ntl_pw_tv) is refused: a link rescales light; it
+    cannot fix counts or shares. So is an inequality statistic (reharmonized = 'recomputed': the CV, the Gini and the
+    statistics of release 2.2), in every dataset: a change of satellite changes how light is spread among pixels, and no
+    link undoes it. The answer gives the change within each era instead.
   - a size (n_px, n_px_all, pop_wp_2024) is not light: the seam does not apply to it.
-Every answer names the dataset, the statistic and the dataset's version (the annual datasets are 2.0 in release 2.1),
+Every answer names the dataset, the statistic and the dataset's version (every dataset is 2.2 in release 2.2),
 and says 'not evaluated' for any statistic other than ntl_mean and ntl_pw.
 """
 from __future__ import annotations
@@ -28,6 +30,8 @@ from . import DATA_VERSION
 from .data import Z, Store, fold
 
 NOT_SCALED = "a link rescales light; it cannot fix counts or shares"
+NOT_SHAPE = ("an inequality statistic: a change of satellite changes how light is spread among pixels, and no link undoes "
+             "that (INEQUALITY.md)")
 NOT_EVALUATED = ("not evaluated: the common evaluation judged only ntl_mean and ntl_pw of each dataset; report {stat} as a "
                  "descriptive statistic")
 ADDITIVE = {"ntl_mean": "n_px", "ntl_pw": "pop_wp_2024", "ntl_sum": None, "ntl_pc_census": "pop_census"}
@@ -61,7 +65,7 @@ class Analyst:
         return self.s.dataset(dataset)
 
     def annual_version(self) -> str:
-        """The version of the annual datasets (2.0 in release 2.1: their data did not change), as their own lines say."""
+        """The version of the annual datasets, as their own lines say (2.0 in release 2.1, when their data did not change)."""
         vs = {d.get("version") for d in self.s.datasets()} - {None}
         return vs.pop() if len(vs) == 1 else DATA_VERSION
 
@@ -185,7 +189,7 @@ class Analyst:
 
     def envelope(self, result: dict, d: dict, st: dict, caveats: list[str], sources: list[str] | None = None) -> dict:
         col = next((x["column"] for x in d["statistics"] if x["id"] == st["id"]), st["id"])
-        version = d.get("version", DATA_VERSION)      # the dataset's own version: an annual dataset is 2.0
+        version = d.get("version", DATA_VERSION)      # the dataset's own version (an annual dataset was 2.0 in release 2.1)
         out = {**result, "dataset": d["id"], "statistic": st["id"], "column": col, "version": version,
                "unit_of_measure": st["units"].get(d["series"]), "evaluated": st["evaluated"]}
         if not st["evaluated"]:
@@ -222,6 +226,8 @@ class Analyst:
         caveats: list[str] = []
         if crosses and st["kind"] == "size":
             caveats.append(f"{statistic} is a size, not light: the seam does not apply to it.")
+        elif crosses and st["reharmonized"] == "recomputed":
+            return self.refuse(d, st, start, end, unit, department)
         elif crosses:
             if d["kind"] == "original":
                 if st["reharmonized"] != "scaled":
@@ -269,9 +275,10 @@ class Analyst:
             r = self.growth(d["id"], s0, s1, st["id"], unit=unit, department=department)
             within.append({k: v for k, v in r.items() if k not in DROP})
             within[-1]["caveats"] = [c for c in r["caveats"] if not c.startswith(st["id"] + ":") and not c.startswith("Not evaluated")]
-        msg = (f"Refused: {start}-{end} crosses the {d['series']} seam ({a} to {b}), and {st['id']} has no reharmonized counterpart: "
-               f"{NOT_SCALED}. " + ("Its change within each era is in within_each_era." if within else
-                                    "Choose a window inside one era."))
+        why = (f"{st['id']} is {NOT_SHAPE}" if st["reharmonized"] == "recomputed" else
+               f"{st['id']} has no reharmonized counterpart: {NOT_SCALED}")
+        msg = (f"Refused: {start}-{end} crosses the {d['series']} seam ({a} to {b}), and {why}. "
+               + ("Its change within each era is in within_each_era." if within else "Choose a window inside one era."))
         cav = [f"Do not join the two eras of {st['id']}: era 1 and era 2 come from different satellites, and {st['id']} "
                "(a count, a share above a threshold, or a shape of the light) changes with the satellite."]
         cav += self.caveats_for(d, st, [start, end])
@@ -370,8 +377,9 @@ class Analyst:
                 if st["reharmonized"] == "scaled":
                     raise AnalysisError(f"{start}-{year} crosses the {d['series']} seam: rank {statistic} by growth within one era, or use "
                                         f"growth() on {self.counterpart(d)} for one unit at a time, with its interval.")
+                why = NOT_SHAPE if st["reharmonized"] == "recomputed" else NOT_SCALED
                 raise AnalysisError(f"{start}-{year} crosses the {d['series']} seam, and {statistic} cannot be compared across it "
-                                    f"({NOT_SCALED}): rank its growth within one era.")
+                                    f"({why}): rank its growth within one era.")
             v: dict[str, dict] = {}
             for r in self.values(dataset, statistic, [start, year], dept=dept[0] if dept else None):
                 v.setdefault(r["geo_id"], {}).update({r["year"]: r["value"], "name": r["name"], "dept": r["dept"]})

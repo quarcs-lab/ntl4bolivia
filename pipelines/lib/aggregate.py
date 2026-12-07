@@ -49,9 +49,7 @@ def land(series, year):
 @lru_cache(maxsize=32)
 def pop(series, year=2024):
     g = GRIDS[series]
-    if year == 2024:
-        return _band(SHARED / f'pop2024_{g.key}.tif', 1).astype(np.float64)
-    return _band(REPO / 'pipelines' / 'work' / f'poptv_{g.key}.tif', year - 2014).astype(np.float64)   # verification only
+    return _band(SHARED / f'pop{year}_{g.key}.tif', 1).astype(np.float64)       # 2015-2024 (2.2: all shipped)
 
 
 def _sum(u, w):

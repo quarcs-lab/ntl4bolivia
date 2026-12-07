@@ -1,4 +1,4 @@
-# `rasters/`: the reharmonized pixel values of dmsp-like-reharmonized (NTL4Bolivia 2.0)
+# `rasters/`: the reharmonized pixel values of dmsp-like-reharmonized (NTL4Bolivia 2.2)
 
 The pixel images from which the panel's statistics of this dataset are computed, one per link family and year:
 
@@ -13,7 +13,7 @@ The pixel images from which the panel's statistics of this dataset are computed,
 - **Names and tags.** The files are those of NTL4Bolivia 1.0, unchanged byte for byte: their names
   (`ntl4bolivia_dmsp_like_reharmonized_<family>_<year>.tif`) and their tags (`dataset` =
   `dmsp-like-reharmonized-mean` or `dmsp-like-reharmonized-pw`, `version` = 1.0) name the 1.0 dataset whose headline the image was built for.
-  In 2.0 that 1.0 dataset is the mean-link or PW-link family of `dmsp-like-reharmonized`, and the image serves every
+  In 2.2 that 1.0 dataset is the mean-link or PW-link family of `dmsp-like-reharmonized`, and the image serves every
   statistic of the family.
 - **Check.** Reduced locally over the units, every year, each image gives every statistic of its family in the panel
   (`pipelines/reharmonize/rasters.py`): passes for the mean link, passes for the PW link.

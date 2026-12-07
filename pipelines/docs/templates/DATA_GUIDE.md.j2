@@ -10,8 +10,9 @@ before running a regression. How the numbers were computed is in [METHODS.md](ME
 ## 1. At a glance
 
 - **What:** {{ cat | length }} zonal statistics of the {{ s.label }} light value for each unit and year: {{ n_area }} area
-  statistics over the unit's land pixels and {{ n_people }} people statistics over all its pixels, weighted by WorldPop 2024
-  population (§7){% if rh %}, with era 1 linked to era 2 unit by unit{% endif %}.
+  statistics over the unit's land pixels, {{ n_people }} people statistics over all its pixels, weighted by WorldPop 2024
+  population (§7){% if rh %}, with era 1 linked to era 2 unit by unit{% endif %}, and {{ n_ineq }} statistics of how unequal the
+  light is inside the unit ({{ ineq_tv }} of them in 2015–2024 only; [INEQUALITY.md](INEQUALITY.md)).
 - **Where and when:** Bolivia's 343 municipalities and indigenous territories (SDSN Bolivia 2025 limits), every year
   1992–2024: {{ f('rows', 'int') }} unit-years, no gaps; the 9 departments and Bolivia in `data/aggregates.csv`.
 - **The two evaluated statistics:**
@@ -67,7 +68,7 @@ WorldPop distributes its data under CC BY 4.0; the JRC Global Surface Water data
 | `rasters/mean/`, `rasters/pw/` | | the reharmonized pixel values of each family, one GeoTIFF per year (§6) |
 {% endif %}
 | `validation/anomalies.csv` | | flagged unit-years of the two evaluated statistics (§10) |
-| `notebooks/` | | the overview of all statistics, and the validation and anomaly notebooks of each evaluated statistic, executed (`.ipynb`) and as web pages (`.html`) |
+| `notebooks/` | | the overview of all statistics, the inequality statistics, and the validation and anomaly notebooks of each evaluated statistic, executed (`.ipynb`) and as web pages (`.html`) |
 | `validation/claims.json` | | the claims of these documents, for `verify_claims.py` |
 
 In [`datasets/_shared/`](../_shared/README.md), common to the four datasets:
@@ -77,7 +78,8 @@ In [`datasets/_shared/`](../_shared/README.md), common to the four datasets:
 - `bolivia343_census_benchmarks.csv`, `bolivia343_census_assets.csv`, `bolivia343_sdsn_atlas_benchmarks.csv`,
   `bolivia_dept_gdp_ine.csv`: the benchmarks;
 - `boundaries/`: the SDSN 2025 limits (GeoJSON and Shapefile), key `geo_id`;
-- `rasters/`: the unit labels, the water and salt masks and the population per light pixel, on each light grid.
+- `rasters/`: the unit labels, the water and salt masks and the population per light pixel, on each light grid (WorldPop
+  2024, and each year's WorldPop 2015–2023 for the yearly-people inequality statistics).
 
 ## 4. Quick start
 
@@ -179,11 +181,12 @@ These are the benchmarks of the common evaluation; they are independent of the s
    boundaries; no pixel belongs to two units, and a department is the union of its units.
 2. **Zonal statistics.** {% if not rh %}The local zonal engine (`pipelines/lib/zonal.py`) reads each year's source image once and
    computes every statistic of every unit, department and Bolivia exactly: counts, sums and means; the minimum, the
-   maximum and the percentiles from one sort of each unit's pixels; the SDs; the Gini. The statistics NTL4Bolivia 1.0
-   published (the plain and PW means, sums, pixel counts and lit-pixel statistics) keep their Earth Engine values,
-   which the local engine equals within 1e-12; every other statistic is the local engine's. An independent
-   implementation checks the order statistics, the SDs and the Gini, and Earth Engine checks the minimum, the maximum
-   and the SDs (METHODS.md §3).{% else %}The same zonal engine as the original dataset's (`pipelines/lib/zonal.py`), applied to
+   maximum and the percentiles from one sort of each unit's pixels; the SDs; the Gini; and, with the inequality
+   engine (`pipelines/lib/inequality.py`), the inequality statistics of [INEQUALITY.md](INEQUALITY.md). The statistics
+   NTL4Bolivia 1.0 published (the plain and PW means, sums, pixel counts and lit-pixel statistics) keep their Earth
+   Engine values, which the local engine equals within 1e-12; every other statistic is the local engine's. An
+   independent implementation checks the order statistics, the SDs, the Gini and every inequality statistic, and Earth
+   Engine checks the minimum, the maximum and the SDs (METHODS.md §3).{% else %}The same zonal engine as the original dataset's (`pipelines/lib/zonal.py`), applied to
    the reharmonized images of the two families below.{% endif +%}
 {% if rh %}
 3. **Reharmonization.** {% if viirs %}The VIIRS era is corrected pixel by pixel (from 2017 an offset c0 = {{ q('pipelines/reharmonize/results/viirs_like.json', 'results/c0', '.4f') }} nW is
@@ -195,7 +198,9 @@ These are the benchmarks of the common evaluation; they are independent of the s
 4. **Two families.** Every area statistic is computed on the mean-link image, every people statistic on the PW-link
    image. The two linked headlines (`ntl_mean_rh`, `ntl_pw_rh`) and their intervals are the reharmonization's own
    values; the zonal engine on the images reproduces them. Statistics that a link cannot rescale (lit pixels, lit
-   shares, the CV, the Gini) are left out: they are in [`{{ twin.id }}`](../{{ twin.id }}/DATA_GUIDE.md).
+   shares) are left out: they are in [`{{ twin.id }}`](../{{ twin.id }}/DATA_GUIDE.md). The inequality statistics,
+   which ignore scale, are computed on the image of their family, with the lit pixels of the source image
+   ([INEQUALITY.md](INEQUALITY.md) §6).
 5. **Pixel products.** The two images are `rasters/mean/` and `rasters/pw/`; every scaled statistic of the panel equals
    its value recomputed from them, and the same images built in Earth Engine (public collections, METHODS.md §6) give
    the same numbers.
@@ -221,6 +226,9 @@ Rebuild instructions: [REPLICATION.md](REPLICATION.md).
   statistics. Some pass the rule but stay out by design because they restate a menu statistic or cover few years.
 - **Evaluated.** Only {{ heads[0].name }} and {{ heads[1].name }} were judged by the common evaluation (§1). The other statistics
   are described here and in `notebooks/statistics.html`, not evaluated.
+- **Inequality.** The {{ n_ineq }} inequality statistics (from `{{ d.col('ntl_theil') }}` on) describe how the light is spread inside
+  the unit, in three views and between its settlements; [INEQUALITY.md](INEQUALITY.md) defines them, says which
+  question each answers, and what they cannot tell. Those ending in `_tv{{ '_rh' if rh }}` exist in 2015–2024 only.
 
 ### 7.2 Definitions
 
@@ -231,9 +239,9 @@ Rebuild instructions: [REPLICATION.md](REPLICATION.md).
   smallest light value x such that the unit's WorldPop 2024 population on pixels at or below x is at least q % of the
   unit's (the lower weighted quantile).
 - **SDs:** in the population form (divided by n, or by the sum of the weights), 0 for a unit with one pixel.
+- **CV and Gini:** `{{ d.col('ntl_sd') }}` / `{{ d.col('ntl_mean') }}`, and the Gini of the land-pixel values with dark pixels as 0; both missing
+  where the unit's light sums to 0. With the other inequality statistics, in [INEQUALITY.md](INEQUALITY.md).
 {% if not rh %}
-- **CV and Gini:** `ntl_sd` / `ntl_mean`, and the Gini of the land-pixel values with dark pixels as 0; both missing
-  where the unit's light sums to 0.
 - **Lit pixels:** above {{ s.lit['lit'] }} {{ s.unit_short }}: their number, share, total and mean light (`n_px_lit`, `share_lit`,
   `ntl_sum_lit`, `ntl_mean_lit`){% if dmsp %}, and the same above 9 DN (`_litt`) and 63 DN (`_gt63`){% endif %}; the people living on them
   (`pop_lit`) and their share of the unit's people (`pop_share_lit`).
@@ -274,7 +282,14 @@ year, with the panel's statistics (the columns of §7.4 that describe light, and
 statistic over all the member pixels of the zone, computed directly: Bolivia's median land pixel is the median of
 all of Bolivia's land pixels, not the median of the units' medians. For the plain and PW means this equals the
 average of the units weighted by `n_px` and by `pop_wp_2024`.{% if not rh %} `ntl_pw_tv` is missing there (Earth Engine reduced the
-units only).{% endif %}
+units only).{% endif %} An inequality statistic of a zone is computed over the zone's own pixels too: a department's
+Gini is not an average of its units' Gini values. For each view, the zone's Theil T and the MLD of its lit
+observations are also split into a part within units and a part between them (`<view>_theil_within{{ '_rh' if rh }}`,
+`<view>_theil_between{{ '_rh' if rh }}`, `<view>_mld_lit_within{{ '_rh' if rh }}`, `<view>_mld_lit_between{{ '_rh' if rh }}`; [INEQUALITY.md](INEQUALITY.md) §2), defined
+below:
+{% for v in agg_vars if v.name.endswith(('_within', '_between', '_within_rh', '_between_rh')) %}
+- **`{{ v.name }}`**: {{ v.definition }}
+{% endfor %}
 
 {% if rh %}
 ### 7.6 `data/links.csv`
@@ -431,6 +446,14 @@ DMSP-like integers, |z| can be large while the rank p shows an ordinary change; 
 
 {% if seam.beyond %}{{ seam.beyond | codes }} {{ 'changes' if seam.beyond | length == 1 else 'change' }} across the seam more than in any ordinary window (p = 1/{{ seam.windows + 1 }}){% else %}No statistic changes across the seam more than in every ordinary window{% endif %}.
 {% if rh %}Treat a change across the seam of {{ 'such a statistic' if seam.beyond else 'a statistic other than the two evaluated ones' }} as unverified.{% else %}Do not read a change across the seam of any of them as growth.{% endif +%}
+
+### 8.9 The inequality statistics
+
+They describe how light is spread over pixels and people, not income; where many people live in dark pixels, those
+of the people mostly measure who has light. Every index is a lower bound that depends on the pixel size, and a change
+of satellite changes how light is spread among pixels, which no link can undo: compare years within one era. The
+descriptive seam check above covers the menu statistics only. [INEQUALITY.md](INEQUALITY.md) §5 lists what they cannot
+tell.
 
 ## 9. Windows for analysis
 

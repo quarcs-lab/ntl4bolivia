@@ -1,6 +1,6 @@
-# Exercises: DMSP-like, reharmonized (NTL4Bolivia 2.0)
+# Exercises: DMSP-like, reharmonized (NTL4Bolivia 2.2)
 
-`dmsp-like-reharmonized` · NTL4Bolivia 2.0 · [README](README.md) · [DATA_GUIDE](DATA_GUIDE.md) · [METHODS](METHODS.md) · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · **EXERCISES** · [AUDIT](AUDIT.md)
+`dmsp-like-reharmonized` · NTL4Bolivia 2.2 · [README](README.md) · [DATA_GUIDE](DATA_GUIDE.md) · [METHODS](METHODS.md) · [INEQUALITY](INEQUALITY.md) · [QUALITY](QUALITY.md) · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · **EXERCISES** · [AUDIT](AUDIT.md)
 
 Short exercises on this dataset, in Python (pandas); each gives the answer the shipped files produce, so you can check
 your work. Most work with any statistic of the panel: set `STAT` to `ntl_mean_rh` (the plain mean) or `ntl_pw_rh` (the PW
@@ -116,3 +116,27 @@ Correlate ln `STAT` in 2012 with the census share of households with electricity
 
 Merge 2024 with the boundaries (`../_shared/boundaries/bolivia343.geojson`, key `geo_id`) and map ln `STAT`. Which
 units are dark, and where are they? Map `ntl_max_rh` next to it: what changes?
+
+## E11. Inequality inside the units
+
+In 2024, what is the median of `ntl_pw_gini_rh` (the Gini of the light the unit's people live under) across units, and what is its
+rank correlation with the share of people in lit pixels (`pop_share_lit`, in the original dataset)? Do the same with `ntl_pw_gini_lit_rh`, the Gini
+among the people in lit pixels only.
+
+```python
+x = P[P.year == 2024].set_index('geo_id')
+o = pd.read_csv('../dmsp-like-original/data/panel.csv', dtype={'geo_id': str}).query('year == 2024').set_index('geo_id')
+for c in ['ntl_pw_gini_rh', 'ntl_pw_gini_lit_rh']:
+    print(c, x[c].median(), x[c].corr(o['pop_share_lit'], method='spearman'))
+```
+
+*Answer:* `ntl_pw_gini_rh`: median 0.622, rank correlation −0.96; `ntl_pw_gini_lit_rh`: median 0.168,
+rank correlation +0.41. The first mostly measures who has light at all; the second, how unequal the light is among
+those who have it ([INEQUALITY.md](INEQUALITY.md)).
+
+Then read Bolivia's row of `data/aggregates.csv` in 2024: how much of the Theil T among people is inequality inside
+the units, and how much between them? And of the Theil T of light per person?
+
+*Answer:* among people, 0.121 within and 0.546 between (of 0.667); light per
+person, 0.819 within and 0.301 between (of 1.121). Why does the split turn
+around when the light is shared among a pixel's residents?

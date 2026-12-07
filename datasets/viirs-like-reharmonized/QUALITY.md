@@ -1,6 +1,6 @@
-# Quality statement and limitations: VIIRS-like, reharmonized (NTL4Bolivia 2.0)
+# Quality statement and limitations: VIIRS-like, reharmonized (NTL4Bolivia 2.2)
 
-`viirs-like-reharmonized` · NTL4Bolivia 2.0 · [README](README.md) · [DATA_GUIDE](DATA_GUIDE.md) · [METHODS](METHODS.md) · **QUALITY** · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
+`viirs-like-reharmonized` · NTL4Bolivia 2.2 · [README](README.md) · [DATA_GUIDE](DATA_GUIDE.md) · [METHODS](METHODS.md) · [INEQUALITY](INEQUALITY.md) · **QUALITY** · [CLAIMS](CLAIMS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [REPLICATION](REPLICATION.md) · [PRIMER](PRIMER.md) · [EXERCISES](EXERCISES.md) · [AUDIT](AUDIT.md)
 
 What this dataset is good for, how well its construction and its signal were checked, and what it cannot do. The
 evidence is the common evaluation of the plain mean and the PW mean of the four datasets
@@ -31,7 +31,9 @@ about them.
 
 ### 2.1 Completeness
 
-Every unit has a value of every statistic in every year (11,319 unit-years); the log columns are missing where their statistic is 0. A value of 0 means that no light was measured. For the two evaluated statistics, the share of unit-years at
+Every unit has a value of every statistic in every year (11,319 unit-years), except the ratios
+whose denominator is 0 (the CV, the Gini and the other inequality statistics of a view with no light), the settlement statistics where a unit has too few settlements, and the
+yearly-people statistics before 2015; the log columns are missing where their statistic is 0. A value of 0 means that no light was measured. For the two evaluated statistics, the share of unit-years at
 0 (evaluation C7), by era and fifth:
 
 | statistic | era | fifth 1 | 2 | 3 | 4 | 5 |
@@ -50,7 +52,8 @@ Every statistic is computed exactly over the unit's member pixels by the local z
 (METHODS.md §3.4–3.5): against Earth Engine (0 values of the 1.0 statistics of the original VIIRS-like
 dataset differ by more than 1e-9; the minimum, the maximum and the SDs within
 9.4e-12), against an independent implementation (every statistic, unit,
-department and year: passes), and through a JavaScript twin of the Earth Engine graph.
+department and year: passes; the inequality statistics within
+9.8e-14), and through a JavaScript twin of the Earth Engine graph.
 The reharmonized images, built in Earth Engine from the source assets, reduce to the panel's linked headlines within
 6.3e-14 (mean link) and 9.1e-15 (PW link), in every year. Pixel
 membership follows Earth Engine's rasterization of the boundaries; it differs from an exact point-in-polygon test by
@@ -158,9 +161,9 @@ is not tested by them (§3).
 ### 2.7 The statistics that were not evaluated
 
 The frozen evaluation judged only the plain mean and the PW mean (amendment 1 of the criteria). For the other
-15 statistics (the pixel counts and the population that weight the aggregates aside) what is known is:
+78 statistics (the pixel counts and the population that weight the aggregates aside) what is known is:
 - **Their computation is exact and checked** (§2.2): an observed pixel value for the minimum, the percentiles and the
-  maximum; the SDs against an independent implementation.
+  maximum; the SDs, the CV, the Gini and the other inequality statistics against an independent implementation.
 - **Many say little about most units**: the minimum and the lower percentiles of land pixels are 0 in most units, and
   the dashboard offers only the statistics that vary ([DATA_GUIDE.md §7.3](DATA_GUIDE.md#73-statistics-that-say-little-about-most-units)).
 - **At the seam** (2011 to 2013), a descriptive check sets each menu statistic's median log change across it against the
@@ -172,6 +175,8 @@ The frozen evaluation judged only the plain mean and the PW mean (amendment 1 of
   A link was fitted on its family's headline only: it makes that headline continuous, not every statistic it multiplies.
 - **Their relation to the benchmarks** was not measured. The validation notebooks describe the two evaluated
   statistics; `notebooks/statistics.html` shows how all the statistics rank the units relative to each other.
+- **The inequality statistics** are not in the seam check (they are not in the dashboard's menu); what they can and
+  cannot tell is in [INEQUALITY.md](INEQUALITY.md) and §3 below.
 
 ### 2.8 Provenance and reproducibility
 
@@ -181,7 +186,7 @@ results are cached, so the part after Earth Engine needs no account. Every numbe
 
 ## 3. Limitations register
 
-**L01. A residual seam in the darkest fifth of the PW mean (accepted in 1.0, unchanged in 2.0).** Across the seam the darkest fifth of `ntl_pw_rh` still steps by +0.54 log points (z = 3.5), and the gradient between the darkest and brightest fifths remains (z = 3.3). Only 23 of the 69 units of that fifth have an identified PW link. The others take a prior estimated from brighter units, and the prior does not depend on how dark a unit is within its group, so their links are likely too small. The owner accepted this at checkpoint 3 of version 1.0 (DECISIONS.md D15): the evaluation ran on frozen criteria, and refitting after seeing it would tune the method to the test. Version 2.0 keeps the 1.0 links unchanged. The people statistics of this dataset share the PW link, and with it this seam.
+**L01. A residual seam in the darkest fifth of the PW mean (accepted in 1.0, unchanged in 2.2).** Across the seam the darkest fifth of `ntl_pw_rh` still steps by +0.54 log points (z = 3.5), and the gradient between the darkest and brightest fifths remains (z = 3.3). Only 23 of the 69 units of that fifth have an identified PW link. The others take a prior estimated from brighter units, and the prior does not depend on how dark a unit is within its group, so their links are likely too small. The owner accepted this at checkpoint 3 of version 1.0 (DECISIONS.md D15): the evaluation ran on frozen criteria, and refitting after seeing it would tune the method to the test. Version 2.2 keeps the 1.0 links unchanged. The people statistics of this dataset share the PW link, and with it this seam.
 
 **L02. Links for units that are not identified.** 34 units have no measurable mean link of their own and 46 no PW link (in the darkest fifth, 34 and 46 of 69). Their link is the prior of their fifth group and department, with the prior's variance: the interval is wide, and the level is extrapolated from brighter units.
 
@@ -189,7 +194,7 @@ results are cached, so the part after Earth Engine needs no account. Every numbe
 
 **L04. Aggregates.** The links of units in one fifth share a common error; for a sum or average over many units, the link error does not average out below `link_common_sd_<family>`.
 
-**L05. The other statistics are linked, not tested.** Each statistic other than the two headlines is multiplied by its family's link, fitted on the headline. Its continuity across the seam was not part of the evaluation, and it carries no interval in the panel (the factor exp(±1.96 `link_sd_<family>`) applies to it as to the headline). In the descriptive check, `ntl_max` and `ntl_sd` change more across the seam than in any ordinary window: do not read their change across the seam as growth. Counts, lit shares, the CV and the Gini cannot be linked and are only in the original dataset.
+**L05. The other statistics are linked, not tested.** Each statistic other than the two headlines is multiplied by its family's link, fitted on the headline. Its continuity across the seam was not part of the evaluation, and it carries no interval in the panel (the factor exp(±1.96 `link_sd_<family>`) applies to it as to the headline). In the descriptive check, `ntl_max` and `ntl_sd` change more across the seam than in any ordinary window: do not read their change across the seam as growth. Counts and lit shares cannot be linked and are only in the original dataset; the inequality statistics do not change with a factor, and this dataset computes them on its own images.
 
 **L06. The January 2017 step.** The VIIRS input changed in January 2017; dim units step up. Corrected at the pixel (c0, F); the correction is an estimate.
 
@@ -206,6 +211,10 @@ results are cached, so the part after Earth Engine needs no account. Every numbe
 **L12. Light without residents.** Industrial sites, mines, gas fields, airports and roads emit light; the area statistics count it fully, and per-person use of light needs care (`flag_light_pc10` in the original dataset).
 
 **L13. Small units.** The smallest unit holds 59 pixels; a few pixels can move its statistics, the maximum and the upper percentiles most.
+
+**L14. Inequality of light is not inequality of income.** The inequality statistics ([INEQUALITY.md](INEQUALITY.md)) describe how light is spread over a unit's land, people and settlements. Where many people live in dark pixels, the people and light-per-person indices mostly measure who has light: in 2024 the rank correlation of `ntl_pw_gini_rh` with the share of people in lit pixels (`pop_share_lit` of the original dataset) across units is −0.92; the `_lit` versions measure inequality among the lit. People in one pixel share its light, so inequality inside a pixel is invisible and every index is a lower bound that depends on the pixel size (15″ (about 464 m)). In the light-per-person view a pixel with a fraction of a person gets a very high value. Light-per-person inequality has tracked income inequality elsewhere, partially; it has not been checked against income in Bolivia.
+
+**L15. A change of satellite changes the spread of light.** Between 2011 and 2013 the sensor changes how light is spread among pixels, not only its level: DMSP-OLS blurs light into dark neighbours and saturates in bright cores, which understates spatial inequality (Zhang, Gibson and Deng 2023), and VIIRS sees dimmer light. No link can undo this: a factor per unit leaves every inequality index unchanged, and this dataset's are computed on its own images with the source's lit pixels. The clusters and the settlement statistics depend on the lit threshold and the sensor most. Compare years within one era; the descriptive seam check covers the menu statistics only.
 
 ## 4. Open questions for a later version
 

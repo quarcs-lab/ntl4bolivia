@@ -11,8 +11,15 @@ zonal statistics per unit and year (STATS). A statistic belongs to one FAMILY, w
 In a reharmonized dataset, a statistic that scales with light (rh=True) is computed on the reharmonized
 image of its family: area statistics on the image made with the link fitted on the plain mean, population
 statistics on the image made with the link fitted on the PW mean (two links per unit, as in 1.0).
-Statistics that do not scale with light (counts and shares above a threshold, CV, Gini) exist only in the
-original datasets: a link rescales light; it cannot fix a count or a shape.
+Statistics that do not scale with light (counts and shares above a threshold) exist only in the original
+datasets: a link rescales light; it cannot fix a count.
+
+2.2 adds the INEQUALITY statistics (kind 'inequality', Stat.shape): how unequal light is inside each unit, in three
+views (area: land pixels; people: pixels weighted by their people; light per person), with the NLDI and the spatial
+structure of the lit land, inequality between the unit's settlements (its lit clusters) and, 2015-2024, the
+people statistics again with each year's WorldPop (suffix _tv; Stat.years) (lib/inequality.py). Every one ignores
+scale, so a reharmonized dataset carries them computed on its own images (columns ending in _rh), with 'lit' read
+from the source image; ntl_cv and ntl_gini join them there. The monthly datasets carry a core set (Stat.freqs).
 
 V1 maps each of the eight 1.0 datasets to its 2.0 dataset and statistic family (CHANGELOG, notices,
 the evaluation's amendment).
@@ -30,12 +37,16 @@ DATASETS = REPO / 'datasets'
 SHARED = DATASETS / '_shared'
 YEARS = list(range(1992, 2025))
 MONTHS = [f'{y}-{m:02d}' for y in YEARS for m in range(1, 13) if (y, m) >= (1992, 4)]     # 393 periods 'YYYY-MM'
-VERSION = '2.0'
-RELEASED = '2026-12-05'      # the date of the version's data (CITATION.cff, the documents)
-# The project's release (2.1 adds the monthly datasets). The four annual datasets keep version 2.0: their data files
-# and numbers are 2.0's, unchanged; the monthly datasets are new in 2.1.
-RELEASE = '2.1'
-RELEASE_DATE = '2026-12-06'
+# The version of every dataset (2.2 adds the inequality statistics to all six, so every data file changes) and its
+# date (CITATION.cff, the documents); the project's release is the same.
+VERSION = '2.2'
+RELEASED = '2026-12-07'
+RELEASE = VERSION
+RELEASE_DATE = RELEASED
+# The earlier versions the documents speak of: 2.0, the four annual datasets (D18-D27); 2.1, the two monthly
+# datasets (D28-D38), whose annual data files were 2.0's, byte for byte.
+V20, V20_DATE = '2.0', '2026-12-05'
+V21, V21_DATE = '2.1', '2026-12-06'
 
 
 @dataclass(frozen=True)
@@ -68,6 +79,10 @@ class Series:
     @property
     def monthly(self):
         return self.freq == 'monthly'
+
+    @property
+    def freq_key(self):
+        return 'monthly' if self.monthly else 'annual'
 
 
 SERIES = {
@@ -148,12 +163,13 @@ class Dataset:
 
     def stats(self):
         """The statistics this dataset carries, in column order."""
-        return [s for s in STATS.values() if self.series.stats_key in s.series and (s.rh or not self.rh)]
+        return [s for s in STATS.values() if self.series.stats_key in s.series and (s.rh or s.shape or not self.rh)
+                and self.series.freq_key in s.freqs]
 
     def col(self, stat):
         """The column of a statistic in this dataset's panel (reharmonized columns end in _rh)."""
         s = STATS[stat] if isinstance(stat, str) else stat
-        return s.id + '_rh' if self.rh and s.rh and s.kind != 'size' else s.id
+        return s.id + '_rh' if self.rh and (s.rh or s.shape) and s.kind != 'size' else s.id
 
 
 def _make():
@@ -192,11 +208,14 @@ def phase_of(series, t):
 class Stat:
     """One zonal statistic. `rh`: scales with light, so the reharmonized datasets carry it (on the image of
     its family); size statistics are carried unchanged. `menu`: offered in the dashboard's statistic menu
-    (the near-constant ones are not; see MENU_RULE). `evaluated`: judged by the frozen common evaluation."""
+    (the near-constant ones are not; see MENU_RULE). `evaluated`: judged by the frozen common evaluation.
+    `shape`: an inequality statistic (2.2): it ignores scale, so a reharmonized dataset carries it computed on its
+    own images (lib/inequality.py). `freqs`: the frequencies that carry it. `view`: its view (INEQUALITY.md)."""
     id: str
     family: str          # 'mean' (area: land pixels) or 'pw' (people: all member pixels, WorldPop 2024)
-    kind: str            # 'level' | 'spread' | 'extent' | 'size'
+    kind: str            # 'level' | 'spread' | 'extent' | 'size' | 'inequality'
     unit: str            # 'bright' (light units) | 'sum' (light units x pixels) | 'pc' (per person) | 'count'
+                         # (pixels) | 'clusters' (of lit land: n_clusters_lit)
                          # (pixels) | 'persons' | 'share' (0-1) | 'ratio' (unitless)
     scale: str           # 'log' or 'linear' (the default axis and colour scale)
     rh: bool
@@ -210,6 +229,9 @@ class Stat:
     threshold: str = ''      # the lit threshold key of Series.lit, for the threshold statistics
     q: int = 0               # the percentile, for quantiles (0 = min, 100 = max)
     stata_format: str = '%12.0g'
+    shape: bool = False
+    freqs: tuple = ('annual', 'monthly')
+    view: str = ''           # inequality statistics: 'ntl' | 'ntl_pw' | 'ntl_lpp' | 'nldi' | 'spatial' | 'lpp' | 'settle'
 
 
 def _stats():
@@ -236,8 +258,8 @@ def _stats():
     add(Stat('ntl_pc_census', 'mean', 'level', 'pc', 'log', True, True, ('Light per person (census)', 'per person'), ('Luz por persona (censo)', 'por persona')))
     # spread, area
     add(Stat('ntl_sd', 'mean', 'spread', 'bright', 'log', True, True, ('Spread of land pixels (SD)', 'SD'), ('Dispersión de los píxeles (DE)', 'DE')))
-    add(Stat('ntl_cv', 'mean', 'spread', 'ratio', 'log', False, True, ('Coefficient of variation', 'CV'), ('Coeficiente de variación', 'CV')))
-    add(Stat('ntl_gini', 'mean', 'spread', 'ratio', 'linear', False, True, ('Concentration of light (Gini)', 'Gini'), ('Concentración de la luz (Gini)', 'Gini'), stata_format='%6.4f'))
+    add(Stat('ntl_cv', 'mean', 'spread', 'ratio', 'log', False, True, ('Coefficient of variation', 'CV'), ('Coeficiente de variación', 'CV'), shape=True, view='ntl'))
+    add(Stat('ntl_gini', 'mean', 'spread', 'ratio', 'linear', False, True, ('Concentration of light (Gini)', 'Gini'), ('Concentración de la luz (Gini)', 'Gini'), stata_format='%6.4f', shape=True, view='ntl'))
     # extent, area: above the series' lit thresholds
     for k, ser, en, es in (('lit', ('viirs-like', 'dmsp-like'), 'lit', 'iluminados'),
                            ('litt', ('dmsp-like',), 'strictly lit (DN > 9)', 'claramente iluminados (DN > 9)'),
@@ -259,10 +281,76 @@ def _stats():
     # extent, people
     add(Stat('pop_lit', 'pw', 'extent', 'persons', 'log', False, False, ('People in lit pixels', 'people lit'), ('Personas en píxeles iluminados', 'personas ilum.'), threshold='lit', stata_format='%12.1f'))
     add(Stat('pop_share_lit', 'pw', 'extent', 'share', 'linear', False, True, ('Share of people in lit pixels', 'people lit, share'), ('Proporción de personas en píxeles iluminados', 'prop. personas ilum.'), threshold='lit', stata_format='%6.4f'))
+    # inequality inside the unit (2.2, lib/inequality.py): area view (ntl_), people view (ntl_pw_), light per person
+    # (ntl_lpp_), the NLDI, the spatial structure of the lit land; the monthly datasets carry the core set
+    add(Stat('ntl_theil', 'mean', 'inequality', 'ratio', 'linear', False, False, ('Theil T of land light', 'Theil T'), ('Theil T de la luz de la tierra', 'Theil T'), shape=True, view='ntl', freqs=('annual', 'monthly'), stata_format='%7.4f'))
+    add(Stat('ntl_atk05', 'mean', 'inequality', 'ratio', 'linear', False, False, ('Atkinson (0.5) of land light', 'Atkinson (0.5)'), ('Atkinson (0,5) de la luz de la tierra', 'Atkinson (0,5)'), shape=True, view='ntl', freqs=('annual',), stata_format='%6.4f'))
+    add(Stat('ntl_hoover', 'mean', 'inequality', 'share', 'linear', False, False, ('Hoover of land light', 'Hoover'), ('Hoover de la luz de la tierra', 'Hoover'), shape=True, view='ntl', freqs=('annual',), stata_format='%6.4f'))
+    add(Stat('ntl_top1', 'mean', 'inequality', 'share', 'linear', False, False, ('Top 1 % share of land light', 'top 1 %'), ('Parte del 1 % superior de la luz de la tierra', 'sup. 1 %'), shape=True, view='ntl', freqs=('annual', 'monthly'), stata_format='%6.4f'))
+    add(Stat('ntl_gini_lit', 'mean', 'inequality', 'ratio', 'linear', False, False, ('Gini of land light, lit only', 'Gini lit'), ('Gini de la luz de la tierra, solo iluminados', 'Gini ilum.'), shape=True, view='ntl', freqs=('annual',), threshold='lit', stata_format='%6.4f'))
+    add(Stat('ntl_theil_lit', 'mean', 'inequality', 'ratio', 'linear', False, False, ('Theil T of land light, lit only', 'Theil T lit'), ('Theil T de la luz de la tierra, solo iluminados', 'Theil T ilum.'), shape=True, view='ntl', freqs=('annual',), threshold='lit', stata_format='%7.4f'))
+    add(Stat('ntl_mld_lit', 'mean', 'inequality', 'ratio', 'linear', False, False, ('MLD of land light, lit only', 'MLD lit'), ('DLM de la luz de la tierra, solo iluminados', 'DLM ilum.'), shape=True, view='ntl', freqs=('annual',), threshold='lit', stata_format='%7.4f'))
+    add(Stat('ntl_pw_gini', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Gini of light among people', 'PW Gini'), ('Gini de la luz entre la gente', 'Gini PP'), shape=True, view='ntl_pw', freqs=('annual', 'monthly'), stata_format='%6.4f'))
+    add(Stat('ntl_pw_cv', 'pw', 'inequality', 'ratio', 'linear', False, False, ('CV of light among people', 'PW CV'), ('CV de la luz entre la gente', 'CV PP'), shape=True, view='ntl_pw', freqs=('annual',), stata_format='%9.4f'))
+    add(Stat('ntl_pw_theil', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Theil T of light among people', 'PW Theil T'), ('Theil T de la luz entre la gente', 'Theil T PP'), shape=True, view='ntl_pw', freqs=('annual', 'monthly'), stata_format='%7.4f'))
+    add(Stat('ntl_pw_atk05', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Atkinson (0.5) of light among people', 'PW Atkinson (0.5)'), ('Atkinson (0,5) de la luz entre la gente', 'Atkinson (0,5) PP'), shape=True, view='ntl_pw', freqs=('annual',), stata_format='%6.4f'))
+    add(Stat('ntl_pw_hoover', 'pw', 'inequality', 'share', 'linear', False, False, ('Hoover of light among people', 'PW Hoover'), ('Hoover de la luz entre la gente', 'Hoover PP'), shape=True, view='ntl_pw', freqs=('annual',), stata_format='%6.4f'))
+    add(Stat('ntl_pw_top10', 'pw', 'inequality', 'share', 'linear', False, False, ('Top 10 % share of light among people', 'PW top 10 %'), ('Parte del 10 % superior de la luz entre la gente', 'sup. 10 % PP'), shape=True, view='ntl_pw', freqs=('annual', 'monthly'), stata_format='%6.4f'))
+    add(Stat('ntl_pw_top1', 'pw', 'inequality', 'share', 'linear', False, False, ('Top 1 % share of light among people', 'PW top 1 %'), ('Parte del 1 % superior de la luz entre la gente', 'sup. 1 % PP'), shape=True, view='ntl_pw', freqs=('annual',), stata_format='%6.4f'))
+    add(Stat('ntl_pw_gini_lit', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Gini of light among people, lit only', 'PW Gini lit'), ('Gini de la luz entre la gente, solo iluminados', 'Gini PP ilum.'), shape=True, view='ntl_pw', freqs=('annual', 'monthly'), threshold='lit', stata_format='%6.4f'))
+    add(Stat('ntl_pw_theil_lit', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Theil T of light among people, lit only', 'PW Theil T lit'), ('Theil T de la luz entre la gente, solo iluminados', 'Theil T PP ilum.'), shape=True, view='ntl_pw', freqs=('annual',), threshold='lit', stata_format='%7.4f'))
+    add(Stat('ntl_pw_mld_lit', 'pw', 'inequality', 'ratio', 'linear', False, False, ('MLD of light among people, lit only', 'PW MLD lit'), ('DLM de la luz entre la gente, solo iluminados', 'DLM PP ilum.'), shape=True, view='ntl_pw', freqs=('annual',), threshold='lit', stata_format='%7.4f'))
+    add(Stat('ntl_lpp_gini', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Gini of light per person', 'LPP Gini'), ('Gini de la luz por persona', 'Gini LPP'), shape=True, view='ntl_lpp', freqs=('annual', 'monthly'), stata_format='%6.4f'))
+    add(Stat('ntl_lpp_theil', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Theil T of light per person', 'LPP Theil T'), ('Theil T de la luz por persona', 'Theil T LPP'), shape=True, view='ntl_lpp', freqs=('annual', 'monthly'), stata_format='%7.4f'))
+    add(Stat('ntl_lpp_atk05', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Atkinson (0.5) of light per person', 'LPP Atkinson (0.5)'), ('Atkinson (0,5) de la luz por persona', 'Atkinson (0,5) LPP'), shape=True, view='ntl_lpp', freqs=('annual',), stata_format='%6.4f'))
+    add(Stat('ntl_lpp_hoover', 'pw', 'inequality', 'share', 'linear', False, False, ('Hoover of light per person', 'LPP Hoover'), ('Hoover de la luz por persona', 'Hoover LPP'), shape=True, view='ntl_lpp', freqs=('annual',), stata_format='%6.4f'))
+    add(Stat('ntl_lpp_top10', 'pw', 'inequality', 'share', 'linear', False, False, ('Top 10 % share of light per person', 'LPP top 10 %'), ('Parte del 10 % superior de la luz por persona', 'sup. 10 % LPP'), shape=True, view='ntl_lpp', freqs=('annual', 'monthly'), stata_format='%6.4f'))
+    add(Stat('ntl_lpp_top1', 'pw', 'inequality', 'share', 'linear', False, False, ('Top 1 % share of light per person', 'LPP top 1 %'), ('Parte del 1 % superior de la luz por persona', 'sup. 1 % LPP'), shape=True, view='ntl_lpp', freqs=('annual',), stata_format='%6.4f'))
+    add(Stat('ntl_lpp_gini_lit', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Gini of light per person, lit only', 'LPP Gini lit'), ('Gini de la luz por persona, solo iluminados', 'Gini LPP ilum.'), shape=True, view='ntl_lpp', freqs=('annual',), threshold='lit', stata_format='%6.4f'))
+    add(Stat('ntl_lpp_theil_lit', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Theil T of light per person, lit only', 'LPP Theil T lit'), ('Theil T de la luz por persona, solo iluminados', 'Theil T LPP ilum.'), shape=True, view='ntl_lpp', freqs=('annual',), threshold='lit', stata_format='%7.4f'))
+    add(Stat('ntl_lpp_mld_lit', 'pw', 'inequality', 'ratio', 'linear', False, False, ('MLD of light per person, lit only', 'LPP MLD lit'), ('DLM de la luz por persona, solo iluminados', 'DLM LPP ilum.'), shape=True, view='ntl_lpp', freqs=('annual',), threshold='lit', stata_format='%7.4f'))
+    add(Stat('ntl_nldi', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Night Light Development Index (NLDI)', 'NLDI'), ('Índice de Desarrollo de Luz Nocturna (NLDI)', 'NLDI'), shape=True, view='nldi', freqs=('annual', 'monthly'), stata_format='%6.4f'))
+    add(Stat('n_clusters_lit', 'mean', 'inequality', 'clusters', 'linear', False, False, ('Clusters of lit land', 'lit clusters'), ('Grupos de tierra iluminada', 'grupos ilum.'), shape=True, view='spatial', freqs=('annual',), threshold='lit', stata_format='%6.0f'))
+    add(Stat('primacy_light', 'mean', 'inequality', 'share', 'linear', False, False, ('Light in the brightest cluster', 'light primacy'), ('Luz en el grupo más brillante', 'primacía luz'), shape=True, view='spatial', freqs=('annual',), threshold='lit', stata_format='%6.4f'))
+    add(Stat('primacy_pop', 'mean', 'inequality', 'share', 'linear', False, False, ('People in the brightest cluster', 'people primacy'), ('Gente en el grupo más brillante', 'primacía gente'), shape=True, view='spatial', freqs=('annual',), threshold='lit', stata_format='%6.4f'))
+    add(Stat('moran_i', 'mean', 'inequality', 'ratio', 'linear', False, False, ("Spatial clustering of light (Moran's I)", "Moran's I"), ('Agrupamiento espacial de la luz (I de Moran)', 'I de Moran'), shape=True, view='spatial', freqs=('annual',), stata_format='%7.4f'))
+    add(Stat('share_light_nopop', 'pw', 'inequality', 'share', 'linear', False, False, ('Light where no one lives', 'light, no people'), ('Luz donde no vive nadie', 'luz sin gente'), shape=True, view='lpp', freqs=('annual',), stata_format='%6.4f'))
+    add(Stat('sett_gini', 'mean', 'inequality', 'ratio', 'linear', False, False, ('Inequality between settlements (Gini of their light)', 'settlement Gini'), ('Desigualdad entre asentamientos (Gini de su luz)', 'Gini asent.'), shape=True, view='settle', freqs=('annual',), threshold='lit', stata_format='%6.4f'))
+    add(Stat('sett_theil', 'mean', 'inequality', 'ratio', 'linear', False, False, ('Inequality between settlements (Theil T of their light)', 'settlement Theil'), ('Desigualdad entre asentamientos (Theil T de su luz)', 'Theil asent.'), shape=True, view='settle', freqs=('annual',), threshold='lit', stata_format='%7.4f'))
+    add(Stat('sett_pw_gini', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Light per person between settlements (Gini)', 'settlement LPP Gini'), ('Luz por persona entre asentamientos (Gini)', 'Gini LPP asent.'), shape=True, view='settle', freqs=('annual',), threshold='lit', stata_format='%6.4f'))
+    add(Stat('sett_pw_theil', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Light per person between settlements (Theil T)', 'settlement LPP Theil'), ('Luz por persona entre asentamientos (Theil T)', 'Theil LPP asent.'), shape=True, view='settle', freqs=('annual',), threshold='lit', stata_format='%7.4f'))
+    add(Stat('sett_zipf', 'mean', 'inequality', 'ratio', 'linear', False, False, ("Zipf exponent of the settlements' light", 'settlement Zipf'), ('Exponente de Zipf de la luz de los asentamientos', 'Zipf asent.'), shape=True, view='settle', freqs=('annual',), threshold='lit', stata_format='%7.4f'))
+    add(Stat('ntl_pw_gini_tv', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Gini of light among people, yearly people', 'PW Gini (yearly)'), ('Gini de la luz entre la gente, población anual', 'Gini PP (anual)'), shape=True, view='ntl_pw', freqs=('annual',), years=(2015, 2024), stata_format='%6.4f'))
+    add(Stat('ntl_pw_cv_tv', 'pw', 'inequality', 'ratio', 'linear', False, False, ('CV of light among people, yearly people', 'PW CV (yearly)'), ('CV de la luz entre la gente, población anual', 'CV PP (anual)'), shape=True, view='ntl_pw', freqs=('annual',), years=(2015, 2024), stata_format='%9.4f'))
+    add(Stat('ntl_pw_theil_tv', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Theil T of light among people, yearly people', 'PW Theil T (yearly)'), ('Theil T de la luz entre la gente, población anual', 'Theil T PP (anual)'), shape=True, view='ntl_pw', freqs=('annual',), years=(2015, 2024), stata_format='%7.4f'))
+    add(Stat('ntl_pw_atk05_tv', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Atkinson (0.5) of light among people, yearly people', 'PW Atkinson (0.5) (yearly)'), ('Atkinson (0,5) de la luz entre la gente, población anual', 'Atkinson (0,5) PP (anual)'), shape=True, view='ntl_pw', freqs=('annual',), years=(2015, 2024), stata_format='%6.4f'))
+    add(Stat('ntl_pw_hoover_tv', 'pw', 'inequality', 'share', 'linear', False, False, ('Hoover of light among people, yearly people', 'PW Hoover (yearly)'), ('Hoover de la luz entre la gente, población anual', 'Hoover PP (anual)'), shape=True, view='ntl_pw', freqs=('annual',), years=(2015, 2024), stata_format='%6.4f'))
+    add(Stat('ntl_pw_top10_tv', 'pw', 'inequality', 'share', 'linear', False, False, ('Top 10 % share of light among people, yearly people', 'PW top 10 % (yearly)'), ('Parte del 10 % superior de la luz entre la gente, población anual', 'sup. 10 % PP (anual)'), shape=True, view='ntl_pw', freqs=('annual',), years=(2015, 2024), stata_format='%6.4f'))
+    add(Stat('ntl_pw_top1_tv', 'pw', 'inequality', 'share', 'linear', False, False, ('Top 1 % share of light among people, yearly people', 'PW top 1 % (yearly)'), ('Parte del 1 % superior de la luz entre la gente, población anual', 'sup. 1 % PP (anual)'), shape=True, view='ntl_pw', freqs=('annual',), years=(2015, 2024), stata_format='%6.4f'))
+    add(Stat('ntl_pw_gini_lit_tv', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Gini of light among people, lit only, yearly people', 'PW Gini lit (yearly)'), ('Gini de la luz entre la gente, solo iluminados, población anual', 'Gini PP ilum. (anual)'), shape=True, view='ntl_pw', freqs=('annual',), years=(2015, 2024), threshold='lit', stata_format='%6.4f'))
+    add(Stat('ntl_pw_theil_lit_tv', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Theil T of light among people, lit only, yearly people', 'PW Theil T lit (yearly)'), ('Theil T de la luz entre la gente, solo iluminados, población anual', 'Theil T PP ilum. (anual)'), shape=True, view='ntl_pw', freqs=('annual',), years=(2015, 2024), threshold='lit', stata_format='%7.4f'))
+    add(Stat('ntl_pw_mld_lit_tv', 'pw', 'inequality', 'ratio', 'linear', False, False, ('MLD of light among people, lit only, yearly people', 'PW MLD lit (yearly)'), ('DLM de la luz entre la gente, solo iluminados, población anual', 'DLM PP ilum. (anual)'), shape=True, view='ntl_pw', freqs=('annual',), years=(2015, 2024), threshold='lit', stata_format='%7.4f'))
+    add(Stat('ntl_lpp_gini_tv', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Gini of light per person, yearly people', 'LPP Gini (yearly)'), ('Gini de la luz por persona, población anual', 'Gini LPP (anual)'), shape=True, view='ntl_lpp', freqs=('annual',), years=(2015, 2024), stata_format='%6.4f'))
+    add(Stat('ntl_lpp_theil_tv', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Theil T of light per person, yearly people', 'LPP Theil T (yearly)'), ('Theil T de la luz por persona, población anual', 'Theil T LPP (anual)'), shape=True, view='ntl_lpp', freqs=('annual',), years=(2015, 2024), stata_format='%7.4f'))
+    add(Stat('ntl_lpp_atk05_tv', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Atkinson (0.5) of light per person, yearly people', 'LPP Atkinson (0.5) (yearly)'), ('Atkinson (0,5) de la luz por persona, población anual', 'Atkinson (0,5) LPP (anual)'), shape=True, view='ntl_lpp', freqs=('annual',), years=(2015, 2024), stata_format='%6.4f'))
+    add(Stat('ntl_lpp_hoover_tv', 'pw', 'inequality', 'share', 'linear', False, False, ('Hoover of light per person, yearly people', 'LPP Hoover (yearly)'), ('Hoover de la luz por persona, población anual', 'Hoover LPP (anual)'), shape=True, view='ntl_lpp', freqs=('annual',), years=(2015, 2024), stata_format='%6.4f'))
+    add(Stat('ntl_lpp_top10_tv', 'pw', 'inequality', 'share', 'linear', False, False, ('Top 10 % share of light per person, yearly people', 'LPP top 10 % (yearly)'), ('Parte del 10 % superior de la luz por persona, población anual', 'sup. 10 % LPP (anual)'), shape=True, view='ntl_lpp', freqs=('annual',), years=(2015, 2024), stata_format='%6.4f'))
+    add(Stat('ntl_lpp_top1_tv', 'pw', 'inequality', 'share', 'linear', False, False, ('Top 1 % share of light per person, yearly people', 'LPP top 1 % (yearly)'), ('Parte del 1 % superior de la luz por persona, población anual', 'sup. 1 % LPP (anual)'), shape=True, view='ntl_lpp', freqs=('annual',), years=(2015, 2024), stata_format='%6.4f'))
+    add(Stat('ntl_lpp_gini_lit_tv', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Gini of light per person, lit only, yearly people', 'LPP Gini lit (yearly)'), ('Gini de la luz por persona, solo iluminados, población anual', 'Gini LPP ilum. (anual)'), shape=True, view='ntl_lpp', freqs=('annual',), years=(2015, 2024), threshold='lit', stata_format='%6.4f'))
+    add(Stat('ntl_lpp_theil_lit_tv', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Theil T of light per person, lit only, yearly people', 'LPP Theil T lit (yearly)'), ('Theil T de la luz por persona, solo iluminados, población anual', 'Theil T LPP ilum. (anual)'), shape=True, view='ntl_lpp', freqs=('annual',), years=(2015, 2024), threshold='lit', stata_format='%7.4f'))
+    add(Stat('ntl_lpp_mld_lit_tv', 'pw', 'inequality', 'ratio', 'linear', False, False, ('MLD of light per person, lit only, yearly people', 'LPP MLD lit (yearly)'), ('DLM de la luz por persona, solo iluminados, población anual', 'DLM LPP ilum. (anual)'), shape=True, view='ntl_lpp', freqs=('annual',), years=(2015, 2024), threshold='lit', stata_format='%7.4f'))
+    add(Stat('ntl_nldi_tv', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Night Light Development Index (NLDI), yearly people', 'NLDI (yearly)'), ('Índice de Desarrollo de Luz Nocturna (NLDI), población anual', 'NLDI (anual)'), shape=True, view='nldi', freqs=('annual',), years=(2015, 2024), stata_format='%6.4f'))
+    add(Stat('share_light_nopop_tv', 'pw', 'inequality', 'share', 'linear', False, False, ('Light where no one lives, yearly people', 'light, no people (yearly)'), ('Luz donde no vive nadie, población anual', 'luz sin gente (anual)'), shape=True, view='lpp', freqs=('annual',), years=(2015, 2024), stata_format='%6.4f'))
+    add(Stat('primacy_pop_tv', 'mean', 'inequality', 'share', 'linear', False, False, ('People in the brightest cluster, yearly people', 'people primacy (yearly)'), ('Gente en el grupo más brillante, población anual', 'primacía gente (anual)'), shape=True, view='spatial', freqs=('annual',), years=(2015, 2024), threshold='lit', stata_format='%6.4f'))
+    add(Stat('sett_pw_gini_tv', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Light per person between settlements (Gini), yearly people', 'settlement LPP Gini (yearly)'), ('Luz por persona entre asentamientos (Gini), población anual', 'Gini LPP asent. (anual)'), shape=True, view='settle', freqs=('annual',), years=(2015, 2024), threshold='lit', stata_format='%6.4f'))
+    add(Stat('sett_pw_theil_tv', 'pw', 'inequality', 'ratio', 'linear', False, False, ('Light per person between settlements (Theil T), yearly people', 'settlement LPP Theil (yearly)'), ('Luz por persona entre asentamientos (Theil T), población anual', 'Theil LPP asent. (anual)'), shape=True, view='settle', freqs=('annual',), years=(2015, 2024), threshold='lit', stata_format='%7.4f'))
+    add(Stat('pop_share_lit_tv', 'pw', 'extent', 'share', 'linear', False, False, ('Share of people in lit pixels, yearly people', 'people lit, yearly'), ('Proporción de personas en píxeles iluminados, población anual', 'prop. ilum. (anual)'), freqs=('annual',), years=(2015, 2024), threshold='lit', stata_format='%6.4f'))
     return {s.id: s for s in S}
 
 
 STATS = _stats()
+# the statistics new in 2.2 (the inequality statistics and pop_share_lit_tv); the others are 2.0's (the documents' history)
+NEW22 = frozenset(s.id for s in STATS.values() if s.kind == 'inequality') | {'pop_share_lit_tv'}
 # The statistics whose published values in the original datasets are Earth Engine's (the 1.0 reductions,
 # ee/originals.py; the local engine must equal them within 1e-12): the counts, sums and means NTL4Bolivia 1.0
 # published. Every other statistic comes from the local zonal engine (lib/zonal.py).
@@ -277,6 +365,9 @@ HEADLINE = {'mean': 'ntl_mean', 'pw': 'ntl_pw'}                 # the statistic 
 # menu share (n_px_lit, ntl_sum_lit, pop_lit) are left to the Explorer's list by design.
 MENU_RULE = {'year': 2024, 'max_share_one_value': 0.5}
 MENU_DESIGN = {      # statistics the rule would admit but the menu leaves to the Explorer's list, and why
+    **{s.id: 'an inequality statistic: in the files, the API and the MCP server; the dashboard is unchanged in 2.2 '
+             '(owner, 2026-12-06)' for s in STATS.values() if s.kind == 'inequality'},
+    'pop_share_lit_tv': 'ten years only (2015-2024): the margin to read the yearly-people inequality statistics with',
     'n_px_lit': 'restates share_lit (a count of the same pixels)',
     'ntl_sum_lit': 'restates ntl_sum (almost all light is in lit pixels)',
     'pop_lit': 'restates pop_share_lit (a count of the same people)',

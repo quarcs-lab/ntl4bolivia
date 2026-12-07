@@ -1,12 +1,12 @@
-# NTL4Bolivia 2.1: main findings
+# NTL4Bolivia 2.2: main findings
 
-What the project found, in 28 findings: which dataset to use for which purpose, what the light shows,
-the problems found in the data, the monthly datasets of version 2.1, and the methods in brief. Every number below is computed from the published files
-and re-derived by independent code (`pipelines/docs/verify_claims.py`); the 139 numbers are listed at the
+What the project found, in 31 findings: which dataset to use for which purpose, what the light shows,
+the problems found in the data, the monthly datasets of version 2.1, the inequality inside the units of version 2.2, and the methods in brief. Every number below is computed from the published files
+and re-derived by independent code (`pipelines/docs/verify_claims.py`); the 152 numbers are listed at the
 end, with where each comes from. The same findings, structured, are in
 [`pipelines/docs/results/findings.json`](pipelines/docs/results/findings.json).
 
-Version 2.1, 2026-12-06. Licence CC BY 4.0. Cite the dataset you use ([README](README.md#license-and-citation)).
+Version 2.2, 2026-12-07. Licence CC BY 4.0. Cite the dataset you use ([README](README.md#license-and-citation)).
 
 **How to read change.** Both light series join two satellite eras. Change is reported within an era only: VIIRS-like
 1992–2011 and 2012–2024 (1992 and 2012 cover nine months, so 1993 and 2013 are the endpoints), DMSP-like 1992–2013 and
@@ -16,7 +16,8 @@ Version 2.1, 2026-12-06. Licence CC BY 4.0. Cite the dataset you use ([README](R
 - [What the light shows](#2-what-the-light-shows)
 - [Problems found in the data](#3-problems-found-in-the-data)
 - [The monthly datasets](#4-the-monthly-datasets)
-- [Methods in brief](#5-methods-in-brief)
+- [Inequality inside the units](#5-inequality-inside-the-units)
+- [Methods in brief](#6-methods-in-brief)
 
 ## 1. Which series for which purpose
 
@@ -229,7 +230,35 @@ Bolivia's national quarantine began in March 2020. From April 2019 to April 2020
 
 Sources: [`datasets/viirs-like-monthly-original/EXERCISES.md`](datasets/viirs-like-monthly-original/EXERCISES.md).
 
-## 5. Methods in brief
+## 5. Inequality inside the units
+
+Version 2.2 adds statistics of how unequal the light is inside each unit, in three views: the land, the people, and the light per person (INEQUALITY.md). They describe light, not income, and were not evaluated.
+
+### I1. Bolivia's light among people is unequal mostly between municipalities; its light per person mostly within them
+
+The Theil T index splits a country's inequality exactly into a part within its units and a part between them. In 2024, of Bolivia's Theil T of the light people live under (0.61 in `viirs-like-original`), 0.45 is between municipalities and 0.17 within them: where people live, it is mostly which municipality they live in. Of the light per person (0.67), 0.48 is within municipalities: inside each one, a few bright, sparsely populated pixels hold much of the light.
+
+- *Caveat.* Inequality inside a pixel is invisible (15″, about 460 m), so the part within units is a lower bound; the people are WorldPop's 2024 estimate in every year.
+
+Sources: [`datasets/viirs-like-original/INEQUALITY.md`](datasets/viirs-like-original/INEQUALITY.md), [`datasets/viirs-like-original/data/aggregates.csv`](datasets/viirs-like-original/data/aggregates.csv).
+
+### I2. Where many people live in the dark, inequality of light among people mostly measures who has light
+
+Across the 343 units in 2024, the Gini of the light people live under (`ntl_pw_gini`) has a rank correlation of −0.92 with the share of people in lit pixels (`pop_share_lit`, `viirs-like-original`): a unit is unequal mainly because part of its people live in dark pixels. Among the people in lit pixels only (`ntl_pw_gini_lit`) the correlation is +0.20. Read the full indices with `pop_share_lit`, or use the `_lit` ones for inequality where there is light.
+
+- *Caveat.* A pixel is lit when its light exceeds the series' threshold; a dimly lit home can fall below it.
+
+Sources: [`datasets/viirs-like-original/INEQUALITY.md`](datasets/viirs-like-original/INEQUALITY.md), [`datasets/viirs-like-original/QUALITY.md`](datasets/viirs-like-original/QUALITY.md).
+
+### I3. Within each era, light among people became more equal inside the median municipality
+
+The median unit's `ntl_pw_gini` in `viirs-like-original` fell from 0.83 in 1993 to 0.79 in 2011, and from 0.76 in 2013 to 0.69 in 2024, as light reached more of each unit's people. The two eras are not compared: a change of sensor changes how light is spread among pixels, which no link undoes.
+
+- *Caveat.* Mostly the electrification margin of I2: among the lit only (`ntl_pw_gini_lit`) the median went the other way in era 2, from 0.32 to 0.36.
+
+Sources: [`datasets/viirs-like-original/INEQUALITY.md`](datasets/viirs-like-original/INEQUALITY.md), [`datasets/viirs-like-original/notebooks/inequality.ipynb`](datasets/viirs-like-original/notebooks/inequality.ipynb).
+
+## 6. Methods in brief
 
 How the four datasets and their statistics differ, and how they were built and evaluated.
 
@@ -401,10 +430,23 @@ by the key shown (grammar in `pipelines/docs/facts.py`), or **quoted** from a re
 | 130 | N4 | computed | `viirs-like-monthly-original` | `season:2:4` | 0.99 |
 | 131 | N4 | computed | `viirs-like-monthly-original` | `season:2:2` | 0.89 |
 | 132 | N4 | computed | `viirs-like-monthly-original` | `national_dlog:2020-02:2020-04` | +0.19 |
-| 133 | M1 | computed | `viirs-like-original` | `rows` | 11,319 |
-| 134 | M2 | computed | `viirs-like-original` | `national:2024` | 0.086 |
-| 135 | M2 | computed | `viirs-like-original` | `national:2024` | 28.2 |
-| 136 | M3 | computed | `viirs-like-reharmonized` | `identified` | 309 |
-| 137 | M3 | computed | `dmsp-like-reharmonized` | `identified` | 188 |
-| 138 | M3 | computed | `viirs-like-reharmonized` | `interval_factor_median:1` | 3.4 |
-| 139 | M3 | computed | `viirs-like-reharmonized` | `interval_factor_median:5` | 1.29 |
+| 133 | I1 | computed | `viirs-like-original` | `agg:BO:2024` | 0.61 |
+| 134 | I1 | computed | `viirs-like-original` | `agg:BO:2024` | 0.45 |
+| 135 | I1 | computed | `viirs-like-original` | `agg:BO:2024` | 0.17 |
+| 136 | I1 | computed | `viirs-like-original` | `agg:BO:2024` | 0.67 |
+| 137 | I1 | computed | `viirs-like-original` | `agg:BO:2024` | 0.48 |
+| 138 | I2 | computed | `viirs-like-original` | `rho:2024:pop_share_lit` | −0.92 |
+| 139 | I2 | computed | `viirs-like-original` | `rho:2024:pop_share_lit` | +0.20 |
+| 140 | I3 | computed | `viirs-like-original` | `median:1993` | 0.83 |
+| 141 | I3 | computed | `viirs-like-original` | `median:2011` | 0.79 |
+| 142 | I3 | computed | `viirs-like-original` | `median:2013` | 0.76 |
+| 143 | I3 | computed | `viirs-like-original` | `median:2024` | 0.69 |
+| 144 | I3 | computed | `viirs-like-original` | `median:2013` | 0.32 |
+| 145 | I3 | computed | `viirs-like-original` | `median:2024` | 0.36 |
+| 146 | M1 | computed | `viirs-like-original` | `rows` | 11,319 |
+| 147 | M2 | computed | `viirs-like-original` | `national:2024` | 0.086 |
+| 148 | M2 | computed | `viirs-like-original` | `national:2024` | 28.2 |
+| 149 | M3 | computed | `viirs-like-reharmonized` | `identified` | 309 |
+| 150 | M3 | computed | `dmsp-like-reharmonized` | `identified` | 188 |
+| 151 | M3 | computed | `viirs-like-reharmonized` | `interval_factor_median:1` | 3.4 |
+| 152 | M3 | computed | `viirs-like-reharmonized` | `interval_factor_median:5` | 1.29 |

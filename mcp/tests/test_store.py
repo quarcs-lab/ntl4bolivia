@@ -34,7 +34,7 @@ def test_offline_uses_the_cache(site, tmp_path):
 
 def test_another_version_is_refused(site, tmp_path):
     s = Store(site["base"], tmp_path)
-    with pytest.raises(DataVersionError, match=r"serves NTL4Bolivia 1\.0; this MCP server .* reads 2\.1.*ai/"):
+    with pytest.raises(DataVersionError, match=r"serves NTL4Bolivia 1\.0; this MCP server .* reads 2\.2.*ai/"):
         s.check_version("1.0")
 
 

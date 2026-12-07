@@ -1,4 +1,4 @@
-"""Compare the rebuilt NTL4Bolivia 2.1 outputs with the published ones (run by replicate.sh).
+"""Compare the rebuilt NTL4Bolivia outputs with the published ones (run by replicate.sh).
 
 usage: python compare_outputs.py PUBLISHED_DIR KIT_DIR STARTED_FILE
 

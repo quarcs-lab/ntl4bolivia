@@ -1,4 +1,4 @@
-"""Write the Colab quick-start notebooks in notebooks/ (outputs cleared), for NTL4Bolivia 2.0 and 2.1.
+"""Write the Colab quick-start notebooks in notebooks/ (outputs cleared), for NTL4Bolivia 2.2.
 
     python3 site/scripts/make_notebooks.py           # write
     python3 site/scripts/make_notebooks.py --check   # exit 1 if a notebook differs from this script
@@ -7,10 +7,10 @@ Standard library only. The notebooks read the published files from the website's
 NTL4B_BASE environment variable (a local build: NTL4B_BASE=http://127.0.0.1:4321/ntl4bolivia/data/).
 To test them: NTL4B_BASE=... jupyter nbconvert --to notebook --execute <file>.
 
-NTL4Bolivia 2.0 has four datasets (pipelines/registry.py: DS), each with many zonal statistics (STATS); only the plain
-mean and the PW mean were evaluated (EVALUATED). The notebooks choose a dataset AND a statistic. Notebook 06 is the
-quick start of the two monthly datasets of 2.1 (MVERSION; registry MSERIES), whose panels the site serves gzipped
-(data/panel.csv.gz).
+NTL4Bolivia has four annual datasets (pipelines/registry.py: DS), each with many zonal statistics (STATS); only the
+plain mean and the PW mean were evaluated (EVALUATED). The notebooks choose a dataset AND a statistic. Notebook 06 is
+the quick start of the two monthly datasets added in 2.1 (registry MSERIES), whose panels the site serves gzipped
+(data/panel.csv.gz). Since 2.2 every dataset is version 2.2 (VERSION = MVERSION) and carries inequality statistics.
 
 In the cell sources below, @@NAME@@ stands for a constant of this script (fill()), so the code needs no brace escaping.
 """
@@ -28,7 +28,7 @@ SITE = "https://quarcs-lab.github.io/ntl4bolivia/"
 CONST = {
     "SITE": SITE,
     "BASE": SITE + "data/",
-    "VERSION": "2.0",
+    "VERSION": "2.2",
     "VO": "viirs-like-original",
     "VR": "viirs-like-reharmonized",
     "DO": "dmsp-like-original",
@@ -40,8 +40,8 @@ CONST = {
     "WHICH": SITE + "learn/which-dataset/",
     "EVALUATION": SITE + "evaluation/",
     "FINDINGS": SITE + "findings/",
-    # the monthly datasets, new in 2.1 (notebook 06)
-    "MVERSION": "2.1",
+    # the monthly datasets, new in 2.1 (notebook 06); version 2.2 since 2.2
+    "MVERSION": "2.2",
     "MO": "viirs-like-monthly-original",
     "MR": "viirs-like-monthly-reharmonized",
     "DOCS": SITE + "docs/",
@@ -322,7 +322,8 @@ plt.show()
 Each unit has two links, estimated where the eras meet: `link_ln_mean`, fitted on the plain mean, rescales every
 **area** statistic; `link_ln_pw`, fitted on the PW mean, every **people** statistic (those named `ntl_pw…`). A link
 rescales light, so it cannot fix a count or a share: the statistics above a threshold (`share_lit`, `pop_share_lit`,
-…), the CV and the Gini are only in the original dataset.
+…) are only in the original dataset. The inequality statistics (the CV, the Gini and, since 2.2, many more) ignore
+scale: the reharmonized dataset computes them on its own images, with no interval.
 
 The links are uncertain, so an era-1 value carries a 95 % interval: the value × exp(∓1.96 `link_sd_<family>`), with
 the family of the statistic (`mean` or `pw`). The panel carries it for the two evaluated statistics (`ntl_mean_rh_lo`,
@@ -350,9 +351,11 @@ for s in EVALUATED:   # the formula gives the published intervals
 print("interval() = the published ntl_mean_rh_lo/_hi and ntl_pw_rh_lo/_hi")
 """),
     code("""
-S = STAT if f"{STAT}_rh" in rh.columns else "ntl_mean"   # a share, CV or Gini has no reharmonized version
+# a link rescales the statistics measured in light (nW/cm²/sr): they carry an interval; shares and inequality do not
+LIGHT = {v for v, u in dictionary("@@VR@@").set_index("variable")["units"].fillna("").items() if u.startswith("nW")}
+S = STAT if f"{STAT}_rh" in LIGHT else "ntl_mean"
 if S != STAT:
-    print(f"{STAT} is only in the original dataset (a link cannot rescale it): showing ntl_mean instead")
+    print(f"{STAT} is not rescaled by a link (a share, a count or an inequality statistic): showing ntl_mean instead")
 lp_rh = rh[rh["ine_mun_id"] == "020101"].sort_values("year")
 lo, hi = interval(lp_rh, S)
 fig, ax = plt.subplots(figsize=(9, 4))
@@ -1110,7 +1113,7 @@ pr = panel("@@VR@@")
 prh = pr[pr["year"] == Y1].set_index("geo_id").loc[order["geo_id"]]
 a = area_stats(img["mean"], lab, 343, land(Y1), {}).set_index(order["geo_id"])
 b = people_stats(img["pw"], lab, 343, pop, 0.4).set_index(order["geo_id"])
-mine_rh = pd.concat([a.drop(columns=["ntl_cv", "ntl_gini"]).add_suffix("_rh").rename(columns={"n_px_rh": "n_px"}),
+mine_rh = pd.concat([a.add_suffix("_rh").rename(columns={"n_px_rh": "n_px"}),
                      b[["n_px_all", "pop_wp_2024", "ntl_pw", "ntl_pw_sd", "ntl_pw_p10", "ntl_pw_p50", "ntl_pw_p90"]]
                      .add_suffix("_rh").rename(columns={"n_px_all_rh": "n_px_all", "pop_wp_2024_rh": "pop_wp_2024"})], axis=1)
 g = gaps(mine_rh, prh)
@@ -1217,7 +1220,7 @@ def fetch(path):
 
 
 def panel(dataset):
-    \"\"\"A dataset's panel: monthly, 343 units x 393 months (served gzipped, 14-18 MB); annual, 343 units x 33 years.
+    \"\"\"A dataset's panel: monthly, 343 units x 393 months (served gzipped, 18-24 MB); annual, 343 units x 33 years.
     The codes are text (INE 020101 keeps its zero).\"\"\"
     file = "panel.csv.gz" if dataset in MONTHLY else "panel.csv"
     return pd.read_csv(fetch(f"{dataset}/data/{file}"), dtype={"geo_id": str, "ine_mun_id": str, "period": str})
@@ -1235,7 +1238,7 @@ def dictionary(dataset):
 
 NB06 = [
     header("06_monthly_python.ipynb", "Monthly data in Python: seasons, same-month changes and flags",
-           "NTL4Bolivia @@MVERSION@@ adds two monthly datasets: the light of the 343 units month by month, April 1992 – "
+           "NTL4Bolivia 2.1 added two monthly datasets: the light of the 343 units month by month, April 1992 – "
            "December 2024. Load the monthly panel, follow one municipality through 393 months, read its seasons era by "
            "era, compare a month with the same month a year before (2020 against 2019), drop the flagged months, "
            "carry the reharmonized dataset's interval across the seam, and see why twelve months do not average to "
@@ -1246,8 +1249,8 @@ NB06 = [
 
 | dataset | statistics | era 1 (1992-04 … 2012-03) |
 |---|---|---|
-| `@@MO@@` | 29, those of the annual `@@VO@@` | the source's reconstructed months, as they are |
-| `@@MR@@` | 20, those of the annual `@@VR@@` (names end in `_rh`) | put on the scale of era 2, unit by unit, with a 95 % interval |
+| `@@MO@@` | 39: the 29 of 2.1, those of the annual `@@VO@@` then, and 10 of its inequality statistics | the source's reconstructed months, as they are |
+| `@@MR@@` | 32: the 20 of 2.1, the CV, the Gini and 10 inequality statistics (names end in `_rh`) | put on the scale of era 2, unit by unit, with a 95 % interval |
 
 Each is one panel, `data/panel.csv` (served gzipped, `panel.csv.gz`): one row per unit and month, 343 units ×
 393 months = 134,799 rows, keyed by `geo_id` and `period` (`YYYY-MM`), with `year` and `month` as its parts. The
@@ -1459,7 +1462,8 @@ pd.DataFrame({"all months: median": by_month(d20), "units": by_month(d20, "count
 exp(`link_ln_mean`), people statistics (`ntl_pw…`) by exp(`link_ln_pw`). In era 2 it keeps VIIRS with two corrections
 the original does not make: from January 2017 an offset is subtracted, and values below a floor of 0.17 nW are set to
 0. A link rescales light, so it cannot fix a count or a share: the statistics above a threshold (`share_lit`,
-`pop_share_lit`, …), the CV and the Gini are only in the original. The links are estimates, so an
+`pop_share_lit`, …) are only in the original; the inequality statistics (the CV, the Gini, …) are computed on the
+reharmonized images, with no interval. The links are estimates, so an
 era-1 value carries a 95 % interval: the value × exp(∓1.96 `link_sd_<family>`). The panel carries it for the headline
 statistics (`ntl_mean_rh_lo`, `_hi`, `ntl_pw_rh_lo`, `_hi`); for any other, compute it the same way.
 """),
@@ -1480,9 +1484,11 @@ for s in ["ntl_mean", "ntl_pw"]:   # the formula gives the published intervals
     assert np.allclose(lo, rh[f"{s}_rh_lo"], rtol=1e-9, equal_nan=True)
     assert np.allclose(hi, rh[f"{s}_rh_hi"], rtol=1e-9, equal_nan=True)
 
-S = STAT if f"{STAT}_rh" in rh.columns else "ntl_mean"   # a share, CV or Gini has no reharmonized version
+# a link rescales the statistics measured in light (nW/cm²/sr): they carry an interval; shares and inequality do not
+LIGHT = {v for v, u in dictionary("@@MR@@").set_index("variable")["units"].fillna("").items() if u.startswith("nW")}
+S = STAT if f"{STAT}_rh" in LIGHT else "ntl_mean"
 if S != STAT:
-    print(f"{STAT} is only in the original dataset (a link cannot rescale it): showing ntl_mean instead")
+    print(f"{STAT} is not rescaled by a link (a share, a count or an inequality statistic): showing ntl_mean instead")
 ur = rh[rh["ine_mun_id"] == UNIT].sort_values("period")
 lo, hi = interval(ur, S)
 e1 = ur["era"] == 1

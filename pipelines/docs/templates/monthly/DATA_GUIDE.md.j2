@@ -13,8 +13,9 @@ guide says what changes when they are taken month by month.
 ## 1. At a glance
 
 - **What:** {{ cat | length }} zonal statistics of the VIIRS-like light value for each unit and month: {{ n_area }} area statistics
-  over the unit's land pixels and {{ n_people }} people statistics over all its pixels, weighted by WorldPop 2024 population
-  (§7){% if rh %}, with era 1 linked to era 2 unit by unit{% endif %}; and quality flags for clouds, fires and repeated months.
+  over the unit's land pixels, {{ n_people }} people statistics over all its pixels, weighted by WorldPop 2024 population
+  (§7){% if rh %}, with era 1 linked to era 2 unit by unit{% endif %}, and {{ n_ineq }} statistics of how unequal the light is inside the
+  unit ([INEQUALITY.md](INEQUALITY.md)); and quality flags for clouds, fires and repeated months.
 - **Where and when:** Bolivia's 343 municipalities and indigenous territories (SDSN Bolivia 2025 limits), every month
   from April 1992 to December 2024 ({{ f('months') }} months): {{ f('rows', 'int') }} unit-months, no gaps; the 9 departments and Bolivia
   in `data/aggregates.csv`.
@@ -68,6 +69,8 @@ data, EOG's VIIRS composites and NASA's FIRMS data are free to use with attribut
 | `validation/claims.json` | | the claims of these documents, for `verify_claims.py` |
 | `validation/notebook_summary.json` | | the numbers the notebook's text quotes, written by the executed notebook |
 | `notebooks/monthly.ipynb`, `.html` | | the months: Bolivia month by month, the seasons, clouds and fires, the seam by fifth (it reproduces `seam_stats_monthly.json`), the months against the annual dataset |
+| `validation/inequality_summary.json` | | the numbers the inequality notebook's text quotes, written by the executed notebook |
+| `notebooks/inequality.ipynb`, `.html` | | the inequality statistics: the electrification margin, the median unit over time, Bolivia within and between units |
 
 The monthly source images over Bolivia, one GeoTIFF per month, are in [`rasters/viirs-like-monthly/`](../../rasters/README.md).
 In [`datasets/_shared/`](../_shared/README.md), common to the six datasets: `units.csv` (the 343 units and the common
@@ -142,9 +145,9 @@ the next, never within a year.
 1. **Membership.** A light pixel belongs to the unit that contains its centre, as Earth Engine rasterizes the
    boundaries; a department is the union of its units. The same as the annual datasets.
 2. **Zonal statistics.** {% if not rh %}The annual datasets' local engine (`pipelines/lib/zonal.py`) reads each month's image once and
-   computes every statistic of every unit, department and Bolivia exactly. Earth Engine reduces the same months, and
-   the two agree: every count exactly, the means and sums within 1e-12 (relative), the minimum, maximum and SDs within
-   1e-9 (METHODS.md §3).{% else %}The same zonal engine, applied to the reharmonized images of the two families below, month by month.{% endif +%}
+   computes every statistic of every unit, department and Bolivia exactly, the inequality statistics with the
+   inequality engine (`pipelines/lib/inequality.py`). Earth Engine reduces the same months, and the two agree: every
+   count exactly, the means and sums within 1e-12 (relative), the minimum, maximum and SDs within 1e-9 (METHODS.md §3).{% else %}The same zonal engine, applied to the reharmonized images of the two families below, month by month.{% endif +%}
 {% if rh %}
 3. **Reharmonization.** The annual VIIRS-like machinery, re-fitted on the **yearly means of the monthly images** (2012:
    the mean of its nine VIIRS months), estimates each unit's link of each family; the VIIRS era is corrected pixel by
@@ -152,7 +155,9 @@ the next, never within a year.
    set to 0, from April 2012). Every era-1 month, January–March 2012 included, is multiplied by the unit's link:
    exp(`link_ln_mean`) for the **mean-link image**, exp(`link_ln_pw`) for the **PW-link image** (METHODS.md §5).
 4. **Two families.** Every area statistic is computed on the mean-link image, every people statistic on the PW-link
-   image. Statistics that a link cannot rescale are left out: they are in [`{{ twin.id }}`](../{{ twin.id }}/DATA_GUIDE.md).
+   image. Statistics that a link cannot rescale are left out: they are in [`{{ twin.id }}`](../{{ twin.id }}/DATA_GUIDE.md). The
+   inequality statistics, which ignore scale, are computed on the image of their family, with the lit pixels of the
+   source image ([INEQUALITY.md](INEQUALITY.md) §6).
 {% endif %}
 {{ 5 if rh else 3 }}. **Flags.** Earth Engine reduces the two flag sources over each unit's land pixels, month by month
    (`pipelines/ee/flags_monthly.py`); `flag_repeat_months` and `flag_viirs_2012` are computed from the panel.
@@ -169,8 +174,10 @@ Rebuild instructions: [REPLICATION.md](REPLICATION.md).
 | `{{ c.col }}` | {{ c.label }} | {{ c.family }} | {{ 'yes' if c.menu else 'Explorer' }} | {{ 'yes' if c.evaluated else '' }} |
 {% endfor %}
 
-**Family**, **menu** and every definition (the percentiles of land pixels and of people, the SDs{% if not rh %}, the CV and the
-Gini, lit pixels{% endif %}) are those of the annual dataset: [its §7](../{{ annual.id }}/DATA_GUIDE.md#7-the-statistics). The menu
+**Family**, **menu** and every definition (the percentiles of land pixels and of people, the SDs, the CV and the
+Gini{% if not rh %}, lit pixels{% endif %}) are those of the annual dataset: [its §7](../{{ annual.id }}/DATA_GUIDE.md#7-the-statistics). The
+inequality statistics (from `{{ d.col('ntl_theil') }}` on) are a core set of the annual dataset's, defined in
+[INEQUALITY.md](INEQUALITY.md); the columns new in {{ RELEASE }} are written to 6 significant digits. The menu
 rule is the annual one, applied to the 343 units × 12 months of {{ MENU_RULE.year }} pooled; the monthly menu is the annual menu.
 On the pooled months the rule would also admit the light of the median resident (`ntl_pw_p50`: one value is shared
 by {{ q(MF.MENU, 'by_statistic/ntl_pw_p50/max_share_one_value', 'pct0') }} of the unit-months, just under half); it stays in the Explorer's list, as in the annual series, so that the two
@@ -203,7 +210,11 @@ Definitions:
 One row per department (`level` = `dept`, `zone` = its INE code) or Bolivia (`level` = `nation`, `zone` = `BO`) and
 month, with the panel's statistics computed over all the member pixels of the zone, and the flags' shares over the
 zone's pixels. For the plain and PW means a zone's value equals the average of its units weighted by `n_px` and by
-`pop_wp_2024`.
+`pop_wp_2024`. An inequality statistic of a zone is computed over the zone's own pixels too, and for each view the
+zone's Theil T is also split into a part within units and a part between them ([INEQUALITY.md](INEQUALITY.md) §2):
+{% for v in agg_vars if v.name.endswith(('_within', '_between', '_within_rh', '_between_rh')) %}
+- **`{{ v.name }}`**: {{ v.definition }}
+{% endfor %}
 
 {% if rh %}
 ### 7.5 `data/links.csv`
@@ -357,7 +368,8 @@ Do not mix the two datasets in one series.
 
 ### 8.11 The fixed people weight, the moving mask, small units
 
-The people weight is WorldPop 2024 in every month; a people statistic moves only with light. The water mask changes
+The people weight is WorldPop 2024 in every month; a people statistic moves only with light (and so does an
+inequality statistic of the people: the yearly-people `_tv` columns are in the annual datasets only). The water mask changes
 once a year, in January{% if not rh %} (`flag_mask_change`: {{ f('mask_flag_unit_years', 'int') }} unit-months of {{ f('mask_flag_units') }} units){% endif %}. The smallest unit
 holds a few dozen pixels: a month's maximum and upper percentiles move with one pixel.
 

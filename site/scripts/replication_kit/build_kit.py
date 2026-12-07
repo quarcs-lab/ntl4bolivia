@@ -1,4 +1,4 @@
-"""Build the NTL4Bolivia 2.1 replication kit (run by site/scripts/build_data.py; or alone: python build_kit.py OUT_DIR).
+"""Build the NTL4Bolivia replication kit (run by site/scripts/build_data.py; or alone: python build_kit.py OUT_DIR).
 
 The kit is the part of the repository that `pipelines/run_all.sh --downstream` reads, laid out as in the
 repository, plus replicate.sh, compare_outputs.py and README.md:
@@ -10,9 +10,11 @@ repository, plus replicate.sh, compare_outputs.py and README.md:
   datasets/       the six datasets and _shared/ as published (the run rebuilds them; replicate.sh keeps a copy in
                   published/ first). Not the reharmonized pixel rasters (datasets/<id>/rasters/{mean,pw}/, about
                   100 MB): the run rebuilds them and the comparison checks each against its published SHA-256. Not
-                  the monthly panels (data/panel.csv and panel.dta, about 230 MB) nor the monthly Earth Engine
+                  the monthly panels (data/panel.csv and panel.dta, about 280 MB) nor the monthly Earth Engine
                   reductions (_shared/ee_exports/viirs-like-monthly/, 108 MB): fetch_monthly.py fetches them from
-                  the website's compressed downloads and checks them against the SHA256SUMS the kit carries
+                  the website's compressed downloads and checks them against the SHA256SUMS the kit carries. Nor the
+                  yearly WorldPop rasters of 2015-2023 (_shared/rasters/pop2015..2023, about 120 MB; 2.2):
+                  fetch_monthly.py fetches them from the repository at the release tag
   evaluation/     the frozen criteria and amendment 1 (criteria.lock, amendments/, lock.py), the code and the
                   published results
   rasters/        the 66 annual source rasters (the original data); of the 393 monthly ones only their SHA256SUMS:
@@ -41,7 +43,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
-NAME = "ntl4bolivia-2.1-replication-kit"
+VERSION = re.search(r"^VERSION = '([^']+)'", (REPO / "pipelines" / "registry.py").read_text(), re.M).group(1)
+NAME = f"ntl4bolivia-{VERSION}-replication-kit"
 TREES = ["pipelines", "datasets", "evaluation", "rasters"]
 SINGLES = [
     "FINDINGS.md",                              # (the repository README is replaced by the kit's own README.md)
@@ -59,6 +62,7 @@ EXCLUDE = [
     r"^datasets/viirs-like-monthly-[a-z]+/data/panel\.(csv|dta)$",   # the monthly panels: fetch_monthly.py
     r"^datasets/_shared/ee_exports/viirs-like-monthly/",            # the monthly reductions: fetch_monthly.py
     r"^rasters/viirs-like-monthly/.+\.tif$",                       # the monthly source rasters: fetch_monthly.py
+    r"^datasets/_shared/rasters/pop20(1[5-9]|2[0-3])_(15|30)s\.tif$",   # the yearly WorldPop rasters (2.2): fetch_monthly.py
     r"(^|/)\.venv/", r"(^|/)__pycache__/", r"(^|/)node_modules/", r"(^|/)\.DS_Store$",
 ]
 KIT_FILES = ["README.md", "replicate.sh", "compare_outputs.py", "fetch_monthly.py"]

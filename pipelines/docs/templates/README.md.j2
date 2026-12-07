@@ -3,16 +3,20 @@
 
 {{ m.nav(d, 'README') }}
 
-> **NTL4Bolivia {{ RELEASE }}** adds two monthly datasets, {% for x in MDS.values() %}[`{{ x.id }}`](../{{ x.id }}/README.md){{ ' and ' if loop.first }}{% endfor %}: the
-> statistics of the VIIRS-like series, month by month, April 1992 – December 2024. This dataset is unchanged: its
-> data are version {{ VERSION }}'s, byte for byte ([CHANGELOG.md](CHANGELOG.md)).
+> **NTL4Bolivia {{ RELEASE }}** adds {{ n_ineq }} statistics of how unequal the light is inside each unit
+> ([INEQUALITY.md](INEQUALITY.md)): in three views (the land, the people, light per person), between its
+> settlements, and, for departments and Bolivia, split into the part within units and the part between them. Every
+> column of version {{ V21 }} is unchanged ([CHANGELOG.md](CHANGELOG.md)). Version {{ V21 }} added two monthly datasets,
+> {% for x in MDS.values() %}[`{{ x.id }}`](../{{ x.id }}/README.md){{ ' and ' if loop.first }}{% endfor %}.
 
-This is one of the four datasets of **NTL4Bolivia {{ VERSION }}** ([all four](../../README.md)). For each of Bolivia's
-343 municipalities and indigenous territories (SDSN Bolivia 2025 limits) and each year 1992–2024, it gives
+This is one of the four annual datasets of **NTL4Bolivia {{ VERSION }}** ([all six](../../README.md)). For each of
+Bolivia's 343 municipalities and indigenous territories (SDSN Bolivia 2025 limits) and each year 1992–2024, it gives
 **{{ cat | length }} zonal statistics** of the {{ s.label }} light of {{ s.source }}: {{ n_area }} over the unit's land pixels
-(the plain mean, the total, the minimum, percentiles, the maximum, the spread{% if not rh %}, lit pixels and their share{% endif %}, ...)
-and {{ n_people }} over its pixels weighted by where people live (the population-weighted mean, the light of the median
-resident, ...). [DATA_GUIDE.md §7](DATA_GUIDE.md#7-the-statistics) lists them all.
+(the plain mean, the total, the minimum, percentiles, the maximum, the spread{% if not rh %}, lit pixels and their share{% endif %}, ...),
+{{ n_people }} over its pixels weighted by where people live (the population-weighted mean, the light of the median
+resident, ...) and {{ n_ineq }} of how unequal the light is inside the unit ({{ ineq_tv }} of them in 2015–2024 only).
+[DATA_GUIDE.md §7](DATA_GUIDE.md#7-the-statistics) lists them all; [INEQUALITY.md](INEQUALITY.md) explains the
+inequality statistics.
 {% if rh %}
 
 It is a **reharmonized** dataset: the {{ s.label }} series joins two satellite eras, {{ m.eras(s) }}. Here
@@ -20,8 +24,9 @@ era 1 is rescaled, unit by unit, by a link estimated where the eras meet, so tha
 ({{ s.seam[0] }} to {{ s.seam[1] }}) is measured on one scale. There are two links per unit: the **mean link** rescales
 every area statistic and the **PW link** every people statistic. Each era-1 value of the two linked statistics comes
 with a 95 % interval that carries the link's uncertainty. A link rescales light, so it cannot fix a count or a share:
-the {{ nonscaling | length }} statistics of that kind (lit pixels and the people in them, lit shares, the CV, the Gini) are
-only in the original dataset, [`{{ twin.id }}`](../{{ twin.id }}/README.md).
+the {{ nonscaling | length }} statistics of that kind (lit pixels and the people in them, lit shares) are only in the
+original dataset, [`{{ twin.id }}`](../{{ twin.id }}/README.md). The inequality statistics do not change when light is
+rescaled; this dataset computes them on its own images ([INEQUALITY.md](INEQUALITY.md)).
 {% else %}
 
 It is an **original** dataset: the source's values are reduced as they are. The {{ s.label }} series joins two satellite
@@ -33,7 +38,7 @@ reharmonized version of this dataset is [`{{ twin.id }}`](../{{ twin.id }}/READM
 |---|---|
 | units | 343: 335 municipalities, 5 indigenous autonomies and 3 TIOC; key `geo_id` |
 | years | 1992–2024, annual: {{ f('rows', 'int') }} unit-years, no gaps; departments and Bolivia in `data/aggregates.csv` |
-| statistics | {{ cat | length }}: area statistics over the year's land pixels (permanent water by year and salt flats left out) and people statistics over all of the unit's pixels, weighted by WorldPop R2025A 2024 (fixed for all years) |
+| statistics | {{ cat | length }}: area statistics over the year's land pixels (permanent water by year and salt flats left out), people statistics over all of the unit's pixels, weighted by WorldPop R2025A 2024 (fixed for all years), and inequality statistics in both ([INEQUALITY.md](INEQUALITY.md)) |
 | evaluated | {% for h in heads %}`{{ h.col }}` ({{ h.name }}){{ ' and ' if loop.first }}{% endfor %}{% if rh %}, each with a 95 % interval in era 1 (`_lo`, `_hi`){% endif %}; the other statistics were not evaluated |
 | pixels | {{ s.pixel }}, a pixel belongs to the unit that contains its centre |
 | eras | {{ m.eras(s) }} |
@@ -109,7 +114,11 @@ purpose, [`evaluation/RECOMMENDATION.md`](../../evaluation/RECOMMENDATION.md).
 - **Nine-month years.** 1992 and 2012 cover April to December only (`partial_year` = 1). Use 1993 and 2013 as endpoints.
 {% endif %}
 - **A step in January 2017.** The VIIRS input of the source changed; dim units step most.{% if rh and dmsp %} This dataset corrects it with a unit factor of each family (`adj_2017_mean`, `adj_2017_pw`).{% elif rh %} This dataset corrects it with a per-pixel offset (c0).{% endif +%}
-- **The people weight is fixed at 2024.** A people statistic moves only with light, never with where people live.
+- **The people weight is fixed at 2024.** A people statistic moves only with light, never with where people live
+  (the `_tv` inequality statistics, 2015–2024 only, use each year's WorldPop).
+- **Inequality of light is not inequality of income.** Where many people live in dark pixels, the inequality
+  statistics of the people mostly measure who has light; their `_lit` versions measure inequality among the lit.
+  Compare years within one era: a change of satellite changes how light is spread ([INEQUALITY.md](INEQUALITY.md) §5).
 
 The full list is [DATA_GUIDE.md §8](DATA_GUIDE.md#8-caveats-read-before-you-regress).
 
@@ -129,6 +138,7 @@ The full list is [DATA_GUIDE.md §8](DATA_GUIDE.md#8-caveats-read-before-you-reg
 {% endif %}
 | `validation/anomalies.csv` | unit-years flagged by the anomaly screens on `{{ heads[0].col }}` and `{{ heads[1].col }}` (column `statistic`) |
 | `notebooks/statistics.ipynb`, `.html` | every statistic at a glance: zeros, rank agreement, Bolivia over time, the seam |
+| `notebooks/inequality.ipynb`, `.html` | the inequality statistics: the electrification margin, the median unit over time, Bolivia within and between units |
 | `notebooks/validation_<statistic>.ipynb`, `.html` | the validation notebooks of `ntl_mean` and `ntl_pw`, executed |
 | `notebooks/anomalies_<statistic>.ipynb`, `.html` | the anomaly notebooks of `ntl_mean` and `ntl_pw`, executed |
 | `validation/claims.json` | every number in these documents, for `verify_claims.py` |
