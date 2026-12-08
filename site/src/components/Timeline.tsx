@@ -25,6 +25,9 @@ export default function Timeline({ ds, lang, year, onYear, from, onFrom, mode, k
   const setPlaying = (v: boolean) => (p.onPlaying ? p.onPlaying(v) : setOwn(v));
   const [banner, setBanner] = useState(false);
   const yr = useRef(year); yr.current = year;
+  // The latest callbacks, for the timers and the key listener, which outlive a render: the Explorer's onYear reads its
+  // current start year, and a stale one put the change window back to the start year the page opened with.
+  const cb = useRef({ onYear, setPlaying }); cb.current = { onYear, setPlaying };
   const [s0, s1] = eraBreak(ds);
   const br = isRH(ds);
   const viirs = seriesOf(ds) === 'viirs-like';
@@ -35,11 +38,11 @@ export default function Timeline({ ds, lang, year, onYear, from, onFrom, mode, k
     const step = () => {
       const y = yr.current;
       if (y >= 2024) {
-        if (!loop) { setPlaying(false); return; }
-        onYear(1992); to = setTimeout(step, 480); return;
+        if (!loop) { cb.current.setPlaying(false); return; }
+        cb.current.onYear(1992); to = setTimeout(step, 480); return;
       }
       const next = y + 1;
-      onYear(next);
+      cb.current.onYear(next);
       if (next === s1) { setBanner(true); to = setTimeout(() => { setBanner(false); step(); }, 1500); }
       else to = setTimeout(step, next === 2024 && loop ? 2600 : 480);
     };
@@ -53,9 +56,9 @@ export default function Timeline({ ds, lang, year, onYear, from, onFrom, mode, k
       const tag = (e.target as HTMLElement)?.tagName;
       if (['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(tag) && e.key === ' ') return;
       if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) return;
-      if (e.key === 'ArrowRight') { onYear(Math.min(2024, yr.current + 1)); e.preventDefault(); }
-      if (e.key === 'ArrowLeft') { onYear(Math.max(1992, yr.current - 1)); e.preventDefault(); }
-      if (e.key === ' ') { e.preventDefault(); if (yr.current >= 2024 && !playing) onYear(1992); setPlaying(!playing); }
+      if (e.key === 'ArrowRight') { cb.current.onYear(Math.min(2024, yr.current + 1)); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { cb.current.onYear(Math.max(1992, yr.current - 1)); e.preventDefault(); }
+      if (e.key === ' ') { e.preventDefault(); if (yr.current >= 2024 && !playing) cb.current.onYear(1992); cb.current.setPlaying(!playing); }
     };
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
   }, [playing, keyboard]);
