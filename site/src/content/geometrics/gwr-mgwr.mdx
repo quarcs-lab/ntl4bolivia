@@ -1,0 +1,90 @@
+---
+description: "Geographically weighted regression (GWR) and multiscale GWR of the SDSN Sustainable Development Index on log night light for Bolivia's municipalities (~2024), with geometrics: a local slope for every unit, corrected local inference, and a bandwidth per term."
+---
+
+The [spatial regression](../spatial-regression/) article fits one slope for all of Bolivia and lets space enter
+through the neighbours' outcomes, regressors or errors. Geographically weighted regression asks a different question:
+is the relation between light and development the same everywhere? It fits a regression at every unit, weighting the
+nearby units most, and maps the slopes (Brunsdon et al. 1996).
+
+## The data
+
+The same cross-section as the spatial regression: the IDS of about 2024 against the log of the plain mean of
+`viirs-like-reharmonized` averaged over 2022–2024, for <N k="n" /> units (<N k="n_dropped" /> dropped for no light:
+<N k="dropped" />). The global OLS slope is <N k="ols_b" d={2} />, with $R^2$ = <N k="ols_r2" d={2} />.
+
+## GWR
+
+At each unit $i$ with location $u_i$:
+
+$$
+y_j = \beta_0(u_i) + \beta_1(u_i)\, x_j + \varepsilon_j, \qquad
+\hat\beta(u_i) = \left(X^\top W_i X\right)^{-1} X^\top W_i\, y ,
+$$
+
+where $W_i$ is diagonal with the kernel weights of the other units. geometrics uses an adaptive bisquare kernel: the
+$b$ nearest units get positive weight, declining with distance, and $b$ is chosen to minimize the AICc.
+
+```python
+gwr = gm.analyze_gwr(cs, "ids", ["ln_ntl"], gdf=gdf)
+gwr.figs["ln_ntl"]   # the map of local slopes
+```
+
+The chosen bandwidth is <N k="gwr_bw" d={0} /> neighbours out of <N k="n" /> units: the relation is local. The fit
+rises from $R^2$ = <N k="ols_r2" d={2} /> to <N k="gwr_r2" d={2} /> (AICc <N k="gwr_aicc" d={0} />).
+
+<Fig id="gwr-slope" caption="GWR local slopes of log light on the IDS, about 2024: IDS points per unit of log light. Blue: positive, red: negative; slate: not significant at the corrected level." />
+
+The local slopes run from <N k="gwr_min" d={2} /> to <N k="gwr_max" d={2} /> (median <N k="gwr_median" d={2} />).
+Only <N k="gwr_neg" /> is negative. The steepest are in rural municipalities of Potosí and
+Chuquisaca: <N k="gwr_top" />. There, a little more light goes with a much higher IDS. One plausible reading, which
+the model cannot test, is that where electrification is incomplete light separates the units that have services
+from those that do not, while where everyone is lit it says less.
+
+### Which local slopes are significant?
+
+Testing <N k="n" /> local slopes at the 5 % level would produce many false positives, and the local tests are not
+independent because the regressions share data. da Silva and Fotheringham (2016) correct the level by the effective
+number of parameters of the GWR: here the corrected level is <N k="adj_alpha" d={4} />, a critical $|t|$ of
+<N k="critical_t" d={2} />. <N k="gwr_sig" /> of the <N k="n" /> local slopes pass it.
+
+<Fig id="gwr-r2" caption="Local R² of the GWR (darker blue: the local model explains more)." />
+
+## MGWR: a bandwidth for each term
+
+GWR uses one bandwidth for the intercept and the slope. Multiscale GWR (Fotheringham, Yang and Kang 2017) lets each
+term find its own, by back-fitting; a term with a bandwidth near $n$ is in effect global. geometrics standardizes the
+variables for MGWR, so its slopes are in standard deviations of the IDS per standard deviation of log light, and its
+AICc is not comparable with the GWR's.
+
+```python
+mgwr = gm.analyze_mgwr(cs, "ids", ["ln_ntl"], gdf=gdf)
+mgwr.bw   # one bandwidth per term
+```
+
+<Fig id="mgwr-slope" caption="MGWR local slopes of log light (standardized), about 2024. Blue: positive; slate: not significant at the corrected level." />
+
+<Table id="local" caption="Global and local fits: bandwidth (nearest neighbours), the range of the local slope of log light, the number of units with a significant slope at the corrected level, R² and AICc. MGWR slopes are standardized and its AICc is on the standardized scale." />
+
+Both terms choose a local scale: <N k="mgwr_bw_const" d={0} /> neighbours for the intercept and
+<N k="mgwr_bw_ntl" d={0} /> for the slope, close to the GWR's. With one regressor the multiscale model adds little:
+$R^2$ = <N k="mgwr_r2" d={2} />. Its standardized slopes run from <N k="mgwr_min" d={2} /> to
+<N k="mgwr_max" d={2} />, all positive, and <N k="mgwr_sig" /> units have a significant slope. The conclusion is the
+same in both models: light tracks development everywhere, but much more steeply in some places than in others.
+
+## Caveats
+
+- GWR describes how an association varies; it does not explain why. A local slope can vary because the relation
+  varies or because something omitted varies in space.
+- Local estimates on <N k="gwr_bw" d={0} /> neighbours are noisy, and the maps smooth by construction: neighbouring slopes share most of
+  their data.
+- The same cautions as the spatial regression apply: not causal, partly mechanical (the IDS includes electricity
+  coverage), and the plain mean is light per unit of area.
+
+## References
+
+- Brunsdon, C., Fotheringham, A. S., & Charlton, M. E. (1996). Geographically weighted regression: A method for exploring spatial nonstationarity. *Geographical Analysis*, 28(4), 281–298. https://doi.org/10.1111/j.1538-4632.1996.tb00936.x
+- da Silva, A. R., & Fotheringham, A. S. (2016). The multiple testing issue in geographically weighted regression. *Geographical Analysis*, 48(3), 233–247. https://doi.org/10.1111/gean.12084
+- Fotheringham, A. S., Yang, W., & Kang, W. (2017). Multiscale geographically weighted regression (MGWR). *Annals of the American Association of Geographers*, 107(6), 1247–1265. https://doi.org/10.1080/24694452.2017.1352480
+- Oshan, T. M., Li, Z., Kang, W., Wolf, L. J., & Fotheringham, A. S. (2019). mgwr: A Python implementation of multiscale geographically weighted regression for investigating process spatial heterogeneity and scale. *ISPRS International Journal of Geo-Information*, 8(6), 269. https://doi.org/10.3390/ijgi8060269
+- Mendez, C. (2026). *geometrics: regional growth, convergence, and inequality analysis on the PySAL stack* (version 0.2.5) [software]. https://quarcs-lab.github.io/geometrics/

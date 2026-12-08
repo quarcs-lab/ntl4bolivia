@@ -1,0 +1,89 @@
+{
+ "slug": "gwr-mgwr",
+ "notebook": "15_geometrics_gwr_mgwr.ipynb",
+ "geometrics": "0.2.5",
+ "facts": {
+  "n": 340,
+  "n_dropped": 3,
+  "dropped": "Puerto Siles (Beni); Ingavi (Pando); Santos Mercado (Pando)",
+  "ols_b": 1.4168169716713876,
+  "ols_r2": 0.3028456129048921,
+  "gwr_bw": 46.0,
+  "gwr_r2": 0.6849254236387842,
+  "gwr_aicc": 1790.843634221716,
+  "gwr_min": -0.26750796056609794,
+  "gwr_median": 1.8378420150801529,
+  "gwr_max": 3.91599344681183,
+  "gwr_sig": 269,
+  "gwr_neg": 1,
+  "gwr_top": "Poroma (Chuquisaca); Ocurí (Potosí); Ravelo (Potosí); Tacobamba (Potosí); Tinguipaya (Potosí)",
+  "adj_alpha": 0.0025981468475291115,
+  "critical_t": 3.0341895214736514,
+  "mgwr_bw_const": 44.0,
+  "mgwr_bw_ntl": 44.0,
+  "mgwr_r2": 0.6929171974958823,
+  "mgwr_min": 0.1362184848422378,
+  "mgwr_max": 1.4866281023096153,
+  "mgwr_sig": 301
+ },
+ "tables": {
+  "local": {
+   "columns": [
+    "model",
+    "bandwidth (neighbours)",
+    "slope: min",
+    "slope: median",
+    "slope: max",
+    "significant units",
+    "R2",
+    "AICc"
+   ],
+   "rows": [
+    [
+     "OLS (global)",
+     "340",
+     "–",
+     "–",
+     "–",
+     "–",
+     "0.303",
+     "–"
+    ],
+    [
+     "GWR",
+     "46",
+     "-0.268",
+     "1.838",
+     "3.916",
+     "269",
+     "0.685",
+     "1,791"
+    ],
+    [
+     "MGWR (standardized)",
+     "44",
+     "0.136",
+     "0.669",
+     "1.487",
+     "301",
+     "0.693",
+     "654.7"
+    ]
+   ]
+  }
+ },
+ "figs": {
+  "gwr-slope": {
+   "bytes": 454718,
+   "height": 640
+  },
+  "gwr-r2": {
+   "bytes": 454691,
+   "height": 640
+  },
+  "mgwr-slope": {
+   "bytes": 455087,
+   "height": 640
+  }
+ }
+}

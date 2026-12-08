@@ -1,0 +1,140 @@
+---
+description: "β- and σ-convergence of the plain mean night light of Bolivia's municipalities, 1992–2024: OLS and spatial (SAR, SEM, SDM) growth regressions with impacts, a check inside the VIIRS era, and the trend of dispersion, with geometrics."
+---
+
+Did the dim municipalities of 1992 brighten faster than the bright ones, so that the gaps narrowed? That is
+β-convergence. Did the spread of light across municipalities shrink? That is σ-convergence. The two are related but
+not the same: β-convergence is necessary for σ-convergence, not sufficient, because new shocks can keep the spread
+wide while the units regress toward the mean (the "Galton fallacy" of reading one as the other; Sala-i-Martin 1996).
+
+## The sample
+
+The variable is the plain mean radiance of `viirs-like-reharmonized` (`ntl_mean_rh`), 1992–2024. Growth rates are
+log differences, so a unit needs light at both ends of the window. <N k="n_drop_ends" /> units are dark in 1992 or in
+2024 and are dropped, leaving <N k="n_ends" />.
+
+<details>
+<summary>The <N k="n_drop_ends" /> units dropped from the growth regressions</summary>
+
+<N k="drop_ends" />
+
+</details>
+
+σ-convergence compares the whole cross-section year by year, so it uses the <N k="n_all" /> units lit in every year
+(<N k="n_drop_all" /> dropped; they are listed in the [regional inequality](../regional-inequality/) article, which
+uses the same sample).
+
+## Absolute β-convergence
+
+The growth regression of Barro and Sala-i-Martin (1992):
+
+$$
+g_i = \frac{1}{T}\ln\frac{y_{i,T}}{y_{i,0}} = \alpha + \beta \ln y_{i,0} + \varepsilon_i,
+\qquad \lambda = -\frac{\ln(1 + \beta T)}{T}, \qquad t_{1/2} = \frac{\ln 2}{\lambda}
+$$
+
+A negative $\beta$ means the initially dimmer units grew faster; $\lambda$ is the implied speed of convergence and
+$t_{1/2}$ the half-life of a gap. Here $T = 32$.
+
+```python
+ols = gm.analyze_beta_convergence(df, "ntl_mean_rh", start=1992, end=2024, model="ols", gdf=gdf)
+```
+
+<Fig id="beta-ols" caption="Average annual growth of the plain mean, 1992–2024, against its log level in 1992, for the units lit at both ends. Hover for the unit." />
+
+$\hat\beta$ = <N k="ols_beta" d={4} /> (robust SE <N k="ols_se" d={4} />, $R^2$ = <N k="ols_r2" d={2} />): the
+dimmer a unit was in 1992, the faster its light grew. The implied speed is <N k="ols_speed" pct d={2} /> a year and
+the half-life of a gap is <N k="ols_half_life" d={0} /> years: slow, but unmistakable.
+
+<Fig id="growth-map" caption="Average annual growth of the plain mean, 1992–2024. Darker blue: faster growth." />
+
+## Spatial β-convergence
+
+The [spatial dependence](../spatial-dependence/) article showed that light clusters. If growth clusters too, the OLS
+errors are not independent, and a unit's growth may depend on its neighbours'. Three spatial models address this
+(Rey and Montouri 1999; LeSage and Pace 2009):
+
+$$
+g = \rho W g + \alpha + \beta \ln y_0 + \theta\, W \ln y_0 + u, \qquad u = \lambda W u + \varepsilon
+$$
+
+SAR sets $\theta = \lambda = 0$, SEM sets $\rho = \theta = 0$, and the spatial Durbin model (SDM) sets $\lambda = 0$. In
+SAR and SDM, a unit's initial light reaches its neighbours' growth through $(I - \rho W)^{-1}$, so $\beta$ is not the
+effect. The **direct** impact averages the effect of a unit's own initial light on its own growth; the **indirect**
+impact (the spillover) averages the effect of the neighbours' initial light; the **total** is their sum.
+
+```python
+fits = {m: gm.analyze_beta_convergence(df, "ntl_mean_rh", start=1992, end=2024, model=m, gdf=gdf, w=w_queen)
+        for m in ["sar", "sem", "sdm"]}
+cmp = gm.compare_beta_convergence({"OLS": ols, **fits}, include_ols=False)
+```
+
+<Table id="beta-models" caption="β-convergence by model, queen weights, units lit at both ends. Direct, indirect and total are the impacts of the initial log level on annual growth; SEM and OLS have no spillover." />
+
+<Fig id="beta-compare" caption="The total association between initial light and growth, by model, with 95 % intervals." />
+
+The spatial models fit better than OLS (lower AIC), and the SDM fits best. They tell a different story. In the SDM,
+a unit's own initial light still pulls its growth down: the direct impact is <N k="sdm_direct" d={4} />
+(SE <N k="sdm_direct_se" d={4} />), stronger than in OLS. But the spillover is positive,
+<N k="sdm_indirect" d={4} /> (SE <N k="sdm_indirect_se" d={4} />): units whose neighbours were bright in 1992 grew
+faster. The two nearly cancel, and the total, <N k="sdm_total" d={4} /> (SE <N k="sdm_total_se" d={4} />), is not
+distinguishable from zero.
+
+Read together: a dim municipality grows faster than a bright one, but it grows faster still next to bright
+neighbours, so growth spreads outward from the lit areas into the units around them. Convergence is local, toward the
+neighbourhood, more than national.
+
+## Within the VIIRS era only
+
+The reharmonized series links two satellite eras. A check that never crosses the 2012/2013 seam uses
+`viirs-like-original`, 2013–2024, for the <N k="v_n" /> units lit in 2013 and 2024 (<N k="v_drop" /> dropped).
+
+```python
+ols_v = gm.analyze_beta_convergence(viirs_original, "ntl_mean", start=2013, end=2024, model="ols")
+sdm_v = gm.analyze_beta_convergence(viirs_original, "ntl_mean", start=2013, end=2024, model="sdm", gdf=gdf, w=w_queen)
+```
+
+Convergence is faster in the VIIRS era: $\hat\beta$ = <N k="v_ols_beta" d={4} /> (SE <N k="v_ols_se" d={4} />), a
+half-life of <N k="v_ols_half_life" d={0} /> years. The SDM again finds a negative direct impact
+(<N k="v_sdm_direct" d={4} />) partly offset by a positive spillover (<N k="v_sdm_indirect" d={4} />). Here, though,
+the total stays negative and significant: <N k="v_sdm_total" d={4} /> (SE <N k="v_sdm_total_se" d={4} />). The
+spillover pattern of the long window is not an artifact of the seam. Whether the stronger recent convergence reflects
+the period or the VIIRS sensor's better sensitivity to dim light cannot be told from these data alone.
+
+## σ-convergence
+
+$\sigma_t$ is the standard deviation of log light across the <N k="n_all" /> units in year $t$; the test regresses
+$\ln \sigma_t$ on $t$.
+
+```python
+sig = gm.analyze_sigma_convergence(df_lit_every_year, "ntl_mean_rh", method="trend")
+```
+
+<Fig id="sigma" caption="Dispersion of log light across the units lit in every year, 1992–2024, with the fitted log-linear trend." />
+
+The dispersion narrows by <N k="sigma_slope" pct d={2} abs /> a year (p = <N k="sigma_p" d={3} />), from
+<N k="sigma_start" d={2} /> in 1992 to <N k="sigma_end" d={2} /> in 2024. The Gini and the coefficient of variation of
+the levels agree (log-trends of <N k="gini_slope" d={5} /> and <N k="cv_slope" d={4} /> a year, p =
+<N k="gini_p" p /> and <N k="cv_p" p />). In the VIIRS era alone the narrowing is much faster:
+<N k="v_sigma_slope" pct d={1} abs /> a year (p = <N k="v_sigma_p" p />).
+
+So there is σ-convergence, but it is slow over the full window: β-convergence with a half-life of
+<N k="ols_half_life" d={0} /> years cannot shrink a gap of this size quickly, and the spillovers spread growth
+outward rather than levelling it nationally.
+
+## Caveats
+
+- Growth in light is not growth in income. Light responds to electrification, urban expansion and population as well
+  as to economic activity, and the response differs between dim and bright places.
+- Dropping the units dark at an endpoint removes the dimmest units, which are those with the most room to converge.
+- The 1992–2012 values are reharmonized onto the VIIRS-like scale; their uncertainty (the reharmonization interval) is
+  not propagated into these regressions. The within-era check is the safeguard.
+- These are associations: initial light is not randomly assigned.
+
+## References
+
+- Barro, R. J., & Sala-i-Martin, X. (1992). Convergence. *Journal of Political Economy*, 100(2), 223–251. https://doi.org/10.1086/261816
+- LeSage, J., & Pace, R. K. (2009). *Introduction to Spatial Econometrics*. Chapman and Hall/CRC. https://doi.org/10.1201/9781420064254
+- Rey, S. J., & Montouri, B. D. (1999). US regional income convergence: A spatial econometric perspective. *Regional Studies*, 33(2), 143–156. https://doi.org/10.1080/00343409950122945
+- Sala-i-Martin, X. (1996). The classical approach to convergence analysis. *The Economic Journal*, 106(437), 1019–1036. https://doi.org/10.2307/2235375
+- Mendez, C. (2026). *geometrics: regional growth, convergence, and inequality analysis on the PySAL stack* (version 0.2.5) [software]. https://quarcs-lab.github.io/geometrics/

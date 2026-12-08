@@ -8,9 +8,10 @@ const DIST = process.argv[2] || 'dist';
 const BASE = (process.env.SITE_BASE || '/').replace(/\/?$/, '/');
 const ORIGIN = (process.env.SITE_URL || 'https://quarcs-lab.github.io').replace(/\/$/, '');
 const SITE = ORIGIN + BASE;
-// Other project sites on the same GitHub Pages origin (src/lib/gdo.ts): GDO-Bolivia and geo4bolivia's documentation.
-// They are external sites, checked by their own builds; any other URL on the origin outside BASE is still broken.
-const SIBLINGS = ['/gdo4bolivia/', '/geo4bolivia/'].map((p) => ORIGIN + p);
+// Other project sites on the same GitHub Pages origin: GDO-Bolivia and geo4bolivia's documentation (src/lib/gdo.ts),
+// and the geometrics package's (src/lib/geometricsArticles.ts). They are external sites, checked by their own builds;
+// any other URL on the origin outside BASE is still broken.
+const SIBLINGS = ['/gdo4bolivia/', '/geo4bolivia/', '/geometrics/'].map((p) => ORIGIN + p);
 const sibling = (u) => SIBLINGS.some((s) => u.startsWith(s));
 const SKIP_DIRS = new Set(['_astro', 'pagefind', 'imagery']);
 const html = [], md = [];

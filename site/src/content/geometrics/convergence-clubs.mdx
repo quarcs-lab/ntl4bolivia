@@ -1,0 +1,99 @@
+---
+description: "Phillips and Sul's log(t) convergence test and club clustering on the log plain mean night light of Bolivia's municipalities, 1992–2024, with geometrics: one common path, or several clubs?"
+---
+
+β-convergence asks whether, on average, dim units grew faster. It cannot see whether the units are heading to one
+common path or to several. Phillips and Sul (2007, 2009) built a test for the first and an algorithm that, when the
+test fails, finds the groups ("clubs") whose members do converge to a shared path while the clubs stay apart.
+
+## The sample
+
+The test works on the log of light over a balanced panel, so it uses the <N k="n_units" /> units lit in every year from
+1992 to 2024 in `viirs-like-reharmonized`; <N k="n_dropped" /> units with at least one dark year are dropped.
+
+<details>
+<summary>The <N k="n_dropped" /> units dropped</summary>
+
+<N k="dropped" />
+
+</details>
+
+## The log(t) test
+
+Write log light as a common trend times a unit-specific loading, $\ln y_{it} = \delta_{it}\,\mu_t$. Convergence means
+the loadings $\delta_{it}$ approach a common value. Phillips and Sul measure them through the **relative transition
+path**
+
+$$
+h_{it} = \frac{\ln y_{it}}{\frac{1}{N}\sum_j \ln y_{jt}}, \qquad H_t = \frac{1}{N}\sum_i (h_{it} - 1)^2,
+$$
+
+after removing the business-cycle component with a Hodrick-Prescott filter (λ = 400 for annual data). Under
+convergence $H_t \to 0$. The test regresses
+
+$$
+\ln\frac{H_1}{H_t} - 2 \ln \ln t = \hat a + \hat b \ln t + \hat u_t
+$$
+
+on the last 70 % of the periods (the first 30 % are trimmed). The one-sided test rejects convergence when
+$t_{\hat b} < -1.65$; $\hat b \geq 0$ is consistent with convergence, and $\hat b \geq 2$ with convergence in levels.
+
+```python
+d["ln_ntl"] = np.log(d["ntl_mean_rh"])
+clubs = gm.analyze_convergence_clubs(d, "ln_ntl", gdf=gdf)
+```
+
+For all <N k="n_units" /> units, $\hat b$ = <N k="global_b" d={2} /> with $t$ = <N k="global_t" d={1} />: convergence
+to one common path is overwhelmingly rejected.
+
+## The clubs
+
+The clustering algorithm orders the units by their light in the last period, finds the largest core group that
+passes the test, adds every other unit whose membership keeps the test passing, and repeats on the remaining units.
+Units that fit no club form a divergent group. Adjacent clubs that converge together are then merged.
+
+<N k="n_clubs" /> clubs come out (<N k="club_sizes" />). Club 1, the brightest, has <N k="club1_n" /> units, led by
+<N k="club1_top" />. The largest, <N k="largest_club" />, has <N k="largest_club_n" /> units. <N k="n_divergent" />
+units follow paths of their own.
+
+<Fig id="club-map" caption="Convergence clubs of log light, 1992–2024 (Club 1 is the brightest). Dark slate: divergent units; blank: units dropped for a dark year." />
+
+<Table id="clubs" caption="The clubs: number of units, median plain mean radiance in 2024 (nW/cm²/sr), and the three brightest members in 2024." />
+
+<Fig id="club-paths" caption="Relative transition paths h(it), each line a unit coloured by its club: within a club the paths draw together, between clubs they stay apart." />
+
+<Fig id="club-means" caption="The same paths, one panel per club (and one for the divergent units)." />
+
+The clubs are ordered by brightness, and the map shows they are not regions. Every department contributes to several
+clubs. The brightest club gathers the metropolitan areas of Cochabamba, La Paz–El Alto and Santa Cruz and several
+departmental capitals: <N k="club1_members" />. What a club shares is a level and a trajectory, not a place.
+
+<Table id="club-dept" caption="Units by department and club (1992–2024)." />
+
+## Within the VIIRS era only
+
+The same test on `viirs-like-original`, 2013–2024 (12 years, no seam crossed), for the <N k="v_n" /> units lit in
+every one of those years: global convergence is again rejected ($t$ = <N k="v_global_t" d={1} />), and the
+algorithm finds <N k="v_clubs" /> clubs and <N k="v_divergent" /> divergent units. Multiple clubs are a feature of
+the data, not of the reharmonization. The exact number of clubs is not robust, which is common with short panels: the
+test uses only the last 70 % of the periods.
+
+## What the clubs say
+
+Taken together with the [β-convergence](../beta-sigma-convergence/) article: on average dim units do grow faster,
+but they converge toward several distinct levels rather than one. The gap between the bright club and the dim clubs
+is not closing in relative terms; inside each club it is.
+
+## Caveats
+
+- Club membership describes co-movement of the relative paths; it does not explain it.
+- The HP filter smooths the paths, so a late jump in light (a new grid connection) shows up gradually.
+- Dropping the units with any dark year removes the dimmest units, which would most likely form a club of their own.
+- Club numbers depend on the order of the algorithm's steps and on the merging rule; the notebook can rerun it with
+  `merge="none"` or another `hp_lambda`.
+
+## References
+
+- Phillips, P. C. B., & Sul, D. (2007). Transition modeling and econometric convergence tests. *Econometrica*, 75(6), 1771–1855. https://doi.org/10.1111/j.1468-0262.2007.00811.x
+- Phillips, P. C. B., & Sul, D. (2009). Economic transition and growth. *Journal of Applied Econometrics*, 24(7), 1153–1185. https://doi.org/10.1002/jae.1080
+- Mendez, C. (2026). *geometrics: regional growth, convergence, and inequality analysis on the PySAL stack* (version 0.2.5) [software]. https://quarcs-lab.github.io/geometrics/

@@ -1,0 +1,153 @@
+{
+ "slug": "regional-inequality",
+ "notebook": "12_geometrics_regional_inequality.ipynb",
+ "geometrics": "0.2.5",
+ "facts": {
+  "n_units": 293,
+  "n_dropped": 50,
+  "dropped": "Sacabamba (Cochabamba); Alalay (Cochabamba); Tacachi (Cochabamba); Villa Gualberto Villarroel (Cochabamba); Huacaraje (Beni); Puerto Siles (Beni); Exaltación (Beni); TIOC-Territorio Indígena Multiétnico (Beni); Collana (La Paz); Colquencha (La Paz); Humanata (La Paz); Catacora (La Paz); Chacarilla (La Paz); Villa Libertad Licoma (La Paz); Combaya (La Paz); Mapiri (La Paz); Quiabaya (La Paz); Tipuani (La Paz); Luribay (La Paz); Malla (La Paz); Tito Yupanqui (La Paz); Aucapata (La Paz); Comanche (La Paz); Nazacara de Pacajes (La Paz); Waldo Ballivián (La Paz); Santuario de Quillacas (Oruro); Cruz de Machacamarca (Oruro); Yunguyo del Litoral (Oruro); Carangas (Oruro); La Rivera (Oruro); Todos Santos (Oruro); Uru Chipaya (Nación Originaria Uru Chipaya) (Oruro); Totora (Oruro); Belén de Andamarca (Oruro); Ingavi (Pando); Santos Mercado (Pando); Villa Nueva (Pando); San Lorenzo (Pando); Sena (Pando); Puerto Rico (Pando); Caripuyo (Potosí); Chuquihuta Ayllu Jucumani (Potosí); Mojinete (Potosí); San Antonio de Esmoruco (Potosí); Urmiri (Potosí); Quirusillas (Santa Cruz); San Antonio de Lomerio (Santa Cruz); Postrervalle (Santa Cruz); Pucará (Santa Cruz); Trigal (Santa Cruz)",
+  "gini_1992": 0.9297124292940232,
+  "gini_2024": 0.911044255308569,
+  "theil_1992": 2.6183181708690793,
+  "theil_2024": 2.4614933989464562,
+  "cv_1992": 5.223820609773983,
+  "cv_2024": 4.994928151759188,
+  "gini_slope": -0.00046881863779015166,
+  "gini_p": 0.000455762513512155,
+  "theil_slope": -0.001968900053132356,
+  "theil_p": 0.0012786370039344287,
+  "cv_slope": -0.002393420931442009,
+  "cv_p": 0.0007777138131859192,
+  "sgini_2024": 0.012962600216791291,
+  "sgini_2024_p": 0.07,
+  "sgini_sig_years": 0,
+  "gini_all_1992": 0.9377299996507903,
+  "gini_all_2024": 0.9155483608248685,
+  "gini_all_slope": -0.0005856077971330737,
+  "gini_all_p": 2.5720291866829642e-05,
+  "between_1992": 0.4389418090073392,
+  "between_2024": 0.4122537227421851,
+  "within_2024": 2.0492396762042713,
+  "between_share_1992": 0.16764265469755513,
+  "between_share_2024": 0.16748114088733035,
+  "between_share_min": 0.15937757507061862,
+  "between_share_max": 0.20382018911893157,
+  "p_between_2024": 0.14
+ },
+ "tables": {
+  "trend": {
+   "columns": [
+    "measure",
+    "slope",
+    "se",
+    "pvalue",
+    "r2",
+    "converging"
+   ],
+   "rows": [
+    [
+     "gini",
+     "-4.7e-04",
+     "1.3e-04",
+     "4.6e-04",
+     "0.365",
+     "yes"
+    ],
+    [
+     "theil",
+     "-0.002",
+     "6.1e-04",
+     "0.001",
+     "0.318",
+     "yes"
+    ],
+    [
+     "cv",
+     "-0.002",
+     "7.1e-04",
+     "7.8e-04",
+     "0.339",
+     "yes"
+    ]
+   ]
+  },
+  "theil-years": {
+   "columns": [
+    "time",
+    "theil",
+    "between",
+    "within",
+    "between_share",
+    "p_between"
+   ],
+   "rows": [
+    [
+     "1,992",
+     "2.618",
+     "0.439",
+     "2.179",
+     "0.168",
+     "0.140"
+    ],
+    [
+     "2,000",
+     "2.736",
+     "0.526",
+     "2.210",
+     "0.192",
+     "0.090"
+    ],
+    [
+     "2,008",
+     "2.769",
+     "0.502",
+     "2.267",
+     "0.181",
+     "0.130"
+    ],
+    [
+     "2,012",
+     "2.718",
+     "0.466",
+     "2.252",
+     "0.171",
+     "0.180"
+    ],
+    [
+     "2,016",
+     "2.637",
+     "0.426",
+     "2.211",
+     "0.162",
+     "0.190"
+    ],
+    [
+     "2,020",
+     "2.541",
+     "0.445",
+     "2.096",
+     "0.175",
+     "0.130"
+    ],
+    [
+     "2,024",
+     "2.461",
+     "0.412",
+     "2.049",
+     "0.167",
+     "0.140"
+    ]
+   ]
+  }
+ },
+ "figs": {
+  "inequality": {
+   "bytes": 13963,
+   "height": null
+  },
+  "theil": {
+   "bytes": 10034,
+   "height": null
+  }
+ }
+}

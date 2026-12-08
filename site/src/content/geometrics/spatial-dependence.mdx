@@ -1,0 +1,166 @@
+---
+description: "Spatial weights, global Moran's I for 33 years, LISA clusters and a space-time heatmap of the plain mean night light of Bolivia's 343 municipalities, with geometrics."
+---
+
+Every later article in this series assumes that a municipality's light is not independent of its neighbours'. This
+one checks that assumption before anything is modelled: how strongly light clusters in space, whether the clustering
+changed between 1992 and 2024, and where the clusters are.
+
+## The data
+
+The variable is the plain mean radiance of each unit (`ntl_mean_rh`, nW/cm²/sr) in `viirs-like-reharmonized`: the
+1992–2012 images are put on the scale of the 2013–2024 ones unit by unit, so the 33 years read as one series. The
+reharmonization narrows the seam between the two satellite eras; it does not erase it, which is why the checks below
+also look at single years.
+
+All <N k="n_units" /> units are used. A unit with no detected light is a legitimate value for a map, a Moran's I or a
+LISA, so zeros are kept: <N k="zero_unit_years" /> of the 11,319 unit-years are zero, and <N k="dark_2024" /> units
+are dark in 2024.
+
+```python
+import geometrics as gm
+
+gdf = gm.read_gdf(boundaries[["geo_id", "mun_name", "geometry"]], entity="geo_id", entity_name="mun_name")
+df = gm.set_panel(panel[["geo_id", "mun_name", "dept", "year", "ntl_mean_rh"]],
+                  entity="geo_id", time="year", entity_name="mun_name")
+```
+
+geometrics keeps geometry and data apart: `gdf` holds only the identifier, a readable name and the polygon; `df` is
+the long panel, one row per unit and year. Every function joins the two on `geo_id`.
+
+## The map
+
+Radiance is extremely skewed. With natural breaks (Fisher-Jenks, five classes), <N k="jenks_bottom" /> of the 343
+units fall in the lowest class in 2024; quintiles show the whole distribution instead. The lowest quintile tops out at
+<N k="bottom_quintile_max" d={3} /> nW/cm²/sr.
+
+<Fig id="map-2024" caption="Plain mean radiance in 2024, five quantile classes (darker blue: more light). Hover for the unit and its value; click a class in the legend to hide it." />
+
+The five brightest units in 2024 are <N k="top5" />: compact urban units, where most of the area is built up. The
+dark ones are the large, thinly settled units of the lowlands and the Altiplano.
+
+## Who is a neighbour?
+
+A spatial statistic needs a weights matrix $W$, with $w_{ij} > 0$ when $j$ is a neighbour of $i$. The default here is
+queen contiguity (units that share a border or a corner), row-standardized so that $\sum_j w_{ij} = 1$ and the
+spatial lag $\sum_j w_{ij} y_j$ is the neighbours' average.
+
+```python
+w_queen = gm.make_weights(gdf, method="queen")
+w_knn = gm.make_weights(gdf, method="knn", k=6)
+conn = gm.explore_connectivity_map(gdf, w=w_queen)
+```
+
+Each unit has <N k="mean_neighbors" d={2} /> neighbours on average (from <N k="min_neighbors" /> to
+<N k="max_neighbors" />), and <N k="pct_nonzero" d={2} /> % of all pairs are linked. One unit has no contiguous
+neighbour: <N k="island" />, whose territory is separated from the rest. geometrics attaches it to its nearest unit
+and says so, rather than leaving an island that would break the estimators of the next articles. The six nearest
+neighbours (k = 6) give the alternative matrix used as a check.
+
+<Fig id="connectivity" caption="The queen contiguity graph: each line joins two neighbouring units (centroid to centroid)." />
+
+## Global Moran's I
+
+$$
+I = \frac{n}{S_0}\,\frac{\sum_i \sum_j w_{ij}\, z_i z_j}{\sum_i z_i^2}, \qquad z_i = y_i - \bar y,\quad S_0 = \sum_i\sum_j w_{ij}
+$$
+
+Under spatial randomness $E[I] = -1/(n-1)$, about $-0.003$ here. Inference is by permutation: the values are reshuffled
+across the map 999 times and $I$ recomputed each time (Moran 1950; Anselin 1995).
+
+```python
+moran = gm.explore_moran_plot(df, "ntl_mean_rh", gdf=gdf, w=w_queen, period=2024)
+```
+
+In 2024, $I$ = <N k="moran_2024" d={3} /> (pseudo p = <N k="moran_2024_p" p />, z = <N k="moran_2024_z" d={1} />)
+with queen weights and <N k="moran_2024_knn" d={3} /> with six nearest neighbours. Bright units sit next to bright
+units and dim next to dim, so the dependence is positive and does not depend on the choice of $W$.
+
+<Fig id="moran-2024" caption="Moran scatterplot, 2024: each unit's standardized light (x) against its neighbours' average (y). The slope of the line is Moran's I." />
+
+### Levels or logs?
+
+The scatterplot shows why the value of $I$ is moderate: a handful of very bright cities dominate the sums of squares.
+On the log scale the dependence is much stronger, $I$ = <N k="moran_log" d={3} /> (pseudo p = <N k="moran_log_p" p />).
+A log needs positive values, so this check drops the <N k="dark_2024" /> units dark in 2024 (<N k="dropped_log" />) and
+uses <N k="n_log" />. Levels describe where the light is; logs describe how similar neighbours are in relative terms,
+which is the scale of the growth regressions in the next articles.
+
+## Moran's I over 33 years
+
+```python
+mt = gm.explore_moran_over_time(df, "ntl_mean_rh", gdf=gdf, w=w_queen)
+```
+
+<Fig id="moran-time" caption="Global Moran's I of the plain mean, every year 1992–2024, queen weights. Hover for the value and its permutation p-value." />
+
+Moran's I is significant in <N k="moran_sig_years" /> of <N k="n_years" /> years and changes little: from
+<N k="moran_1992" d={3} /> in 1992 to <N k="moran_last" d={3} /> in 2024, with a high of <N k="moran_max" d={3} /> in
+<N k="moran_max_year" /> and a low of <N k="moran_min" d={3} /> in <N k="moran_min_year" />. Across the 2012/2013 seam it
+moves from <N k="moran_2012" d={3} /> to <N k="moran_2013" d={3} />, no jump, which is what a reharmonized series
+should show. Whatever happened to Bolivia's light over three
+decades, it did not make its geography more or less clustered.
+
+## Local clusters (LISA)
+
+Global $I$ is an average. The local Moran statistic $I_i = z_i \sum_j w_{ij} z_j$ (Anselin 1995) asks the question of
+each unit, and its permutation p-value classifies it as a hot spot (High-High), a cold spot (Low-Low), or an outlier
+(High-Low, Low-High).
+
+```python
+lisa = gm.explore_lisa_cluster_map(df, "ntl_mean_rh", gdf=gdf, w=w_queen, period=2024)
+lisa_fdr = gm.explore_lisa_cluster_map(df, "ntl_mean_rh", gdf=gdf, w=w_queen, period=2024, adjust="fdr")
+```
+
+<Fig id="lisa-2024" caption="LISA clusters in 2024 (queen weights, 999 permutations, 5 % level). Red: High-High; dark blue: Low-Low; light blue: Low-High; slate: not significant." />
+
+<Table id="lisa-counts" caption="Units by LISA class in 2024, at the 5 % level and with the false discovery rate correction." />
+
+At the 5 % level there are <N k="lisa_hh" /> High-High units: <N k="lisa_hh_names" />. All but one lie in
+the Cochabamba valley and the La Paz–El Alto metropolitan area, where a bright core has bright suburbs; the
+exception, Cotoca, borders Santa Cruz de la Sierra (see below). There are <N k="lisa_ll" /> Low-Low units. Testing
+343 units at once inflates false positives. With the false discovery rate correction, <N k="lisa_fdr_hh" /> hot spots
+and <N k="lisa_fdr_ll" /> cold spots survive. The cores are robust; the edges of the clusters are not.
+
+Santa Cruz de la Sierra, the country's largest city, is not a hot spot: its class is "<N k="scz_cluster" />". Its
+own mean radiance is <N k="scz_light" d={1} /> nW/cm²/sr, but its <N k="scz_n_nbrs" /> neighbours average
+<N k="scz_nbr_mean" d={2} />, so the city is bright alone. One of them,
+Cotoca, is a High-High unit precisely because Santa Cruz is its neighbour. This is a property of the plain mean (light
+per unit of area) and of unit size, not of the economy around the city.
+
+## Space and time together
+
+```python
+heat = gm.explore_spacetime_heatmap(df, "ntl_mean_rh", gdf=gdf, sort_by="north_south")
+```
+
+<Fig id="heatmap" caption="Every unit (rows, north to south) in every year (columns); darker blue: more light. Hover for the unit, the year and the value." />
+
+The rows keep their shading: the rank correlation between 1992 and 2024 is <N k="rank_rho" d={2} />. Ranks are
+persistent, but not frozen. Some units move, which the articles on [convergence](../beta-sigma-convergence/) and on
+[distribution dynamics](../distribution-dynamics/) measure.
+
+## What this means for the next articles
+
+- Light is spatially dependent in every year, so growth and regression models need a spatial term, or at least
+  spatially robust inference. This is the starting point of the [spatial regression](../spatial-regression/) and
+  [spatial β-convergence](../beta-sigma-convergence/) articles.
+- The dependence is far stronger in logs than in levels, so the choice of scale matters as much as the choice of $W$.
+- Queen and six-nearest-neighbour weights tell the same story here. The [spatial regression](../spatial-regression/)
+  article checks seven matrices.
+
+## Caveats
+
+- The plain mean is light per unit of area. Large units are dark even when they hold a town, and small urban units
+  are bright. The population-weighted mean answers a different question.
+- The reharmonized series narrows the 2012/2013 seam; it does not remove it. Moran's I has no break there, but
+  a level comparison across the seam still carries the reharmonization's interval.
+- LISA p-values are permutation-based and depend on $W$, and the 5 % classes are not corrected for multiple testing
+  unless stated.
+
+## References
+
+- Anselin, L. (1995). Local indicators of spatial association—LISA. *Geographical Analysis*, 27(2), 93–115. https://doi.org/10.1111/j.1538-4632.1995.tb00338.x
+- Moran, P. A. P. (1950). Notes on continuous stochastic phenomena. *Biometrika*, 37(1–2), 17–23. https://doi.org/10.1093/biomet/37.1-2.17
+- Rey, S. J., & Anselin, L. (2007). PySAL: A Python library of spatial analytical methods. *The Review of Regional Studies*, 37(1). https://doi.org/10.52324/001c.8285
+- Mendez, C. (2026). *geometrics: regional growth, convergence, and inequality analysis on the PySAL stack* (version 0.2.5) [software]. https://quarcs-lab.github.io/geometrics/

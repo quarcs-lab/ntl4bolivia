@@ -1,0 +1,16 @@
+---
+// An interactive figure of a geometrics article: the Plotly figure its notebook drew, exported to
+// public/geometrics/<slug>/<id>.json and drawn when it scrolls into view (plotly.js loads on these pages only).
+import PlotlyFig from './PlotlyFig';
+import { figure, slugOf } from '../../server/geometrics';
+import { asset } from '../../lib/links';
+interface Props { id: string; caption?: string; h?: number }
+const { id, caption, h } = Astro.props;
+const slug = slugOf(Astro.url.pathname);
+const f = figure(slug, id);
+const height = h ?? f.height ?? 460;
+---
+<figure class="geo-fig my-6 not-prose" data-fig={id}>
+  <div class="card p-2 overflow-hidden"><PlotlyFig client:visible src={asset(`geometrics/${slug}/${id}.json`)} height={height} /></div>
+  {caption && <figcaption class="mt-2 text-[13px] text-ink-3 leading-snug">{caption}</figcaption>}
+</figure>

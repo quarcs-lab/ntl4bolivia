@@ -1,0 +1,113 @@
+{
+ "slug": "spatial-dependence",
+ "notebook": "08_geometrics_spatial_dependence.ipynb",
+ "geometrics": "0.2.5",
+ "facts": {
+  "n_units": 343,
+  "zero_unit_years": 424,
+  "dark_2024": 4,
+  "bottom_quintile_max": 0.008268336454701089,
+  "jenks_bottom": 322,
+  "top5": "Cochabamba (Cochabamba); Colcapirhua (Cochabamba); El Alto (La Paz); Oruro (Oruro); Santa Cruz de la Sierra (Santa Cruz)",
+  "scz_cluster": "Not significant",
+  "scz_light": 8.96652876033914,
+  "scz_nbr_mean": 0.6252626487544433,
+  "scz_n_nbrs": 9,
+  "scz_nbrs": "Cotoca (Santa Cruz); La Guardia (Santa Cruz); Porongo (Santa Cruz); Pailón (Santa Cruz); Cabezas (Santa Cruz); Charagua (Autonomía Guaraní Charagua Iyambae) (Santa Cruz); Colpa Bélgica (Santa Cruz); Okinawa Uno (Santa Cruz); Warnes (Santa Cruz)",
+  "mean_neighbors": 5.51603498542274,
+  "min_neighbors": 1,
+  "max_neighbors": 12,
+  "pct_nonzero": 1.6081734651378252,
+  "island": "Coipasa (Oruro)",
+  "moran_2024": 0.20163991301273898,
+  "moran_2024_p": 0.001,
+  "moran_2024_z": 7.122454638084199,
+  "moran_2024_knn": 0.17155361683019152,
+  "moran_2024_knn_p": 0.001,
+  "moran_log": 0.5761894623129149,
+  "moran_log_p": 0.001,
+  "n_log": 339,
+  "dropped_log": "Puerto Siles (Beni); TIOC-Territorio Indígena Multiétnico (Beni); Ingavi (Pando); Santos Mercado (Pando)",
+  "moran_1992": 0.20649173428982534,
+  "moran_last": 0.20163991301273898,
+  "moran_2012": 0.2094623025782006,
+  "moran_2013": 0.21007666122612376,
+  "moran_min": 0.18814276335668595,
+  "moran_min_year": 2017,
+  "moran_max": 0.2400854413141269,
+  "moran_max_year": 2004,
+  "moran_sig_years": 33,
+  "n_years": 33,
+  "lisa_hh": 10,
+  "lisa_ll": 66,
+  "lisa_hl": 0,
+  "lisa_lh": 2,
+  "lisa_ns": 265,
+  "lisa_fdr_hh": 2,
+  "lisa_fdr_ll": 19,
+  "lisa_hh_names": "Cochabamba (Cochabamba); Sacaba (Cochabamba); Arbieto (Cochabamba); Colcapirhua (Cochabamba); Quillacollo (Cochabamba); Tiquipaya (Cochabamba); Viacha (La Paz); Achocalla (La Paz); Nuestra Señora de La Paz (La Paz); Cotoca (Santa Cruz)",
+  "rank_rho": 0.7308044122352294
+ },
+ "tables": {
+  "lisa-counts": {
+   "columns": [
+    "cluster",
+    "p < 0.05",
+    "FDR"
+   ],
+   "rows": [
+    [
+     "High-High",
+     "10",
+     "2"
+    ],
+    [
+     "Low-Low",
+     "66",
+     "19"
+    ],
+    [
+     "High-Low",
+     "0",
+     "0"
+    ],
+    [
+     "Low-High",
+     "2",
+     "0"
+    ],
+    [
+     "Not significant",
+     "265",
+     "322"
+    ]
+   ]
+  }
+ },
+ "figs": {
+  "map-2024": {
+   "bytes": 459241,
+   "height": 640
+  },
+  "connectivity": {
+   "bytes": 485879,
+   "height": 640
+  },
+  "moran-2024": {
+   "bytes": 35041,
+   "height": null
+  },
+  "moran-time": {
+   "bytes": 10305,
+   "height": null
+  },
+  "lisa-2024": {
+   "bytes": 461340,
+   "height": 640
+  },
+  "heatmap": {
+   "bytes": 448555,
+   "height": null
+  }
+ }
+}

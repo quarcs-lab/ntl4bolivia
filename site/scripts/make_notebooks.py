@@ -1,4 +1,5 @@
-"""Write the Colab quick-start notebooks in notebooks/ (outputs cleared), for NTL4Bolivia 2.2.
+"""Write the Colab notebooks in notebooks/ (outputs cleared), for NTL4Bolivia 2.2: the quick starts (01-06) and the
+geometrics notebooks of the Learn articles (07-15, cells in notebooks_geometrics.py).
 
     python3 site/scripts/make_notebooks.py           # write
     python3 site/scripts/make_notebooks.py --check   # exit 1 if a notebook differs from this script
@@ -45,6 +46,10 @@ CONST = {
     "MO": "viirs-like-monthly-original",
     "MR": "viirs-like-monthly-reharmonized",
     "DOCS": SITE + "docs/",
+    # the geometrics notebooks 07-15 (notebooks_geometrics.py), one per Learn article
+    "GM": "0.2.5",
+    "GEO": SITE + "learn/geometrics/",
+    "LEARN": SITE + "learn/",
 }
 
 
@@ -1593,6 +1598,11 @@ NOTEBOOKS = {
     "05_zonal_statistics.ipynb": (NB05, PY_META),
     "06_monthly_python.ipynb": (NB06, PY_META),
 }
+# 07-15: NTL4Bolivia analysed with geometrics, one notebook per article of the Learn tab (notebooks_geometrics.py)
+from notebooks_geometrics import GEOMETRICS, notebooks as _geometrics_notebooks  # noqa: E402
+
+assert GEOMETRICS == CONST["GM"], "the geometrics version is set in two places: keep them equal"
+NOTEBOOKS.update({name: (cells, PY_META) for name, cells in _geometrics_notebooks(md, code, header).items()})
 
 
 def render(cells: list[dict], meta: dict, name: str) -> str:

@@ -14,6 +14,7 @@
     "test": "node --test \"scripts/tests/*.test.mjs\"",
     "geolibre": "node scripts/geolibre.mjs",
     "notebooks": "python3 scripts/make_notebooks.py",
+    "geometrics": "uv run --project scripts/geometrics python scripts/build_geometrics.py",
     "mcp": "rm -rf public/mcp && cd ../mcp && uv build --wheel -o ../site/public/mcp && cp legacy/ntl4bolivia_mcp-1.0.0-py3-none-any.whl legacy/ntl4bolivia_mcp-2.0.0-py3-none-any.whl legacy/ntl4bolivia_mcp-2.1.0-py3-none-any.whl ../site/public/mcp/ && uv run python -m ntl4bolivia_mcp.describe > ../site/public/mcp/tools.json && rm -f ../site/public/mcp/.gitignore",
     "check:links": "node scripts/check_links.mjs dist"
   },
@@ -28,6 +29,7 @@
     "d3-hierarchy": "3.1.3",
     "katex": "0.16.47",
     "maplibre-gl": "5.24.1",
+    "plotly.js-dist-min": "4.1.1",
     "preact": "10.29.8",
     "rehype-katex": "7.0.1",
     "remark-math": "6.0.0",

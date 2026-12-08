@@ -1,0 +1,16 @@
+---
+// The geometrics articles (/learn/geometrics/<slug>/). scripts/tests/geometrics.test.mjs checks that every article of
+// the registry has its MDX and its exported results.
+import GeoArticlePage from '../../../views/GeoArticlePage.astro';
+import { getCollection } from 'astro:content';
+import { GEO_ARTICLES } from '../../../lib/geometricsArticles';
+export async function getStaticPaths() {
+  const entries = await getCollection('geometrics');
+  return GEO_ARTICLES.flatMap((article) => {
+    const entry = entries.find((e) => e.id === article.slug);
+    return entry ? [{ params: { slug: article.slug }, props: { article, entry } }] : [];
+  });
+}
+const { article, entry } = Astro.props;
+---
+<GeoArticlePage entry={entry} article={article} />

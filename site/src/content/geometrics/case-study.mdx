@@ -1,0 +1,106 @@
+---
+description: "A spatial case study of Bolivia's municipal night lights, 1992–2024, with geometrics: spatial dependence, β- and σ-convergence, convergence clubs, distribution dynamics, inequality between departments, and light as a correlate of the Sustainable Development Index. Each step links to its own article and notebook."
+---
+
+This is the whole arc in one page. It takes one variable, the plain mean night-light radiance of Bolivia's 343
+municipalities and indigenous territories from 1992 to 2024 (`ntl_mean_rh` of `viirs-like-reharmonized`, the first
+satellite era put on the scale of the second), and runs it through the toolbox of regional science with
+[geometrics](https://quarcs-lab.github.io/geometrics/). Each section gives one headline result and links to the
+article that develops it, with the method, the checks and the caveats.The companion notebook runs all of it.
+
+## 1. Where the light is
+
+<Fig id="map-2024" caption="The plain mean radiance in 2024, in quintiles (darker blue: more light)." />
+
+Light per unit of area is extremely concentrated: a few metropolitan areas and towns, and hundreds of dim rural
+units. Every later step has to deal with that skew.
+
+## 2. Light clusters in space
+
+Global Moran's I of the plain mean is <N k="moran_1992" d={3} /> in 1992 and <N k="moran_2024" d={3} /> in 2024
+(queen contiguity): bright units have bright neighbours, and dim units dim ones, and the strength of the clustering
+has barely moved in 33 years. In 2024 the local statistics find <N k="lisa_hh" /> High-High units, almost all in the
+Cochabamba valley and around La Paz–El Alto, and <N k="lisa_ll" /> Low-Low units.
+
+<Fig id="moran-time" caption="Global Moran's I of the plain mean, 1992–2024, queen weights." />
+
+[Spatial dependence →](../spatial-dependence/)
+
+## 3. Dim units grow faster, toward their neighbours
+
+For the <N k="n_ends" /> units lit at both ends, the growth regression gives $\hat\beta$ = <N k="ols_beta" d={4} />:
+initially dimmer units grew faster, with a half-life of <N k="ols_half_life" d={0} /> years. The spatial Durbin model
+splits this into a negative direct impact (<N k="sdm_direct" d={4} />) and a positive spillover
+(<N k="sdm_indirect" d={4} />): a unit catches up faster next to bright neighbours, and the total
+(<N k="sdm_total" d={4} />, SE <N k="sdm_total_se" d={4} />) is not distinguishable from zero. The dispersion of log
+light across the <N k="n_all" /> units lit every year narrows by <N k="sigma_slope" pct d={2} abs /> a year
+(p = <N k="sigma_p" d={3} />).
+
+<Fig id="beta" caption="Average annual growth 1992–2024 against the log of light in 1992." />
+
+[β- and σ-convergence →](../beta-sigma-convergence/)
+
+## 4. Several clubs, not one path
+
+The Phillips-Sul log(t) test rejects convergence to a common path decisively ($t$ = <N k="global_t" d={1} />). The
+clustering algorithm finds <N k="n_clubs" /> clubs and <N k="n_divergent" /> divergent units. The clubs are ordered by
+brightness and cut across departments.
+
+<Fig id="clubs-map" caption="Convergence clubs of log light, 1992–2024 (Club 1 is the brightest; dark slate: divergent; blank: dropped for a dark year)." />
+
+[Convergence clubs →](../convergence-clubs/)
+
+## 5. The distribution moves slowly, and neighbours matter
+
+In a Markov chain of relative light over pooled quintiles, a unit stays in its class with probability
+<N k="stay_mean" d={2} /> each year (Shorrocks mobility <N k="shorrocks" d={2} />). The spatial Markov chain rejects
+the hypothesis that a unit's moves ignore its neighbours (LR = <N k="lr" d={0} />, p = <N k="lr_p" p />): dim units
+move up more often when their neighbours are bright.
+
+[Distribution dynamics →](../distribution-dynamics/)
+
+## 6. Inequality is inside the departments
+
+The Theil index of light across units falls from <N k="theil_1992" d={2} /> to <N k="theil_2024" d={2} />. Only
+<N k="between_share_2024" pct d={0} /> of it is between the nine departments in 2024, and a random grouping does as
+well (p = <N k="p_between_2024" d={2} />). Inequality is between cities and their rural surroundings, not between
+regions.
+
+<Fig id="theil" caption="The Theil index between and within the nine departments, 1992–2024." />
+
+[Regional inequality →](../regional-inequality/)
+
+## 7. Light and development
+
+Against the SDSN Sustainable Development Index of about 2024 (<N k="reg_n" /> units), the spatial Durbin model gives
+a direct impact of log light of <N k="reg_direct" d={2} /> IDS points, a negative spillover of
+<N k="reg_indirect" d={2} /> and a total of <N k="reg_total" d={2} /> (SE <N k="reg_total_se" d={2} />), with strong
+spatial dependence in the outcome ($\rho$ = <N k="reg_rho" d={2} />). The relation is not the same everywhere: the
+local GWR slopes (bandwidth <N k="gwr_bw" d={0} /> neighbours) run from <N k="gwr_min" d={2} /> to
+<N k="gwr_max" d={2} />.
+
+<Fig id="gwr" caption="GWR local slopes of log light on the IDS, about 2024. Blue: positive, red: negative; slate: not significant at the corrected level." />
+
+[Spatial regression →](../spatial-regression/) · [Spatial panel →](../spatial-panel/) · [GWR and MGWR →](../gwr-mgwr/)
+
+## What the arc says
+
+Light in Bolivia is concentrated, clustered and slowly spreading. Dim municipalities do catch up, but the catching up
+is local, pulled by bright neighbours, and it leads to several levels rather than one. Inequality falls slowly, and it
+is a matter of cities against their hinterlands more than of departments. Light tracks development, but its
+association with the Sustainable Development Index is steepest in some rural highland areas and weaker elsewhere.
+
+## Caveats
+
+- The plain mean is light per unit of area, not per person: large, sparsely settled units are dim by construction.
+- The 1992–2012 values are reharmonized onto the VIIRS-like scale. The seam is bridged, not erased; the convergence
+  articles repeat their tests inside the VIIRS era (2013–2024) as a check.
+- Methods that take logs drop the units with no light, and each article names them.
+- Light is a correlate of development, not a measure of it, and none of these models is causal.
+
+## References
+
+Each article lists the references for its methods. The software:
+
+- Mendez, C. (2026). *geometrics: regional growth, convergence, and inequality analysis on the PySAL stack* (version 0.2.5) [software]. https://quarcs-lab.github.io/geometrics/
+- Rey, S. J., & Anselin, L. (2007). PySAL: A Python library of spatial analytical methods. *The Review of Regional Studies*, 37(1). https://doi.org/10.52324/001c.8285

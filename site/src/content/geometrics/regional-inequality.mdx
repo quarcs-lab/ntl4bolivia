@@ -1,0 +1,106 @@
+---
+description: "Inequality of plain mean night light between Bolivia's municipalities, 1992–2024, with geometrics: Gini, Theil and coefficient of variation with a trend test, the spatial Gini, and the Theil index split between and within the nine departments."
+---
+
+How unequal is light across Bolivia's municipalities, is the inequality falling, and how much of it is a matter of
+departments? This article measures inequality **between** units: each municipality is one observation with its plain
+mean. It is a different object from the inequality statistics NTL4Bolivia publishes since version 2.2
+(`ntl_gini_rh`, the Theil splits in `aggregates.csv`), which measure inequality **within** a unit, across its pixels
+or its people; see the [data dictionary](../../../dictionary/).
+
+## The sample
+
+The Theil index takes logs, so the main sample is the <N k="n_units" /> units lit in every year of
+`viirs-like-reharmonized`, 1992–2024 (a balanced panel; the same sample as the
+[convergence clubs](../convergence-clubs/)). The Gini and the coefficient of variation are also computed on all 343
+units as a check.
+
+<details>
+<summary>The <N k="n_dropped" /> units dropped for a dark year</summary>
+
+<N k="dropped" />
+
+</details>
+
+## Three measures, one trend test
+
+$$
+G = \frac{\sum_i \sum_j |y_i - y_j|}{2 n^2 \bar y}, \qquad
+T = \frac{1}{n}\sum_i \frac{y_i}{\bar y}\ln\frac{y_i}{\bar y}, \qquad
+CV = \frac{s_y}{\bar y}
+$$
+
+The Gini weighs differences across the whole distribution; the Theil index is more sensitive to the top, and it can
+be split exactly between groups; the CV is the simplest dispersion measure. The trend test regresses the log of each
+measure on time, so the slope is a rate of change per year.
+
+```python
+ineq = gm.analyze_inequality_over_time(df_lit, "ntl_mean_rh", measures=("gini", "theil", "cv"), gdf=gdf, w=w_queen)
+```
+
+<Fig id="inequality" caption="Gini, Theil and coefficient of variation of the plain mean across the units lit in every year, 1992–2024, with the spatial Gini (neighbour component)." />
+
+<Table id="trend" caption="Log-linear trends of the three measures (slope per year), with their standard errors and p-values." />
+
+Inequality is very high and falls slowly. The Gini goes from <N k="gini_1992" d={3} /> in 1992 to
+<N k="gini_2024" d={3} /> in 2024, the Theil index from <N k="theil_1992" d={2} /> to <N k="theil_2024" d={2} />, the
+CV from <N k="cv_1992" d={2} /> to <N k="cv_2024" d={2} />. All three trends are negative and significant (Gini
+<N k="gini_slope" pct d={3} /> a year, p = <N k="gini_p" p />; Theil <N k="theil_slope" pct d={2} />, p =
+<N k="theil_p" p />). On all 343 units, zeros included, the Gini falls from <N k="gini_all_1992" d={3} /> to
+<N k="gini_all_2024" d={3} /> (p = <N k="gini_all_p" p />). A Gini above 0.9 is what a handful of bright cities
+against hundreds of dim rural units produces: light per unit of area concentrates where people and activity do.
+
+## The spatial Gini: inequality between neighbours
+
+Rey and Smith (2013) split the Gini's sum of absolute differences into the pairs that are neighbours and the pairs
+that are not: $G = G_{\text{neighbours}} + G_{\text{non-neighbours}}$. If similar units cluster, neighbour pairs differ
+little and the non-neighbour part is larger than under a random arrangement; a permutation test measures that.
+
+The neighbour component is small, <N k="sgini_2024" d={3} /> in 2024, and the test does not reject spatial randomness
+(p = <N k="sgini_2024_p" d={2} />; at the 5 % level in <N k="sgini_sig_years" /> of 33 years). This seems at odds with
+the strong Moran's I of the [spatial dependence](../spatial-dependence/) article, but the two statistics weigh
+differently. The Gini works in levels, where the differences that matter are those between a bright city and
+everyone else, and several bright cities border dim rural units (Santa Cruz de la Sierra is the clearest case).
+Moran's I measures co-movement around the mean, which the many similar dim neighbours dominate.
+
+## How much is between departments?
+
+The Theil index splits exactly into a between-group and a within-group part (Shorrocks 1980):
+
+$$
+T = \underbrace{\sum_g s_g \ln\frac{\bar y_g}{\bar y}}_{\text{between}} + \underbrace{\sum_g s_g T_g}_{\text{within}},
+$$
+
+with $s_g$ the department's share of total light, $\bar y_g$ its mean and $T_g$ the Theil index inside it. A
+permutation test reassigns units to departments at random (99 draws) to ask whether the between part exceeds what
+an arbitrary grouping would give.
+
+```python
+theil = gm.analyze_theil_decomposition(df_lit, "ntl_mean_rh", "dept", permutations=99)
+```
+
+<Fig id="theil" caption="The Theil index between and within the nine departments, 1992–2024." />
+
+<Table id="theil-years" caption="The decomposition in selected years: total, between, within, the between share and its permutation p-value." />
+
+Departments explain little. The between part is <N k="between_share_2024" pct d={0} /> of the total in 2024
+(<N k="between_share_1992" pct d={0} /> in 1992, between <N k="between_share_min" pct d={0} /> and
+<N k="between_share_max" pct d={0} /> over the period), and the permutation test cannot tell it from a random grouping
+(p = <N k="p_between_2024" d={2} /> in 2024). Bolivia's inequality of light is inside the departments, between their
+capitals and their rural municipalities, not between La Paz, Cochabamba and Santa Cruz as regions. The fall in
+total inequality is mostly a fall within departments: the within part falls to <N k="within_2024" d={2} /> in 2024
+(the table gives the earlier years).
+
+## Caveats
+
+- The plain mean is light per unit of area. Inequality across units of very different size mixes differences in
+  activity with differences in how much empty land a unit holds; a population-weighted statistic tells another story.
+- The balanced sample drops the <N k="n_dropped" /> units with any dark year, the bottom of the distribution: the measured
+  inequality is a lower bound.
+- With 99 permutations, p-values are coarse (steps of 0.01); the notebook can raise `permutations`.
+
+## References
+
+- Rey, S. J., & Smith, R. J. (2013). A spatial decomposition of the Gini coefficient. *Letters in Spatial and Resource Sciences*, 6(2), 55–70. https://doi.org/10.1007/s12076-012-0086-z
+- Shorrocks, A. F. (1980). The class of additively decomposable inequality measures. *Econometrica*, 48(3), 613. https://doi.org/10.2307/1913126
+- Mendez, C. (2026). *geometrics: regional growth, convergence, and inequality analysis on the PySAL stack* (version 0.2.5) [software]. https://quarcs-lab.github.io/geometrics/

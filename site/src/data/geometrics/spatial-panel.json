@@ -1,0 +1,99 @@
+{
+ "slug": "spatial-panel",
+ "notebook": "14_geometrics_spatial_panel.ipynb",
+ "geometrics": "0.2.5",
+ "facts": {
+  "n_units": 340,
+  "n_obs": 680,
+  "n_dropped": 3,
+  "dropped": "Puerto Siles (Beni); Ingavi (Pando); Santos Mercado (Pando)",
+  "ids_change_median": 9.899999999999999,
+  "ntl_change_median": 1.21353307476562,
+  "rho": 0.414264784609894,
+  "direct": 0.9166226278254,
+  "direct_se": 0.17078856576869783,
+  "indirect": 0.1922789463856266,
+  "indirect_se": 0.4965365825200857,
+  "total": 1.1089015742110266,
+  "total_se": 0.5246754199847774,
+  "r2_within": 0.7695336338766549,
+  "noly_total": 1.1092151671582655,
+  "noly_rho": 0.4070282407439815,
+  "unit_total": 6.555351277501847,
+  "unit_rho": 0.7429524244801095,
+  "unit_direct": 1.4627129352907051,
+  "sar_total": 1.4364927932084368,
+  "sar_rho": 0.40044790526483015
+ },
+ "tables": {
+  "specs": {
+   "columns": [
+    "specification",
+    "rho",
+    "direct",
+    "se (direct)",
+    "indirect",
+    "se (indirect)",
+    "total",
+    "se (total)",
+    "within R2"
+   ],
+   "rows": [
+    [
+     "SDM, two-way FE, Lee-Yu",
+     "0.414",
+     "0.917",
+     "0.171",
+     "0.192",
+     "0.497",
+     "1.109",
+     "0.525",
+     "0.770"
+    ],
+    [
+     "SDM, two-way FE",
+     "0.407",
+     "0.916",
+     "0.123",
+     "0.193",
+     "0.342",
+     "1.109",
+     "0.361",
+     "0.770"
+    ],
+    [
+     "SDM, unit FE",
+     "0.743",
+     "1.463",
+     "0.124",
+     "5.093",
+     "0.287",
+     "6.555",
+     "0.281",
+     "0.892"
+    ],
+    [
+     "SAR, two-way FE, Lee-Yu",
+     "0.400",
+     "0.892",
+     "0.172",
+     "0.544",
+     "0.183",
+     "1.436",
+     "0.318",
+     "0.820"
+    ]
+   ]
+  }
+ },
+ "figs": {
+  "impacts": {
+   "bytes": 10345,
+   "height": 360
+  },
+  "effects-map": {
+   "bytes": 449486,
+   "height": 640
+  }
+ }
+}

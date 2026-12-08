@@ -10,4 +10,10 @@ const techdocs = defineCollection({
     group: z.enum(['core', 'teaching', 'audit']), order: z.number(), source: z.string(), source_url: z.string(), sha256: z.string(),
   }),
 });
-export const collections = { techdocs };
+// The Learn tab's geometrics articles (one MDX file per slug of scripts/geometrics_articles.json; their numbers, tables
+// and figures come from src/data/geometrics/ and public/geometrics/, written by scripts/build_geometrics.py).
+const geometrics = defineCollection({
+  loader: glob({ pattern: '*.mdx', base: './src/content/geometrics' }),
+  schema: z.object({ description: z.string() }),
+});
+export const collections = { techdocs, geometrics };

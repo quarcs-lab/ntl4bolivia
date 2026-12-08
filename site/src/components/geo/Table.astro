@@ -1,0 +1,16 @@
+---
+// A table of a geometrics article, exported from its notebook (values formatted by build_geometrics.py).
+import { slugOf, table } from '../../server/geometrics';
+interface Props { id: string; caption?: string }
+const { id, caption } = Astro.props;
+const t = table(slugOf(Astro.url.pathname), id);
+const numeric = (s: string) => /^[−\-–<>\s\d.,e+%]+$/.test(s) && /\d|–/.test(s);
+const right = t.columns.map((_, j) => t.rows.length > 0 && t.rows.every((r) => numeric(r[j])));
+---
+<figure class="geo-table my-5" data-table={id}>
+  <table>
+    <thead><tr>{t.columns.map((c, j) => <th class={right[j] ? 'text-right' : ''}>{c}</th>)}</tr></thead>
+    <tbody>{t.rows.map((r) => <tr>{r.map((v, j) => <td class={right[j] ? 'text-right num' : ''}>{v.replace(/^-(?=\d)/, '−')}</td>)}</tr>)}</tbody>
+  </table>
+  {caption && <figcaption class="mt-1 text-[13px] text-ink-3">{caption}</figcaption>}
+</figure>

@@ -1,0 +1,66 @@
+---
+// One geometrics article of the Learn tab (/learn/geometrics/<slug>/), in English. The prose is
+// src/content/geometrics/<slug>.mdx; its numbers (<N>), tables (<Table>) and interactive figures (<Fig>) come from the
+// article's notebook, executed by scripts/build_geometrics.py. The left menu lists the nine articles.
+import Base from '../layouts/Base.astro';
+import { render } from 'astro:content';
+import N from '../components/geo/N.astro';
+import Fig from '../components/geo/Fig.astro';
+import Table from '../components/geo/Table.astro';
+import { link } from '../lib/links';
+import { GEO_ARTICLES, GEOMETRICS_URL, GEOMETRICS_VERSION, colabUrl, notebookUrl, type GeoArticle } from '../lib/geometricsArticles';
+import { geoData } from '../server/geometrics';
+import { DATASETS } from '../lib/eras';
+import 'katex/dist/katex.min.css';
+const { entry, article } = Astro.props as { entry: any; article: GeoArticle };
+const { Content, headings } = await render(entry);
+geoData(article.slug); // fails the build when the article has not been executed
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const i = GEO_ARTICLES.findIndex((a) => a.slug === article.slug);
+const prev = GEO_ARTICLES[i - 1], next = GEO_ARTICLES[i + 1];
+const dsLink = (d: string) => ((DATASETS as readonly string[]).includes(d) ? link('data', 'en', d) : null);
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'TechArticle', headline: article.title, description: entry.data.description,
+  inLanguage: 'en', isPartOf: { '@type': 'WebSite', name: 'NTL4Bolivia' }, about: article.methods,
+};
+---
+<Base lang="en" title={article.title} description={entry.data.description} active="learn" enOnly wide jsonld={jsonld}>
+  <div class="pt-6 grid gap-8 lg:grid-cols-[230px_minmax(0,1fr)] xl:grid-cols-[230px_minmax(0,1fr)_210px]">
+    <nav class="lg:sticky lg:top-[76px] lg:max-h-[calc(100vh-90px)] lg:overflow-auto text-[13.5px]" aria-label="Spatial analysis with geometrics" data-pagefind-ignore>
+      <a href={link('learn', 'en')} class="block text-[12.5px] text-ink-3 hover:text-ink px-1">← Learn</a>
+      <div class="eyebrow mt-4 mb-1.5">Spatial analysis with geometrics</div>
+      {GEO_ARTICLES.map((a) => (
+        <a href={link('geo', 'en', a.slug)} aria-current={a.slug === article.slug ? 'page' : undefined}
+           class={`block px-2.5 py-1.5 rounded-lg ${a.slug === article.slug ? 'bg-surface-2 text-ink' : 'text-ink-2 hover:text-ink hover:bg-surface-1'}`}>{a.short}</a>
+      ))}
+      <a href={GEOMETRICS_URL} class="mt-4 block card p-3 hover:border-white/25"><span class="eyebrow">The package</span>
+        <span class="block mt-1 text-ink">geometrics {GEOMETRICS_VERSION} ↗</span></a>
+    </nav>
+    <article class="min-w-0">
+      <div class="eyebrow">Spatial analysis with geometrics{i > 0 ? ` · ${i} of ${GEO_ARTICLES.length - 1}` : ' · the case study'}</div>
+      <h1 class="mt-2 text-[32px] leading-tight font-semibold tracking-tight max-w-[30ch]">{article.title}</h1>
+      <p class="mt-3 text-[16.5px] text-ink-2 max-w-[70ch]">{article.lede}</p>
+      <div class="mt-5 flex flex-wrap gap-2" data-pagefind-ignore>
+        <a class="btn btn-primary" href={colabUrl(article)}>Open the notebook in Colab ↗</a>
+        <a class="btn" href={notebookUrl(article)}>The notebook on GitHub ↗</a>
+      </div>
+      <dl class="mt-5 grid gap-x-6 gap-y-2 text-[13px] sm:grid-cols-[max-content_1fr] max-w-[78ch]" data-pagefind-ignore>
+        <dt class="text-ink-3">Data</dt>
+        <dd class="text-ink-2">{article.datasets.map((d, j) => <>{j > 0 && ' · '}{dsLink(d) ? <a class="font-mono text-sand hover:underline" href={dsLink(d)}>{d}</a> : d}</>)} · statistic: the plain mean · {article.years}</dd>
+        <dt class="text-ink-3">Methods</dt>
+        <dd class="text-ink-2">{article.methods.join(' · ')}</dd>
+        <dt class="text-ink-3">Run with</dt>
+        <dd class="text-ink-2"><a class="text-sand hover:underline" href={GEOMETRICS_URL}>geometrics {GEOMETRICS_VERSION}</a> · NTL4Bolivia data read from this website · every number on this page is computed by the notebook</dd>
+      </dl>
+      <div class="prose-doc mt-8" id="doc-body"><Content components={{ N, Fig, Table }} /></div>
+      <nav class="mt-12 grid gap-3 sm:grid-cols-2 max-w-[78ch]" aria-label="Previous and next article" data-pagefind-ignore>
+        {prev ? <a class="card p-4 hover:border-white/25" href={link('geo', 'en', prev.slug)}><span class="eyebrow">← Previous</span><span class="block mt-1 text-ink">{prev.short}</span></a> : <span />}
+        {next && <a class="card p-4 hover:border-white/25 sm:text-right" href={link('geo', 'en', next.slug)}><span class="eyebrow">Next →</span><span class="block mt-1 text-ink">{next.short}</span></a>}
+      </nav>
+    </article>
+    <aside class="hidden xl:block sticky top-[76px] max-h-[calc(100vh-90px)] overflow-auto text-[12.5px]" data-pagefind-ignore>
+      <div class="eyebrow mb-2">On this page</div>
+      {toc.map((h) => <a href={`#${h.slug}`} class={`block py-1 text-ink-3 hover:text-ink ${h.depth === 3 ? 'pl-3' : ''}`}>{h.text}</a>)}
+    </aside>
+  </div>
+</Base>

@@ -1,0 +1,114 @@
+{
+  "_comment": "The Learn tab's geometrics articles: one entry per article, in reading order. Read by the site (src/lib/geometricsArticles.ts), by scripts/build_geometrics.py (which executes the notebook and exports the named objects: figs are Plotly figures, tables DataFrames, the facts the notebook's last cell) and by scripts/tests/geometrics.test.mjs. The notebooks are written by make_notebooks.py from notebooks_geometrics.py.",
+  "geometrics": "0.2.5",
+  "articles": [
+    {
+      "slug": "case-study",
+      "notebook": "07_geometrics_case_study.ipynb",
+      "title": "Bolivia's night lights, 1992–2024: a spatial case study",
+      "short": "The case study",
+      "lede": "The whole arc in one place: where light clusters, whether dim places catch up, the clubs they form, how they move, how unequal the departments are, and what light says about development.",
+      "datasets": ["viirs-like-reharmonized"],
+      "years": "1992–2024",
+      "methods": ["Moran's I", "LISA", "β- and σ-convergence", "convergence clubs", "Markov chains", "Theil decomposition", "SDM", "GWR"],
+      "figs": {"map-2024": "choro.fig", "moran-time": "mt.fig", "beta": "ols.fig", "clubs-map": "clubs.fig_map", "theil": "theil.fig", "gwr": "gwr.figs['ln_ntl']"},
+      "tables": {}
+    },
+    {
+      "slug": "spatial-dependence",
+      "notebook": "08_geometrics_spatial_dependence.ipynb",
+      "title": "Spatial dependence: where Bolivia's night light clusters",
+      "short": "Spatial dependence",
+      "lede": "Maps, spatial weights, global Moran's I year by year, local clusters (LISA) and a space-time heatmap, for all 343 units.",
+      "datasets": ["viirs-like-reharmonized"],
+      "years": "1992–2024",
+      "methods": ["choropleth", "spatial weights", "Moran's I", "LISA", "space-time heatmap"],
+      "figs": {"map-2024": "choro.fig", "connectivity": "conn.fig", "moran-2024": "moran.fig", "moran-time": "mt.fig", "lisa-2024": "lisa.fig_map", "heatmap": "heat.fig"},
+      "tables": {"lisa-counts": "lisa_counts"}
+    },
+    {
+      "slug": "beta-sigma-convergence",
+      "notebook": "09_geometrics_beta_sigma_convergence.ipynb",
+      "title": "Beta and sigma convergence of municipal night light",
+      "short": "β- and σ-convergence",
+      "lede": "Do dim municipalities brighten faster than bright ones, and does the spread narrow? OLS and spatial β-convergence with impacts, a check inside the VIIRS era, and σ-convergence.",
+      "datasets": ["viirs-like-reharmonized", "viirs-like-original"],
+      "years": "1992–2024; 2013–2024",
+      "methods": ["β-convergence", "SAR, SEM, SDM", "impacts", "σ-convergence"],
+      "figs": {"beta-ols": "ols.fig", "growth-map": "ols.fig_map", "beta-compare": "cmp.fig", "sigma": "sig.fig"},
+      "tables": {"beta-models": "beta_table"}
+    },
+    {
+      "slug": "convergence-clubs",
+      "notebook": "10_geometrics_convergence_clubs.ipynb",
+      "title": "Convergence clubs: Phillips and Sul's log(t) test on municipal light",
+      "short": "Convergence clubs",
+      "lede": "Is light heading to one common path or to several? The log(t) test, club clustering and merging, the clubs on the map, and a check inside the VIIRS era.",
+      "datasets": ["viirs-like-reharmonized", "viirs-like-original"],
+      "years": "1992–2024; 2013–2024",
+      "methods": ["log(t) test", "club clustering", "relative transition paths"],
+      "figs": {"club-map": "clubs.fig_map", "club-paths": "clubs.fig_paths", "club-means": "clubs.fig_clubs"},
+      "tables": {"clubs": "club_table", "club-dept": "club_by_dept.reset_index()"}
+    },
+    {
+      "slug": "distribution-dynamics",
+      "notebook": "11_geometrics_distribution_dynamics.ipynb",
+      "title": "Distribution dynamics: how municipalities move in Bolivia's distribution of light",
+      "short": "Distribution dynamics",
+      "lede": "Densities of relative light over time, a Markov chain with its long-run distribution and mobility indices, a spatial Markov chain, and the two satellite eras compared.",
+      "datasets": ["viirs-like-reharmonized"],
+      "years": "1992–2024",
+      "methods": ["kernel densities", "Markov chain", "spatial Markov", "mobility indices"],
+      "figs": {"densities": "dist.fig", "markov": "mk.fig", "spatial-markov": "smk.fig"},
+      "tables": {"transitions": "P.reset_index().rename(columns={'index': 'from'})", "shares": "shares.reset_index().rename(columns={'index': 'class'})", "smarkov-tests": "smk_tests", "eras": "era_table"}
+    },
+    {
+      "slug": "regional-inequality",
+      "notebook": "12_geometrics_regional_inequality.ipynb",
+      "title": "Regional inequality of night light: Gini, Theil and the departments",
+      "short": "Regional inequality",
+      "lede": "Inequality of light between municipalities: three measures and a trend test, the spatial Gini, and the Theil index split between and within the nine departments.",
+      "datasets": ["viirs-like-reharmonized"],
+      "years": "1992–2024",
+      "methods": ["Gini", "Theil", "coefficient of variation", "spatial Gini", "Theil decomposition"],
+      "figs": {"inequality": "ineq.fig", "theil": "theil.fig"},
+      "tables": {"trend": "trend", "theil-years": "theil_years"}
+    },
+    {
+      "slug": "spatial-regression",
+      "notebook": "13_geometrics_spatial_regression.ipynb",
+      "title": "Spatial regression: night light and the Sustainable Development Index",
+      "short": "Spatial regression",
+      "lede": "How a municipality's light relates to its Sustainable Development Index, and whether neighbours matter: LM diagnostics, SAR, SEM and SDM with impacts, and seven weight matrices.",
+      "datasets": ["viirs-like-reharmonized", "SDSN municipal SDG atlas"],
+      "years": "~2024 (light 2022–2024); ~2012",
+      "methods": ["LM tests", "SAR", "SEM", "SDM", "impacts", "weights robustness"],
+      "figs": {"ids-map": "ids_map.fig", "weights": "byw.fig"},
+      "tables": {"diagnostics": "diagnostics", "models": "models", "weights": "weights_table"}
+    },
+    {
+      "slug": "spatial-panel",
+      "notebook": "14_geometrics_spatial_panel.ipynb",
+      "title": "A spatial panel: light and the Sustainable Development Index, ~2012 and ~2024",
+      "short": "Spatial panel",
+      "lede": "A fixed-effects spatial Durbin panel over the two atlases: what changes within a municipality, how its neighbours' changes enter, and what two periods can and cannot tell.",
+      "datasets": ["viirs-like-reharmonized", "SDSN municipal SDG atlas"],
+      "years": "~2012 and ~2024",
+      "methods": ["SDM panel", "two-way fixed effects", "Lee-Yu correction", "impacts"],
+      "figs": {"impacts": "sdm.fig", "effects-map": "sdm.fig_map"},
+      "tables": {"specs": "panel_table"}
+    },
+    {
+      "slug": "gwr-mgwr",
+      "notebook": "15_geometrics_gwr_mgwr.ipynb",
+      "title": "GWR and MGWR: where light says more about development",
+      "short": "GWR and MGWR",
+      "lede": "One slope per municipality: geographically weighted regression of the Sustainable Development Index on light, and a multiscale version with a bandwidth per term.",
+      "datasets": ["viirs-like-reharmonized", "SDSN municipal SDG atlas"],
+      "years": "~2024 (light 2022–2024)",
+      "methods": ["GWR", "MGWR", "local inference"],
+      "figs": {"gwr-slope": "gwr.figs['ln_ntl']", "gwr-r2": "gwr.fig", "mgwr-slope": "mgwr.figs['ln_ntl']"},
+      "tables": {"local": "local_table"}
+    }
+  ]
+}

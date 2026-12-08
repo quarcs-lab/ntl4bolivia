@@ -1,0 +1,9 @@
+---
+// A number of a geometrics article, read from its exported facts (never typed by hand). <N k="moran_2024" d={3} />
+import { fact, slugOf } from '../../server/geometrics';
+import { fmtFact } from '../../lib/geometricsArticles';
+interface Props { k: string; d?: number; p?: boolean; pct?: boolean; abs?: boolean }
+const { k, ...o } = Astro.props;
+const v = fact(slugOf(Astro.url.pathname), k);
+---
+<span class="num" data-fact={k}>{fmtFact(v, o)}</span>

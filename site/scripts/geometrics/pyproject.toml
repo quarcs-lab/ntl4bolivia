@@ -1,0 +1,16 @@
+[project]
+name = "ntl4bolivia-geometrics-articles"
+version = "0.1.0"
+description = "Executes the geometrics notebooks (07-15) locally and exports the Learn articles' figures, tables and facts."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "geometrics[all]==0.2.5",
+    "nbclient>=0.10",
+    "nbformat>=5.10",
+    "ipykernel>=6.29",
+]
+
+[tool.uv]
+package = false
+# This Mac is Intel (x86_64): llvmlite >= 0.45 ships no macOS x86_64 wheel. A local constraint only; Colab (Linux) is unaffected.
+constraint-dependencies = ["numba==0.61.2", "llvmlite==0.44.0", "quantecon>=0.8"]

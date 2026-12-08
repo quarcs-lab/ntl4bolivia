@@ -1,0 +1,142 @@
+{
+ "slug": "beta-sigma-convergence",
+ "notebook": "09_geometrics_beta_sigma_convergence.ipynb",
+ "geometrics": "0.2.5",
+ "facts": {
+  "n_ends": 322,
+  "n_drop_ends": 21,
+  "drop_ends": "Sacabamba (Cochabamba); Alalay (Cochabamba); Tacachi (Cochabamba); Villa Gualberto Villarroel (Cochabamba); Puerto Siles (Beni); TIOC-Territorio Indígena Multiétnico (Beni); Collana (La Paz); Humanata (La Paz); Catacora (La Paz); Villa Libertad Licoma (La Paz); Waldo Ballivián (La Paz); Carangas (Oruro); La Rivera (Oruro); Todos Santos (Oruro); Ingavi (Pando); Santos Mercado (Pando); Caripuyo (Potosí); Chuquihuta Ayllu Jucumani (Potosí); Urmiri (Potosí); Quirusillas (Santa Cruz); Trigal (Santa Cruz)",
+  "n_all": 293,
+  "n_drop_all": 50,
+  "ols_beta": -0.00946064131319024,
+  "ols_se": 0.0011742538669375542,
+  "ols_r2": 0.2667989597927114,
+  "ols_speed": 0.011268676849873524,
+  "ols_half_life": 61.51096440108893,
+  "sar_total": -0.014397476087040978,
+  "sar_rho": 0.36904550452721024,
+  "sem_beta": -0.014501584686877556,
+  "sem_lambda": 0.6904125739454037,
+  "sdm_direct": -0.014236283610214891,
+  "sdm_direct_se": 0.0008766423259069158,
+  "sdm_indirect": 0.012521689346651408,
+  "sdm_indirect_se": 0.002535192292607383,
+  "sdm_total": -0.0017145942635634834,
+  "sdm_total_se": 0.0025830989928797613,
+  "sdm_rho": 0.5781471300749468,
+  "sdm_half_life": 393.0684397210026,
+  "v_n": 329,
+  "v_drop": 14,
+  "v_ols_beta": -0.01886763467488623,
+  "v_ols_se": 0.0021096486232269744,
+  "v_ols_half_life": 32.77738642798864,
+  "v_sdm_total": -0.013948688522602098,
+  "v_sdm_total_se": 0.002970833260585123,
+  "v_sdm_direct": -0.02387194920795153,
+  "v_sdm_indirect": 0.009923260685349433,
+  "sigma_slope": -0.0021676979613355473,
+  "sigma_p": 0.03247045042035803,
+  "sigma_start": 2.3804606767486045,
+  "sigma_end": 2.037477002360931,
+  "gini_slope": -0.00046881863779015334,
+  "gini_p": 0.0004557625135116557,
+  "cv_slope": -0.002393420931442009,
+  "cv_p": 0.0007777138131859192,
+  "v_sigma_slope": -0.015880413240216863,
+  "v_sigma_p": 3.7154360802209845e-54
+ },
+ "tables": {
+  "beta-models": {
+   "columns": [
+    "model",
+    "direct",
+    "se (direct)",
+    "indirect",
+    "se (indirect)",
+    "total",
+    "se (total)",
+    "rho",
+    "lambda",
+    "(pseudo) R2",
+    "AIC",
+    "half-life (years)"
+   ],
+   "rows": [
+    [
+     "OLS",
+     "-0.009",
+     "0.001",
+     "–",
+     "–",
+     "-0.009",
+     "0.001",
+     "–",
+     "–",
+     "0.267",
+     "-1,198",
+     "61.511"
+    ],
+    [
+     "SAR",
+     "-0.009",
+     "9.0e-04",
+     "-0.005",
+     "0.001",
+     "-0.014",
+     "0.002",
+     "0.369",
+     "–",
+     "0.344",
+     "-1,222",
+     "35.919"
+    ],
+    [
+     "SEM",
+     "-0.015",
+     "9.0e-04",
+     "–",
+     "–",
+     "-0.015",
+     "9.0e-04",
+     "–",
+     "0.690",
+     "0.267",
+     "-1,292",
+     "35.562"
+    ],
+    [
+     "SDM",
+     "-0.014",
+     "8.8e-04",
+     "0.013",
+     "0.003",
+     "-0.002",
+     "0.003",
+     "0.578",
+     "–",
+     "0.531",
+     "-1,311",
+     "393.1"
+    ]
+   ]
+  }
+ },
+ "figs": {
+  "beta-ols": {
+   "bytes": 44772,
+   "height": null
+  },
+  "growth-map": {
+   "bytes": 442506,
+   "height": 640
+  },
+  "beta-compare": {
+   "bytes": 14166,
+   "height": 380
+  },
+  "sigma": {
+   "bytes": 11910,
+   "height": null
+  }
+ }
+}

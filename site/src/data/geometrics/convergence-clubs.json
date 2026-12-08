@@ -1,0 +1,196 @@
+{
+ "slug": "convergence-clubs",
+ "notebook": "10_geometrics_convergence_clubs.ipynb",
+ "geometrics": "0.2.5",
+ "facts": {
+  "n_units": 293,
+  "n_dropped": 50,
+  "dropped": "Sacabamba (Cochabamba); Alalay (Cochabamba); Tacachi (Cochabamba); Villa Gualberto Villarroel (Cochabamba); Huacaraje (Beni); Puerto Siles (Beni); Exaltación (Beni); TIOC-Territorio Indígena Multiétnico (Beni); Collana (La Paz); Colquencha (La Paz); Humanata (La Paz); Catacora (La Paz); Chacarilla (La Paz); Villa Libertad Licoma (La Paz); Combaya (La Paz); Mapiri (La Paz); Quiabaya (La Paz); Tipuani (La Paz); Luribay (La Paz); Malla (La Paz); Tito Yupanqui (La Paz); Aucapata (La Paz); Comanche (La Paz); Nazacara de Pacajes (La Paz); Waldo Ballivián (La Paz); Santuario de Quillacas (Oruro); Cruz de Machacamarca (Oruro); Yunguyo del Litoral (Oruro); Carangas (Oruro); La Rivera (Oruro); Todos Santos (Oruro); Uru Chipaya (Nación Originaria Uru Chipaya) (Oruro); Totora (Oruro); Belén de Andamarca (Oruro); Ingavi (Pando); Santos Mercado (Pando); Villa Nueva (Pando); San Lorenzo (Pando); Sena (Pando); Puerto Rico (Pando); Caripuyo (Potosí); Chuquihuta Ayllu Jucumani (Potosí); Mojinete (Potosí); San Antonio de Esmoruco (Potosí); Urmiri (Potosí); Quirusillas (Santa Cruz); San Antonio de Lomerio (Santa Cruz); Postrervalle (Santa Cruz); Pucará (Santa Cruz); Trigal (Santa Cruz)",
+  "global_t": -78.67658668245073,
+  "global_b": -1.3225249943556074,
+  "n_clubs": 6,
+  "n_divergent": 4,
+  "club_sizes": "divergent: 4, Club 1: 26, Club 2: 20, Club 3: 59, Club 4: 83, Club 5: 96, Club 6: 5",
+  "club1_n": 26,
+  "club1_top": "El Alto, Colcapirhua, Cochabamba",
+  "club1_members": "Sucre (Chuquisaca); Cochabamba (Cochabamba); Sacaba (Cochabamba); Arbieto (Cochabamba); Cliza (Cochabamba); Tolata (Cochabamba); Punata (Cochabamba); San Benito (Cochabamba); Colcapirhua (Cochabamba); Quillacollo (Cochabamba); Tiquipaya (Cochabamba); Vinto (Cochabamba); Viacha (La Paz); San Pedro de Tiquina (La Paz); Achocalla (La Paz); El Alto (La Paz); Nuestra Señora de La Paz (La Paz); Oruro (Oruro); Cobija (Pando); Potosí (Potosí); Cotoca (Santa Cruz); La Guardia (Santa Cruz); Porongo (Santa Cruz); Santa Cruz de la Sierra (Santa Cruz); Montero (Santa Cruz); Warnes (Santa Cruz)",
+  "largest_club": "Club 5",
+  "largest_club_n": 96,
+  "v_n": 328,
+  "v_clubs": 8,
+  "v_global_t": -201.4888138707928,
+  "v_divergent": 3
+ },
+ "tables": {
+  "clubs": {
+   "columns": [
+    "club",
+    "units",
+    "median_light_2024",
+    "brightest"
+   ],
+   "rows": [
+    [
+     "divergent",
+     "4",
+     "1.018",
+     "Huatajata, Sipesipe, Tarija"
+    ],
+    [
+     "Club 1",
+     "26",
+     "2.637",
+     "El Alto, Colcapirhua, Cochabamba"
+    ],
+    [
+     "Club 2",
+     "20",
+     "0.436",
+     "Toco, Desaguadero, Copacabana"
+    ],
+    [
+     "Club 3",
+     "59",
+     "0.113",
+     "General Saavedra, Mecapaca, Yotala"
+    ],
+    [
+     "Club 4",
+     "83",
+     "0.031",
+     "Eucaliptus, Chulumani, Mairana"
+    ],
+    [
+     "Club 5",
+     "96",
+     "0.009",
+     "Alto Beni, San Pedro de Macha, Coipasa"
+    ],
+    [
+     "Club 6",
+     "5",
+     "6.9e-04",
+     "Charazani, Ayata, Filadelfia"
+    ]
+   ]
+  },
+  "club-dept": {
+   "columns": [
+    "dept",
+    "Club 1",
+    "Club 2",
+    "Club 3",
+    "Club 4",
+    "Club 5",
+    "Club 6",
+    "divergent"
+   ],
+   "rows": [
+    [
+     "Beni",
+     "0",
+     "1",
+     "0",
+     "3",
+     "12",
+     "0",
+     "0"
+    ],
+    [
+     "Chuquisaca",
+     "1",
+     "0",
+     "3",
+     "10",
+     "15",
+     "0",
+     "0"
+    ],
+    [
+     "Cochabamba",
+     "11",
+     "3",
+     "9",
+     "14",
+     "5",
+     "0",
+     "2"
+    ],
+    [
+     "La Paz",
+     "5",
+     "9",
+     "16",
+     "12",
+     "25",
+     "2",
+     "1"
+    ],
+    [
+     "Oruro",
+     "1",
+     "2",
+     "6",
+     "7",
+     "10",
+     "0",
+     "0"
+    ],
+    [
+     "Pando",
+     "1",
+     "0",
+     "0",
+     "1",
+     "5",
+     "2",
+     "0"
+    ],
+    [
+     "Potosí",
+     "1",
+     "1",
+     "6",
+     "16",
+     "12",
+     "1",
+     "0"
+    ],
+    [
+     "Santa Cruz",
+     "6",
+     "3",
+     "14",
+     "17",
+     "11",
+     "0",
+     "0"
+    ],
+    [
+     "Tarija",
+     "0",
+     "1",
+     "5",
+     "3",
+     "1",
+     "0",
+     "1"
+    ]
+   ]
+  }
+ },
+ "figs": {
+  "club-map": {
+   "bytes": 415171,
+   "height": 640
+  },
+  "club-paths": {
+   "bytes": 565833,
+   "height": null
+  },
+  "club-means": {
+   "bytes": 284268,
+   "height": 980
+  }
+ }
+}

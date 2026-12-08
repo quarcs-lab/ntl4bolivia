@@ -1,0 +1,68 @@
+{
+ "slug": "case-study",
+ "notebook": "07_geometrics_case_study.ipynb",
+ "geometrics": "0.2.5",
+ "facts": {
+  "moran_1992": 0.20649173428982534,
+  "moran_2024": 0.20163991301273898,
+  "lisa_hh": 10,
+  "lisa_ll": 66,
+  "n_ends": 322,
+  "n_all": 293,
+  "ols_beta": -0.00946064131319024,
+  "ols_half_life": 61.51096440108893,
+  "sdm_total": -0.0017145942635634834,
+  "sdm_total_se": 0.0025830989928797613,
+  "sdm_direct": -0.014236283610214891,
+  "sdm_indirect": 0.012521689346651408,
+  "sigma_slope": -0.0021676979613355473,
+  "sigma_p": 0.03247045042035803,
+  "global_t": -78.67658668245073,
+  "n_clubs": 6,
+  "n_divergent": 4,
+  "stay_mean": 0.8417665047231211,
+  "shorrocks": 0.1977918690960987,
+  "lr": 225.41065994131088,
+  "lr_p": 8.881784197001252e-16,
+  "theil_1992": 2.6183181708690793,
+  "theil_2024": 2.4614933989464562,
+  "between_share_2024": 0.16748114088733035,
+  "p_between_2024": 0.14,
+  "reg_n": 340,
+  "reg_direct": 1.759378167774932,
+  "reg_indirect": -0.8339149109043826,
+  "reg_total": 0.9254632568705494,
+  "reg_total_se": 0.3872626064624645,
+  "reg_rho": 0.6926250126576655,
+  "gwr_min": -0.26750796056609794,
+  "gwr_max": 3.91599344681183,
+  "gwr_bw": 46.0
+ },
+ "tables": {},
+ "figs": {
+  "map-2024": {
+   "bytes": 459157,
+   "height": 640
+  },
+  "moran-time": {
+   "bytes": 10305,
+   "height": null
+  },
+  "beta": {
+   "bytes": 44772,
+   "height": null
+  },
+  "clubs-map": {
+   "bytes": 415160,
+   "height": 640
+  },
+  "theil": {
+   "bytes": 10034,
+   "height": null
+  },
+  "gwr": {
+   "bytes": 454718,
+   "height": 640
+  }
+ }
+}

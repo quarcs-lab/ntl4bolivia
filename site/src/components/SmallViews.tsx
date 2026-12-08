@@ -12,6 +12,7 @@ import type { Lang } from '../lib/format';
 import { REPO } from './Footer';
 import { MONTHLY, isMRH, type MonthlyDatasetMeta, type MonthlyId } from '../lib/periods';
 import { GDO_PROJECT, GEO4BOLIVIA_DOCS } from '../lib/gdo';
+import { GEO_ARTICLES, GEOMETRICS_URL } from '../lib/geometricsArticles';
 
 /** The documents every dataset has, in reading order (docs_sync.mjs writes them as <dataset>/<doc>.md). */
 export const DOCS: [string, string, string][] = [
@@ -199,6 +200,14 @@ export function Hub({ lang, kind, titles, mtitles }: { lang: Lang; kind: 'learn'
         <Card h={link('docs', lang, `${DEFAULT_DS}/primer`)} title={L('Remote-sensing primer', 'Introducción a la teledetección')} p={L('From zero: pixels, radiance, saturation, the seam.', 'Desde cero: píxeles, radiancia, saturación, la costura.')} en />
         <Card h={link('docs', lang, `${DEFAULT_DS}/exercises`)} title={L('Exercises', 'Ejercicios')} p={L('A lab sheet with questions and checkable answers.', 'Una guía de laboratorio con preguntas y respuestas verificables.')} en />
         <Card h={link('ai', lang)} title={s.nav.ai} p={L('Ask questions of the data with an AI assistant: prompts for students and teachers.', 'Haga preguntas a los datos con un asistente de IA: indicaciones para estudiantes y docentes.')} en />
+      </div>
+      <h2 id="geometrics" class="mt-14 text-[24px] font-semibold tracking-tight">{L('Spatial analysis with geometrics', 'Análisis espacial con geometrics')}</h2>
+      <p class="mt-2 text-ink-2 max-w-[75ch]">{L(
+        'Nine articles that apply the methods of ', 'Nueve artículos que aplican los métodos de ')}<a class="text-sand hover:underline" href={GEOMETRICS_URL}>geometrics</a>{L(
+        ' to the municipal light of NTL4Bolivia: spatial dependence, convergence, clubs, distribution dynamics, inequality, spatial regression and panels, and GWR. For graduate students and researchers; each article has a Google Colab notebook that replicates it.',
+        ' a la luz municipal de NTL4Bolivia: dependencia espacial, convergencia, clubes, dinámica de la distribución, desigualdad, regresión y paneles espaciales, y GWR. Para estudiantes de posgrado e investigadores; cada artículo tiene un cuaderno de Google Colab que lo replica.')}</p>
+      <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {GEO_ARTICLES.map((a) => <Card h={link('geo', lang, a.slug)} title={a.short} p={a.lede} en />)}
       </div>
     </div>
   );

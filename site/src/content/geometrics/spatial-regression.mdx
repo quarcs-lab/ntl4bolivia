@@ -1,0 +1,115 @@
+---
+description: "Cross-sectional spatial regression of the SDSN Sustainable Development Index on log night light for Bolivia's municipalities (~2024), with geometrics: LM diagnostics, OLS, SAR, SEM and SDM with direct, indirect and total impacts, and seven weight matrices."
+---
+
+How closely does a municipality's light track its development, and does the light of its neighbours matter too?
+This article regresses the composite Sustainable Development Index on log light, then lets space in: first as a
+diagnosis of the OLS residuals, then as spatial lag, error and Durbin models whose effects split into a direct and a
+spillover part (LeSage and Pace 2009; Elhorst 2014).
+
+## The data
+
+- **Outcome:** the Sustainable Development Index (IDS, 0–100) of the SDSN Atlas of the Sustainable Development Goals
+  in Bolivia, a composite of 81 indicators across 15 goals, for about 2024. It ships with NTL4Bolivia as
+  `bolivia343_sdsn_atlas_benchmarks.csv` ([data guide, §5.4](../../../docs/viirs-like-reharmonized/data-guide/#54-boundaries-census-and-atlas)). Across the
+  units used it runs from <N k="ids_min" d={1} /> to <N k="ids_max" d={1} /> (median <N k="ids_median" d={1} />).
+- **Regressor:** the log of the plain mean radiance of `viirs-like-reharmonized`, averaged over 2022–2024 to smooth
+  one-year noise.
+- **Sample:** <N k="n" /> units. The log drops the <N k="n_dropped" /> with no light over 2022–2024:
+  <N k="dropped" />.
+
+```python
+cs, dark = cross_section(2024)   # IDS ~2024 and log light averaged over 2022–2024
+```
+
+<Fig id="ids-map" caption="The Sustainable Development Index, about 2024, in quintiles (darker blue: higher IDS). Compare with the light map of the spatial dependence article." />
+
+The simple correlation between the IDS and log light is <N k="corr" d={2} />.
+
+## Diagnose first
+
+An OLS fit of IDS on log light leaves strongly clustered residuals: Moran's I of the residuals is
+<N k="moran_resid" d={3} />. The Lagrange multiplier tests (Anselin et al. 1996) ask which spatial process is behind
+it. Both simple tests reject (LM lag <N k="lm_lag" d={1} />, LM error <N k="lm_error" d={1} />), and so do both robust
+tests, but the robust error test is far larger (<N k="rlm_error" d={1} /> against <N k="rlm_lag" d={1} />, p =
+<N k="rlm_lag_p" p />). The classic decision rule points to the <N k="recommendation" />.
+
+```python
+diag = gm.analyze_spatial_diagnostics(cs, "ids", ["ln_ntl"], gdf=gdf, w=w_queen)
+```
+
+<Table id="diagnostics" caption="Spatial diagnostics of the OLS residuals, queen weights." />
+
+## Four models
+
+$$
+\begin{aligned}
+\text{SAR:}\quad & y = \rho W y + \alpha + \beta x + \varepsilon \\
+\text{SEM:}\quad & y = \alpha + \beta x + u, \quad u = \lambda W u + \varepsilon \\
+\text{SDM:}\quad & y = \rho W y + \alpha + \beta x + \theta W x + \varepsilon
+\end{aligned}
+$$
+
+with $y$ the IDS and $x$ log light. In the SAR and SDM the effect of $x$ passes through $(I - \rho W)^{-1}$, so the
+coefficients are not the effects. The impacts are: **direct**, the average effect of a unit's own light on its own IDS
+(feedback through its neighbours included); **indirect**, the average effect of the neighbours' light, the
+spillover; **total**, their sum (LeSage and Pace 2009). The SEM has no spillover: its $\beta$ is the effect.
+
+```python
+fits = {m: gm.analyze_spatial_model(cs, "ids", ["ln_ntl"], gdf=gdf, w=w_queen, model=m)
+        for m in ["ols", "sar", "sem", "sdm"]}
+fits["sdm"].impacts
+```
+
+<Table id="models" caption="IDS ~ log light, about 2024, queen weights. Impacts are in IDS points per unit of log light (a 2.7-fold difference in light). Pseudo R² for the spatial models." />
+
+In OLS, one unit more of log light goes with <N k="ols_b" d={2} /> IDS points (SE <N k="ols_se" d={2} />,
+$R^2$ = <N k="ols_r2" d={2} />). The spatial models fit much better: AIC falls from <N k="ols_aic" d={0} /> to
+<N k="sar_aic" d={0} /> (SAR), <N k="sem_aic" d={0} /> (SEM) and <N k="sdm_aic" d={0} /> (SDM). The SEM and the SDM fit
+equally well.
+
+The SAR forces the spillover to have the sign of the direct effect, and finds a large positive total
+(<N k="sar_total" d={2} />). The SDM lets the data choose. It finds a direct impact of <N k="sdm_direct" d={2} /> and a
+**negative** spillover, <N k="sdm_indirect" d={2} />: given its own light, a municipality surrounded by brighter
+neighbours has a lower IDS. The total is <N k="sdm_total" d={2} /> (SE <N k="sdm_total_se" d={2} />). One possible
+reading, which this model cannot test, is that light partly measures a unit's position within its region: the rural
+municipalities around a bright city catch some of its glow without sharing its services. The SEM, with $\beta$ = <N k="sem_b" d={2} /> and a large
+$\lambda$ = <N k="sem_lambda" d={2} />, reads the same data as a single effect plus unobserved factors that cluster
+in space. The two cannot be told apart by fit here.
+
+## Does the choice of W matter?
+
+```python
+byw = gm.analyze_spatial_model_by_weights(cs, "ids", ["ln_ntl"], gdf=gdf, weights=weights, baseline="queen", model="sdm")
+```
+
+<Fig id="weights" caption="SDM impacts of log light under seven weight matrices, with 95 % intervals." />
+
+<Table id="weights" caption="SDM by weight matrix: k nearest neighbours (4, 6, 8), queen and rook contiguity, and inverse distance (powers 1 and 2), all row-standardized and built on the units in the model." />
+
+The sign pattern holds under every matrix: a positive direct impact and a negative spillover. The total ranges from
+<N k="w_total_min" d={2} /> to <N k="w_total_max" d={2} /> and stays positive throughout. The inverse-distance
+matrices fit worst (highest AIC), a hint that adjacency describes the dependence better than distance does.
+
+## The same model about 2012
+
+The atlas also has the IDS for about 2012. The SDM on the <N k="n12" /> units lit over 2011–2013 gives a direct
+impact of <N k="sdm12_direct" d={2} />, a spillover of <N k="sdm12_indirect" d={2} /> and a total of
+<N k="sdm12_total" d={2} /> (SE <N k="sdm12_total_se" d={2} />), with $\rho$ = <N k="sdm12_rho" d={2} />: the same
+structure twelve years earlier. The [spatial panel](../spatial-panel/) article uses the two years together.
+
+## Caveats
+
+- **Not causal.** Light does not cause development. Both respond to electrification, urbanization and income.
+- **Partly mechanical.** The IDS includes electricity coverage and residential electricity consumption (SDG 7), which
+  light also reflects.
+- **One regressor.** The model is deliberately simple: IDS on light alone. An omitted variable that is
+  spatially clustered (altitude, distance to a city) can create both $\lambda$ in the SEM and $\theta$ in the SDM.
+- **Plain mean.** Light per unit of area. Large, sparsely settled units are dim even when their town is well served.
+
+## References
+
+- Anselin, L., Bera, A. K., Florax, R., & Yoon, M. J. (1996). Simple diagnostic tests for spatial dependence. *Regional Science and Urban Economics*, 26(1), 77–104. https://doi.org/10.1016/0166-0462(95)02111-6
+- Elhorst, J. P. (2014). *Spatial Econometrics*. Springer (SpringerBriefs in Regional Science). https://doi.org/10.1007/978-3-642-40340-8
+- LeSage, J., & Pace, R. K. (2009). *Introduction to Spatial Econometrics*. Chapman and Hall/CRC. https://doi.org/10.1201/9781420064254
+- Mendez, C. (2026). *geometrics: regional growth, convergence, and inequality analysis on the PySAL stack* (version 0.2.5) [software]. https://quarcs-lab.github.io/geometrics/

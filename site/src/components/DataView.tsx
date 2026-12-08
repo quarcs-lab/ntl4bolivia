@@ -254,7 +254,8 @@ function DatasetView({ lang, page, files, siteUrl, meta, recs }: Props) {
             <pre class={pre}><code>{code[tab]}</code></pre>
             <div class="mt-2 flex justify-end"><Copy text={code[tab]} label={L('Copy', 'Copiar')} done={L('Copied', 'Copiado')} /></div>
             <div class="eyebrow mt-3 mb-1.5">Google Colab</div>
-            <div class="grid gap-1.5">{NOTEBOOKS.map(([f, en, esl]) => <a class="btn !justify-between !text-[13px]" href={`${COLAB}${f}`}>{es ? esl : en}<span class="text-ink-3">↗</span></a>)}</div>
+            <div class="grid gap-1.5">{NOTEBOOKS.map(([f, en, esl]) => <a class="btn !justify-between !text-[13px]" href={`${COLAB}${f}`}>{es ? esl : en}<span class="text-ink-3">↗</span></a>)}
+              <a class="btn !justify-between !text-[13px]" href={`${link('learn', lang)}#geometrics`}>{L('Spatial analysis with geometrics: 9 notebooks', 'Análisis espacial con geometrics: 9 cuadernos (EN)')}<span class="text-ink-3">→</span></a></div>
             <div class="eyebrow mt-3 mb-1.5">GeoLibre</div>
             <div class="grid gap-1.5">{(['mean', 'pw'] as const).map((fam) => (
               <a class="btn !justify-between !text-[13px] w-full" href={geolibre(fam)}>{fam === 'pw' ? L('The PW mean', 'La media ponderada') : L('The plain mean', 'La media simple')}, {y0} | 2024<span class="text-ink-3">↗</span></a>))}</div>

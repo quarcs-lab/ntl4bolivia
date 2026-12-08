@@ -1,0 +1,95 @@
+---
+description: "A two-period spatial Durbin panel of the SDSN Sustainable Development Index on log night light for Bolivia's municipalities (~2012 and ~2024), with geometrics: two-way fixed effects, the Lee-Yu correction, short-run impacts and the map of unit effects."
+---
+
+The [cross-sectional models](../spatial-regression/) compare municipalities with each other, so anything fixed that
+makes a unit both bright and developed (its altitude, its distance to a city, its history) is part of the estimate.
+With the IDS observed twice, about 2012 and about 2024, a panel with unit fixed effects removes those fixed traits:
+the question becomes whether the units whose light **grew** more also saw their IDS **rise** more, and whether their
+neighbours' growth mattered.
+
+## The panel
+
+Two periods: the IDS of about 2012 with light averaged over 2011–2013, and the IDS of about 2024 with light averaged
+over 2022–2024 (`viirs-like-reharmonized`, plain mean, in logs). A unit dark in either window is dropped from both,
+which leaves a balanced panel of <N k="n_units" /> units and <N k="n_obs" /> observations
+(<N k="n_dropped" /> dropped: <N k="dropped" />).
+
+```python
+c12, _ = cross_section(2012)
+c24, _ = cross_section(2024)
+pn = pd.concat([c12, c24])   # balanced: units lit in both windows
+```
+
+Between the two atlases the median unit gained <N k="ids_change_median" d={1} /> IDS points and
+<N k="ntl_change_median" d={2} /> in log light.
+
+## The model
+
+$$
+y_{it} = \rho \sum_j w_{ij}\, y_{jt} + \beta\, x_{it} + \theta \sum_j w_{ij}\, x_{jt} + \mu_i + \tau_t + \varepsilon_{it}
+$$
+
+with $y$ the IDS and $x$ log light. The unit effects $\mu_i$ absorb everything fixed about a municipality; the period
+effects $\tau_t$ absorb what changed for every unit at once (a national trend in the IDS, and any common shift in light
+between the windows). The model is estimated by maximum likelihood after demeaning (Elhorst 2014). Demeaning biases
+the estimates of $\sigma^2$ and $\rho$ when $T$ is small; Lee and Yu (2010) give the correction (`leeyu=True`).
+
+With $T = 2$, removing the unit and the period means leaves the change between the two periods, relative to the
+average change. The estimate uses <N k="n_units" /> changes and nothing else.
+
+```python
+sdm = gm.analyze_spatial_panel_model(pn, "ids", ["ln_ntl"], gdf=gdf, w=w_queen, model="sdm",
+                                     fe_type="both", leeyu=True)
+sdm.impacts
+```
+
+<Fig id="impacts" caption="Direct, indirect and total impacts of log light on the IDS in the two-way fixed-effects SDM (Lee-Yu), with 95 % intervals." />
+
+The direct impact is <N k="direct" d={2} /> (SE <N k="direct_se" d={2} />): a unit whose log light grew by one more
+unit than the average saw its IDS rise by about <N k="direct" d={1} /> more points. The spillover,
+<N k="indirect" d={2} /> (SE <N k="indirect_se" d={2} />), is not distinguishable from zero, and the total is
+<N k="total" d={2} /> (SE <N k="total_se" d={2} />), with $\rho$ = <N k="rho" d={2} /> and a within $R^2$ of
+<N k="r2_within" d={2} />.
+
+Compared with the cross-section, the direct effect is smaller (fixed traits that make units both bright and developed
+are gone), and the negative spillover of the cross-section has vanished. That spillover was a pattern in levels,
+between units, and it does not reappear in the changes.
+
+## Specifications compared
+
+<Table id="specs" caption="The two-period spatial panel under four specifications (impacts of log light on the IDS)." />
+
+- **Without the Lee-Yu correction** the impacts hardly change (total <N k="noly_total" d={2} />, $\rho$ =
+  <N k="noly_rho" d={2} />), but the standard errors are smaller. With $T = 2$ the correction matters for inference.
+- **Unit effects only** leave the common change between the atlases in the model. The spatial lag picks it up:
+  $\rho$ jumps to <N k="unit_rho" d={2} /> and the total to <N k="unit_total" d={1} />. This is the reason for the
+  period effects: a national rise in the IDS and in light is not evidence of a link between the two.
+- **A SAR** forces the spillover to share the direct effect's sign and gives a total of <N k="sar_total" d={2} />
+  ($\rho$ = <N k="sar_rho" d={2} />).
+
+## The unit effects
+
+<Fig id="effects-map" caption="The estimated unit fixed effects: the part of each municipality's IDS that its light and its neighbours do not explain and that stays the same in both periods. Blue: above the average effect, red: below." />
+
+The fixed effects are what the panel removes: persistent differences that the cross-sectional models had to
+attribute to light, to the neighbours, or to the spatially correlated error.
+
+## Caveats
+
+- **T = 2.** Two observations per unit are the minimum for fixed effects. The estimate rests on one change per unit,
+  and the fixed effects themselves are estimated from two observations each.
+- **The 2012 window straddles the seam.** Light averaged over 2011–2013 mixes two reharmonized DMSP-era years with
+  the first VIIRS year. The period effect absorbs any common shift; a unit-specific difference between the eras does
+  not cancel.
+- **Timing.** The atlas years are approximate ("about 2012", "about 2024") and its indicators come from sources with
+  different reference years.
+- Not causal, and partly mechanical: the IDS includes electricity coverage (see the
+  [spatial regression](../spatial-regression/) article).
+
+## References
+
+- Elhorst, J. P. (2014). *Spatial Econometrics*. Springer (SpringerBriefs in Regional Science). https://doi.org/10.1007/978-3-642-40340-8
+- Lee, L.-f., & Yu, J. (2010). Estimation of spatial autoregressive panel data models with fixed effects. *Journal of Econometrics*, 154(2), 165–185. https://doi.org/10.1016/j.jeconom.2009.08.001
+- LeSage, J., & Pace, R. K. (2009). *Introduction to Spatial Econometrics*. Chapman and Hall/CRC. https://doi.org/10.1201/9781420064254
+- Mendez, C. (2026). *geometrics: regional growth, convergence, and inequality analysis on the PySAL stack* (version 0.2.5) [software]. https://quarcs-lab.github.io/geometrics/

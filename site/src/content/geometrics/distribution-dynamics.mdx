@@ -1,0 +1,109 @@
+---
+description: "Distribution dynamics of the plain mean night light of Bolivia's 343 municipalities, 1992–2024, with geometrics: densities of relative light, a Markov chain with its long-run distribution and mobility indices, a spatial Markov chain, and the two satellite eras."
+---
+
+Convergence regressions summarize the whole cross-section in one slope. Quah (1993, 1996) argued that the object of
+interest is the distribution itself: its shape, and how units move within it. This article follows the
+distribution of relative light over 33 years and models the moves with Markov chains, then asks, with Rey's (2001)
+spatial Markov chain, whether where a unit goes depends on its neighbours.
+
+## Relative light
+
+The variable is each unit's plain mean (`ntl_mean_rh`, `viirs-like-reharmonized`) divided by the cross-sectional
+mean of the year, so 1 is the average unit and a national brightening that lifts everyone leaves the picture
+unchanged. All <N k="n_units" /> units are kept: a dark unit sits at 0.
+
+```python
+dist = gm.explore_distribution_over_time(df, "ntl_mean_rh", relative=True,
+                                         periods=[1992, 2000, 2008, 2016, 2024])
+```
+
+<Fig id="densities" caption="Kernel densities of relative light in five years (1 = the year's average unit). Most units sit far below the mean, which a few bright cities pull up." />
+
+## A Markov chain of relative light
+
+Discretize relative light into five classes and count the year-to-year moves. The transition matrix $P$ has
+$p_{ij} = \Pr(s_{t+1} = j \mid s_t = i)$; if the moves are stable over time, the distribution evolves as
+$\pi_{t+1} = \pi_t P$ and settles in the **ergodic** distribution $\pi^* = \pi^* P$.
+
+The class bounds are **pooled** quintiles: the same thresholds in every year, set so that a fifth of all unit-years
+falls in each class. With per-year quintiles every year has 20 % in each class by construction, and the ergodic
+distribution is uniform whatever the data say. Pooled bounds let it show where the system is heading.
+
+```python
+mk = gm.analyze_markov_transitions(df, "ntl_mean_rh", k=5, relative=True, per_period=False)
+```
+
+<Table id="transitions" caption="One-year transition probabilities between pooled quintiles of relative light (rows: this year; columns: next year), with the ergodic (steady-state) share of each class and the expected stay in it (sojourn, years)." />
+
+<Fig id="markov" caption="The transition matrix as a heatmap." />
+
+From <N k="n_transitions" /> one-year moves: a unit stays in its class with probability <N k="stay_mean" d={3} /> on
+average. The top class is the stickiest (<N k="stay_q5" d={3} />, an expected stay of <N k="sojourn_q5" d={0} />
+years); the bottom class is left more easily (<N k="stay_q1" d={3} />, <N k="sojourn_q1" d={1} /> years). Mobility
+is low by the usual indices: Shorrocks <N k="shorrocks" d={3} /> (0 is no mobility), Prais <N k="prais" d={3} />,
+Bartholomew <N k="bartholomew" d={3} />.
+
+<Table id="shares" caption="The share of units in each class in 1992, in 2024, and in the ergodic distribution." />
+
+The bottom class empties: it held <N k="share_q1_1992" pct d={0} /> of the units in 1992 and
+<N k="share_q1_2024" pct d={0} /> in 2024, and the chain's long run keeps <N k="ss_q1" pct d={0} />. The top class
+grows a little (from <N k="share_q5_1992" pct d={0} /> to <N k="share_q5_2024" pct d={0} />, long run
+<N k="ss_q5" pct d={0} />). The units that were darkest relative to the average have moved up, and the long-run
+distribution has more mass in the upper classes than the initial one: consistent with the β-convergence of the
+[previous articles](../beta-sigma-convergence/), but toward the upper-middle of the distribution rather than to a
+single level.
+
+## Does the neighbourhood matter? Spatial Markov
+
+Rey's spatial Markov chain estimates one transition matrix for each class of the unit's spatial lag (the average
+relative light of its queen neighbours, also in quintiles). If space did not matter, the five conditional matrices
+would equal the pooled one.
+
+```python
+smk = gm.analyze_spatial_markov(df, "ntl_mean_rh", gdf=gdf, w=w_queen, k=5, relative=True)
+```
+
+<Table id="smarkov-tests" caption="Homogeneity tests of the five conditional matrices against the pooled one." />
+
+<Fig id="spatial-markov" caption="The five conditional transition matrices, one per class of the neighbours' relative light (dimmest neighbours first)." />
+
+Both tests reject homogeneity firmly: likelihood ratio <N k="lr" d={1} /> and Q <N k="q" d={1} /> on
+<N k="dof" /> degrees of freedom (p = <N k="lr_p" p /> and <N k="q_p" p />). A unit's prospects depend on its
+neighbours. For a unit in the bottom class, the chance of moving up one class in a year is
+<N k="up_poor" d={3} /> when its neighbours are the dimmest and <N k="up_rich" d={3} /> when they are the brightest.
+This is the mechanism behind the positive spillover in the spatial β-convergence model: bright neighbourhoods lift
+dim units.
+
+## Two eras
+
+The same chain, estimated separately on 1992–2012 and 2013–2024 (classes recomputed within each era).
+
+```python
+for a, b in [(1992, 2012), (2013, 2024)]:
+    gm.analyze_markov_transitions(df[df["year"].between(a, b)], "ntl_mean_rh", k=5, relative=True, per_period=False)
+```
+
+<Table id="eras" caption="Mobility in the two satellite eras." />
+
+Measured mobility is higher in the first era (Shorrocks <N k="era1_shorrocks" d={3} /> against
+<N k="era2_shorrocks" d={3} />; mean stay probability <N k="era1_stay" d={3} /> against <N k="era2_stay" d={3} />).
+Part of that is not economics. The 1992–2012 values come from a noisier sensor, reharmonized onto the VIIRS scale,
+and year-to-year noise in a dim unit's value moves it across class bounds without any real change. Mobility
+measured on annual light is an upper bound for that era.
+
+## Caveats
+
+- Markov chains assume that transitions are the same in every year (time homogeneity) and depend only on the
+  current class. The two-era comparison already shows the first assumption is strained over 33 years.
+- Relative light removes national brightening. A unit that holds its class while the whole country brightens has
+  grown in absolute terms.
+- Class bounds are a choice: the notebook can rerun with `k=4` or `scheme="fisher_jenks"`.
+
+## References
+
+- Quah, D. (1993). Empirical cross-section dynamics in economic growth. *European Economic Review*, 37(2–3), 426–434. https://doi.org/10.1016/0014-2921(93)90031-5
+- Quah, D. T. (1996). Twin peaks: Growth and convergence in models of distribution dynamics. *The Economic Journal*, 106(437), 1045. https://doi.org/10.2307/2235377
+- Rey, S. J. (2001). Spatial empirics for economic growth and convergence. *Geographical Analysis*, 33(3), 195–214. https://doi.org/10.1111/j.1538-4632.2001.tb00444.x
+- Shorrocks, A. F. (1978). The measurement of mobility. *Econometrica*, 46(5), 1013. https://doi.org/10.2307/1911433
+- Mendez, C. (2026). *geometrics: regional growth, convergence, and inequality analysis on the PySAL stack* (version 0.2.5) [software]. https://quarcs-lab.github.io/geometrics/
