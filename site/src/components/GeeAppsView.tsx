@@ -4,19 +4,24 @@
 // (lib/geeApps.ts).
 import { useEffect, useState } from 'preact/hooks';
 import type { Lang } from '../lib/format';
-import { DATASETS, DEFAULT_DS, isRH, type DatasetId } from '../lib/eras';
+import { DATASETS, isRH, type DatasetId } from '../lib/eras';
 import { link } from '../lib/links';
 import { geeAppUrl, geeScriptUrl, GEE_FOLDER, DAILY_APP, DAILY_CATALOG } from '../lib/geeApps';
-import { DatasetSwitch, DatasetChip, PageHead, syncSel, tr, urlDS } from './analysis';
+import { DatasetSwitch, DatasetChip, DEFAULT_SEL, PageHead, syncSel, tr, urlDS } from './analysis';
 import { MONTHLY, type MonthlyId } from '../lib/periods';
+
+/** The app the page opens on: the reharmonized VIIRS-like one (the owner's choice, 2026-12-08). The rest of the site
+ *  keeps its own default (DEFAULT_DS, the original VIIRS-like dataset); here a bare /gee-apps/ means this one, and
+ *  another dataset is named in the URL (?ds=). */
+const PAGE_DS: DatasetId = 'viirs-like-reharmonized';
 
 /** The page's dataset. The page is rendered on the server (unlike the analysis pages, which are client-only), and
  *  hydration keeps the server's attributes: so the dataset in the URL is read once mounted, not in the first
  *  render, and until then (null) the app's frame stays empty, so that no app loads twice. */
 function usePageDS(): [DatasetId | null, (d: DatasetId) => void] {
   const [ds, setDs] = useState<DatasetId | null>(null);
-  useEffect(() => { setDs(urlDS()); }, []);
-  useEffect(() => { if (ds) syncSel({ ds }); }, [ds]);
+  useEffect(() => { setDs(urlDS(PAGE_DS)); }, []);
+  useEffect(() => { if (ds) syncSel({ ds }, { ...DEFAULT_SEL, ds: PAGE_DS }); }, [ds]);
   return [ds, setDs];
 }
 
@@ -25,7 +30,7 @@ const btn = 'inline-flex items-center gap-1.5 rounded-lg border border-white/15 
 export default function GeeAppsView({ lang, titles, mtitles }: { lang: Lang; titles: Record<DatasetId, string>; mtitles: Record<MonthlyId, string> }) {
   const t = tr(lang);
   const [picked, setDs] = usePageDS();
-  const ds = picked ?? DEFAULT_DS;
+  const ds = picked ?? PAGE_DS;
   const cards: [string, string][] = [
     [t('The map', 'El mapa'),
       t('The dataset’s light images over the 343 units: any one year (2024 when the app opens) or the maximum over 1992–2024. An original dataset has the source’s image; a reharmonized dataset has two, the mean-link image (area statistics) and the PW-link image (people statistics).',
@@ -133,8 +138,8 @@ export default function GeeAppsView({ lang, titles, mtitles }: { lang: Lang; tit
           <a class={btn} href={DAILY_CATALOG} target="_blank" rel="noopener">{t('The source in the Earth Engine catalog', 'La fuente en el catálogo de Earth Engine')} ↗</a>
         </div>
         <p class="mt-2 text-[12.5px] text-ink-3 max-w-[110ch]">
-          {t('A viewer, not a dataset: Black Marble is NASA’s own processing of VIIRS, and its values do not match the VIIRS-like datasets. A single night is noisy. Clouds leave gaps, most in December–March: a ring’s night is shown only when at least half of its pixels have a good-quality retrieval, and the gap-filled option repeats each pixel’s latest good night instead. Fires add light in August–October.',
-            'Un visor, no un conjunto de datos: Black Marble es el procesamiento propio de VIIRS de la NASA, y sus valores no coinciden con los conjuntos VIIRS-like. Una sola noche es ruidosa. Las nubes dejan huecos, sobre todo de diciembre a marzo: la noche de un anillo se muestra solo si al menos la mitad de sus píxeles tienen una medición de buena calidad, y la opción con huecos rellenados repite en su lugar la última noche buena de cada píxel. Los incendios añaden luz de agosto a octubre.')}
+          {t('A viewer, not a dataset: Black Marble is NASA’s own processing of VIIRS, and its values do not match the VIIRS-like datasets. A single night is noisy. Clouds leave gaps, most in December–March: the app opens on the gap-filled nights, where a pixel without a good retrieval repeats its latest good night; the good-quality option shows a ring’s night only when at least half of its pixels have a good-quality retrieval, so cloudy nights leave gaps. Fires add light in August–October.',
+            'Un visor, no un conjunto de datos: Black Marble es el procesamiento propio de VIIRS de la NASA, y sus valores no coinciden con los conjuntos VIIRS-like. Una sola noche es ruidosa. Las nubes dejan huecos, sobre todo de diciembre a marzo: la app abre con los huecos rellenados, donde un píxel sin una medición buena repite su última noche buena; la opción de buena calidad muestra la noche de un anillo solo si al menos la mitad de sus píxeles tienen una medición de buena calidad, así que las noches nubladas dejan huecos. Los incendios añaden luz de agosto a octubre.')}
         </p>
       </section>
     </>

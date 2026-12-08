@@ -75,11 +75,11 @@ Add `#lang=es` to an app's URL for Spanish (the site's Spanish page does).
   that end with the latest night). A window keeps its length: one that would run past the latest night starts earlier.
 - **The chart.** For the clicked point, night by night, the mean light of the pixels in each ring inside the 343
   units, on the source's own grid (a pixel counts if its centre is in the ring). Two kinds of pixels:
-  - *good-quality nights only* (the default): `DNB_BRDF_Corrected_NTL` where `Mandatory_Quality_Flag` is 0
-    (persistent lights) or 1 (ephemeral lights, such as fires); 2 (poor quality: clouds, outliers) is left out. A
-    ring's night is shown only when at least half of its pixels have such a value, so cloudy nights leave gaps;
-  - *gap-filled*: `Gap_Filled_DNB_BRDF_Corrected_NTL`, where a night without a good retrieval repeats the pixel's
-    latest good one.
+  - *gap-filled* (the default): `Gap_Filled_DNB_BRDF_Corrected_NTL`, where a night without a good retrieval repeats
+    the pixel's latest good one;
+  - *good-quality nights only*: `DNB_BRDF_Corrected_NTL` where `Mandatory_Quality_Flag` is 0 (persistent lights) or 1
+    (ephemeral lights, such as fires); 2 (poor quality: clouds, outliers) is left out. A ring's night is shown only
+    when at least half of its pixels have such a value, so cloudy nights leave gaps.
 
   A click takes about 2 s for six months, 3–5 s for 12 and 7 s for 24 (timed at La Paz and Santa Cruz,
   2026-12-07). The CSV has `date`, `ring_1km`, `ring_5km`, `ring_10km` and, per ring, `cover_<km>km`: the share of

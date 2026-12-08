@@ -225,7 +225,7 @@ function app(api) {
   var COLS = ['ring_1km', 'ring_5km', 'ring_10km'];
   var COVERS = ['cover_1km', 'cover_5km', 'cover_10km'];
   // The window opens on the six months that end with the latest night (set once the catalog has answered).
-  var state = {year: null, month: null, months: 6, kind: 'good', mapMonth: null, night: null, latest: null, dates: [],
+  var state = {year: null, month: null, months: 6, kind: 'filled', mapMonth: null, night: null, latest: null, dates: [],
                lon: START.lon, lat: START.lat, request: 0};
   var win = function () { return api.window(state.year, state.month, state.months, state.latest); };
 
