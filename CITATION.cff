@@ -15,6 +15,9 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.24961597"
     description: "Version 2.2.1 (the data of 2.2, with links to GDO-Bolivia and geo4bolivia)"
+  - type: doi
+    value: "10.5281/zenodo.24963680"
+    description: "Version 2.2.2 (the data of 2.2, with links to geo4bolivia's articles on the six datasets)"
 license: CC-BY-4.0
 url: "https://quarcs-lab.github.io/ntl4bolivia/"
 repository-code: "https://github.com/quarcs-lab/ntl4bolivia"
