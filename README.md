@@ -188,7 +188,8 @@ the sources keep their own terms (each dataset's DATA_GUIDE §2).
 
 and name the dataset and the statistic you use. Zenodo archives every release of this repository: the DOI above
 (all versions) always resolves to the latest, and each version has its own DOI (2.2:
-[10.5281/zenodo.24919720](https://doi.org/10.5281/zenodo.24919720)), listed on the
+[10.5281/zenodo.24919720](https://doi.org/10.5281/zenodo.24919720); 2.2.1, the same data with links to GDO-Bolivia:
+[10.5281/zenodo.24961597](https://doi.org/10.5281/zenodo.24961597)), listed on the
 [Zenodo record](https://doi.org/10.5281/zenodo.24919719). The project took its name, *The Subnational Nighttime Lights
 Atlas of Bolivia*, on 8 December 2026; the archives of 2.2 and earlier carry the former title, *NTL4Bolivia: night
 lights for Bolivia's 343 municipalities, 1992–2024*.
