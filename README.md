@@ -105,6 +105,16 @@ datasets), with the logs of the headlines (`ln_ntl_mean`, `ln_ntl_pw`); the mont
 geo4bolivia warns (`BreakWarning`) when a comparison crosses one
 ([breaks and monthly data](https://quarcs-lab.github.io/geo4bolivia/articles/time-breaks.html)).
 
+geo4bolivia's documentation (0.11) has four articles on using and analysing the six datasets:
+[which dataset, which statistic](https://quarcs-lab.github.io/geo4bolivia/articles/ntl-guide.html) (the choices this
+README and the evaluation describe, made with the package),
+[a case study, 1992–2024](https://quarcs-lab.github.io/geo4bolivia/articles/case-study-ntl.html) (levels, clusters,
+growth, convergence, mobility and inequality, each in three windows),
+[the lights and development](https://quarcs-lab.github.io/geo4bolivia/articles/ntl-development.html) (against the
+SDG Atlas 2026's index, poverty and population) and
+[seasons and shocks](https://quarcs-lab.github.io/geo4bolivia/articles/ntl-monthly.html) (the monthly datasets, their
+flags and their anomalies).
+
 | dataset | GDO id | page in GDO-Bolivia | data in GDO-Bolivia |
 |---|---|---|---|
 | `viirs-like-original` | `ntl_viirs` | [municipalities343-ntl-viirs](https://quarcs-lab.github.io/gdo4bolivia/indicators/municipalities343-ntl-viirs/) | [`data/ntl_viirs`](https://github.com/quarcs-lab/gdo4bolivia/tree/main/data/ntl_viirs) |
@@ -118,6 +128,7 @@ geo4bolivia warns (`BreakWarning`) when a comparison crosses one
 !pip install -q "geo4bolivia>=0.10"
 import geo4bolivia as geo
 
+# Guide: https://quarcs-lab.github.io/geo4bolivia/articles/ntl-guide.html
 df = geo.load("ntl_viirs", variables="ln_ntl_mean", years=[2013, 2024])
 dep = geo.load("ntl_viirs", scale="department")  # NTL4Bolivia's own values
 geo.map(df, "ln_ntl_mean", year=[2013, 2024])  # both years, common classes
@@ -129,6 +140,10 @@ For DMSP-like, use 2014 and 2024; for a monthly dataset, `periods=["2013-12", "2
 website has its own version (the geo4bolivia tab), and the GDO's
 [notebook on the atlas](https://colab.research.google.com/github/quarcs-lab/gdo4bolivia/blob/main/notebooks/ntl_atlas.ipynb)
 analyses the six datasets with geo4bolivia in Colab.
+
+> **2.2.2: data unchanged.** Release 2.2.2 adds the links to geo4bolivia's articles on the six datasets (here, on
+> each dataset page's GDO-Bolivia card and geo4bolivia tab, on the AI page and in the llms files). Every data file is
+> byte-identical to 2.2.
 
 > **2.2.1: data unchanged.** Release 2.2.1 adds these links (here, on the website and in the archive's metadata),
 > together with what changed on the website and in the documents since 2.2 (the Dictionary, the daily Black Marble

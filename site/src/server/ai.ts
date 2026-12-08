@@ -13,7 +13,7 @@ import { articleMarkdown } from './geometrics';
 import { installs, PROMPTS, apiExamples } from '../lib/aiContent';
 import { geeAppUrl, geeScriptUrl, GEE_FOLDER, DAILY_APP, DAILY_CATALOG } from '../lib/geeApps';
 import { doiOf, projectApa } from '../lib/cite';
-import { GDO, GDO_ORDER, GDO_PROJECT, GEO4BOLIVIA_BREAKS, GEO4BOLIVIA_DOCS, GEO4BOLIVIA_PIP, gdoSnippet } from '../lib/gdo';
+import { GDO, GDO_ORDER, GDO_PROJECT, GEO4BOLIVIA_BREAKS, GEO4BOLIVIA_CASE, GEO4BOLIVIA_DEVELOPMENT, GEO4BOLIVIA_DOCS, GEO4BOLIVIA_GUIDE, GEO4BOLIVIA_MONTHLY, GEO4BOLIVIA_PIP, gdoArticles, gdoSnippet } from '../lib/gdo';
 import type { MonthlyId } from '../lib/periods';
 
 const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/');
@@ -73,7 +73,7 @@ const statsList = () => meta().stat_order.filter((s) => meta().stats[s].menu)
   .map((s) => { const st = meta().stats[s]; return `- \`${s}\` (${st.family === 'pw' ? 'people' : 'area'}${st.evaluated ? ', evaluated' : ''}${st.rh || st.shape ? '' : ', originals only'}): ${st.en.name}`; }).join('\n');
 
 /** The six datasets in GDO-Bolivia and its package, in one line (llms.txt, llms-full.txt, the AI page's copy). */
-const gdoLine = () => `The six datasets are also part of GDO-Bolivia, the GeoDevelopment Observatory of Bolivia (${GDO_PROJECT}), on its 343-unit map with every statistic and NTL4Bolivia's own department and country values, and load in Python with its package geo4bolivia (${GEO4BOLIVIA_DOCS}; \`pip install ${GEO4BOLIVIA_PIP}\`, \`geo.load("ntl_viirs")\`) by the GDO's ids: ${GDO_ORDER.map((d) => `\`${GDO[d].id}\` = \`${d}\``).join(', ')}; it warns when a comparison crosses a break of the series (${GEO4BOLIVIA_BREAKS}).`;
+const gdoLine = () => `The six datasets are also part of GDO-Bolivia, the GeoDevelopment Observatory of Bolivia (${GDO_PROJECT}), on its 343-unit map with every statistic and NTL4Bolivia's own department and country values, and load in Python with its package geo4bolivia (${GEO4BOLIVIA_DOCS}; \`pip install ${GEO4BOLIVIA_PIP}\`, \`geo.load("ntl_viirs")\`) by the GDO's ids: ${GDO_ORDER.map((d) => `\`${GDO[d].id}\` = \`${d}\``).join(', ')}; it warns when a comparison crosses a break of the series (${GEO4BOLIVIA_BREAKS}). Its articles show how to use and analyse them: which dataset and statistic (${GEO4BOLIVIA_GUIDE}), a case study (${GEO4BOLIVIA_CASE}), the lights and development (${GEO4BOLIVIA_DEVELOPMENT}), and the seasons and shocks of the monthly data (${GEO4BOLIVIA_MONTHLY}).`;
 /** A dataset page's "Also in GDO-Bolivia" (its Markdown copy), with the geo4bolivia tab's code. */
 const gdoMarkdown = (d: DatasetId | MonthlyId) => `## Also in GDO-Bolivia
 
@@ -82,6 +82,8 @@ In the GeoDevelopment Observatory of Bolivia as \`${GDO[d].id}\`: page ${GDO[d].
 \`\`\`python
 ${gdoSnippet(d)}
 \`\`\`
+
+geo4bolivia's articles on it: ${gdoArticles(d).map((a) => `${a.en} (${a.url})`).join(' · ')} · Breaks and monthly data (${GEO4BOLIVIA_BREAKS}).
 `;
 
 // ------------------------------------------------------------------------------------------------ llms.txt

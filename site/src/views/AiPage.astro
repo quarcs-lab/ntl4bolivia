@@ -9,7 +9,7 @@ import { link } from '../lib/links';
 import { SITE, RULES, recTable, api } from '../server/ai';
 import { installs, PROMPTS, SESSION, apiExamples, WHEEL } from '../lib/aiContent';
 import { meta } from '../server/load';
-import { GDO, GDO_ORDER, GDO_PROJECT, GEO4BOLIVIA_DOCS } from '../lib/gdo';
+import { GDO, GDO_ORDER, GDO_PROJECT, GEO4BOLIVIA_CASE, GEO4BOLIVIA_DEVELOPMENT, GEO4BOLIVIA_DOCS, GEO4BOLIVIA_GUIDE, GEO4BOLIVIA_MONTHLY } from '../lib/gdo';
 
 const toolsFile = resolve(process.cwd(), 'public/mcp/tools.json');
 if (!existsSync(toolsFile)) throw new Error('public/mcp/tools.json is missing: run "npm run mcp"');
@@ -47,7 +47,8 @@ const sections = [['found', 'What the project found'], ['chat', 'Use it with a c
       </div>
       <p class="mt-4 text-[14px] text-ink-3 max-w-[760px]">In Python, the six datasets also load with <a class="text-sand hover:underline" href={GEO4BOLIVIA_DOCS}>geo4bolivia</a>, the package of
         <a class="text-sand hover:underline" href={GDO_PROJECT}>GDO-Bolivia</a> (the GeoDevelopment Observatory of Bolivia), by the observatory’s ids
-        ({GDO_ORDER.map((d, i) => <>{i > 0 && ', '}<span class="font-mono text-[13px]">{GDO[d].id}</span></>)}); it warns when a comparison crosses a break of the series.</p>
+        ({GDO_ORDER.map((d, i) => <>{i > 0 && ', '}<span class="font-mono text-[13px]">{GDO[d].id}</span></>)}); it warns when a comparison crosses a break of the series.
+        Its articles show how to use and analyse them: <a class="text-sand hover:underline" href={GEO4BOLIVIA_GUIDE}>which dataset, which statistic</a>, <a class="text-sand hover:underline" href={GEO4BOLIVIA_CASE}>a case study</a>, <a class="text-sand hover:underline" href={GEO4BOLIVIA_DEVELOPMENT}>the lights and development</a> and <a class="text-sand hover:underline" href={GEO4BOLIVIA_MONTHLY}>seasons and shocks</a>.</p>
       {/* ---------------------------------------------------------------- found */}
       <section id="found" class="scroll-mt-24 mt-12">
         <h2 class={H2}>1. What the project found</h2>

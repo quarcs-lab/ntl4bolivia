@@ -282,8 +282,12 @@ GeoDevelopment Observatory of Bolivia (`ntl_viirs`, `ntl_viirs_rh`, `ntl_dmsp`, 
 `ntl_viirs_m_rh`), and its package geo4bolivia (≥ 0.10) loads them. `src/lib/gdo.ts` holds every link and the
 geo4bolivia tab's code (`gdoSnippet`: the log of the plain mean in the two periods of the GDO's maps, NTL4Bolivia's
 own department values, both mapped in common classes; each run against geo4bolivia 0.10.0); the card names the GDO
-id and links its page (with `?lang=es` in Spanish) and data folder. Home, About, the AI page and the llms files carry
-one line each, and each dataset page's Markdown copy the card and the code (`scripts/tests/gdo.test.mjs`). The shared page carries the boundaries, benchmarks, shared rasters, Earth Engine exports, the 66 source rasters
+id and links its page (with `?lang=es` in Spanish) and data folder, then geo4bolivia's documentation, its article on
+breaks and monthly data and (2.2.2) its articles on the dataset (`gdoArticles`: which dataset and statistic and the
+case study for all six, the lights and development for the annual ones, seasons and shocks for the monthly ones;
+`hreflang="en"` on the Spanish pages), and the tab's code starts with a `# Guide:` comment to the first. Home, About,
+the AI page and the llms files carry one line each, and each dataset page's Markdown copy the card, the code and the
+articles (`scripts/tests/gdo.test.mjs`). The shared page carries the boundaries, benchmarks, shared rasters, Earth Engine exports, the 66 source rasters
 and the evaluation files. The replication page carries the kit
 (§8).
 

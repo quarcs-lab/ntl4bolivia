@@ -10,7 +10,7 @@ import type { DatasetMeta } from '../lib/data';
 import { t } from '../i18n/ui';
 import { REPO } from './Footer';
 import { MONTHLY, isMRH, type MonthlyDatasetMeta, type MonthlyId } from '../lib/periods';
-import { GDO, GEO4BOLIVIA_BREAKS, GEO4BOLIVIA_DOCS, gdoSnippet } from '../lib/gdo';
+import { GDO, GEO4BOLIVIA_BREAKS, GEO4BOLIVIA_DOCS, gdoArticles, gdoSnippet } from '../lib/gdo';
 
 export type Entry = { path: string; ds: string; group: string; format: string; bytes: number; sha256: string; rows: number | null; cols: number | null; title: { en: string; es: string } };
 export type DataPageId = DatasetId | MonthlyId | 'shared' | 'replication' | 'index';
@@ -90,6 +90,10 @@ function GdoCard({ lang, ds }: { lang: Lang; ds: DatasetId | MonthlyId }) {
       <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
         <a class="text-sand hover:underline" href={GEO4BOLIVIA_DOCS} hreflang={es ? 'en' : undefined}>{L('geo4bolivia documentation', 'Documentación de geo4bolivia')}</a>
         <a class="text-sand hover:underline" href={GEO4BOLIVIA_BREAKS} hreflang={es ? 'en' : undefined}>{L('Breaks and monthly data', 'Quiebres y datos mensuales')}</a>
+      </div>
+      <p class="mt-3 text-[13px] text-ink-3">{L('Articles on using and analysing it with geo4bolivia:', 'Artículos para usarlo y analizarlo con geo4bolivia:')}</p>
+      <div class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+        {gdoArticles(ds).map((a) => <a class="text-sand hover:underline" href={a.url} hreflang={es ? 'en' : undefined}>{L(a.en, a.es)}</a>)}
       </div>
     </div>
   );

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATASETS } from '../../src/lib/eras.ts';
-import { GDO, GDO_ORDER, GDO_SITE, GDO_REPO, gdoSnippet } from '../../src/lib/gdo.ts';
+import { GDO, GDO_ORDER, GDO_SITE, GDO_REPO, GEO4BOLIVIA_GUIDE, gdoArticles, gdoSnippet } from '../../src/lib/gdo.ts';
 
 const ROOT = new URL('../../../', import.meta.url).pathname;
 const folders = readdirSync(join(ROOT, 'datasets')).filter((f) => !f.startsWith('_') && statSync(join(ROOT, 'datasets', f)).isDirectory());
@@ -41,5 +41,18 @@ test('each snippet installs geo4bolivia, loads its own id, the right variable an
     assert.ok(s.includes(d.includes('-monthly-') ? `periods=[${p}]` : `years=[${p}]`), `${d}: periods`);
     assert.ok(s.includes(`geo.map(df, "${v}", year=[${p}])`), `${d}: map`);
     for (const line of s.split('\n')) assert.ok(line.length <= 84, `${d}: ${line.length} > 84: ${line}`);
+  }
+});
+
+test('each snippet points to the guide, and each dataset to the articles that fit it', () => {
+  const docs = 'https://quarcs-lab.github.io/geo4bolivia/articles/';
+  assert.equal(GEO4BOLIVIA_GUIDE, `${docs}ntl-guide.html`);
+  for (const d of GDO_ORDER) {
+    assert.ok(gdoSnippet(d).includes(`\n\n# Guide: ${GEO4BOLIVIA_GUIDE}\n`), `${d}: the guide comment after the imports`);
+    const urls = gdoArticles(d).map((a) => a.url.replace(docs, ''));
+    const fit = d.includes('-monthly-') ? 'ntl-monthly.html' : 'ntl-development.html';
+    assert.deepEqual(urls.slice(0, 1), ['ntl-guide.html'], d);
+    assert.ok(urls.includes('case-study-ntl.html') && urls.includes(fit), `${d}: ${urls}`);
+    for (const a of gdoArticles(d)) assert.ok(a.en && a.es, `${d}: both languages`);
   }
 });
