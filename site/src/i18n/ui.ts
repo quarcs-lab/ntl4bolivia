@@ -40,6 +40,8 @@ const ui = {
     chart: 'Chart', table: 'Table', since: 'since', change: 'Change', from: 'From', to: 'To',
     era: { 'viirs-like': ['Reconstructed from DMSP', 'VIIRS'], 'dmsp-like': ['DMSP-OLS', 'Derived from VIIRS'] },
     eraRH: { 'viirs-like': ['Reconstruction, linked to era 2', 'VIIRS, 2017 step removed'], 'dmsp-like': ['DMSP-OLS, linked to era 2', 'Derived from VIIRS, 2017 step removed'] },
+    /** The two eras in short, the same for every dataset (era 1 comes from DMSP, era 2 from VIIRS): the timeline and Home's chips. */
+    eraShort: ['DMSP era', 'VIIRS era'],
     caveat: 'Caveat', readMore: 'Read in the quality register', readMethods: 'How the reharmonization works',
     rh: { band: '95 % interval of the link', bandAgg: 'Envelope: every unit at the end of its 95 % interval (wider than a 95 % interval of the aggregate)',
       dark: 'Dark in the source: the value is 0 and no link applies',
@@ -89,6 +91,7 @@ const ui = {
     chart: 'Gráfico', table: 'Tabla', since: 'desde', change: 'Cambio', from: 'Desde', to: 'Hasta',
     era: { 'viirs-like': ['Reconstruida desde DMSP', 'VIIRS'], 'dmsp-like': ['DMSP-OLS', 'Derivada de VIIRS'] },
     eraRH: { 'viirs-like': ['Reconstrucción enlazada a la era 2', 'VIIRS, sin el salto de 2017'], 'dmsp-like': ['DMSP-OLS enlazado a la era 2', 'Derivada de VIIRS, sin el salto de 2017'] },
+    eraShort: ['Era DMSP', 'Era VIIRS'],
     caveat: 'Advertencia', readMore: 'Leer en el registro de calidad', readMethods: 'Cómo funciona la rearmonización',
     rh: { band: 'Intervalo del 95 % del enlace', bandAgg: 'Envolvente: cada unidad en el extremo de su intervalo del 95 % (más ancha que un intervalo del 95 % del agregado)',
       dark: 'Oscuro en la fuente: el valor es 0 y no se aplica enlace',

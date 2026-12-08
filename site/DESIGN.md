@@ -101,7 +101,7 @@ page are English only and show a "solo en inglés" banner in Spanish.
 
 | Page | Path | Status |
 |---|---|---|
-| Home | `/` | **built**: a dashboard of one dataset and statistic in six synced panels (a 2 × 3 grid, one column below `xl`; a sticky timeline), search, figures, the four datasets with their recommendation badges, the seam by fifth, can / cannot / how we know |
+| Home | `/` | **built**: a dashboard of one dataset and statistic in six synced panels (a 2 × 3 grid, one column below `xl`; a slim timeline under the selector), search, figures, the four datasets with their recommendation badges, the seam by fifth, can / cannot / how we know |
 | Explorer | `/explore` | **built**: the selector with the menu and "All statistics", levels mun/dept/nat, Level / Change / Swipe (change as growth on a log scale, or a difference for shares and the Gini), timeline with era rail and play, read-out card, trajectory with bands (and the 95 % interval of a reharmonized dataset), top/bottom 10, department strip, compare up to 4, URL state, imagery toggle |
 | Profile | `/municipality/{ine_mun_id}` ×343 | **built**: total-light headline with ranks; change within one era; trajectory with the selector (the plain mean, PW mean and total embedded, any other statistic from `unit/<ine>.json`); census and atlas tables; anomaly flags; a CSV of every statistic of the four datasets |
 | Story | `/learn/pixel-to-panel` | **built**: from the pixel to the panel value, numbers from `story.json` |
@@ -130,6 +130,8 @@ The build makes 1,138 pages (EN and ES); the sitemap lists the 836 that are not 
 ┌ NTL4Bolivia   Explore  Analyze▾  Evaluation  Methods  Learn  Docs  Data  AI & LLMs  [search]  ES ┐
 │ BOLIVIA AT NIGHT · 1992–2024                lede · [search box] · [Explore the map →] …          │
 │ [VIIRS-like | DMSP-like] [Original | Reharmonized] [Statistic ▾] evaluated   Same selection, year  │
+│ [▶] 2013  ·······················●··  ·············   one slim row, in its place (not sticky)    │
+│           1992 · DMSP era                VIIRS era · 2024                                        │
 │ ┌ 1 What the satellite sees ┐ ┌ 2 What the dataset records ┐ ┌ 3 One municipality over time ┐  │
 │ │ annual composite, pixels; │ │ 343 municipalities, the    │ │ the selected unit, its dept. │  │
 │ │ selected unit outlined    │ │ the statistic (log/linear);│ │ and Bolivia; 95 % interval;  │  │
@@ -141,11 +143,10 @@ The build makes 1,138 pages (EN and ES); the sitemap lists the 836 that are not 
 │ │ people (2024 census);      │ │ dots + a box plot per department  │ │ "17 units record 0 …"      │ │
 │ │ colour = panel 2's         │ │ fixed axis for all 33 years       │ └────────────────────────────┘ │
 │ └────────────────────────────┘ └───────────────────────────────────┘  Selected: rank 2 of 343       │
-│ [▶] 2013  ●●●●●●●●●●●●●●●●●●●●  ●●●●●●●●●●●●●   sticky at the screen's bottom while in view   │
 │ Panel 2 is computed from panel 1 … Which dataset for what →                                   │
 ├ the four datasets with their recommendation badges · the seam by fifth ───────────────────────┤
 └ four doors: Research · Policy · Teaching · Press ─────────────────────────────────────────────┘
-  Below xl:  panels 1–6 one after another down the page, the timeline sticky over them
+  Below xl:  panels 1–6 one after another down the page; below sm the timeline's track takes a line of its own
 ```- **Two panels, one framing.** The left panel draws the year's frame from `public/imagery/`; the right
   is the canvas choropleth of the selected statistic (`ntl_mean` of `viirs-like-original` by default; its colour domain is fixed over the 33 years at p0.5–p99.5 of the dataset and statistic, on a log scale or, for shares and the Gini, a linear one). Both fit Bolivia with the same `geoMercator().fitExtent`
   (12 px inset), and the frames are EPSG:3857, so a pixel and its municipality sit at the same spot in
@@ -210,18 +211,24 @@ The build makes 1,138 pages (EN and ES); the sitemap lists the 836 that are not 
 - **Layout:** the owner's design is a dashboard of two rows and three columns on a computer: row 1 is panels 1–3,
   row 2 panels 4–6. From `xl` the figures are cells of a three-column grid, each a CSS subgrid (caption, panel, legend) so the
   panels of a row line up whatever the caption length. Below `xl` (tablets and phones) the six figures follow one
-  another down the page, in order, with the sticky timeline over them: the owner found scrolling more natural there
+  another down the page, in order: the owner found scrolling more natural there
   than tabs (which an earlier version had). There panel 3 is out of sight when a click in panels 4–6 changes the
   selection, so each of them carries a link back up to it ("See it over time (panel 3) ↑"; `scroll-mt-20` keeps
   the panel clear of the sticky header); from `xl` the links are hidden. Every panel redraws itself on resize.
 - **Playback:** the shared `Timeline` (era rail, seam gap, hollow partial years, the 2017 tick), here
-  with `loop`, a controlled play state and no page-wide keys (Space must keep scrolling Home). It is the dashboard's
-  key control, so it is always at hand: `position: sticky` at the bottom of the screen while any part of the
-  dashboard is in view (with a shadow, over the panels), and back in its place under the panels at the end. 480 ms a
-  year, 1.5 s with the "data source changes" banner at the seam, 2.6 s on 2024, then 1992 again. The banner floats
-  just above the card (solid, wrapping), so on a phone it neither widens the page nor moves the layout; each era label
-  is cut to its era's width (the reharmonized names would overlap on a phone). The button shows the reader's choice
-  (`want`), so Pause works while the frames still load or the hero is off screen.
+  with `loop`, a controlled play state and no page-wide keys (Space must keep scrolling Home). The owner found the
+  earlier sticky, two-row card too tall and in the way of the panels, so it is now one slim row in its place, right
+  under the selector (not sticky; a light card, no shadow): play, the year at 16 px, and the track of the 33 years,
+  under which a hairline era rail and a 10 px caption name the two eras, "1992 · DMSP era" and "VIIRS era · 2024"
+  (ES "Era DMSP", "Era VIIRS"; the same short names for every dataset, `eraShort`: era 1 always comes from DMSP and
+  era 2 from VIIRS, and panels 1 and 2 use them in their era chips too; the charts' era bands keep the long names).
+  About 55 px tall on a computer; below `sm` the track takes a line of its own under play and the year (about 90 px).
+  480 ms a year, a 1.5 s pause at the seam, 2.6 s on 2024, then 1992 again. During the pause at the seam the second
+  era's caption and rail turn rose (no banner: the earlier floating "data source changes" chip drew the eye from the
+  maps); screen readers hear the message through a status line. Each era label is cut to its era's width. The
+  button shows the reader's choice (`want`), so Pause works while the frames still load or the hero is off screen.
+  The Explorer uses the same slim row; in Change and Swipe the "From … → To …" stays inline after the year, and the
+  click / shift+click hint is in the years' tooltips and the play button's title (and described to screen readers).
 - **Frames:** the 33 `_lo` frames of the series are decoded before playback starts; each year fades
   in over the previous one (which leaves once the fade ends: fading both would dim the lights
   mid-way). The hero always shows the `_lo` frames, also when paused: they keep the brightest pixel of

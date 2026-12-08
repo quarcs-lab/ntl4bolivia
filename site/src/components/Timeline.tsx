@@ -1,8 +1,9 @@
-// Year timeline with the era rail. The same marks as the charts: the seam is a gap between the two
-// era segments, partial years are hollow, the January 2017 input step is a dotted tick. In a
-// reharmonized dataset a dashed joint marks the link across the gap and the 2017 tick goes: the step
-// is removed there.
-import { useEffect, useRef, useState } from 'preact/hooks';
+// Year timeline with the era rail, in one slim row: play, the year, and the track of the 33 years with a hairline era
+// rail and a small caption naming the two eras (on a phone the track takes a line of its own). The same marks as the
+// charts: the seam is a gap between the two era segments, partial years are hollow, the January 2017 input step is a
+// dotted tick. In a reharmonized dataset a dashed joint marks the link across the gap and the 2017 tick goes: the step
+// is removed there. When playback crosses the seam, the second era's caption and rail light up for the pause.
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { YEARS, isPartial, STEP_2017, eraOf, eraBreak, isRH, seriesOf, type DS } from '../lib/eras';
 import { t } from '../i18n/ui';
 import type { Lang } from '../lib/format';
@@ -60,51 +61,58 @@ export default function Timeline({ ds, lang, year, onYear, from, onFrom, mode, k
   }, [playing, keyboard]);
 
   const toggle = () => { if (!on && year >= 2024) onYear(1992); setPlaying(!on); };
-  const eraNames = (br ? s.eraRH : s.era)[seriesOf(ds)];
+  const eraNames = s.eraShort;
   const pos = (y: number) => ((y - 1992) + (y > s0 ? 0.6 : 0)) / (32.6) * 100; // a small gap at the seam
   const banner_ = br ? s.rh.linkBanner : s.seamBanner;
+  const range = mode !== 'level';
+  const hint = range ? (lang === 'es' ? 'Clic = año final · Mayús+clic = año inicial (dentro de la misma era)' : 'Click = end year · Shift+click = start year (within one era)') : '';
+  const hintId = useId();
+  const playTitle = `${on ? s.pause : s.play}${keyboard ? ' (Space)' : ''}${hint ? ` · ${hint}` : ''}`;
+  const era2 = banner ? 'var(--color-rose)' : viirs ? 'rgba(217,138,38,.9)' : 'rgba(39,170,156,.25)';
   return (
-    <div class="card relative px-4 pt-3 pb-3 select-none">
-      <div class="flex items-center gap-3">
-        <button class="btn !p-0 w-9 h-9 justify-center shrink-0" onClick={toggle} aria-label={on ? s.pause : s.play} title={keyboard ? `${on ? s.pause : s.play} (Space)` : on ? s.pause : s.play}>
+    <div class="card px-3 py-2 select-none">
+      <div class="flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1.5">
+        <button class="btn !p-0 w-8 h-8 justify-center shrink-0" onClick={toggle} aria-label={on ? s.pause : s.play} title={playTitle}>
           {on
-            ? <svg width="14" height="14" viewBox="0 0 14 14"><rect x="2" y="1" width="3.5" height="12" rx="1" fill="currentColor" /><rect x="8.5" y="1" width="3.5" height="12" rx="1" fill="currentColor" /></svg>
-            : <svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 1.5v11l9-5.5z" fill="currentColor" /></svg>}
+            ? <svg width="12" height="12" viewBox="0 0 14 14"><rect x="2" y="1" width="3.5" height="12" rx="1" fill="currentColor" /><rect x="8.5" y="1" width="3.5" height="12" rx="1" fill="currentColor" /></svg>
+            : <svg width="12" height="12" viewBox="0 0 14 14"><path d="M3 1.5v11l9-5.5z" fill="currentColor" /></svg>}
         </button>
-        <div class="text-[26px] font-semibold num w-[64px] tabular-nums" aria-live={playing ? 'off' : 'polite'}>{year}</div>
-        {mode !== 'level' && from !== null && from !== undefined && (
-          <div class="text-[12px] text-ink-2 hidden sm:block">{s.from} <span class="text-ink font-semibold num">{from}</span> → {s.to} <span class="text-ink font-semibold num">{year}</span></div>
+        <div class="text-[16px] font-semibold num tabular-nums w-[40px] shrink-0" aria-live={playing ? 'off' : 'polite'}>{year}</div>
+        {range && from !== null && from !== undefined && (
+          <div class="text-[12px] text-ink-2 shrink-0 whitespace-nowrap" title={hint}>{s.from} <span class="text-ink font-semibold num">{from}</span> → {s.to} <span class="text-ink font-semibold num">{year}</span></div>
         )}
-        {/* above the card, so it never widens the row on a phone nor moves the layout */}
-        {banner && <div class="absolute right-3 top-0 -translate-y-[calc(100%+8px)] max-w-[calc(100%-1.5rem)] chip !rounded-xl !whitespace-normal !leading-snug !text-[12px] !border-rose/70 !text-ink shadow-xl pointer-events-none" style={{ background: 'color-mix(in srgb, var(--color-rose) 22%, var(--color-surface-1))' }} role="status">{banner_}</div>}
-      </div>
-      <div class="relative mt-2 h-[46px]" role="group" aria-label={s.year}>
-        {/* ticks */}
-        {YEARS.map((y) => {
-          const sel = y === year, isFrom = mode !== 'level' && y === from;
-          const partial = isPartial(ds, y);
-          return (
-            <button key={y} class="absolute top-0 -translate-x-1/2 h-[26px] w-[14px] flex items-end justify-center group"
-              style={{ left: `${pos(y)}%` }} aria-label={`${y}`} aria-pressed={sel}
-              onClick={(e) => { if (mode !== 'level' && (e.shiftKey || e.altKey) && onFrom) onFrom(y); else onYear(y); }}
-              title={`${y}${partial ? ` · ${s.badge.partial}` : ''}${y === STEP_2017 && !br ? ` · ${s.step2017}` : ''}`}>
-              <span class={`block rounded-full transition-all ${sel ? 'w-[10px] h-[10px] bg-rose' : isFrom ? 'w-[9px] h-[9px] bg-ink' : partial ? 'w-[7px] h-[7px] border border-ink-2' : 'w-[5px] h-[5px] bg-ink-3 group-hover:bg-ink'}`} />
-            </button>
-          );
-        })}
-        {/* 2017 step */}
-        {!br && <span class="absolute top-[6px] h-[22px] border-l border-dotted border-ink-3/70" style={{ left: `${(pos(2016) + pos(2017)) / 2}%` }} title={s.step2017} />}
-        {/* era rail: two segments with a gap; joined by a dashed link where the eras are linked */}
-        <div class="absolute left-0 right-0 top-[30px] h-[4px]">
-          <div class="absolute h-full rounded-full" style={{ left: `${pos(1992) - 0.8}%`, width: `${pos(s0) - pos(1992) + 1.6}%`, background: viirs ? 'rgba(217,138,38,.35)' : 'rgba(39,170,156,.55)' }} />
-          <div class="absolute h-full rounded-full" style={{ left: `${pos(s1) - 0.8}%`, width: `${pos(2024) - pos(s1) + 1.6}%`, background: viirs ? 'rgba(217,138,38,.9)' : 'rgba(39,170,156,.25)' }} />
-          {br && <span class="absolute top-[-3px] h-[10px] border-l-2 border-dashed border-ink-2" style={{ left: `${(pos(s0) + pos(s1)) / 2}%` }} title={s.rh.linkBanner} />}
+        {/* the padding keeps the end dots and the era captions clear of the year and of the card's edge */}
+        <div class="min-w-0 basis-full sm:basis-auto sm:flex-1 h-[38px] px-2" role="group" aria-label={s.year} aria-describedby={range ? hintId : undefined}>
+          <div class="relative h-full">
+            {/* ticks */}
+            {YEARS.map((y) => {
+              const sel = y === year, isFrom = range && y === from;
+              const partial = isPartial(ds, y);
+              return (
+                <button key={y} class="absolute top-0 -translate-x-1/2 h-[20px] w-[14px] flex items-center justify-center group"
+                  style={{ left: `${pos(y)}%` }} aria-label={`${y}`} aria-pressed={sel}
+                  onClick={(e) => { if (range && (e.shiftKey || e.altKey) && onFrom) onFrom(y); else onYear(y); }}
+                  title={`${y}${partial ? ` · ${s.badge.partial}` : ''}${y === STEP_2017 && !br ? ` · ${s.step2017}` : ''}${hint ? ` · ${hint}` : ''}`}>
+                  <span class={`block rounded-full transition-all ${sel ? 'w-[9px] h-[9px] bg-rose' : isFrom ? 'w-[8px] h-[8px] bg-ink' : partial ? 'w-[6px] h-[6px] border border-ink-3 group-hover:border-ink' : 'w-[4px] h-[4px] bg-ink-3 group-hover:bg-ink'}`} />
+                </button>
+              );
+            })}
+            {/* 2017 step */}
+            {!br && <span class="absolute top-[4px] h-[14px] border-l border-dotted border-ink-3/50 pointer-events-none" style={{ left: `${(pos(2016) + pos(2017)) / 2}%` }} />}
+            {/* era rail: two hairline segments with a gap; joined by a dashed link where the eras are linked */}
+            <div class="absolute left-0 right-0 top-[22px] h-[2px]">
+              <div class="absolute h-full rounded-full" style={{ left: `${pos(1992) - 0.8}%`, width: `${pos(s0) - pos(1992) + 1.6}%`, background: viirs ? 'rgba(217,138,38,.35)' : 'rgba(39,170,156,.55)' }} />
+              <div class="absolute h-full rounded-full transition-colors duration-300" style={{ left: `${pos(s1) - 0.8}%`, width: `${pos(2024) - pos(s1) + 1.6}%`, background: era2 }} />
+              {br && <span class="absolute top-[-3px] h-[8px] border-l-2 border-dashed border-ink-2" style={{ left: `${(pos(s0) + pos(s1)) / 2}%` }} title={s.rh.linkBanner} />}
+            </div>
+            {/* each label within its era's width */}
+            <div class="absolute top-[26px] text-[10px] leading-none text-ink-3 truncate" style={{ left: `${pos(1992) - 0.8}%`, maxWidth: `${pos(s0) - pos(1992) + 1.6}%` }} title={`1992 · ${eraNames[0]}`}>1992 · {eraNames[0]}</div>
+            <div class={`absolute top-[26px] text-[10px] leading-none text-right truncate transition-colors duration-300 ${banner ? 'text-rose font-semibold' : 'text-ink-3'}`} style={{ right: `${100 - pos(2024) - 0.8}%`, maxWidth: `${pos(2024) - pos(s1) + 1.6}%` }} title={`${eraNames[1]} · 2024`}>{eraNames[1]} · 2024</div>
+          </div>
         </div>
-        {/* each label within its era's width (the reharmonized names are long; on a phone they would overlap) */}
-        <div class="absolute top-[36px] text-[10.5px] text-ink-3 truncate" style={{ left: `${pos(1992) - 0.8}%`, maxWidth: `${pos(s0) - pos(1992) + 1.6}%` }} title={`1992 · ${eraNames[0]}`}>1992 · {eraNames[0]}</div>
-        <div class="absolute top-[36px] text-[10.5px] text-ink-3 text-right truncate" style={{ right: `${100 - pos(2024) - 0.8}%`, maxWidth: `${pos(2024) - pos(s1) + 1.6}%` }} title={`${eraNames[1]} · 2024`}>{eraNames[1]} · 2024</div>
       </div>
-      {mode !== 'level' && <p class="text-[11px] text-ink-3 mt-1">{lang === 'es' ? 'Clic = año final · Mayús+clic = año inicial (dentro de la misma era)' : 'Click = end year · Shift+click = start year (within one era)'}</p>}
+      {range && <span id={hintId} class="sr-only">{hint}</span>}
+      <span class="sr-only" role="status">{banner ? banner_ : ''}</span>
       <span class="sr-only">{eraOf(ds, year) === 1 ? eraNames[0] : eraNames[1]}</span>
     </div>
   );

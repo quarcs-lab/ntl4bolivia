@@ -297,8 +297,9 @@ export default function Explorer({ lang, urlState = true }: { lang: Lang; urlSta
       </div>
 
       <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
-        {/* map column */}
-        <div class="grid gap-3 min-w-0">
+        {/* map column; content-start: the rows keep their own height when the side column is taller (the timeline
+            would otherwise be stretched) */}
+        <div class="grid gap-3 min-w-0 content-start">
           <div class="relative h-[440px] sm:h-[540px] lg:h-[max(520px,calc(100vh-240px))] lg:max-h-[700px]">
             <MapView topo={topo} level={level} colors={paintA.colors} undef={paintA.undef} selected={selId} compare={level === 'mun' ? st.cmp : []}
               swipe={st.mode === 'swipe' && paintB ? { colors: paintB.colors, undef: paintB.undef, labelA: String(st.y0), labelB: String(st.year) } : null}

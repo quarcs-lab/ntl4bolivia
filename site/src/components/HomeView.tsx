@@ -4,8 +4,8 @@
 // department; 6, the ten highest and lowest), all driven by one selection (series, kind, statistic), one timeline and
 // one selected municipality (a click in any panel). Every panel reads the statistic's record: its unit and number
 // format, its scale, its fixed colour domain, its department and Bolivia values. On a computer the panels form two
-// rows of three; below `xl` they follow one another down the page. The timeline sticks to the bottom of the screen
-// while the dashboard is in view. Then the four datasets and what the evaluation recommends, the seam by brightness
+// rows of three; below `xl` they follow one another down the page. The timeline is a slim row under the selector,
+// in its place (not sticky). Then the four datasets and what the evaluation recommends, the seam by brightness
 // fifth, and four ways in.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { geoContains, geoMercator, geoPath } from 'd3-geo';
@@ -294,7 +294,6 @@ function HeroStage({ lang }: { lang: Lang }) {
   const era = eraOf(ds, year);
   const viirs = seriesOf(ds) === 'viirs-like';
   const name = s.ds[seriesOf(ds)];
-  const eraNames = (isRH(ds) ? s.eraRH : s.era)[seriesOf(ds)];
   const sch = man?.stretch ? stretchAt(man.stretch, year) : undefined;
   const tickPos = (v: number) => sch ? stretchPos(sch, v) : 0;
   const pixel = viirs ? '~464 m' : '~928 m';
@@ -328,6 +327,7 @@ function HeroStage({ lang }: { lang: Lang }) {
         {meta ? <Selector meta={meta} sel={sel} set={setSel} lang={lang} /> : <div class="h-[38px]" />}
         <p class="text-[13px] text-ink-3 max-w-[70ch] text-pretty">{es ? 'Mismo conjunto, mismo año, seis miradas: los píxeles (1), los valores municipales calculados a partir de ellos (2), un municipio en el tiempo (3), los municipios según su población (4), cada municipio por departamento (5) y los más y menos iluminados (6). Haga clic en un municipio en cualquier panel para seguirlo.' : 'Same dataset, same year, six views: the pixels (1), the municipal values computed from them (2), one municipality over time (3), the municipalities by population (4), every municipality by department (5) and the brightest and dimmest (6). Click a municipality in any panel to follow it.'}</p>
       </div>
+      <Timeline ds={ds} lang={lang} year={year} onYear={setYear} mode="level" keyboard={false} loop playing={playing} want={want} onPlaying={setWant} />
       <div class="grid gap-x-4 gap-y-10 xl:grid-cols-3">
         <figure id="hero-p1" class={fig}>
           <figcaption class="mb-2 flex items-baseline gap-2"><span class="num text-[12px] text-ink-3">1</span>
@@ -343,7 +343,7 @@ function HeroStage({ lang }: { lang: Lang }) {
             {state === 'none' && <div class="absolute inset-0 grid place-items-center text-[13px] text-ink-3 px-6 text-center">{es ? 'Las imágenes satelitales no están disponibles en esta vista.' : 'The satellite images are not available in this view.'}</div>}
             <div class="absolute right-4 top-4 flex flex-col items-end gap-2 pointer-events-none">
               <div class="text-[44px] sm:text-[56px] font-semibold num leading-none tracking-tight">{year}</div>
-              <span class="chip bg-night/70 w-fit">{s.era[seriesOf(ds)][era - 1]}{isPartial(ds, year) ? ` · ${s.badge.partial}` : ''}</span>
+              <span class="chip bg-night/70 w-fit">{s.eraShort[era - 1]}{isPartial(ds, year) ? ` · ${s.badge.partial}` : ''}</span>
             </div>
           </div>
           {sch && (
@@ -373,7 +373,7 @@ function HeroStage({ lang }: { lang: Lang }) {
               onHover={(id, x, y) => setHov(id ? { id, x, y, p: 2 } : null)} /> : <div class="w-full h-full animate-pulse bg-surface-1/40" />}
             {chip(2)}
             <div class="absolute right-4 top-4 flex flex-col items-end gap-2 pointer-events-none"><span class="chip bg-night/70 num">{year}</span>
-              <span class="chip bg-night/70 w-fit">{eraNames[era - 1]}</span></div>
+              <span class="chip bg-night/70 w-fit">{s.eraShort[era - 1]}</span></div>
           </div>
           <div class={legendRow}>
             <div class="text-ink-2">{meta ? statName(meta, V, lang) : ''}<span class="block text-[10.5px] text-ink-3">{scaleTxt}</span></div>
@@ -430,9 +430,6 @@ function HeroStage({ lang }: { lang: Lang }) {
           <RankLine lang={lang} ds={ds} stat={V} meta={meta} C={C} year={year} unit={unit} onUnit={setUnit} />
           {selU && <p class="xl:hidden mt-1.5 text-[12px]">{toP3}</p>}
         </figure>
-      </div>
-      <div class="sticky bottom-3 z-30 rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,.6)]">
-        <Timeline ds={ds} lang={lang} year={year} onYear={setYear} mode="level" keyboard={false} loop playing={playing} want={want} onPlaying={setWant} />
       </div>
       {meta && <StatNote meta={meta} ds={ds} stat={V} lang={lang} />}
       <p class="text-[13px] text-ink-3 max-w-[90ch] text-pretty">{es
