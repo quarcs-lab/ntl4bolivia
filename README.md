@@ -93,6 +93,48 @@ independent code; the same findings, structured, are in
 (`/api/v2/`) and a local MCP server (`mcp/`) so that AI assistants can read the findings and query the data; see the
 [AI & LLMs page](https://quarcs-lab.github.io/ntl4bolivia/ai/).
 
+## In the GeoDevelopment Observatory of Bolivia
+
+The six datasets are also part of [GDO-Bolivia](https://quarcs-lab.github.io/gdo4bolivia/), the GeoDevelopment
+Observatory of Bolivia ([its page on the atlas](https://quarcs-lab.github.io/gdo4bolivia/projects/ntl4bolivia/)), on
+its 343-unit map (`map343`: the same units and geometry), with every statistic and NTL4Bolivia's own department and
+country values. Its Python package, [geo4bolivia](https://quarcs-lab.github.io/geo4bolivia/) (0.10 and later), loads
+them by the GDO's ids and keeps NTL4Bolivia's variable names (`ntl_mean`, `ntl_pw`, ...; `_rh` in the reharmonized
+datasets), with the logs of the headlines (`ln_ntl_mean`, `ln_ntl_pw`); the monthly panels have integer `year` and
+`month` columns. `geo.breaks("ntl_viirs")` lists the seams, the January 2017 step and the partial years, and
+geo4bolivia warns (`BreakWarning`) when a comparison crosses one
+([breaks and monthly data](https://quarcs-lab.github.io/geo4bolivia/articles/time-breaks.html)).
+
+| dataset | GDO id | page in GDO-Bolivia | data in GDO-Bolivia |
+|---|---|---|---|
+| `viirs-like-original` | `ntl_viirs` | [municipalities343-ntl-viirs](https://quarcs-lab.github.io/gdo4bolivia/indicators/municipalities343-ntl-viirs/) | [`data/ntl_viirs`](https://github.com/quarcs-lab/gdo4bolivia/tree/main/data/ntl_viirs) |
+| `viirs-like-reharmonized` | `ntl_viirs_rh` | [municipalities343-ntl-viirs-rh](https://quarcs-lab.github.io/gdo4bolivia/indicators/municipalities343-ntl-viirs-rh/) | [`data/ntl_viirs_rh`](https://github.com/quarcs-lab/gdo4bolivia/tree/main/data/ntl_viirs_rh) |
+| `dmsp-like-original` | `ntl_dmsp` | [municipalities343-ntl-dmsp](https://quarcs-lab.github.io/gdo4bolivia/indicators/municipalities343-ntl-dmsp/) | [`data/ntl_dmsp`](https://github.com/quarcs-lab/gdo4bolivia/tree/main/data/ntl_dmsp) |
+| `dmsp-like-reharmonized` | `ntl_dmsp_rh` | [municipalities343-ntl-dmsp-rh](https://quarcs-lab.github.io/gdo4bolivia/indicators/municipalities343-ntl-dmsp-rh/) | [`data/ntl_dmsp_rh`](https://github.com/quarcs-lab/gdo4bolivia/tree/main/data/ntl_dmsp_rh) |
+| `viirs-like-monthly-original` | `ntl_viirs_m` | [municipalities343-ntl-viirs-m](https://quarcs-lab.github.io/gdo4bolivia/indicators/municipalities343-ntl-viirs-m/) | [`data/ntl_viirs_m`](https://github.com/quarcs-lab/gdo4bolivia/tree/main/data/ntl_viirs_m) |
+| `viirs-like-monthly-reharmonized` | `ntl_viirs_m_rh` | [municipalities343-ntl-viirs-m-rh](https://quarcs-lab.github.io/gdo4bolivia/indicators/municipalities343-ntl-viirs-m-rh/) | [`data/ntl_viirs_m_rh`](https://github.com/quarcs-lab/gdo4bolivia/tree/main/data/ntl_viirs_m_rh) |
+
+```python
+!pip install -q "geo4bolivia>=0.10"
+import geo4bolivia as geo
+
+df = geo.load("ntl_viirs", variables="ln_ntl_mean", years=[2013, 2024])
+dep = geo.load("ntl_viirs", scale="department")  # NTL4Bolivia's own values
+geo.map(df, "ln_ntl_mean", year=[2013, 2024])  # both years, common classes
+```
+
+The map compares two years of the VIIRS era in common classes, and warns that they straddle the January 2017 step.
+For DMSP-like, use 2014 and 2024; for a monthly dataset, `periods=["2013-12", "2024-12"]` in `geo.load` and
+`year=["2013-12", "2024-12"]` in `geo.map`; in a reharmonized dataset, `ln_ntl_mean_rh`. Each dataset's page on the
+website has its own version (the geo4bolivia tab), and the GDO's
+[notebook on the atlas](https://colab.research.google.com/github/quarcs-lab/gdo4bolivia/blob/main/notebooks/ntl_atlas.ipynb)
+analyses the six datasets with geo4bolivia in Colab.
+
+> **2.2.1: data unchanged.** Release 2.2.1 adds these links (here, on the website and in the archive's metadata),
+> together with what changed on the website and in the documents since 2.2 (the Dictionary, the daily Black Marble
+> app, the timeline, the Zenodo DOI in every citation). Every data file is byte-identical to 2.2, so the data version
+> stays 2.2.
+
 ## What is where
 
 - **[`datasets/`](datasets/)**: the six datasets, each with its panel (CSV and Stata), the department and national

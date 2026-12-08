@@ -8,6 +8,10 @@ const DIST = process.argv[2] || 'dist';
 const BASE = (process.env.SITE_BASE || '/').replace(/\/?$/, '/');
 const ORIGIN = (process.env.SITE_URL || 'https://quarcs-lab.github.io').replace(/\/$/, '');
 const SITE = ORIGIN + BASE;
+// Other project sites on the same GitHub Pages origin (src/lib/gdo.ts): GDO-Bolivia and geo4bolivia's documentation.
+// They are external sites, checked by their own builds; any other URL on the origin outside BASE is still broken.
+const SIBLINGS = ['/gdo4bolivia/', '/geo4bolivia/'].map((p) => ORIGIN + p);
+const sibling = (u) => SIBLINGS.some((s) => u.startsWith(s));
 const SKIP_DIRS = new Set(['_astro', 'pagefind', 'imagery']);
 const html = [], md = [];
 const walk = (d) => {
@@ -42,6 +46,7 @@ const check = (from, href) => {
   if (!href || /^(mailto:|tel:|javascript:|data:)/.test(href)) return;
   let path, hash = '';
   if (href.startsWith(SITE)) href = BASE + href.slice(SITE.length);
+  if (sibling(href)) return;                                          // another project site: external
   if (href.startsWith(ORIGIN + '/')) { bad.push([relative(DIST, from), href, 'on this site but outside the base path']); return; }
   if (/^https?:/.test(href) || href.startsWith('//')) return;          // external: not checked here
   if (href.startsWith('#')) { path = null; hash = href.slice(1); }
@@ -72,7 +77,7 @@ if (existsSync(join(DIST, 'api'))) walkApi(join(DIST, 'api'));
 const texts = [join(DIST, 'llms.txt'), join(DIST, 'llms-full.txt'), join(DIST, 'robots.txt'), join(DIST, 'sitemap.xml'), ...api, ...md];
 for (const f of texts) {
   const text = readFileSync(f, 'utf8');
-  for (const u of allUrls(text)) if (u.startsWith(ORIGIN + '/') && !u.startsWith(SITE)) bad.push([relative(DIST, f), u, 'on this site but outside the base path']);
+  for (const u of allUrls(text)) if (u.startsWith(ORIGIN + '/') && !u.startsWith(SITE) && !sibling(u)) bad.push([relative(DIST, f), u, 'on this site but outside the base path']);
   for (const u of urlsIn(text)) {
     const p = BASE + u.slice(SITE.length).split(/[?#]/)[0];
     n++;

@@ -11,6 +11,7 @@ import { t as ui } from '../i18n/ui';
 import type { Lang } from '../lib/format';
 import { REPO } from './Footer';
 import { MONTHLY, isMRH, type MonthlyDatasetMeta, type MonthlyId } from '../lib/periods';
+import { GDO_PROJECT, GEO4BOLIVIA_DOCS } from '../lib/gdo';
 
 /** The documents every dataset has, in reading order (docs_sync.mjs writes them as <dataset>/<doc>.md). */
 export const DOCS: [string, string, string][] = [
@@ -268,6 +269,8 @@ export function AboutView({ lang, built, version }: { lang: Lang; built?: string
             <li>{L('Each series as published (original) and linked across its change of instrument, unit by unit, with a 95 % interval (reharmonized); each statistic computed over land or weighted by where people live (WorldPop 2024).', 'Cada serie tal como se publicó (original) y enlazada a través de su cambio de instrumento, unidad por unidad, con un intervalo del 95 % (rearmonizada); cada estadístico calculado sobre la tierra o ponderado por dónde vive la gente (WorldPop 2024).')}</li>
             <li>{L('Census, SDG Atlas and GDP benchmarks, a common evaluation, executed validation and anomaly notebooks, a claims register that re-derives every number, and replication code.', 'Referencias del censo, del Atlas ODS y del PIB, una evaluación común, cuadernos ejecutados de validación y anomalías, un registro que re-deriva cada cifra y código de replicación.')}</li>
             <li>{L('A layer for AI tools: llms.txt, Markdown copies of the pages, a JSON API and a local MCP server.', 'Una capa para herramientas de IA: llms.txt, copias en Markdown de las páginas, una API JSON y un servidor MCP local.')}{' '}<a class={a} href={link('ai', lang)} hreflang={es ? 'en' : undefined}>{L('AI & LLMs', 'IA y LLM')}</a></li>
+            <li>{L('The six datasets are also part of GDO-Bolivia, the GeoDevelopment Observatory of Bolivia, and load in Python with its package, geo4bolivia.', 'Los seis conjuntos también forman parte de GDO-Bolivia, el Observatorio de GeoDesarrollo de Bolivia, y se cargan en Python con su paquete, geo4bolivia.')}{' '}
+              <a class={a} href={`${GDO_PROJECT}${es ? '?lang=es' : ''}`}>GDO-Bolivia</a> · <a class={a} href={GEO4BOLIVIA_DOCS} hreflang={es ? 'en' : undefined}>geo4bolivia</a></li>
           </ul>
           <div class="mt-4 flex flex-wrap gap-2">
             <a class="btn" href={link('explore', lang)}>{L('Explore the map', 'Explorar el mapa')}</a>

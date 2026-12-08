@@ -27,6 +27,7 @@ import { stretchAt, stretchPos, type Stretch } from '../lib/imagery';
 import { asset, link, linkQ } from '../lib/links';
 import { PROJECT_TITLE, projectApa, projectBibtex, type ProjectCite } from '../lib/cite';
 import { DAILY_APP, geeAppUrl } from '../lib/geeApps';
+import { GDO_PROJECT, GEO4BOLIVIA_DOCS } from '../lib/gdo';
 import { fmt, int, type Lang } from '../lib/format';
 import { t } from '../i18n/ui';
 
@@ -601,6 +602,10 @@ export default function HomeView({ lang, cite }: { lang: Lang; cite: ProjectCite
             <span class="text-sand group-hover:underline"> {es ? 'Abrir la app diaria' : 'Open the daily app'} ↗</span></span>
         </a>
       </div>
+      {/* the six datasets in GDO-Bolivia and its package (src/lib/gdo.ts) */}
+      <p class="mt-4 text-[13.5px] text-ink-3">{es
+        ? <>Los seis conjuntos también forman parte de <a class="text-sand hover:underline" href={`${GDO_PROJECT}?lang=es`}>GDO-Bolivia</a>, el Observatorio de GeoDesarrollo de Bolivia, y se cargan en Python con <a class="text-sand hover:underline" href={GEO4BOLIVIA_DOCS} hreflang="en">geo4bolivia</a>: <code class="text-ink-2">geo.load("ntl_viirs")</code>.</>
+        : <>The six datasets are also part of <a class="text-sand hover:underline" href={GDO_PROJECT}>GDO-Bolivia</a>, the GeoDevelopment Observatory of Bolivia, and load in Python with <a class="text-sand hover:underline" href={GEO4BOLIVIA_DOCS}>geo4bolivia</a>: <code class="text-ink-2">geo.load("ntl_viirs")</code>.</>}</p>
 
       <section class="mt-20">
         <div class="eyebrow">{es ? 'Cuatro conjuntos, una evaluación' : 'Four datasets, one evaluation'}</div>

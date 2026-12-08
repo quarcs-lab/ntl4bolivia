@@ -9,6 +9,7 @@ import { link } from '../lib/links';
 import { SITE, RULES, recTable, api } from '../server/ai';
 import { installs, PROMPTS, SESSION, apiExamples, WHEEL } from '../lib/aiContent';
 import { meta } from '../server/load';
+import { GDO, GDO_ORDER, GDO_PROJECT, GEO4BOLIVIA_DOCS } from '../lib/gdo';
 
 const toolsFile = resolve(process.cwd(), 'public/mcp/tools.json');
 if (!existsSync(toolsFile)) throw new Error('public/mcp/tools.json is missing: run "npm run mcp"');
@@ -44,6 +45,9 @@ const sections = [['found', 'What the project found'], ['chat', 'Use it with a c
         <a class={btn} href={`${SITE}mcp/${WHEEL}`}>MCP server (wheel)</a>
         <a class={btn} href={link('findings', 'en')}>Main findings →</a>
       </div>
+      <p class="mt-4 text-[14px] text-ink-3 max-w-[760px]">In Python, the six datasets also load with <a class="text-sand hover:underline" href={GEO4BOLIVIA_DOCS}>geo4bolivia</a>, the package of
+        <a class="text-sand hover:underline" href={GDO_PROJECT}>GDO-Bolivia</a> (the GeoDevelopment Observatory of Bolivia), by the observatory’s ids
+        ({GDO_ORDER.map((d, i) => <>{i > 0 && ', '}<span class="font-mono text-[13px]">{GDO[d].id}</span></>)}); it warns when a comparison crosses a break of the series.</p>
       {/* ---------------------------------------------------------------- found */}
       <section id="found" class="scroll-mt-24 mt-12">
         <h2 class={H2}>1. What the project found</h2>

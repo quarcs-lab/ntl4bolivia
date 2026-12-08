@@ -11,6 +11,8 @@ import { SOURCES } from '../lib/sources';
 import { installs, PROMPTS, apiExamples } from '../lib/aiContent';
 import { geeAppUrl, geeScriptUrl, GEE_FOLDER, DAILY_APP, DAILY_CATALOG } from '../lib/geeApps';
 import { doiOf, projectApa } from '../lib/cite';
+import { GDO, GDO_ORDER, GDO_PROJECT, GEO4BOLIVIA_BREAKS, GEO4BOLIVIA_DOCS, GEO4BOLIVIA_PIP, gdoSnippet } from '../lib/gdo';
+import type { MonthlyId } from '../lib/periods';
 
 const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 /** The site's absolute base URL, e.g. https://quarcs-lab.github.io/ntl4bolivia/ */
@@ -68,6 +70,18 @@ const monthlyTable = () => ['| dataset | what it is | statistics on the menu | p
 const statsList = () => meta().stat_order.filter((s) => meta().stats[s].menu)
   .map((s) => { const st = meta().stats[s]; return `- \`${s}\` (${st.family === 'pw' ? 'people' : 'area'}${st.evaluated ? ', evaluated' : ''}${st.rh || st.shape ? '' : ', originals only'}): ${st.en.name}`; }).join('\n');
 
+/** The six datasets in GDO-Bolivia and its package, in one line (llms.txt, llms-full.txt, the AI page's copy). */
+const gdoLine = () => `The six datasets are also part of GDO-Bolivia, the GeoDevelopment Observatory of Bolivia (${GDO_PROJECT}), on its 343-unit map with every statistic and NTL4Bolivia's own department and country values, and load in Python with its package geo4bolivia (${GEO4BOLIVIA_DOCS}; \`pip install ${GEO4BOLIVIA_PIP}\`, \`geo.load("ntl_viirs")\`) by the GDO's ids: ${GDO_ORDER.map((d) => `\`${GDO[d].id}\` = \`${d}\``).join(', ')}; it warns when a comparison crosses a break of the series (${GEO4BOLIVIA_BREAKS}).`;
+/** A dataset page's "Also in GDO-Bolivia" (its Markdown copy), with the geo4bolivia tab's code. */
+const gdoMarkdown = (d: DatasetId | MonthlyId) => `## Also in GDO-Bolivia
+
+In the GeoDevelopment Observatory of Bolivia as \`${GDO[d].id}\`: page ${GDO[d].page} · data ${GDO[d].data}. geo4bolivia (${GEO4BOLIVIA_DOCS}) loads it:
+
+\`\`\`python
+${gdoSnippet(d)}
+\`\`\`
+`;
+
 // ------------------------------------------------------------------------------------------------ llms.txt
 export function llmsTxt(): string {
   const docs = ['readme', 'data-guide', 'methods', 'inequality', 'quality'];
@@ -110,6 +124,7 @@ ${MONTHLY.map((d) => `- [${d}](${url(`docs/${d}/readme/index.md`)}): ${monthlyMe
 - [Monthly](${url('api/v2/datasets/viirs-like-monthly-original.json')}): one unit's monthly headline series at ${url('api/v2/datasets/{monthly id}/units/{geo_id}.json')}; departments and Bolivia by month at ${url('api/v2/datasets/{monthly id}/aggregates.json')}
 - [Download catalogue](${url('data/catalog.json')}): every file with its SHA-256
 - [MCP server](${url('ai/index.md')}): a local Model Context Protocol server (data lookup, findings, read-only SQL, analyses)
+- [GDO-Bolivia and geo4bolivia](${GDO_PROJECT}): ${gdoLine()}
 - Version 1.0 (eight datasets, one statistic each) is in the GitHub release v1.0; each 1.0 id is a statistic of a 2.0 dataset with every value unchanged (${url('api/v2/datasets.json')}, field \`v1\`)
 
 ## Documentation
@@ -142,6 +157,7 @@ export async function llmsFull(): Promise<string> {
   out.push(`## Rules for AI assistants\n\n${RULES.map((r) => `- ${r}`).join('\n')}\n`);
   out.push(`## The four annual datasets\n\n${datasetsTable()}\n\nWhich dataset and statistic for what:\n\n${recTable()}\n`);
   out.push(`## The two monthly datasets (2.1)\n\n${monthlyTable()}\n\nNot evaluated against benchmarks; the seam is between 2012-03 and 2012-04. The page: ${url('monthly/')}.\n`);
+  out.push(`## Also in GDO-Bolivia\n\n${gdoLine()}\n`);
   out.push(`## The statistics of the dashboard menu\n\n${statsList()}\n\nEvery statistic, with its definition: ${url('api/v2/statistics.json')} and each dataset's DATA_GUIDE §7.\n`);
   out.push(`---\n\n# Main findings\n\n${get('project', 'findings').split(/^## The numbers/m)[0]}`);
   out.push(`---\n\n# Recommendation\n\n${get('evaluation', 'recommendation')}`);
@@ -269,6 +285,7 @@ df = pd.read_csv("${main.panel_csv}", dtype={"geo_id": str, "ine_mun_id": str})
 df <- read.csv("${main.panel_csv}", colClasses = c(geo_id = "character", ine_mun_id = "character"))
 \`\`\`
 
+${gdoMarkdown(d)}
 ## Executed notebooks
 
 ${Object.entries(x.notebooks).map(([k, v]) => `- ${k}: ${v}`).join('\n')}
@@ -326,6 +343,7 @@ import pandas as pd
 df = pd.read_csv("${main.panel_csv_gz}", dtype={"geo_id": str, "ine_mun_id": str})
 \`\`\`
 
+${gdoMarkdown(d as MonthlyId)}
 ## Executed notebook
 
 ${Object.entries(x.notebooks).map(([k, v]) => `- ${k}: ${v}`).join('\n')}
@@ -380,6 +398,8 @@ The monthly datasets (${url('monthly/')}):
 
 ${monthlyTable()}
 
+${gdoLine()}
+
 ## Which dataset and statistic for what
 
 ${recTable()}
@@ -419,7 +439,7 @@ ${RULES.map((r) => `- ${r}`).join('\n')}` },
     'cite/': { title: 'How to cite', body: `Name the dataset, the statistic and the version, cite the dataset you use and its source series. Licence CC BY 4.0.\n\n${DATASETS.map((d) => `- \`${d}\`: ${meta().datasets[d].cite}`).join('\n')}\n${MONTHLY.map((d) => `- \`${d}\`: ${monthlyMeta().datasets[d].cite}`).join('\n')}\n\nSource series: ${Object.values(meta().series).map((s: any) => `${s.label}: ${s.source}, doi:${s.doi}`).join('; ')}.` },
     'dictionary/': { title: 'Data dictionary', body: dictionaryMd() },
     'gee-apps/': { title: 'GEE Apps', body: `Four Google Earth Engine apps, one per dataset. Each maps the dataset's light images over the 343 units (one year, 2024 when an app opens, or the maximum over 1992–2024); a click draws rings of 1, 5 and 10 km around the point, and Earth Engine computes, for every year 1992–2024, the dataset's plain mean (land pixels; water and salt flats left out) or PW mean (weighted by WorldPop 2024 people) in each ring, from the dataset's own images, masks, weights, grid and reducers. A reharmonized dataset has two images per year: the mean-link image (area statistics) and the PW-link image (people statistics). Run over a municipality instead of a ring, the apps give the panel's value (checked for eight units, every year, in all four datasets: gee-apps/check/). Only the part of a ring inside Bolivia counts. Read change within one era in an original dataset.\n\n${DATASETS.map((d) => `- \`${d}\`: app ${geeAppUrl(d)} · script ${geeScriptUrl(d)}`).join('\n')}\n\nThe two monthly apps (2.1) map any month and, on a click, give the 12 months of the chosen year in the same rings (checked against the panels for eight units and nine months):\n\n${MONTHLY.map((d) => `- \`${d}\`: app ${geeAppUrl(d)} · script ${geeScriptUrl(d)}`).join('\n')}\n\nThe daily app maps NASA's Black Marble daily night lights (VNP46A2, Collection 2, ${DAILY_CATALOG}: one image per night since 19 January 2012, 15″ pixels) and, on a click, charts night by night the mean light in the same rings over a window of 1 to 24 months; the app opens on the gap-filled nights (a pixel without a good retrieval repeats its latest good night); as an option, good-quality nights only, where a ring's night is shown when at least half of its pixels have a good-quality retrieval. The map shows the median of one month of the window, or one night. A viewer, not a dataset: Black Marble's values do not match the VIIRS-like datasets.\n\n- \`${DAILY_APP}\`: app ${geeAppUrl(DAILY_APP)} · script ${geeScriptUrl(DAILY_APP)}\n\nThe scripts, the check and how to publish: ${GEE_FOLDER}` },
-    'about/': { title: 'About', body: `NTL4Bolivia ${meta().version} is a research project by Carlos Mendez (Nagoya University), QuaRCS lab. Code and data: ${REPO}. The site is static; its data and documents are generated from the repository.` },
+    'about/': { title: 'About', body: `NTL4Bolivia ${meta().version} is a research project by Carlos Mendez (Nagoya University), QuaRCS lab. Code and data: ${REPO}. The site is static; its data and documents are generated from the repository. The six datasets are also part of GDO-Bolivia, the GeoDevelopment Observatory of Bolivia (${GDO_PROJECT}), and load in Python with its package geo4bolivia (${GEO4BOLIVIA_DOCS}).` },
   };
 }
 
@@ -430,6 +450,8 @@ function aiMarkdown(): string {
   return `# NTL4Bolivia for AI tools
 
 Everything on this site can be read by an AI assistant: give a chat assistant one file, connect an agent to the local MCP server, or call the JSON API. Page: ${url('ai/')}
+
+${gdoLine()}
 
 ## 1. What the project found
 

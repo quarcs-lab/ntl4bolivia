@@ -275,8 +275,14 @@ name, size, rows × columns, sha256, download. A dataset page lists the panel (e
 (the departments and Bolivia), the dictionary, the links (reharmonized, long by family), the wide maps of the two
 evaluated statistics, the rasters (reharmonized: the mean-link and PW-link images, by year), the notebooks (validation
 and anomalies per evaluated statistic, and an overview of every statistic) and the documents. The aside: code tabs
-(Python, R, Stata, geopandas, rasterio), five Colab notebooks, two GeoLibre projects (one per evaluated statistic),
-cite. The shared page carries the boundaries, benchmarks, shared rasters, Earth Engine exports, the 66 source rasters
+(Python, R, Stata, geopandas, rasterio, geo4bolivia), five Colab notebooks, two GeoLibre projects (one per evaluated
+statistic), "Also in GDO-Bolivia", cite. **GDO-Bolivia** (2.2.1, links only): the six datasets are also in the
+GeoDevelopment Observatory of Bolivia (`ntl_viirs`, `ntl_viirs_rh`, `ntl_dmsp`, `ntl_dmsp_rh`, `ntl_viirs_m`,
+`ntl_viirs_m_rh`), and its package geo4bolivia (≥ 0.10) loads them. `src/lib/gdo.ts` holds every link and the
+geo4bolivia tab's code (`gdoSnippet`: the log of the plain mean in the two periods of the GDO's maps, NTL4Bolivia's
+own department values, both mapped in common classes; each run against geo4bolivia 0.10.0); the card names the GDO
+id and links its page (with `?lang=es` in Spanish) and data folder. Home, About, the AI page and the llms files carry
+one line each, and each dataset page's Markdown copy the card and the code (`scripts/tests/gdo.test.mjs`). The shared page carries the boundaries, benchmarks, shared rasters, Earth Engine exports, the 66 source rasters
 and the evaluation files. The replication page carries the kit
 (§8).
 
@@ -422,7 +428,7 @@ site/
   DESIGN.md  package.json  astro.config.mjs (SITE_URL, SITE_BASE)
   scripts/   geo.mjs · build_data.py · api.py · docs_sync.mjs · rehype-doc-links.mjs · geolibre.mjs · make_notebooks.py
              imagery.py · stats_text.json · postbuild.mjs (sitemap) · check_links.mjs · replication_kit/ · tests/
-  src/lib/        data · statistics · links · eras · evaluation · legacy · scales · palette · format · stats · cite · glossary · sources · aiContent · profile · geeApps
+  src/lib/        data · statistics · links · eras · evaluation · legacy · scales · palette · format · stats · cite · glossary · sources · aiContent · profile · geeApps · gdo
   src/server/     load.ts (build-time reads) · ai.ts (llms.txt, llms-full.txt, the Markdown copies)
   src/components/ Header Search Footer MapView Timeline Explorer HomeView PopTreemap DashPanels ProfileView StoryView DataView SmallViews
                   charts analysis RankingsView CompareView ValidationView AnomaliesView EvaluationView MethodsView GlossaryView GeeAppsView
@@ -566,8 +572,9 @@ No on-site chat.
   buttons; the machine-readable index; citation.
 - **`/llms.txt`** (llmstxt.org format): summary, the rules for AI assistants (name the dataset, the statistic and
   the version; only `ntl_mean` and `ntl_pw` were evaluated), the recommendation table, links to the findings, the
-  datasets, the statistics, data access and documentation. **`/llms-full.txt`**: rules, datasets, the menu's
-  statistics, findings, recommendation, scorecard, each dataset's README and caveats, the shared README, the API.
+  datasets, the statistics, data access (with the GDO-Bolivia ids and geo4bolivia) and documentation.
+  **`/llms-full.txt`**: rules, datasets, the GDO-Bolivia line, the menu's statistics, findings, recommendation,
+  scorecard, each dataset's README and caveats, the shared README, the API.
 - **Markdown copies:** every English page at `<page>/index.md`, advertised in the page head: the docs' source
   Markdown with absolute links; generated copies for the profiles (the two evaluated statistics in the four datasets,
   change within eras and across the seam with intervals, the menu's other statistics in 2024, caveats), the data

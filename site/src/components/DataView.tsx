@@ -10,6 +10,7 @@ import type { DatasetMeta } from '../lib/data';
 import { t } from '../i18n/ui';
 import { REPO } from './Footer';
 import { MONTHLY, isMRH, type MonthlyDatasetMeta, type MonthlyId } from '../lib/periods';
+import { GDO, GEO4BOLIVIA_BREAKS, GEO4BOLIVIA_DOCS, gdoSnippet } from '../lib/gdo';
 
 export type Entry = { path: string; ds: string; group: string; format: string; bytes: number; sha256: string; rows: number | null; cols: number | null; title: { en: string; es: string } };
 export type DataPageId = DatasetId | MonthlyId | 'shared' | 'replication' | 'index';
@@ -68,6 +69,28 @@ function YearChips({ files, lang }: { files: Entry[]; lang: Lang }) {
   return (
     <div class="mt-2.5 grid grid-cols-[repeat(auto-fill,minmax(58px,1fr))] gap-1.5" role="list" aria-label={lang === 'es' ? 'Un archivo por año' : 'One file per year'}>
       {files.map((f) => <a role="listitem" class="chip num justify-center hover:border-white/30" href={asset(`data/${f.path}`)} title={`${name(f)} · ${bytes(f.bytes, lang)} · sha256 ${f.sha256.slice(0, 10)}…`}>{f.path.match(/(\d{4})\.tif$/)?.[1] ?? name(f)}</a>)}
+    </div>
+  );
+}
+
+/** The dataset in GDO-Bolivia (src/lib/gdo.ts): its id there, its page and its data folder; geo4bolivia loads it. */
+function GdoCard({ lang, ds }: { lang: Lang; ds: DatasetId | MonthlyId }) {
+  const es = lang === 'es', L = (en: string, sp: string) => (es ? sp : en);
+  const g = GDO[ds];
+  return (
+    <div class="card p-5">
+      <h2 class="text-[16px] font-semibold">{L('Also in GDO-Bolivia', 'También en GDO-Bolivia')}</h2>
+      <p class="mt-2 text-[13.5px] text-ink-2">{L('This dataset is also in the GeoDevelopment Observatory of Bolivia (GDO-Bolivia) as ', 'Este conjunto también está en el Observatorio de GeoDesarrollo de Bolivia (GDO-Bolivia) como ')}<code class="text-ink">{g.id}</code>
+        {L(', on the same 343 units, with every statistic and NTL4Bolivia’s own department and country values. Its Python package, geo4bolivia, loads it by that id (the geo4bolivia tab) and warns when a comparison crosses a break of the series: the tab’s two periods straddle the January 2017 step.',
+          ', en las mismas 343 unidades, con todos los estadísticos y los valores propios de NTL4Bolivia para los departamentos y el país. Su paquete de Python, geo4bolivia, lo carga con ese identificador (la pestaña geo4bolivia) y advierte cuando una comparación cruza un quiebre de la serie: los dos periodos de la pestaña quedan a ambos lados del salto de enero de 2017.')}</p>
+      <div class="mt-3 grid gap-1.5">
+        <a class="btn !justify-between !text-[13px] w-full" href={`${g.page}${es ? '?lang=es' : ''}`}>{L('Its page in GDO-Bolivia', 'Su página en GDO-Bolivia')}<span class="text-ink-3">↗</span></a>
+        <a class="btn !justify-between !text-[13px] w-full" href={g.data}>{L('Its data folder on GitHub', 'Su carpeta de datos en GitHub')}<span class="text-ink-3">↗</span></a>
+      </div>
+      <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+        <a class="text-sand hover:underline" href={GEO4BOLIVIA_DOCS} hreflang={es ? 'en' : undefined}>{L('geo4bolivia documentation', 'Documentación de geo4bolivia')}</a>
+        <a class="text-sand hover:underline" href={GEO4BOLIVIA_BREAKS} hreflang={es ? 'en' : undefined}>{L('Breaks and monthly data', 'Quiebres y datos mensuales')}</a>
+      </div>
     </div>
   );
 }
@@ -166,16 +189,18 @@ function DatasetView({ lang, page, files, siteUrl, meta, recs }: Props) {
   // the two evaluated statistics' columns (reharmonized ones carry _rh), for the code snippets
   const v = m.vars.ntl_mean?.col ?? 'ntl_mean', vp = m.vars.ntl_pw?.col ?? 'ntl_pw';
   const quick = ['data/panel.csv', 'data/panel.dta', 'data/aggregates.csv', 'data/variables.csv', ...(rh ? ['data/links.csv'] : [])].map((p) => mine.find((f) => f.path === `${ds}/${p}`)).filter(Boolean) as Entry[];
-  const [tab, setTab] = useState<'py' | 'r' | 'stata' | 'geo' | 'rio'>('py');
+  const [tab, setTab] = useState<'py' | 'r' | 'stata' | 'geo' | 'rio' | 'g4b'>('py');
   const code: Record<string, string> = {
     py: `import pandas as pd\n\nurl = "${U}/data/panel.csv"\ndf = pd.read_csv(url, dtype={"geo_id": str, "ine_mun_id": str})\n# 343 units x 33 years = 11,319 rows, one column per statistic;\n# ine_mun_id keeps its leading zero (data/variables.csv lists every column)\nla_paz = df[df.ine_mun_id == "020101"][["year", "era", "${v}", "${vp}"${rh ? `, "${v}_lo", "${v}_hi"` : ''}]]`,
     r: `library(readr)\n\ndf <- read_csv("${U}/data/panel.csv",\n  col_types = cols(geo_id = col_character(), ine_mun_id = col_character()))\nsubset(df, ine_mun_id == "020101", select = c(year, era, ${v}, ${vp}))`,
     stata: `use "${U}/data/panel.dta", clear\nsummarize ${v} ${vp} if year == 2024\n* change is read within one era: era == 1 or era == 2`,
     geo: `import geopandas as gpd\n\ng = gpd.read_file("${U}/maps/${m.stem}_wide.gpkg")\ng.plot(column="${v}_2024", scheme="quantiles", k=7, legend=True)`,
     rio: `import rasterio\n\n# two images: mean/ (area statistics) and pw/ (people statistics)\nurl = "${U}/rasters/mean/${m.stem}_mean_2024.tif"\nwith rasterio.open(url) as src:  # Cloud-Optimized GeoTIFF, read over HTTP\n    x = src.read(1)               # NaN outside the 343 units\nprint(src.crs, src.res)`,
+    // the same dataset in GDO-Bolivia, through its package (src/lib/gdo.ts)
+    g4b: gdoSnippet(ds),
   };
-  const tabs = (rh ? ['py', 'r', 'stata', 'geo', 'rio'] : ['py', 'r', 'stata', 'geo']) as ('py' | 'r' | 'stata' | 'geo' | 'rio')[];
-  const tabName: Record<string, string> = { py: 'Python', r: 'R', stata: 'Stata', geo: 'geopandas', rio: 'rasterio' };
+  const tabs = (rh ? ['py', 'r', 'stata', 'geo', 'rio', 'g4b'] : ['py', 'r', 'stata', 'geo', 'g4b']) as ('py' | 'r' | 'stata' | 'geo' | 'rio' | 'g4b')[];
+  const tabName: Record<string, string> = { py: 'Python', r: 'R', stata: 'Stata', geo: 'geopandas', rio: 'rasterio', g4b: 'geo4bolivia' };
   // one GeoLibre project per evaluated statistic (scripts/geolibre.mjs): era 2's first full year and 2024, side by side
   const geolibre = (fam: 'mean' | 'pw') => `https://web.geolibre.app/?url=${encodeURIComponent(`${siteUrl.replace(/\/?$/, '/')}geolibre/${ds}.${fam}${es ? '.es' : ''}.geolibre.json`)}&welcome=0`;
   const y0 = seriesOf(ds) === 'viirs-like' ? 2013 : 2014;
@@ -239,6 +264,7 @@ function DatasetView({ lang, page, files, siteUrl, meta, recs }: Props) {
               <a class="text-sand hover:underline" href={link('ai', lang)} hreflang={es ? 'en' : undefined}>{s.nav.ai}</a>
             </div>
           </div>
+          <GdoCard lang={lang} ds={ds} />
           <div class="card p-5">
             <h2 class="text-[16px] font-semibold">{L('Limitations', 'Limitaciones')}</h2>
             <ul class="mt-2 grid gap-1 text-[13.5px]">{m.limits.map((x) => <li><a class="text-ink-2 hover:text-ink" href={`${link('docs', lang, `${ds}/quality`)}#${x.code}`}><span class="font-mono text-sand mr-2">{x.code}</span><span lang="en">{x.title}</span></a></li>)}</ul>
@@ -351,14 +377,16 @@ function MonthlyDatasetView({ lang, page, files, siteUrl, mmeta }: Props) {
   const U = `${siteUrl.replace(/\/?$/, '/')}data/${ds}`;
   const v = m.vars.ntl_mean?.col ?? 'ntl_mean', vp = m.vars.ntl_pw?.col ?? 'ntl_pw';
   const quick = ['data/panel.csv.gz', 'data/panel.dta.zip', 'data/aggregates.csv', 'data/variables.csv'].map((p) => mine.find((f) => f.path === `${ds}/${p}`)).filter(Boolean) as Entry[];
-  const [tab, setTab] = useState<'py' | 'r' | 'stata' | 'duck'>('py');
+  const [tab, setTab] = useState<'py' | 'r' | 'stata' | 'duck' | 'g4b'>('py');
   const code: Record<string, string> = {
     py: `import pandas as pd\n\nurl = "${U}/data/panel.csv.gz"\ndf = pd.read_csv(url, dtype={"geo_id": str, "ine_mun_id": str})\n# 343 units x 393 months (1992-04 to 2024-12) = 134,799 rows;\n# period = "YYYY-MM"; era 1 to 2012-03, era 2 from 2012-04\nla_paz = df[df.ine_mun_id == "020101"][["period", "era", "${v}", "${vp}"${rh ? `, "${v}_lo", "${v}_hi"` : ''}, "flag_obs_gap", "flag_fire"]]`,
     r: `library(readr)\n\ndf <- read_csv("${U}/data/panel.csv.gz",\n  col_types = cols(geo_id = col_character(), ine_mun_id = col_character()))\nsubset(df, ine_mun_id == "020101", select = c(period, era, ${v}, ${vp}))`,
     stata: `copy "${U}/data/panel.dta.zip" panel.dta.zip, replace\nunzipfile panel.dta.zip, replace\nuse panel.dta, clear\nxtset mun_id ym\n* change is read within one era: era == 1 or era == 2`,
     duck: `-- DuckDB reads the gzip CSV over HTTP (INSTALL httpfs once)\nSELECT period, ${v}, ${vp}\nFROM read_csv('${U}/data/panel.csv.gz')\nWHERE ine_mun_id = '020101' AND era = 2\nORDER BY period;`,
+    // the same dataset in GDO-Bolivia, through its package (src/lib/gdo.ts): integer year and month columns
+    g4b: gdoSnippet(ds),
   };
-  const tabName: Record<string, string> = { py: 'Python', r: 'R', stata: 'Stata', duck: 'DuckDB' };
+  const tabName: Record<string, string> = { py: 'Python', r: 'R', stata: 'Stata', duck: 'DuckDB', g4b: 'geo4bolivia' };
   const FLAGS: Record<string, string> = {
     flag_obs_gap: L('more than a tenth of the unit’s usual light had no clear-sky VIIRS observation that month (the source records 0: the month reads dark); from April 2012', 'más de una décima parte de la luz habitual de la unidad no tuvo observación VIIRS despejada ese mes (la fuente registra 0: el mes se lee oscuro); desde abril de 2012'),
     flag_fire: L('more than a tenth of the month’s light fell on pixels with an active fire (NASA FIRMS); from November 2000', 'más de una décima parte de la luz del mes cayó en píxeles con un incendio activo (NASA FIRMS); desde noviembre de 2000'),
@@ -409,7 +437,7 @@ function MonthlyDatasetView({ lang, page, files, siteUrl, mmeta }: Props) {
         <aside class="grid grid-cols-1 gap-4 min-w-0">
           <div class="card p-5">
             <h2 class="text-[16px] font-semibold">{L('Read it from this site', 'Leerlo desde este sitio')}</h2>
-            <div class="mt-3 seg flex-wrap" role="tablist">{(['py', 'r', 'stata', 'duck'] as const).map((k) => <button role="tab" aria-pressed={tab === k} onClick={() => setTab(k)}>{tabName[k]}</button>)}</div>
+            <div class="mt-3 seg flex-wrap" role="tablist">{(['py', 'r', 'stata', 'duck', 'g4b'] as const).map((k) => <button role="tab" aria-pressed={tab === k} onClick={() => setTab(k)}>{tabName[k]}</button>)}</div>
             <pre class={pre}><code>{code[tab]}</code></pre>
             <div class="mt-2 flex justify-end"><Copy text={code[tab]} label={L('Copy', 'Copiar')} done={L('Copied', 'Copiado')} /></div>
             <div class="eyebrow mt-3 mb-1.5">Google Colab</div>
@@ -421,6 +449,7 @@ function MonthlyDatasetView({ lang, page, files, siteUrl, mmeta }: Props) {
               <a class="text-sand hover:underline" href={link('ai', lang)} hreflang={es ? 'en' : undefined}>{s.nav.ai}</a>
             </div>
           </div>
+          <GdoCard lang={lang} ds={ds} />
           <div class="card p-5">
             <h2 class="text-[16px] font-semibold">{L('Flags', 'Banderas')}</h2>
             <ul class="mt-2 grid gap-1.5 text-[13.5px] text-ink-2">{Object.keys(m.flag_counts).map((k) => <li><code class="text-ink">{k}</code>: {FLAGS[k] ?? ''}</li>)}</ul>
